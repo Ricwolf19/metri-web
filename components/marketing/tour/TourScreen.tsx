@@ -17,8 +17,11 @@ const MOCKUPS: Record<TourStepId, React.ComponentType> = {
   explore: ExploreScreen,
 };
 
-/** A real capture when the step has one, otherwise the CSS mockup. Takes only
- * serializable props so Server Components (the download page) can render it. */
+/** A real capture when the step has one, otherwise the living CSS mockup
+ * (`live.tsx`). The mock plays only inside a `LiveProvider`, which wraps the
+ * whole phone next to its `MotionPauseButton` (AppTour, LivePhone), and only
+ * while that phone is on screen; anywhere else it holds its still frame.
+ * Takes only serializable props so Server Components can render it. */
 export const TourScreen = ({
   stepId,
   image,
@@ -41,7 +44,8 @@ export const TourScreen = ({
     );
   }
   // The mock is a picture of the app, not page content: one image with the
-  // step's description, its fake UI ("9:41", tab labels) hidden from readers.
+  // step's description, its fake UI (the clock, tab labels) hidden from
+  // readers.
   const Mock = MOCKUPS[stepId];
   return (
     <div role="img" aria-label={alt} className="h-full">

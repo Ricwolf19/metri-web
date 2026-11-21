@@ -17,22 +17,28 @@ import {
   Book,
   Bookmark,
   Calculator,
+  Camera,
   Check,
   CloudSync,
   Code,
   Compass,
   Copy,
+  DataTransferBoth,
   Download,
   Droplet,
+  EditPencil,
   Eye,
   EyeClosed,
+  FastArrowRight,
   FireFlame,
   Flash,
+  Flask,
   GraphUp,
   Group,
   Gym,
   HalfMoon,
   Heart,
+  HelpCircle,
   Home,
   InfoCircle,
   Leaf,
@@ -40,14 +46,18 @@ import {
   Lock,
   LogOut,
   Mail,
+  MapPin,
   Medal,
   Menu,
+  Minus,
   Pause,
   Play,
   Plus,
   Printer,
   ProfileCircle,
+  NavArrowLeft,
   NavArrowRight,
+  OpenNewWindow,
   Refresh,
   Ruler,
   Search,
@@ -129,6 +139,7 @@ export const CopyIcon = sized(Copy, "CopyIcon");
 export const EyeIcon = sized(Eye, "EyeIcon");
 export const EyeOffIcon = sized(EyeClosed, "EyeOffIcon");
 export const MailIcon = sized(Mail, "MailIcon");
+export const MapPinIcon = sized(MapPin, "MapPinIcon");
 export const ShareIcon = sized(ShareAndroid, "ShareIcon");
 export const StarIcon = sized(Star, "StarIcon");
 export const StarSolidIcon = sized(StarSolid, "StarSolidIcon");
@@ -151,3 +162,12 @@ export const PlusIcon = sized(Plus, "PlusIcon");
 export const RefreshIcon = sized(Refresh, "RefreshIcon");
 export const TimerIcon = sized(Timer, "TimerIcon");
 export const TrashIcon = sized(Trash, "TrashIcon");
+export const CameraIcon = sized(Camera, "CameraIcon");
+export const ChevronLeftIcon = sized(NavArrowLeft, "ChevronLeftIcon");
+export const FlaskIcon = sized(Flask, "FlaskIcon");
+export const HelpIcon = sized(HelpCircle, "HelpIcon");
+export const MinusIcon = sized(Minus, "MinusIcon");
+export const EditIcon = sized(EditPencil, "EditIcon");
+export const SwapIcon = sized(DataTransferBoth, "SwapIcon");
+export const SkipIcon = sized(FastArrowRight, "SkipIcon");
+export const ExternalLinkIcon = sized(OpenNewWindow, "ExternalLinkIcon");

@@ -15,14 +15,12 @@ import {
 } from "@/components/icons";
 import { ApkQr } from "@/components/marketing/ApkQr";
 import { DownloadButtons } from "@/components/marketing/DownloadButtons";
+import { LivePhone } from "@/components/marketing/LivePhone";
 import { ReleaseNotes } from "@/components/marketing/ReleaseNotes";
-import { TourScreen } from "@/components/marketing/tour/TourScreen";
 import { Container } from "@/components/shared/Container";
 import { CopyButton } from "@/components/shared/CopyButton";
 import { PageHero } from "@/components/shared/PageHero";
 import { buttonVariants } from "@/components/ui/button";
-import { DeviceFrame } from "@/components/ui/DeviceFrame";
-import { TOUR_STEPS } from "@/lib/app-tour";
 import {
   intlLocale,
   createT,
@@ -131,7 +129,6 @@ export const DownloadView = async ({ locale }: { locale: Locale }) => {
   // phones finish and install; the versioned GitHub URL stays the checksum
   // reference.
   const apk = release ? APK_PATH : mobileAppReleases;
-  const homeStep = TOUR_STEPS[0];
 
   return (
     <>
@@ -160,13 +157,7 @@ export const DownloadView = async ({ locale }: { locale: Locale }) => {
               aria-hidden
               className="glow-orb pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[130%] w-[200%] -translate-x-1/2 -translate-y-1/2"
             />
-            <DeviceFrame className="w-[15rem] sm:w-[16rem]">
-              <TourScreen
-                stepId={homeStep.id}
-                image={homeStep.image}
-                alt={t(homeStep.titleKey)}
-              />
-            </DeviceFrame>
+            <LivePhone />
           </div>
         }
       >
