@@ -69,6 +69,12 @@ critical flows on a real iPhone before a release.
   to step (roadmap, quiz, contact) sits in `components/shared/Stage.tsx` (reserves a full screen,
   so a shorter step never pulls the footer into view), and a page with little to say (404, offline,
   unsubscribe) centres itself in the first screen with `CenteredScreen`.
+- **Step flows keep their controls on top**: the knowledge check and the roadmap's questions put
+  their progress and Back / Next in `components/shared/FlowBar.tsx`, pinned under the header and
+  rendered on every step (disabled, never hidden), so the buttons never move as a step grows or
+  shrinks. Never put a flow's Next after the step's content. The flow root carries `data-flow` (a
+  9rem focus scroll margin in `globals.css` clears header and bar) and a new step calls
+  `rewindFlow`, so it is read from its top.
 - **Site menu**: one model, `components/layout/site-nav.ts`: Tools, Learn and App open a panel
   (`DesktopNav`, Radix Navigation Menu, from `md` up) or an accordion in the phone drawer
   (`MobileNav`); the roadmap is a direct link. Contact sits in App; About and GitHub live in the footer
@@ -78,15 +84,31 @@ critical flows on a real iPhone before a release.
   then the guides in `FEATURED_DOCS` (`lib/docs/featured.ts`, each held to both locales by its test,
   titles from the docs index via the root layout) and "All guides". `/admin` keeps its own flat
   section list.
-- **Narrow screens never spill text**: a `Segmented` label wraps to two lines, then ends in an
-  ellipsis; a `Select` value truncates and its list scrolls within the space left; choice cards and
+- **Narrow screens never spill text**: a `Segmented` keeps every label on one line: options share
+  the width when they fit, otherwise the row scrolls sideways under `ScrollHint`'s fades and the
+  chosen option scrolls clear of them (calculator presets also keep one scrolling line under the
+  fades); a `Select` value truncates and its list scrolls within the space left; choice cards and
   quiz options wrap (`[overflow-wrap:anywhere]`).
 - **Type**: Geist Sans for everything meant to be read — headings, paragraphs, buttons, form
   labels. JetBrains Mono (`font-mono`) is the machine voice — nav links, kickers/eyebrows, section
   numbers, numeric values, badges, tab labels, hashes. Never set a paragraph or a button in mono.
+  Long-form copy (guides, calculator explainers, legal) takes `longform` (1.7 line height,
+  break-word, hyphens below `sm` by `<html lang>`) on the text itself, inside a `max-w-measure`
+  column (34rem ≈ 74 Geist characters; never `ch`, Geist's "0" is 0.66em). Headings balance and
+  paragraphs wrap `pretty` from the base layer; reading text and form fields are never under
+  16px on phones (iOS zooms into a smaller field), and a long-form h1 steps down to `text-3xl`.
 - **Landing** (`components/marketing/Home.tsx`) is five beats and no more: hero, the two link strips
   (`Marquees`), the app tour, the web half (`WebPreview`, calculators + docs in one section) and
   plans with the ownership strip. Don't add a section; extend one.
+- **App phones** (`components/marketing/tour`, the landing's app tour and the download page's
+  `LivePhone`): live HTML mocks of the mobile app, kept faithful to it (its tabs, floating top and
+  tab bars, tokens) and to its changelog's headline features. One persona tells one story on
+  every screen: `demo.ts` holds numbers only, words are `tour.mock.*`; draw with `mock-ui.tsx`
+  inside `PhoneChrome` at about 0.7 px per dp. Each screen runs one `useBeat` loop from
+  `live.tsx` that plays only on screen, unpaused and without reduced motion. The still frame is
+  what the server renders and must be complete. Animate with CSS only and snap on beat 0. A loop
+  fits `LivePhone`'s 7.5 s per tab. Every top-level card enters with `Rise` and then gets a
+  movement of its own. Every phone that moves sits next to a `MotionPauseButton`.
 - **i18n**: flat dotted keys in `lib/i18n/{en,es}.ts`; `es.ts` must cover every `en.ts` key.
   `useT()` in client components; Server Components receive `locale` from the page and use
   `createT(locale)` from `lib/i18n/config`.
@@ -122,8 +144,13 @@ critical flows on a real iPhone before a release.
   `/og/body?c=<token>` (numbers only, `lib/body/share.ts`); exports stream from
   `/account/body/export` as CSV or a dependency-free `.xlsx` (`lib/exports/xlsx.ts`), and "PDF"
   is the browser's print under the `@media print` rules in `globals.css`.
-- **Horizontal scrollers** wrap in `components/ui/ScrollHint.tsx` (the side nav's phone row, data
-  tables, the admin heatmaps): a fade plus a nudging chevron on whichever edge still has content.
+- **Scrollers** wrap in `components/ui/ScrollHint.tsx` (the side nav's phone row, data tables,
+  `Segmented`, calculator presets, the admin heatmaps; `axis="y"` for the command list and
+  `StickyColumn`): an edge that still has content fades, never an arrow. The fade is a mask on the
+  scroller (`.scroll-fade`), on only while there is more to see and lifted under keyboard focus,
+  so it needs no background colour. A row of choices stays on one line and scrolls
+  (`scrollbar-none`); a ScrollHint root inside a flex item or `auto` grid track gets
+  `grid grid-cols-1`, so the row scrolls instead of widening the page.
 - **`lib/calculations` is mirrored 1:1 in the mobile app** (`src/features/calculators/math`).
   Same rule as the sync contract: change one, change both, or the two apps quote different
   numbers for the same body. `lib/calculations/{energy,strength}.test.ts` guard this side. The
@@ -164,6 +191,20 @@ critical flows on a real iPhone before a release.
   never treated as "no plan", or the next save would overwrite it. `parseRoadmap` guards both stores; answers, step ids
   and phases are a stored format, so add values, never rename them. Guides a step links must exist in both
   locales (`ROADMAP_DOCS`).
+- **App tie-ins**: where a guide section or a roadmap step is something the mobile app does, it
+  names an id from `APP_FEATURES` (`lib/app-features.ts`, copy in `app.feature.<id>`; claims stay
+  true to the app: no sleep, hydration or step tracking). A guide ends that section with
+  `<AppCallout feature="…" />` (one per guide, two only for two different features, the same
+  features in both locales, held by `lib/docs/app-callouts.test.ts`); a step sets `app` and the
+  timeline shows one quiet line under its links until the step is ticked. Both link only to the
+  download page. Don't hand-write a `<Callout>` that pitches the app.
+- **Near you** (`lib/nearby.ts`, `components/shared/NearbyLinks.tsx`): keyless Google Maps searches
+  (gym, dietitian, supplement store) that open the Maps app on a phone: no API key, no billing,
+  never a location on our side, and the results are Google's, not picks of ours. A guide puts
+  `<NearbyLinks place="…" />` at the end of a section the reader acts on in person (at most one
+  per guide, never in a section with an `<AppCallout>`, the same place in EN and ES, held by
+  `lib/docs/nearby-links.test.ts`); the roadmap's plan card shows `nearbyFor(answers)`. Each click
+  is `nearby_opened { place, surface }`, the signal for whether a fuller map is worth building.
 - **Entitlements**: gate with `can(plan, feature)` (`lib/entitlements.ts`), never
   `plan === "premium"`. `subscription` is the billing source of truth; `user.plan` is a denormalized
   cache the client can never write (`input: false`).
