@@ -3,18 +3,21 @@ import {
   CheckIcon,
   FlameIcon,
   ShieldIcon,
+  SmartphoneIcon,
 } from "@/components/icons";
 import { createT, type Locale } from "@/lib/i18n/config";
 import type { TranslationKey } from "@/lib/i18n/en";
 import { cn } from "@/lib/utils";
 
-type CalloutType = "tip" | "info" | "warning";
+/** `app` is what `AppCallout` renders: guides place that, not this type. */
+type CalloutType = "tip" | "info" | "warning" | "app";
 
 /** The kind, in words: icon and tint alone don't say "warning". */
 const LABEL: Record<CalloutType, TranslationKey> = {
   tip: "docs.callout.tip",
   info: "docs.callout.info",
   warning: "docs.callout.warning",
+  app: "docs.callout.app",
 };
 
 const STYLES: Record<
@@ -35,6 +38,13 @@ const STYLES: Record<
     icon: FlameIcon,
     cls: "border-flame/30 bg-flame/[0.06]",
     iconCls: "text-flame",
+  },
+  // Brand like a tip, but a stronger edge, a fading wash and a brand icon:
+  // it points out of the guide, so it shouldn't pass for one of its tips.
+  app: {
+    icon: SmartphoneIcon,
+    cls: "border-brand/40 bg-gradient-to-br from-brand/[0.09] to-transparent",
+    iconCls: "text-brand",
   },
 };
 

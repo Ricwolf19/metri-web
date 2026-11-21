@@ -1,10 +1,13 @@
 "use client";
 
-import { CheckIcon } from "@/components/icons";
+import Link from "next/link";
+
+import { CheckIcon, SmartphoneIcon } from "@/components/icons";
 import { StepLinks } from "@/components/roadmap/StepLinks";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import type { TranslationKey } from "@/lib/i18n/en";
+import { routePath } from "@/lib/i18n/routes";
 import { formatDay } from "@/lib/roadmap/format";
 import type { RoadmapStep } from "@/lib/roadmap/steps";
 import { cn } from "@/lib/utils";
@@ -68,6 +71,22 @@ export const StepItem = ({
           {t(`roadmap.step.${step.id}.body` as TranslationKey)}
         </p>
         <StepLinks links={step.links} docTitles={docTitles} />
+        {/* What the app does for this step: one quiet line, not a callout,
+            or a timeline of them turns into an ad. Gone once it's ticked. */}
+        {step.app && !done ? (
+          <p className="mt-3 flex gap-2 text-xs leading-relaxed text-ink-400">
+            <SmartphoneIcon size={14} className="mt-0.5 shrink-0" />
+            <span className="min-w-0">
+              {t(`app.feature.${step.app}`)}{" "}
+              <Link
+                href={routePath("download", locale)}
+                className="font-medium whitespace-nowrap text-ink-200 underline decoration-ink-500 underline-offset-2 hover:text-ink-50 hover:decoration-brand"
+              >
+                {t("app.callout.cta")}
+              </Link>
+            </span>
+          </p>
+        ) : null}
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
           {done && step.doneAt ? (
             <span className="text-xs text-ink-400">

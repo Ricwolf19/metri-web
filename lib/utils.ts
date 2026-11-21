@@ -4,6 +4,14 @@ import { twMerge } from "tailwind-merge";
 /** Merge Tailwind classes with conflict resolution (shadcn convention). */
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
+/** Whether `value` is one of an `as const` id list: the guard for an id that
+ * arrives untyped (an MDX prop, a stored or posted string). */
+export const isOneOf = <T extends string>(
+  values: readonly T[],
+  value: unknown,
+): value is T =>
+  typeof value === "string" && (values as readonly string[]).includes(value);
+
 /** Absolute site URL. Used by metadata, sitemap, OG images, canonical links.
  * Tolerates a protocol-less env value (e.g. `www.metri.info`) by prefixing
  * `https://` so `new URL(siteUrl)` in layout/auth never throws at build time. */

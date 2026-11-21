@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { type Answers, parseAnswers } from "./diagnostic";
+import { nearbyFor } from "./nearby";
 import { recommend } from "./recommend";
 import { keepRoadmap, markStep, parseRoadmap, startRoadmap } from "./state";
 import { ROADMAP_DOCS, roadmapSteps, schedule } from "./steps";
@@ -137,6 +138,18 @@ describe("roadmapSteps", () => {
     }).find((s) => s.id === "calories")!;
     expect(cut.links).toContainEqual({ route: "deficit" });
   });
+
+  it("names the app only on the steps it carries out", () => {
+    const app = Object.fromEntries(
+      roadmapSteps({ answers: BASE, plan: recommend(BASE), done: {} }).map(
+        (s) => [s.id, s.app],
+      ),
+    );
+    expect(app.weighins).toBe("weighins");
+    expect(app.calories).toBe("checkin");
+    expect(app.knowledge).toBeUndefined();
+    expect(app.reassess).toBeUndefined();
+  });
 });
 
 describe("schedule", () => {
@@ -147,6 +160,30 @@ describe("schedule", () => {
     expect(s.week).toBe(2);
     expect(s.totalWeeks).toBe(14);
     expect(s.phaseStart).toBe("2026-11-15");
+  });
+});
+
+describe("nearbyFor", () => {
+  const near = (patch: Partial<Answers>) => nearbyFor({ ...BASE, ...patch });
+
+  it("always offers a dietitian, and a gym only to someone not yet training consistently", () => {
+    expect(near({ trainingNow: "consistent" })).toEqual(["nutritionist"]);
+    expect(near({ trainingNow: "irregular" })).toEqual(["gym", "nutritionist"]);
+    expect(near({ trainingNow: "none" })).toEqual(["gym", "nutritionist"]);
+  });
+
+  it("puts the dietitian first under caution, as its reason asks", () => {
+    expect(near({ caution: true })).toEqual(["nutritionist"]);
+    expect(near({ caution: true, trainingNow: "none" })).toEqual([
+      "nutritionist",
+      "gym",
+    ]);
+  });
+
+  it("never sends the roadmap to a supplement store", () => {
+    for (const trainingNow of ["none", "irregular", "consistent"] as const)
+      for (const caution of [true, false])
+        expect(near({ trainingNow, caution })).not.toContain("supplements");
   });
 });
 

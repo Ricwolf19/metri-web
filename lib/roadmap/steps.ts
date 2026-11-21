@@ -1,3 +1,4 @@
+import type { AppFeature } from "@/lib/app-features";
 import type { RouteId } from "@/lib/i18n/routes";
 
 import type { Answers } from "./diagnostic";
@@ -42,6 +43,9 @@ type StepDef = {
   stage: Stage;
   /** A step's links depend only on the phase. */
   links: (phase: Phase) => StepLink[];
+  /** What the mobile app does for this step, when it does the work day to
+   * day: the timeline offers it under the links. */
+  app?: AppFeature;
   include?: (a: Answers, plan: Plan) => boolean;
 };
 
@@ -50,6 +54,7 @@ const STEPS: StepDef[] = [
     id: "measure",
     stage: "baseline",
     links: () => [{ doc: "measuring-progress" }, { route: "bodyfat" }],
+    app: "measurements",
   },
   {
     id: "maintenance",
@@ -71,6 +76,7 @@ const STEPS: StepDef[] = [
     id: "tracking",
     stage: "baseline",
     links: () => [{ doc: "tracking-food" }, { doc: "macros" }],
+    app: "food",
     include: (a) => a.tracking !== "now",
   },
   {
@@ -86,6 +92,7 @@ const STEPS: StepDef[] = [
       { doc: "how-a-program-works" },
       { doc: "progressive-overload" },
     ],
+    app: "program",
     include: (_, p) => p.lead === "foundations",
   },
   {
@@ -97,6 +104,7 @@ const STEPS: StepDef[] = [
         : phase === "bulk"
           ? [{ route: "macros" }, { doc: "choosing-your-phase" }]
           : [{ route: "macros" }, { doc: "personalizing-your-diet" }],
+    app: "checkin",
   },
   {
     id: "protein",
@@ -111,6 +119,7 @@ const STEPS: StepDef[] = [
       { doc: "progressive-overload" },
       { doc: "volume-frequency" },
     ],
+    app: "program",
     include: (_, p) => p.lead !== "foundations",
   },
   {
@@ -123,11 +132,13 @@ const STEPS: StepDef[] = [
     id: "weighins",
     stage: "run",
     links: () => [{ doc: "weight-tracking" }],
+    app: "weighins",
   },
   {
     id: "checkins",
     stage: "run",
     links: () => [{ doc: "reading-your-numbers" }],
+    app: "measurements",
   },
   {
     id: "adjust",
@@ -136,6 +147,7 @@ const STEPS: StepDef[] = [
       phase === "cut"
         ? [{ doc: "breaking-a-plateau" }, { doc: "adaptive-thermogenesis" }]
         : [{ doc: "personalizing-your-diet" }, { doc: "breaking-a-plateau" }],
+    app: "checkin",
   },
   {
     id: "transition",
@@ -154,6 +166,7 @@ export type RoadmapStep = {
   id: StepId;
   stage: Stage;
   links: StepLink[];
+  app?: AppFeature;
   status: StepStatus;
   /** When the person ticked it, ISO. */
   doneAt: string | null;
@@ -183,6 +196,7 @@ export const roadmapSteps = ({
         id: s.id,
         stage: s.stage,
         links: s.links(plan.phase),
+        app: s.app,
         status,
         doneAt,
       };
