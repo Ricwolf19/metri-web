@@ -31,7 +31,7 @@ export const HourHeatmap = ({
   const width = LEFT + 24 * (CELL + GAP);
   const height = TOP + 7 * (CELL + GAP);
   return (
-    <ScrollHint fade="from-ink-800">
+    <ScrollHint>
       {/* Focusable so a keyboard can scroll the hours past a phone's edge. */}
       <div
         tabIndex={0}

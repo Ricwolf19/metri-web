@@ -239,11 +239,8 @@ export const SideNav = ({
     </nav>
   );
 
-  // Below `lg` the row scrolls sideways; the hints say so on a phone, where a
-  // cut-off tab is the only clue otherwise.
-  return vertical ? (
-    nav
-  ) : (
-    <ScrollHint hintClassName="lg:hidden">{nav}</ScrollHint>
-  );
+  // Below `lg` the row scrolls sideways; its edge fades say so on a phone,
+  // where a cut-off tab is the only clue otherwise. From `lg` it is a column
+  // that never overflows, so no fade (and no mask) applies.
+  return vertical ? nav : <ScrollHint>{nav}</ScrollHint>;
 };

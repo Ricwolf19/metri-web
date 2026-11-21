@@ -128,6 +128,87 @@ body {
   overflow-x: clip;
 }
 
+/*
+ * Reading typography. Headings balance their lines; running text avoids a
+ * one-word last line. Longhands on purpose: the `text-wrap` shorthand also
+ * resets `text-wrap-mode`, so a `p` inside a `truncate` or
+ * `whitespace-nowrap` box would wrap again. Base layer: any utility wins.
+ */
+@layer base {
+  :where(h1, h2, h3, h4) {
+    text-wrap-style: balance;
+  }
+  :where(p, li, dd, blockquote, figcaption) {
+    text-wrap-style: pretty;
+  }
+}
+
+/* The reading column (`max-w-measure`): about 74 characters a line of Geist
+ * at 16px, inside the 45–75 a long text reads best at. In rem, not `ch`: a
+ * `ch` is the width of "0", 0.66em in Geist against 0.46em for an average
+ * character, so 65ch would run to about 93 characters. */
+@theme {
+  --container-measure: 34rem;
+}
+
+/* Long-form copy (guides, calculator explainers, legal pages): a 1.7 line
+ * height (WCAG 1.4.12's floor is 1.5), a long URL or term breaks instead of
+ * spilling, and on phones long words hyphenate by `<html lang>`, so a narrow
+ * Spanish column keeps an even edge. Hyphens inherit: put it on the text (a
+ * `p`, a list), never on a wrapper that holds headings. It sets
+ * `--tw-leading` as `leading-*` does, so a `text-*` size keeps the 1.7. */
+@utility longform {
+  --tw-leading: 1.7;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+  @variant max-sm {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    /* Only words of 6+ letters, 3+ each side of the break (Chromium). */
+    hyphenate-limit-chars: 6 3 3;
+  }
+}
+
+/*
+ * Scrollbars in the brand lime, like the selection below: a slim pill on a
+ * clear track that brightens under the pointer. Chromium and Safari draw the
+ * `::-webkit-scrollbar` parts (Chromium drops them for any box that sets
+ * `scrollbar-color`, so that property is kept to Firefox, which has no
+ * pseudo-elements and no hover state). Drawn bars are for a mouse or
+ * trackpad only: on a touch screen a sized `::-webkit-scrollbar` would turn
+ * the thin overlay bar into a fixed gutter, so phones keep their own. Base
+ * layer, so `scrollbar-none` (a utility) still hides a row's bar.
+ */
+@layer base {
+  @supports not selector(::-webkit-scrollbar) {
+    :root {
+      scrollbar-color: rgb(var(--brand) / 0.5) transparent;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: 9999px;
+      background-clip: content-box;
+      background-color: rgb(var(--brand) / 0.4);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: rgb(var(--brand) / 0.75);
+    }
+    ::-webkit-scrollbar-thumb:active {
+      background-color: rgb(var(--brand));
+    }
+  }
+}
+
 /* Selection matches the app: a lime wash under the primary text colour
  * (4.7–5.7:1 on every dark surface, whatever grey the text was). */
 ::selection {
@@ -182,6 +263,25 @@ body {
   ) {
     scroll-margin-top: 5rem;
   }
+
+  /* Same rule inside a step-by-step flow (`data-flow` on its root: the
+   * knowledge check, the roadmap's questions), whose `FlowBar` is pinned
+   * under the header: a control there must clear both. The bar sticks at
+   * 4rem and is 3.75rem + 1px tall (a 2.25rem button, 0.75rem above and
+   * below, a hairline), so the pair ends at ~7.8rem; 9rem leaves a rem of
+   * air. The bar's own controls are pinned in view already and get none:
+   * any margin there makes focusing one (Next after "I don't know") scroll
+   * the page under a bar that doesn't move. */
+  :where([data-flow])
+    :where(a[href], button, input, select, textarea, summary, [tabindex]):not(
+      :where([role="dialog"], [role="menu"], [role="listbox"]) *
+    ) {
+    scroll-margin-top: 9rem;
+  }
+  :where([data-flow-bar])
+    :where(a[href], button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-top: 0;
+  }
 }
 
 /* Every actionable control gets a pointer cursor on hover (Tailwind's preflight
@@ -214,22 +314,68 @@ summary {
   animation: metri-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* "There is more this way": the chevron of a horizontal scroll hint
- * (`ScrollHint`) breathes sideways three times and rests, so nothing on the
- * page keeps moving past five seconds (WCAG 2.2.2). Reduced motion (below)
- * freezes it outright. */
-@keyframes metri-nudge-x {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(4px);
-  }
+/*
+ * "There is more this way": `ScrollHint` marks which ends of its scroller
+ * still hide content (`data-fade-start` / `data-fade-end` on `.scroll-fade`)
+ * and those ends dissolve, as in the app, with no arrow taking up space. It is
+ * a mask on the scroller, so it suits any background. The mask is set only
+ * while a fade is on, because a mask also clips whatever paints outside the
+ * box (focus rings, a row that stops scrolling at `lg`). The fade lengths are
+ * registered so each end eases in and out as you scroll; the transition sits
+ * on the scroller, so a scroller must not set its own `transition`. Keyboard
+ * focus inside lifts the mask so the focused item is never dimmed
+ * (`:focus-visible`, not `:focus-within`, or tapping a tab would drop it).
+ * The fade's length has one owner, `--scroll-fade-size`: whatever keeps an
+ * item clear of the fade reads it (the command list's
+ * `scroll-py-(--scroll-fade-size)`, `Segmented`'s scroll to the chosen
+ * option), and it is registered as a length so a script reads it in px.
+ */
+@property --scroll-fade-size {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: true;
 }
-
-.animate-nudge-x {
-  animation: metri-nudge-x 1.4s ease-in-out 3;
+@property --fade-start {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: false;
+}
+@property --fade-end {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: false;
+}
+@layer components {
+  .scroll-fade {
+    --scroll-fade-size: 2.5rem;
+  }
+  .scroll-fade > :first-child {
+    --fade-dir: to right;
+    transition:
+      --fade-start 0.3s ease,
+      --fade-end 0.3s ease;
+  }
+  .scroll-fade[data-axis="y"] > :first-child {
+    --fade-dir: to bottom;
+  }
+  .scroll-fade[data-fade-start] > :first-child {
+    --fade-start: var(--scroll-fade-size);
+  }
+  .scroll-fade[data-fade-end] > :first-child {
+    --fade-end: var(--scroll-fade-size);
+  }
+  .scroll-fade:is([data-fade-start], [data-fade-end]) > :first-child {
+    mask-image: linear-gradient(
+      var(--fade-dir),
+      transparent,
+      #000 var(--fade-start),
+      #000 calc(100% - var(--fade-end)),
+      transparent
+    );
+  }
+  .scroll-fade > :first-child:is(:focus-visible, :has(:focus-visible)) {
+    mask-image: none;
+  }
 }
 
 /*
@@ -528,16 +674,105 @@ summary {
   animation: metri-check-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/*
+ * The app-tour phone mocks (components/marketing/tour), with the app's own
+ * timings: the active tab icon's pop, a finger's tap, and the download
+ * phone's crossfade between tabs. Used as `animate-[metri-…]`; none starts
+ * hidden in the server HTML (the crossfade only runs on a later tab change).
+ */
+@keyframes metri-tab-pop {
+  from {
+    transform: scale(0.92);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes metri-tap {
+  from {
+    opacity: 0.6;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes metri-screen-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* A card's entrance (`Rise`), the app's FadeInUp: only ever applied while the
+ * phone plays, so the server HTML never holds a hidden card. */
+@keyframes metri-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Home's widget promo asking for attention: its icon lifts in a lime glow
+ * and settles back. */
+@keyframes metri-lift {
+  40% {
+    transform: translateY(-2px) scale(1.08);
+    box-shadow:
+      0 0 0 3px rgb(var(--brand) / 0.2),
+      0 0 12px rgb(var(--brand) / 0.35);
+  }
+  to {
+    transform: none;
+    box-shadow: 0 0 0 0 rgb(var(--brand) / 0);
+  }
+}
+/* A light wave across a row of tiles (Home's quick actions). */
+@keyframes metri-nudge {
+  45% {
+    transform: translateY(-2px);
+  }
+}
+/* A check mark drawing itself (AppTour's step points): the Iconoir check is
+ * a ~20-unit path, so the icon carries `stroke-dasharray: 20`. */
+@keyframes metri-check-draw {
+  from {
+    stroke-dashoffset: 20;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* The strip is a real scroll container (Marquee.tsx drives `scrollLeft`), so
- * it never widens the document; this only fades its ends. */
-.marquee {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 10%,
-    #000 90%,
-    transparent
-  );
+ * it never widens the document; this only fades its ends. Components layer:
+ * unlayered, it outranked the strip's `focus-within:[mask-image:none]`
+ * utility, so a focused chip at either end stayed dimmed. */
+@layer components {
+  .marquee {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 10%,
+      #000 90%,
+      transparent
+    );
+  }
+}
+
+/* A scroller that still scrolls (touch, wheel, keys) but draws no bar: the
+ * marquee strips and the `ScrollHint` rows, whose fades say there is more.
+ * Tailwind's own `scrollbar-none` sets `scrollbar-width: none`; this extends
+ * it with the WebKit part for a Safari that predates that property. */
+@utility scrollbar-none {
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Section-page backdrop: the hero's plot grid, quieter and brand-tinted, so

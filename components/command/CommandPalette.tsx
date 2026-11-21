@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { SearchIcon } from "@/components/icons";
+import { ScrollHint } from "@/components/ui/ScrollHint";
 import { useSession } from "@/lib/auth/client";
 import {
   type Command,
@@ -121,7 +122,7 @@ export const CommandPalette = ({
               aria-activedescendant={
                 filtered[active] ? optionId(filtered[active].id) : undefined
               }
-              className="h-12 flex-1 bg-transparent text-sm text-ink-50 placeholder:text-ink-400 focus:outline-none"
+              className="h-12 flex-1 bg-transparent text-base text-ink-50 placeholder:text-ink-400 focus:outline-none sm:text-sm"
             />
             <kbd className="shrink-0 rounded border border-ink-600 px-1.5 py-0.5 font-mono text-[10px] text-ink-400">
               ESC
@@ -135,82 +136,88 @@ export const CommandPalette = ({
                 : t("common.resultsCount", { count: filtered.length })
               : ""}
           </p>
-          <div
-            ref={listRef}
-            id={listId}
-            role="listbox"
-            aria-label={t("cmd.title")}
-            className="max-h-[min(60vh,24rem)] overflow-y-auto p-2"
-          >
-            {groups.length === 0 ? (
-              <p
-                role="presentation"
-                className="px-3 py-8 text-center text-sm text-ink-400"
-              >
-                {t("cmd.empty")}
-              </p>
-            ) : (
-              groups.map(({ group, items }) => (
-                <div
-                  key={group}
-                  role="group"
-                  aria-labelledby={`${uid}-group-${group}`}
-                  className="mb-1"
+          {/* Scroll padding the fade's length keeps the option that arrow
+              keys bring into view clear of the edge fades. */}
+          <ScrollHint axis="y">
+            <div
+              ref={listRef}
+              id={listId}
+              role="listbox"
+              aria-label={t("cmd.title")}
+              className="max-h-[min(60vh,24rem)] scroll-py-(--scroll-fade-size) overflow-y-auto p-2"
+            >
+              {groups.length === 0 ? (
+                <p
+                  role="presentation"
+                  className="px-3 py-8 text-center text-sm text-ink-400"
                 >
-                  <p
-                    id={`${uid}-group-${group}`}
-                    className="px-3 py-1.5 font-mono text-[10px] tracking-widest text-ink-500 uppercase"
+                  {t("cmd.empty")}
+                </p>
+              ) : (
+                groups.map(({ group, items }) => (
+                  <div
+                    key={group}
+                    role="group"
+                    aria-labelledby={`${uid}-group-${group}`}
+                    className="mb-1"
                   >
-                    {t(GROUP_LABEL[group])}
-                  </p>
-                  {items.map((command) => {
-                    const idx = filtered.indexOf(command);
-                    const isActive = idx === active;
-                    const Icon = command.icon;
-                    return (
-                      <button
-                        key={command.id}
-                        id={optionId(command.id)}
-                        type="button"
-                        role="option"
-                        aria-selected={isActive}
-                        tabIndex={-1}
-                        data-active={isActive || undefined}
-                        onClick={() => go(command)}
-                        onMouseMove={() => setActive(idx)}
-                        className={cn(
-                          "flex w-full items-center gap-3 rounded-field px-3 py-2.5 text-left text-sm transition-colors",
-                          isActive
-                            ? "bg-ink-800 text-ink-50 shadow-[inset_2px_0_0_rgb(var(--brand))]"
-                            : "text-ink-300",
-                        )}
-                      >
-                        <span
+                    <p
+                      id={`${uid}-group-${group}`}
+                      className="px-3 py-1.5 font-mono text-[10px] tracking-widest text-ink-500 uppercase"
+                    >
+                      {t(GROUP_LABEL[group])}
+                    </p>
+                    {items.map((command) => {
+                      const idx = filtered.indexOf(command);
+                      const isActive = idx === active;
+                      const Icon = command.icon;
+                      return (
+                        <button
+                          key={command.id}
+                          id={optionId(command.id)}
+                          type="button"
+                          role="option"
+                          aria-selected={isActive}
+                          tabIndex={-1}
+                          data-active={isActive || undefined}
+                          onClick={() => go(command)}
+                          onMouseMove={() => setActive(idx)}
                           className={cn(
-                            "flex h-7 w-7 shrink-0 items-center justify-center rounded-md",
+                            "flex w-full items-center gap-3 rounded-field px-3 py-2.5 text-left text-sm transition-colors",
                             isActive
-                              ? "bg-brand/10 text-brand"
-                              : "bg-ink-800 text-ink-400",
+                              ? "bg-ink-800 text-ink-50 shadow-[inset_2px_0_0_rgb(var(--brand))]"
+                              : "text-ink-300",
                           )}
                         >
-                          <Icon size={15} />
-                        </span>
-                        <span className="flex-1 truncate">{command.label}</span>
-                        {isActive && (
-                          <kbd
-                            aria-hidden
-                            className="shrink-0 font-mono text-[10px] text-ink-500"
+                          <span
+                            className={cn(
+                              "flex h-7 w-7 shrink-0 items-center justify-center rounded-md",
+                              isActive
+                                ? "bg-brand/10 text-brand"
+                                : "bg-ink-800 text-ink-400",
+                            )}
                           >
-                            ↵
-                          </kbd>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              ))
-            )}
-          </div>
+                            <Icon size={15} />
+                          </span>
+                          <span className="flex-1 truncate">
+                            {command.label}
+                          </span>
+                          {isActive && (
+                            <kbd
+                              aria-hidden
+                              className="shrink-0 font-mono text-[10px] text-ink-500"
+                            >
+                              ↵
+                            </kbd>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))
+              )}
+            </div>
+          </ScrollHint>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

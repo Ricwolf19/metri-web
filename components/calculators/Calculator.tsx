@@ -17,6 +17,7 @@ import { ShareDialog } from "@/components/calculators/ShareDialog";
 import { XIcon } from "@/components/icons";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { Input } from "@/components/ui/input";
+import { ScrollHint } from "@/components/ui/ScrollHint";
 import { Segmented } from "@/components/ui/segmented";
 import {
   Select,
@@ -284,34 +285,42 @@ const FieldInputs = ({
               />
             )}
             {f.presets && f.presets.length > 0 && (
-              <div
-                role="group"
-                aria-label={t("calc.presets", { field: label })}
-                className="mt-2 flex flex-wrap gap-2"
-              >
-                {f.presets.map((p) => {
-                  const active = Number(values[f.name]) === p;
-                  return (
-                    <button
-                      key={p}
-                      type="button"
-                      aria-pressed={active}
-                      disabled={!inUse}
-                      onClick={() => onChange(f.name, p)}
-                      className={cn(
-                        "h-9 rounded-full border px-3.5 font-mono text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-                        "focus-visible:border-brand/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:outline-none",
-                        active
-                          ? "border-brand/40 bg-brand/10 font-semibold text-brand"
-                          : "border-ink-600 bg-ink-800 text-ink-300 hover:bg-ink-700 hover:text-ink-100",
-                      )}
-                    >
-                      {toDisplay(p, f.unit)}
-                      {unit && <span className="sr-only"> {unit}</span>}
-                    </button>
-                  );
-                })}
-              </div>
+              // One row that scrolls sideways on a phone. The one-column grid
+              // root has no min-content width, so the row never widens the
+              // field grid's `auto` column below `sm`; the inset keeps a
+              // focused chip's ring inside the scroller's clip. `relative`
+              // contains the chips' `sr-only` units: without a positioned
+              // scroller they escape its clip and widen the page.
+              <ScrollHint className="mt-2 grid grid-cols-1">
+                <div
+                  role="group"
+                  aria-label={t("calc.presets", { field: label })}
+                  className="relative -m-1 flex scrollbar-none gap-2 overflow-x-auto overscroll-x-contain p-1"
+                >
+                  {f.presets.map((p) => {
+                    const active = Number(values[f.name]) === p;
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        aria-pressed={active}
+                        disabled={!inUse}
+                        onClick={() => onChange(f.name, p)}
+                        className={cn(
+                          "h-9 shrink-0 rounded-full border px-3.5 font-mono text-sm whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                          "focus-visible:border-brand/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:outline-none",
+                          active
+                            ? "border-brand/40 bg-brand/10 font-semibold text-brand"
+                            : "border-ink-600 bg-ink-800 text-ink-300 hover:bg-ink-700 hover:text-ink-100",
+                        )}
+                      >
+                        {toDisplay(p, f.unit)}
+                        {unit && <span className="sr-only"> {unit}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </ScrollHint>
             )}
             {reason}
             {f.hint && (

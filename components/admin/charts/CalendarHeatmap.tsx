@@ -64,7 +64,7 @@ export const CalendarHeatmap = ({
   });
 
   return (
-    <ScrollHint fade="from-ink-800">
+    <ScrollHint>
       {/* Focusable so a keyboard can scroll the weeks past a phone's edge. */}
       <div
         tabIndex={0}

@@ -33,7 +33,7 @@ export const buttonVariants = cva(
   },
 );
 
-export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
+export type ButtonProps = React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     /** While a request is in flight: a spinner takes the label's place (the
      * label stays, invisible, so the button keeps its size and its accessible

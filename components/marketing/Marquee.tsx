@@ -123,7 +123,7 @@ export const Marquee = ({
         aria-label={t(labelKey)}
         // `py-1` keeps a focused chip's ring inside the scroller's clip, and
         // the edge fade lifts while a chip has focus so it is never dimmed.
-        className="marquee flex [scrollbar-width:none] gap-3 overflow-x-auto overscroll-x-contain px-6 py-1 focus-within:[mask-image:none] [&::-webkit-scrollbar]:hidden"
+        className="marquee flex scrollbar-none gap-3 overflow-x-auto overscroll-x-contain px-6 py-1 focus-within:[mask-image:none]"
       >
         {[0, 1].map((copy) =>
           items.map(({ href, label, calcId }) => {

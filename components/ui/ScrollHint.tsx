@@ -1,95 +1,92 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-import { ChevronRightIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
-type Edges = { left: boolean; right: boolean };
+/** Pixels from an edge that still count as resting at it. */
+const TOLERANCE = 2;
 
 /**
- * Edge hints for a horizontal scroller: a fade plus a nudging chevron on
- * whichever side still has content, so a row of tabs that runs past a phone
- * screen does not read as finished. Wrap the scroller (it must be the single
- * child); the hints are decorative and vanish once the row fits or is
- * scrolled to that end. `fade` is the page colour the fade dissolves into.
+ * Edge fades for a scroller, as in the app: whichever end still has content
+ * dissolves, so a row of tabs running past a phone's edge (or a list taller
+ * than its box) does not read as finished, and no arrow eats the space. Wrap
+ * the scroller (it must be the single child). The fade is a CSS mask on the
+ * scroller (`.scroll-fade` in globals.css), so it works on any background. It
+ * is on only while there is more to see (a row that fits, or one past the
+ * breakpoint where it stops scrolling, keeps its focus rings and overflow) and
+ * lifts while keyboard focus is inside, so a focused item is never dimmed.
+ * The edges are attributes written straight onto this root, so scrolling
+ * never re-renders. A scroller holding anything absolutely positioned (an
+ * `sr-only` label) must be `relative` itself, or that piece escapes its clip
+ * and widens the page.
  */
 export const ScrollHint = ({
   children,
   className,
-  fade = "from-ink-900",
-  hintClassName,
+  axis = "x",
 }: {
   children: React.ReactNode;
   className?: string;
-  fade?: string;
-  /** Extra classes on both hints, e.g. `lg:hidden` when the row stops
-   * scrolling at a breakpoint. */
-  hintClassName?: string;
+  /** The direction the scroller scrolls in. */
+  axis?: "x" | "y";
 }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState<Edges>({ left: false, right: false });
 
   useEffect(() => {
-    const scroller = ref.current?.firstElementChild;
-    if (!(scroller instanceof HTMLElement)) return;
+    const root = ref.current;
+    const scroller = root?.firstElementChild;
+    if (!root || !(scroller instanceof HTMLElement)) return;
+    // Live, so a breakpoint where the box stops scrolling
+    // (`lg:overflow-visible`) turns its fades off.
+    const style = getComputedStyle(scroller);
+    const y = axis === "y";
+
     const measure = () => {
-      const { scrollLeft, scrollWidth, clientWidth } = scroller;
-      const next = {
-        left: scrollLeft > 2,
-        right: scrollLeft + clientWidth < scrollWidth - 2,
-      };
-      setEdges((prev) =>
-        prev.left === next.left && prev.right === next.right ? prev : next,
+      const overflow = y ? style.overflowY : style.overflowX;
+      const scrolls = overflow !== "visible" && overflow !== "clip";
+      const pos = y ? scroller.scrollTop : scroller.scrollLeft;
+      const size = y ? scroller.scrollHeight : scroller.scrollWidth;
+      const client = y ? scroller.clientHeight : scroller.clientWidth;
+      root.toggleAttribute("data-fade-start", scrolls && pos > TOLERANCE);
+      root.toggleAttribute(
+        "data-fade-end",
+        scrolls && pos + client < size - TOLERANCE,
       );
     };
-    measure();
-    scroller.addEventListener("scroll", measure, { passive: true });
+
     const ro = new ResizeObserver(measure);
     ro.observe(scroller);
     for (const child of scroller.children) ro.observe(child);
+    // Content swapped in later (a filtered list) changes the scroll size
+    // without resizing the scroller, so its new children are watched too.
+    const mo = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.removedNodes) {
+          if (node instanceof Element) ro.unobserve(node);
+        }
+        for (const node of record.addedNodes) {
+          if (node instanceof Element) ro.observe(node);
+        }
+      }
+      measure();
+    });
+    mo.observe(scroller, { childList: true });
+    scroller.addEventListener("scroll", measure, { passive: true });
+    measure();
+
     return () => {
       scroller.removeEventListener("scroll", measure);
+      mo.disconnect();
       ro.disconnect();
+      root.removeAttribute("data-fade-start");
+      root.removeAttribute("data-fade-end");
     };
-  }, []);
-
-  const hint =
-    "pointer-events-none absolute inset-y-0 flex w-14 items-center transition-opacity duration-300";
+  }, [axis]);
 
   return (
-    <div ref={ref} className={cn("relative", className)}>
+    <div ref={ref} className={cn("scroll-fade", className)} data-axis={axis}>
       {children}
-      <span
-        aria-hidden
-        className={cn(
-          hint,
-          "left-0 justify-start bg-gradient-to-r to-transparent pl-0.5",
-          fade,
-          edges.left ? "opacity-100" : "opacity-0",
-          hintClassName,
-        )}
-      >
-        <span className="-scale-x-100">
-          <span className="animate-nudge-x inline-flex rounded-full bg-ink-800/90 p-1 text-brand shadow-sm shadow-ink-950/40">
-            <ChevronRightIcon size={14} />
-          </span>
-        </span>
-      </span>
-      <span
-        aria-hidden
-        className={cn(
-          hint,
-          "right-0 justify-end bg-gradient-to-l to-transparent pr-0.5",
-          fade,
-          edges.right ? "opacity-100" : "opacity-0",
-          hintClassName,
-        )}
-      >
-        <span className="animate-nudge-x inline-flex rounded-full bg-ink-800/90 p-1 text-brand shadow-sm shadow-ink-950/40">
-          <ChevronRightIcon size={14} />
-        </span>
-      </span>
     </div>
   );
 };
