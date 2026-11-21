@@ -72,7 +72,7 @@ export const DocArticle = async ({
 
   const { content } = await compileMDX({
     source: doc.content,
-    components: getMdxComponents(locale),
+    components: getMdxComponents(locale, slug),
     options: {
       mdxOptions: { remarkPlugins: [remarkGfm], rehypePlugins: [rehypeSlug] },
     },
@@ -136,7 +136,9 @@ export const DocArticle = async ({
           </StickyColumn>
         </aside>
 
-        <article className="min-w-0">
+        {/* The reading column: capped at the measure, centred while it is
+            the only column (below lg), beside the sidebar from lg up. */}
+        <article className="mx-auto w-full max-w-measure min-w-0 lg:mx-0">
           <DocsMobileNav
             docs={allDocs}
             categories={categories}
@@ -158,10 +160,12 @@ export const DocArticle = async ({
             </ol>
           </nav>
 
-          <h1 className="mt-4 text-4xl font-bold tracking-tight text-balance text-ink-50">
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-balance text-ink-50 sm:text-4xl">
             {doc.meta.title}
           </h1>
-          <p className="mt-3 text-lg text-ink-300">{doc.meta.description}</p>
+          <p className="mt-3 text-base text-ink-300 sm:text-lg">
+            {doc.meta.description}
+          </p>
           <div className="mt-2 flex items-center justify-between gap-3">
             <p className="font-mono text-xs text-ink-400">
               {t("docs.readingTime", { minutes: doc.meta.readingMinutes })}

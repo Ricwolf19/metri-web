@@ -15,12 +15,12 @@ export const LegalView = ({
 
   return (
     <Container className="py-16 sm:py-20">
-      <article className="mx-auto max-w-2xl">
-        <h1 className="text-4xl font-bold tracking-tight text-balance text-ink-50 sm:text-5xl">
+      <article className="mx-auto max-w-measure">
+        <h1 className="text-3xl font-bold tracking-tight text-balance text-ink-50 sm:text-5xl">
           {c.title}
         </h1>
         {c.updated && <p className="mt-3 text-sm text-ink-400">{c.updated}</p>}
-        <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-300">
+        <p className="mt-5 text-base leading-relaxed text-pretty text-ink-300 sm:text-lg">
           {c.lead}
         </p>
 
@@ -29,7 +29,7 @@ export const LegalView = ({
             <section key={s.heading}>
               <h2 className="text-xl font-semibold text-ink-50">{s.heading}</h2>
               {s.body.map((p, i) => (
-                <p key={i} className="mt-3 leading-relaxed text-ink-200">
+                <p key={i} className="mt-3 longform text-ink-200">
                   {p}
                 </p>
               ))}

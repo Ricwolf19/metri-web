@@ -76,7 +76,7 @@ export const GlossaryView = ({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("glossary.search")}
           aria-label={t("glossary.search")}
-          className="h-11 w-full rounded-field border border-ink-600 bg-ink-900 pr-4 pl-11 text-sm text-ink-50 placeholder:text-ink-400 focus-visible:border-brand/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:outline-none"
+          className="h-11 w-full rounded-field border border-ink-600 bg-ink-900 pr-4 pl-11 text-base text-ink-50 placeholder:text-ink-400 focus-visible:border-brand/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:outline-none sm:text-sm"
         />
       </div>
       <p className="sr-only" aria-live="polite">
@@ -97,7 +97,7 @@ export const GlossaryView = ({
               <dt className="text-base font-semibold text-ink-50">
                 {localize(entry.term, locale)}
               </dt>
-              <dd className="mt-1.5 text-sm leading-relaxed text-ink-300">
+              <dd className="mt-1.5 leading-relaxed text-ink-300">
                 {localize(entry.def, locale)}
               </dd>
               {/* A <dd> too: only dt/dd may sit in a dl's group. */}

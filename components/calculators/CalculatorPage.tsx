@@ -173,7 +173,7 @@ export const CalculatorPage = async ({
             title={c.h1}
             className="order-last ml-auto"
           />
-          <p className="text-sm font-semibold tracking-wide text-accent uppercase">
+          <p className="font-mono text-xs font-medium tracking-widest text-accent uppercase">
             {t("calc.eyebrow")}
           </p>
           {isPopularCalc(id) && (
@@ -184,10 +184,10 @@ export const CalculatorPage = async ({
             </span>
           )}
         </div>
-        <h1 className="mt-2 text-4xl font-bold tracking-tight text-balance text-ink-50 sm:text-5xl">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-balance text-ink-50 sm:text-5xl">
           {c.h1}
         </h1>
-        <p className="mt-3 max-w-2xl text-lg text-pretty text-ink-300">
+        <p className="mt-3 max-w-measure text-base text-pretty text-ink-300 sm:text-lg">
           {c.tagline}
         </p>
 
@@ -235,14 +235,14 @@ export const CalculatorPage = async ({
         )}
 
         <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_16rem]">
-          <article className="min-w-0 space-y-12">
+          <article className="max-w-measure min-w-0 space-y-12">
             <section id={SECTION.overview} className="scroll-mt-24">
               <h2 className="text-2xl font-bold text-ink-50">
                 {t("calc.overviewTitle")}
               </h2>
               <div className="mt-4 space-y-4">
                 {c.about.map((p, i) => (
-                  <p key={i} className="leading-relaxed text-ink-200">
+                  <p key={i} className="longform text-ink-200">
                     {autoLinkTerms(p, locale)}
                   </p>
                 ))}
@@ -255,7 +255,7 @@ export const CalculatorPage = async ({
               </h2>
               <div className="mt-4 space-y-4">
                 {c.how.map((p, i) => (
-                  <p key={i} className="leading-relaxed text-ink-200">
+                  <p key={i} className="longform text-ink-200">
                     {autoLinkTerms(p, locale)}
                   </p>
                 ))}
@@ -273,7 +273,7 @@ export const CalculatorPage = async ({
               </h2>
               <div className="mt-4 space-y-4">
                 {c.interpret.map((p, i) => (
-                  <p key={i} className="leading-relaxed text-ink-200">
+                  <p key={i} className="longform text-ink-200">
                     {autoLinkTerms(p, locale)}
                   </p>
                 ))}
@@ -290,14 +290,14 @@ export const CalculatorPage = async ({
                     key={f.q}
                     className="group rounded-xl border border-ink-600 bg-ink-800 px-5 py-4 [&_summary::-webkit-details-marker]:hidden"
                   >
-                    <summary className="flex items-center justify-between gap-4 font-semibold text-ink-50 select-none">
+                    <summary className="flex items-center justify-between gap-4 font-semibold text-pretty text-ink-50 select-none">
                       {f.q}
                       <ChevronRightIcon
                         size={18}
                         className="shrink-0 text-ink-400 transition-transform group-open:rotate-90"
                       />
                     </summary>
-                    <p className="mt-3 text-sm leading-relaxed text-ink-300">
+                    <p className="mt-3 longform text-ink-300">
                       {autoLinkTerms(f.a, locale)}
                     </p>
                   </details>

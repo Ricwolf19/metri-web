@@ -61,8 +61,8 @@ export const PageHeader = ({
     {subtitle && (
       <p
         className={cn(
-          "mt-5 text-lg text-pretty text-ink-300",
-          align === "center" && "mx-auto max-w-xl",
+          "mt-5 max-w-xl text-lg text-pretty text-ink-300",
+          align === "center" && "mx-auto",
         )}
       >
         {subtitle}
