@@ -15,8 +15,10 @@ import {
   XIcon,
 } from "@/components/icons";
 import { QuizResult } from "@/components/quiz/QuizResult";
+import { FlowBar, rewindFlow } from "@/components/shared/FlowBar";
 import { ShareResultDialog } from "@/components/shared/ShareResultDialog";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { StableLabel } from "@/components/ui/StableLabel";
 import { useToast } from "@/components/ui/toast";
 import { saveQuizAttempt } from "@/app/quiz/actions";
 import { track } from "@/lib/analytics/track";
@@ -68,6 +70,15 @@ const AREA_ICON: Record<QuizArea, React.ComponentType<IconProps>> = {
 type Phase = "intro" | "question" | "result";
 type SaveState = "saved" | "local" | "failed" | null;
 
+/** A new prompt takes focus, so a screen reader announces it and the next Tab
+ * lands on its options, not back at the top of the page. A reader who had
+ * scrolled down through a long explanation gets the page wound back first, so
+ * the question is read from its top, under the bar. */
+const showPrompt = (prompt: HTMLElement, bar: HTMLElement | null) => {
+  rewindFlow(bar);
+  prompt.focus();
+};
+
 /** Four tiny ladders, one per area: cleared levels in brand, a missed level
  * dimmed, a half-answered or current level glowing. Reads as "where am I"
  * at a glance. */
@@ -80,7 +91,7 @@ const AreaLadder = ({
 }) => {
   const active = currentArea(state);
   return (
-    <ol className="grid grid-cols-4 gap-2" aria-hidden>
+    <ol className="mt-6 grid grid-cols-4 gap-2" aria-hidden>
       {QUIZ_AREAS.map((area) => {
         const Icon = AREA_ICON[area];
         const closed = areaDone(state, area);
@@ -133,8 +144,10 @@ const AreaLadder = ({
  * explanation after every answer, then the map. It never moves on by itself:
  * the reader reads the explanation and presses Next. Anyone can take it; the
  * result always stays in this browser, a signed-in account also keeps it as
- * history. On phones the progress and Next live in a bar pinned to the
- * bottom. Must sit inside a `MotionProvider`.
+ * history. The attempt's progress and the one Next sit in a `FlowBar` pinned
+ * under the header: Next is there on every question (disabled until an
+ * answer is in), so it never moves however long the explanation grows. Must
+ * sit inside a `MotionProvider`.
  */
 export const QuizFlow = ({
   initial,
@@ -159,6 +172,8 @@ export const QuizFlow = ({
   const [picked, setPicked] = useState<number | null>(null);
   const [saveState, setSaveState] = useState<SaveState>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
   // Set when a new prompt should take focus; the prompt's ref honours it.
   const focusPrompt = useRef(false);
   // "I don't know" unmounts itself, so its focus moves on to Next.
@@ -217,8 +232,7 @@ export const QuizFlow = ({
     if (isQuizComplete(next)) void finish(next);
   };
 
-  // Move focus to the new prompt so a screen reader announces it and the next
-  // Tab lands on its options, not back at the top of the page. Under
+  // Move focus to the new prompt (`showPrompt`). Under
   // `AnimatePresence mode="wait"` the previous card is still mounted when the
   // question changes, so a prompt that is not the current one waits for its
   // successor's ref (`promptRef`) instead of being focused on its way out.
@@ -227,7 +241,7 @@ export const QuizFlow = ({
     const node = headingRef.current;
     if (node && node.dataset.asked === String(state.asked)) {
       focusPrompt.current = false;
-      node.focus({ preventScroll: true });
+      showPrompt(node, barRef.current);
     } else {
       focusPrompt.current = true;
     }
@@ -237,18 +251,16 @@ export const QuizFlow = ({
     headingRef.current = node;
     if (node && focusPrompt.current) {
       focusPrompt.current = false;
-      node.focus({ preventScroll: true });
+      showPrompt(node, barRef.current);
     }
   }, []);
 
+  // Next is enabled in the same render that reveals the answer, so it can
+  // take focus once that render is committed.
   useEffect(() => {
     if (!revealed || !focusNext.current) return;
     focusNext.current = false;
-    // Two Next buttons (desktop panel, phone bar); focus the one on screen.
-    const next = [
-      ...document.querySelectorAll<HTMLElement>("[data-quiz-next]"),
-    ].find((el) => el.offsetParent !== null);
-    next?.focus();
+    nextRef.current?.focus();
   }, [revealed]);
 
   const begin = () => {
@@ -437,7 +449,45 @@ export const QuizFlow = ({
   const nextLabel = willFinish ? t("quiz.seeResult") : t("quiz.next");
 
   return (
-    <div className="mx-auto max-w-3xl pb-[calc(7rem+env(safe-area-inset-bottom))] sm:pb-0">
+    <div data-flow className="mx-auto max-w-3xl">
+      <FlowBar ref={barRef}>
+        <div className="min-w-0 flex-1">
+          <div className="flex justify-between gap-2 font-mono text-[11px] tracking-wide text-ink-400 uppercase">
+            <span className="truncate">
+              {t("quiz.questionN", { n: state.asked + 1 })}
+            </span>
+            <span className="truncate">
+              {t("quiz.remaining", { n: remaining })}
+            </span>
+          </div>
+          <div
+            className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink-700"
+            role="progressbar"
+            aria-label={t("quiz.questionN", { n: state.asked + 1 })}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={attemptPct}
+          >
+            <div
+              className="h-full rounded-full bg-brand transition-[width] duration-300"
+              style={{ width: `${attemptPct}%` }}
+            />
+          </div>
+        </div>
+        <Button
+          ref={nextRef}
+          type="button"
+          variant="brand"
+          size="sm"
+          onClick={advance}
+          disabled={!revealed}
+        >
+          <StableLabel
+            labels={[t("quiz.next"), t("quiz.seeResult")]}
+            current={nextLabel}
+          />
+        </Button>
+      </FlowBar>
       <AreaLadder state={state} labels={labels} />
       {/* The verdict, spoken: one persistent polite region outside the
           animated card (a status mounted with its text is often missed). */}
@@ -488,7 +538,7 @@ export const QuizFlow = ({
                     aria-disabled={revealed}
                     aria-pressed={isPicked}
                     className={cn(
-                      "flex w-full items-center gap-3 rounded-field border px-4 py-3.5 text-left text-sm transition-colors aria-disabled:cursor-default max-sm:scroll-mb-36",
+                      "flex w-full items-center gap-3 rounded-field border px-4 py-3.5 text-left text-sm transition-colors aria-disabled:cursor-default",
                       !revealed &&
                         "border-ink-600 bg-ink-900/60 text-ink-100 hover:border-brand/50 hover:bg-ink-750 active:bg-ink-700",
                       revealed &&
@@ -541,7 +591,7 @@ export const QuizFlow = ({
             <button
               type="button"
               onClick={() => pick(-1)}
-              className="mt-3 text-sm font-medium text-ink-400 underline-offset-4 hover:text-ink-100 hover:underline max-sm:scroll-mb-36"
+              className="mt-3 text-sm font-medium text-ink-400 underline-offset-4 hover:text-ink-100 hover:underline"
             >
               {t("quiz.dontKnow")}
             </button>
@@ -580,60 +630,12 @@ export const QuizFlow = ({
                   <p className="mt-1 text-sm leading-relaxed text-ink-200">
                     {question.why[locale]}
                   </p>
-                  <div className="mt-4 hidden sm:block">
-                    <Button
-                      size="sm"
-                      variant="brand"
-                      onClick={advance}
-                      data-quiz-next
-                    >
-                      {nextLabel}
-                    </Button>
-                  </div>
                 </div>
               </m.div>
             )}
           </AnimatePresence>
         </m.div>
       </AnimatePresence>
-
-      {/* Phone bar: attempt progress always, Next once an answer is
-          revealed. Pinned so the thumb never has to travel. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-600 bg-ink-900/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mt-4 sm:rounded-card sm:border sm:bg-ink-800 sm:p-4 sm:backdrop-blur-none">
-        <div className="mx-auto flex max-w-3xl items-center gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex justify-between font-mono text-[10px] tracking-wide text-ink-400 uppercase">
-              <span>{t("quiz.questionN", { n: state.asked + 1 })}</span>
-              <span>{t("quiz.remaining", { n: remaining })}</span>
-            </div>
-            <div
-              className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-700"
-              role="progressbar"
-              aria-label={t("quiz.questionN", { n: state.asked + 1 })}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={attemptPct}
-            >
-              <div
-                className="h-full rounded-full bg-brand transition-[width] duration-300"
-                style={{ width: `${attemptPct}%` }}
-              />
-            </div>
-          </div>
-          {revealed && (
-            <div className="sm:hidden">
-              <Button
-                size="sm"
-                variant="brand"
-                onClick={advance}
-                data-quiz-next
-              >
-                {nextLabel}
-              </Button>
-            </div>
-          )}
-        </div>
-      </div>
     </div>
   );
 };
