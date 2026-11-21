@@ -18,6 +18,7 @@ import type { CalcFacts } from "@/lib/calculators/prefill";
 import { useI18n } from "@/lib/i18n";
 import type { Answers } from "@/lib/roadmap/diagnostic";
 import { readLocalRoadmap, writeLocalRoadmap } from "@/lib/roadmap/local";
+import { nearbyFor } from "@/lib/roadmap/nearby";
 import { recommend } from "@/lib/roadmap/recommend";
 import {
   keepRoadmap,
@@ -250,6 +251,7 @@ export const RoadmapSession = ({
             schedule={when}
             maintenanceKcal={facts?.maintenanceKcal ?? null}
             startedAt={state.startedAt}
+            nearby={nearbyFor(state.answers)}
           />
           <RoadmapHistory
             steps={steps}

@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 
+import { NearbyLinks } from "@/components/shared/NearbyLinks";
 import { useI18n } from "@/lib/i18n";
 import type { TranslationKey } from "@/lib/i18n/en";
 import { routePath } from "@/lib/i18n/routes";
+import type { NearbyPlace } from "@/lib/nearby";
 import { formatDay } from "@/lib/roadmap/format";
 import type { Plan } from "@/lib/roadmap/recommend";
 import type { Schedule } from "@/lib/roadmap/steps";
@@ -39,18 +41,21 @@ const Stat = ({
 
 /**
  * The plan in one card: the phase and why, then the numbers to hold (body fat
- * now → target, pace, calories, block dates) and the lead-in, if any.
+ * now → target, pace, calories, block dates) and the lead-in, if any, and the
+ * places to find in person (`nearbyFor`) after the reasons.
  */
 export const PlanSummary = ({
   plan,
   schedule,
   maintenanceKcal,
   startedAt,
+  nearby,
 }: {
   plan: Plan;
   schedule: Schedule;
   maintenanceKcal: number | null;
   startedAt: string;
+  nearby: readonly NearbyPlace[];
 }) => {
   const { t, locale } = useI18n();
   const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
@@ -180,6 +185,8 @@ export const PlanSummary = ({
           </li>
         ))}
       </ul>
+
+      <NearbyLinks places={nearby} surface="roadmap" className="mt-4" />
 
       <p className="mt-4 text-xs text-ink-400">
         {t("roadmap.whyLinks")}{" "}
