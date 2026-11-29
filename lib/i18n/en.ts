@@ -485,7 +485,6 @@ export const en = {
   "calc.shareDesc":
     "Anyone with the link sees the same inputs and result, no account needed.",
   "calc.shareQrHint": "Scan to open on your phone",
-  "calc.shareNative": "Share…",
   "calc.cardTitle": "Result card",
   "calc.saveImage": "Download image",
   "calc.actions": "Calculator actions",
@@ -514,6 +513,8 @@ export const en = {
   "share.copyLink": "Copy link",
   "share.copied": "Link copied",
   "share.copyImage": "Copy image",
+  "share.shareLink": "Share link",
+  "share.shareImage": "Share image",
   "share.imageCopied": "Image copied to the clipboard",
   "share.open": "Open the calculator",
   "share.note":

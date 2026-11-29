@@ -498,7 +498,6 @@ export const es: Record<TranslationKey, string> = {
   "calc.shareDesc":
     "Cualquiera con el enlace ve los mismos datos y resultado, sin cuenta.",
   "calc.shareQrHint": "Escanea para abrirlo en tu teléfono",
-  "calc.shareNative": "Compartir…",
   "calc.cardTitle": "Tarjeta de resultado",
   "calc.saveImage": "Descargar imagen",
   "calc.actions": "Acciones de la calculadora",
@@ -527,6 +526,8 @@ export const es: Record<TranslationKey, string> = {
   "share.copyLink": "Copiar enlace",
   "share.copied": "Enlace copiado",
   "share.copyImage": "Copiar imagen",
+  "share.shareLink": "Compartir enlace",
+  "share.shareImage": "Compartir imagen",
   "share.imageCopied": "Imagen copiada al portapapeles",
   "share.open": "Abrir la calculadora",
   "share.note":

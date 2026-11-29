@@ -1,20 +1,11 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-
 import { LinkIcon, ShareIcon } from "@/components/icons";
+import { shareIconClass, useNativeShare } from "@/components/shared/share";
 import { useToast } from "@/components/ui/toast";
 import { track } from "@/lib/analytics/track";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-
-const noop = () => () => {};
-const useNativeShare = () =>
-  useSyncExternalStore(
-    noop,
-    () => typeof navigator !== "undefined" && !!navigator.share,
-    () => false,
-  );
 
 /**
  * One control to pass a page on: the native share sheet where the device has
@@ -73,10 +64,7 @@ export const ShareButton = ({
         onClick={share}
         aria-label={label}
         title={label}
-        className={cn(
-          "inline-flex h-9 w-9 items-center justify-center rounded-field border border-ink-600 bg-ink-800 text-ink-300 transition-colors hover:bg-ink-700 hover:text-ink-50 focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none",
-          className,
-        )}
+        className={cn(shareIconClass, className)}
       >
         <Icon size={16} />
       </button>

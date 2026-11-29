@@ -3,9 +3,9 @@ import { Suspense } from "react";
 
 import { Calculator } from "@/components/calculators/Calculator";
 import { CALC_ICONS } from "@/components/calculators/calcIcons";
+import { ShareDialog } from "@/components/calculators/ShareDialog";
 import { ArrowRightIcon, BookIcon, ChevronRightIcon } from "@/components/icons";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { ShareButton } from "@/components/shared/ShareButton";
 import { CalculatorSkeleton } from "@/components/skeletons/CalculatorSkeleton";
 import { Container } from "@/components/shared/Container";
 import { createT, type Locale } from "@/lib/i18n/config";
@@ -168,9 +168,10 @@ export const CalculatorPage = async ({
         </nav>
 
         <div className="mt-6 flex items-center gap-3">
-          <ShareButton
+          <ShareDialog
+            calcId={id}
+            locale={locale}
             variant="icon"
-            title={c.h1}
             className="order-last ml-auto"
           />
           <p className="font-mono text-xs font-medium tracking-widest text-accent uppercase">
