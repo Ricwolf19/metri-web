@@ -5,7 +5,8 @@ import type { Locale } from "@/lib/i18n/config";
 
 /**
  * The guides' MDX for the tests that hold a component tag to its rules
- * (`app-callouts.test.ts`, `nearby-links.test.ts`), read straight from disk so
+ * (`app-callouts.test.ts`, `nearby-links.test.ts`, the glossary's
+ * `data.test.ts` for `<Term>`), read straight from disk so
  * a test sees exactly what the author wrote.
  */
 

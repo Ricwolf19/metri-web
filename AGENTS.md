@@ -205,6 +205,11 @@ critical flows on a real iPhone before a release.
   per guide, never in a section with an `<AppCallout>`, the same place in EN and ES, held by
   `lib/docs/nearby-links.test.ts`); the roadmap's plan card shows `nearbyFor(answers)`. Each click
   is `nearby_opened { place, surface }`, the signal for whether a fuller map is worth building.
+- **Glossary** (`lib/glossary/data.ts`, drawn by `GlossaryView` on `/docs/glossary`): one
+  bilingual entry per term, its `id` the anchor. A guide links a term where it first explains it
+  with `<Term id="…">` (the same terms in EN and ES); `lib/glossary/data.test.ts` holds every id
+  to an entry and every `related` guide to both locales. A term the mobile app's glossary also
+  defines keeps the app's meaning.
 - **Entitlements**: gate with `can(plan, feature)` (`lib/entitlements.ts`), never
   `plan === "premium"`. `subscription` is the billing source of truth; `user.plan` is a denormalized
   cache the client can never write (`input: false`).
