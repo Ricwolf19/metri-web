@@ -202,6 +202,15 @@ export const GLOSSARY: GlossaryTerm[] = [
     related: ["volume-frequency"],
   },
   {
+    id: "unilateral",
+    term: { en: "Unilateral", es: "Unilateral" },
+    def: {
+      en: "Training one side at a time (a split squat, a single-arm row): each side does the same sets and reps, and a set counts once, not once per side.",
+      es: "Entrenar un lado a la vez (sentadilla búlgara, remo a una mano): cada lado hace las mismas series y reps, y la serie cuenta una vez, no una por lado.",
+    },
+    related: ["progressive-overload", "volume-frequency"],
+  },
+  {
     id: "rir",
     term: { en: "RIR", es: "RIR" },
     def: {
