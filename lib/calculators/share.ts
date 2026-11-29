@@ -44,6 +44,22 @@ export const decodeValues = (
   return readValues(config, (k) => map.get(k) ?? null);
 };
 
+/** A calculator's whole state from its URL: set A, compare mode, and set B
+ * (a copy of A until compare mode packs its own). Unknown params (utm and
+ * the like) are never read, so `buildSearch` over this drops them. */
+export const readState = (
+  config: CalcConfig,
+  get: (key: string) => string | null,
+): { a: CalcValues; b: CalcValues; compare: boolean } => {
+  const a = readValues(config, get);
+  const packed = get("b");
+  return {
+    a,
+    b: packed ? decodeValues(config, packed) : readValues(config, get),
+    compare: get("compare") === "1",
+  };
+};
+
 /** Build the query string for a calculator URL (A always; B only when comparing). */
 export const buildSearch = (
   config: CalcConfig,

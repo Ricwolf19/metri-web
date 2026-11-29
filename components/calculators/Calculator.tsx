@@ -34,7 +34,7 @@ import { routePath } from "@/lib/i18n/routes";
 import { applyFactsToValues } from "@/lib/calculators/prefill";
 import { getCalcFacts } from "@/lib/calculators/profile";
 import { CALCULATORS } from "@/lib/calculators/registry";
-import { buildSearch, decodeValues, readValues } from "@/lib/calculators/share";
+import { buildSearch, readState } from "@/lib/calculators/share";
 import {
   type CalcConfig,
   type CalcId,
@@ -669,18 +669,12 @@ export const Calculator = ({ id }: { id: CalcId }) => {
 
   const [prefilled, setPrefilled] = useState(false);
 
-  const [a, setA] = useState<CalcValues>(() =>
-    readValues(config, (k) => searchParams.get(k)),
+  const [initial] = useState(() =>
+    readState(config, (k) => searchParams.get(k)),
   );
-  const [compare, setCompare] = useState(
-    () => searchParams.get("compare") === "1",
-  );
-  const [b, setB] = useState<CalcValues>(() => {
-    const packed = searchParams.get("b");
-    return packed
-      ? decodeValues(config, packed)
-      : readValues(config, (k) => searchParams.get(k));
-  });
+  const [a, setA] = useState<CalcValues>(initial.a);
+  const [compare, setCompare] = useState(initial.compare);
+  const [b, setB] = useState<CalcValues>(initial.b);
 
   // Debounced copies drive the result panel + chart so they don't recompute on
   // every keystroke / slider tick (inputs themselves stay instant). The charts
