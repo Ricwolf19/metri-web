@@ -243,7 +243,13 @@ export const ProfileSection = ({
   // baseline, so the same values are never written twice.
   const onSubmit = handleSubmit(async (values) => {
     setStatus(null);
-    const res = await saveProfile(toInput(values));
+    const res = await saveProfile(toInput(values)).catch(
+      () =>
+        ({
+          ok: false,
+          error: { code: "internal", message: t("toast.genericError") },
+        }) as const,
+    );
     if (res.ok) {
       reset(values);
       setStatus({ tone: "success", message: t("settings.profileSaved") });

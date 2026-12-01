@@ -60,7 +60,9 @@ export const DeleteUserButton = ({
 
   const confirm = () => {
     startTransition(async () => {
-      const res = await deleteUser(userId, typed);
+      const res = await deleteUser(userId, typed).catch(
+        () => ({ ok: false, reason: "failed" }) as const,
+      );
       if (res.ok) {
         setOpen(false);
         toast({ title: `Deleted ${email}`, variant: "success" });

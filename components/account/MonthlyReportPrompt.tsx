@@ -28,7 +28,9 @@ export const MonthlyReportPrompt = ({ className }: { className?: string }) => {
   const answer = (enabled: boolean) => {
     setChoice(enabled);
     startTransition(async () => {
-      const res = await setMonthlyReportEmails(enabled);
+      const res = await setMonthlyReportEmails(enabled).catch(
+        () => ({ ok: false }) as const,
+      );
       if (!res.ok) {
         toast({ title: t("toast.genericError"), variant: "error" });
         return;

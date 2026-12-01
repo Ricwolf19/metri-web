@@ -25,7 +25,9 @@ export const UnpinButton = ({
 
   const handleClick = () => {
     startTransition(async () => {
-      const res = await toggleFavorite({ itemType, itemId });
+      const res = await toggleFavorite({ itemType, itemId }).catch(
+        () => ({ ok: false, reason: "error" }) as const,
+      );
       if (!res.ok) {
         toast({ title: t("toast.favError"), variant: "error" });
         return;

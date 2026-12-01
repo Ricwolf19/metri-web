@@ -214,7 +214,7 @@ export const QuizFlow = ({
       scores,
       asked: final.asked,
       misses: final.misses,
-    });
+    }).catch(() => ({ ok: false, reason: "failed" }) as const);
     if (res.ok) {
       setSaveState("saved");
       toast({ title: t("quiz.saved"), variant: "success" });

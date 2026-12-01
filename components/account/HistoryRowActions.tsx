@@ -26,7 +26,9 @@ export const HistoryRowActions = ({ id }: { id: string }) => {
 
   const confirm = () => {
     startTransition(async () => {
-      const res = await deleteMyCalculation(id);
+      const res = await deleteMyCalculation(id).catch(
+        () => ({ ok: false, reason: "error" }) as const,
+      );
       if (res.ok) {
         setOpen(false);
         toast({ title: t("history.deleted"), variant: "success" });

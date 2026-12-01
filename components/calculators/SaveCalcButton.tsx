@@ -71,7 +71,7 @@ export const SaveCalcButton = ({
       calculatorType: id,
       inputs: values,
       results,
-    });
+    }).catch(() => ({ ok: false, reason: "error" }) as const);
     if (res.ok) {
       setState("idle");
       setSavedFor(signature);

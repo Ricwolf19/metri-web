@@ -41,7 +41,7 @@ const EmailSwitch = ({
   const onToggle = (next: boolean) => {
     setEnabled(next);
     startTransition(async () => {
-      const res = await save(next);
+      const res = await save(next).catch(() => ({ ok: false }) as const);
       if (!res.ok) {
         setEnabled(!next);
         toast({ title: t("toast.genericError"), variant: "error" });

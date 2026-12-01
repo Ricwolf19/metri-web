@@ -28,7 +28,9 @@ export const PremiumToggle = ({
     const next = !isPremium;
     setIsPremium(next);
     startTransition(async () => {
-      const res = await setUserPremium(userId, next);
+      const res = await setUserPremium(userId, next).catch(
+        () => ({ ok: false, reason: "failed" }) as const,
+      );
       if (res.ok) {
         // listkit caches pages for 30 s; without this the row remounts with
         // the old plan after a filter change or a back navigation.

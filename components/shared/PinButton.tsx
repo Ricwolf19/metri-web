@@ -58,7 +58,9 @@ export const PinButton = ({
     setTouched(true);
     setPinned(next);
     startTransition(async () => {
-      const res = await toggleFavorite({ itemType, itemId });
+      const res = await toggleFavorite({ itemType, itemId }).catch(
+        () => ({ ok: false, reason: "error" }) as const,
+      );
       if (!res.ok) {
         setPinned(!next);
         if (res.reason === "unauthenticated") {
