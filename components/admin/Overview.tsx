@@ -33,7 +33,6 @@ import {
 } from "@/lib/analytics/sentry";
 import { SOURCES, sourceMode } from "@/lib/analytics/sources";
 
-const COLORS = ["#84cc16", "#38bdf8", "#f59e0b", "#8b5cf6", "#22c55e"];
 const CALENDAR_DAYS = 84;
 
 /** The upstreams the pulse strip reads (Postgres is never simulated). */
@@ -207,7 +206,7 @@ export const Overview = () => {
           {(m) => (
             <AreaLine
               points={m.signupsPerDay}
-              color="#38bdf8"
+              color="rgb(var(--info))"
               title="Signups per day"
             />
           )}
@@ -254,10 +253,9 @@ export const Overview = () => {
         >
           {(m) => (
             <BarList
-              items={m.topCalculators.map((c, i) => ({
+              items={m.topCalculators.map((c) => ({
                 label: c.name,
                 value: c.value,
-                color: COLORS[i % COLORS.length],
               }))}
             />
           )}

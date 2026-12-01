@@ -78,7 +78,7 @@ export const RangeBar = ({
               name="from"
               defaultValue={window.startDate}
               max={today}
-              className="h-9 rounded-field border border-ink-600 bg-ink-900 px-2 font-mono text-xs text-ink-100 [color-scheme:dark] focus-visible:border-brand/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:outline-none"
+              className="h-9 rounded-field border border-ink-600 bg-ink-900 px-2 font-mono text-base text-ink-100 [color-scheme:dark] focus-visible:border-brand/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:outline-none sm:text-xs"
             />
           </label>
           <label className="space-y-1 text-xs text-ink-400">
@@ -88,7 +88,7 @@ export const RangeBar = ({
               name="to"
               defaultValue={window.endDate}
               max={today}
-              className="h-9 rounded-field border border-ink-600 bg-ink-900 px-2 font-mono text-xs text-ink-100 [color-scheme:dark] focus-visible:border-brand/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:outline-none"
+              className="h-9 rounded-field border border-ink-600 bg-ink-900 px-2 font-mono text-base text-ink-100 [color-scheme:dark] focus-visible:border-brand/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:outline-none sm:text-xs"
             />
           </label>
           <Button type="submit" variant="secondary" size="sm">

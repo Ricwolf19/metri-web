@@ -87,6 +87,7 @@
   --brand: 190 248 43; /* lime-400 */
   --brand-contrast: 8 9 13; /* ink-950 — dark text on brand fills */
   --flame: 255 107 53; /* #ff6b35 — PR orange, errors */
+  --info: 56 189 248; /* sky-400 — informational, never "active" (the app's own) */
 }
 
 /* The default border colour lives in the base layer, after preflight. As an
