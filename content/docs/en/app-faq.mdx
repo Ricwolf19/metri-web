@@ -1,0 +1,227 @@
+---
+title: "FAQ"
+description: "Short answers about Metri's website and app: accounts and Premium, where your data lives, export and import, deleting an account, emails, languages and privacy."
+category: "getting-started"
+tags: ["faq", "app", "account", "premium", "data", "export", "privacy", "language", "emails", "feedback"]
+order: 6
+updatedAt: "2026-12-01"
+---
+
+Short answers to the questions that come up most. For the longer version, read
+[what metri.info is](/docs/metri-info) and [the Metri app](/docs/metri-app);
+for a tour of the app, [using the app](/docs/app-guide).
+
+## The website and the app
+
+**What's the difference between metri.info and the app?**
+
+The website has every calculator and guide, the knowledge check and the
+roadmap, free and without signing up, plus your optional account. The app is
+for daily training: logging sets against a program, the rest timer, the
+consistency calendar, the body log, the food diary and water, progress photos
+and reminders. One account works on both.
+
+**Do I need the app to use the website?**
+
+No. Everything on the website works in your browser on its own. The app is an
+extra for logging.
+
+**Does the app work offline?**
+
+Yes, fully. Its database lives on your phone and every screen reads from it,
+so nothing in it waits for a connection.
+
+**Why an APK instead of Google Play?**
+
+Metri is in open beta and changes often. Shipping the APK directly gets a new
+version to you the same day, without a store review, and most updates arrive
+over the air without reinstalling. Installing and updating are covered step by
+step in [the Metri app](/docs/metri-app#installing-the-app).
+
+**Is a downloaded APK safe?**
+
+The APK is built by a public GitHub Actions workflow from the open-source
+repository, and every release publishes its SHA-256, so you can check the file
+you got is the file that was built. Android warns about any app from outside
+the store; that's normal for a direct install.
+
+**Is there an iPhone version?**
+
+Not yet. Apple requires TestFlight for betas, and that step isn't ready. The
+code already runs on iOS, so it will follow once the beta settles. The website
+works on any phone in the meantime.
+
+## Accounts and plans
+
+**Do I need an account?**
+
+No. The calculators, guides, knowledge check and roadmap work without one, and
+the app's local mode has every feature.
+
+**What does a free account add?**
+
+On the website: a history of saved calculations, favorites, calculators
+prefilled from your profile, your knowledge-check attempts, a roadmap you keep
+and tick from any device, and the emails you choose. In the app: password
+recovery and your profile restored after a reinstall.
+
+**What does Premium add, and what does it cost?**
+
+Premium sync, meant to back up the app's training, body and food data to your
+account and keep it the same on every phone you sign in on, plus a read-only
+view of it on metri.info: your activity page and the
+[Body & training map](/account/body). Sync is a work in progress and it's
+paused for now: nothing syncs, and the web view shows what the app synced
+before the pause. Premium stays on offer. It needs a free account, and it's
+free during the open beta, on request: ask from the
+[contact page](/contact?topic=premium) with the email of your account, or open
+an issue on the [GitHub repository](https://github.com/Ricwolf19/metri/issues).
+
+**I started in the app without an account. Can I create one later?**
+
+Yes. Signing in adopts the local profile you already have; nothing is copied
+or duplicated.
+
+**How do I sign in?**
+
+With your email and a password (you confirm the address first), or with
+Google or GitHub. Your account page links more than one under Linked accounts,
+and if you signed up with Google or GitHub you can set a password there too.
+
+**I forgot my password.**
+
+Use [Forgot password](/forgot-password) and we email you a link to set a new
+one.
+
+## Your data
+
+**Where does my data live?**
+
+Calculator inputs stay in your browser. Your saved calculations, favorites,
+knowledge-check attempts, kept roadmap and profile live on your account. The
+app keeps everything on the phone, and with Premium sync paused, its training,
+body and food data stay on the phone you logged them on. Progress photos and
+reminders never leave the phone, in any mode.
+
+**Are my calculator inputs stored?**
+
+No. They're worked out in your browser and sit in the page's link so you can
+share it. A result is stored only when you save it to your history, signed in.
+
+**How do I export my data?**
+
+On the website, your calculation history downloads as CSV from your activity
+page. With Premium, the [Body & training map](/account/body) exports every
+weigh-in, tape reading and the weekly sets per muscle as CSV or Excel, and
+prints as a PDF.
+
+In the app, each module carries its own export and import at the end of its
+tab, and none needs an account:
+
+- **Train** exports your programs, sessions, sets, adherence, exercise notes
+  and settings, and warm-ups as one .json file, and imports one. It reads only
+  the training in a file, a full backup included.
+- **Nutrition** brings a food history in from a CSV or JSON file (a
+  spreadsheet, another app, an AI or a Metri export). It shows what it read
+  before writing anything, skips entries already in your diary and names the
+  rows it can't read. It exports the diary and its water as CSV or JSON and
+  hands you a CSV template: one row per entry, with the columns date
+  (YYYY-MM-DD), meal, food, grams, kcal, protein_g, carbs_g, fat_g, fiber_g
+  and water_ml. A glass of water is a row with the date and water_ml alone.
+- **Plan**, in the menu, keeps the full backup: everything in one .json file.
+
+A .json import adds its rows with fresh ids, so importing the same file twice
+duplicates it; the food import is the exception and skips what's already
+there. Each tab's **Fill it with AI** copies a ready-made prompt: paste it into
+any assistant, describe your history, and it writes a file to import.
+
+**How do I move to a new phone?**
+
+Export the full backup from Plan and import it on the new phone. With Premium
+sync paused, that file is the way to bring your data along. The photo files
+stay on the old phone, so copy them yourself.
+
+**How do I delete my account?**
+
+There's no delete button yet. Ask through either of the two official routes:
+open an issue on the [GitHub repository](https://github.com/Ricwolf19/metri/issues),
+or write from the [contact page](/contact) with the email of your account. It's
+deleted in one step, along with everything stored with it: your profile, saved
+calculations, favorites, knowledge-check attempts, roadmap and, with Premium,
+the synced copy of your app data. What's on your phone stays there until you
+uninstall the app.
+
+**Does Metri track me?**
+
+There are no ads and nothing is sold. The website counts visits in aggregate,
+without cookies, and its fuller analytics only start if you accept the cookie
+banner. The app sends no usage analytics. When either one crashes, an error
+report carries the error, the device or browser, the app version and, if
+you're signed in, your account id, never your email, name or training data.
+The [privacy policy](/privacy) has the full list.
+
+## Emails
+
+**What emails will I get?**
+
+The ones that keep your account working (confirming your address, resetting a
+password), one email when a new version of the app ships, and the monthly
+email if you turn it on. What each one holds is in
+[the emails an account gets](/docs/metri-info#the-emails-an-account-gets).
+
+**How do I stop them?**
+
+The new-version and monthly emails each carry an unsubscribe link, which asks
+you to confirm. You can also switch each one under Notifications on your
+account page, and the new-version emails in the app, under Settings, Updates.
+Turning one off never turns off the other.
+
+## Languages and units
+
+**Which languages does Metri speak?**
+
+English and Spanish, on the website and in the app. On the website, switch
+from the header; every calculator and guide exists in both. In the app, the gear
+opens Settings, where Language, Time format, Date format and Number format
+apply at once. The app language on your account page reaches the app the next
+time it signs in.
+
+**Kilos or pounds?**
+
+Each calculator has a Metric / Imperial switch, and your account's profile has
+a Units setting. The app's Settings has two: one for the whole app (body
+weight, goals, check-ins, calculators) and one for your gym's equipment
+(plates, bars, dumbbells and every number about your sets).
+
+## Everyday use of the app
+
+**How do rest notifications behave when the phone is locked?**
+
+On Android the rest timer posts a notification with a live countdown drawn by
+the system, so it keeps going with the app in the background or the screen
+off. Its **Skip**, **+30 s** and **+1 min** buttons work from the lock screen,
+and tapping it brings you back to the next set. When time is up it rings and
+turns into "Rest over".
+
+**What does the ring around my avatar mean?**
+
+With Premium, it shows the state of sync. While sync is paused it stays a
+plain gray circle: nothing is wrong, and what you log stays on the phone. Tap
+the avatar for the details.
+
+**How do I send feedback or ask something?**
+
+There are two official routes: write from the [contact page](/contact), or
+open an issue on the [GitHub repository](https://github.com/Ricwolf19/metri/issues).
+In the app, **Send feedback** (in the quick answers, behind the book, and in
+Settings) opens the same contact page. Both routes reach the maintainer and
+shape what ships next.
+
+## Related
+
+- [What is Metri?](/docs/welcome): the short version.
+- [What metri.info is](/docs/metri-info): the website, your account and its
+  emails.
+- [The Metri app](/docs/metri-app): plans, where your data lives, installing
+  and updating.
+- [Using the app](/docs/app-guide): every tab and what it does.

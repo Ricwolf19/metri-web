@@ -188,7 +188,7 @@ export const DOC_SOURCES: Record<string, Citation[]> = {
   ],
   "training-intensity": [
     {
-      text: "Schoenfeld BJ, et al. Strength and hypertrophy adaptations between low- vs. high-load resistance training: a systematic review and meta-analysis. J Strength Cond Res. 2017;31(12):3508-3523.",
+      text: "Schoenfeld BJ, et al. Strength and hypertrophy adaptations between low- vs. high-load resistance training. J Strength Cond Res. 2017;31(12):3508-3523.",
     },
     {
       text: "Refalo MC, Helms ER, Trexler ET, Hamilton DL, Fyfe JJ. Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis. Sports Med. 2023;53(3):649-665.",
@@ -199,7 +199,7 @@ export const DOC_SOURCES: Record<string, Citation[]> = {
       text: "Haff GG, Triplett NT (eds). NSCA's Essentials of Strength Training and Conditioning. 4th ed. Human Kinetics; 2016.",
     },
     {
-      text: "Schoenfeld BJ, Ogborn DI, Krieger JW. Effect of repetition duration during resistance training on muscle hypertrophy: a systematic review and meta-analysis. Sports Med. 2015;45(4):577-585.",
+      text: "Schoenfeld BJ, Ogborn DI, Krieger JW. Effect of repetition duration during resistance training on muscle hypertrophy. Sports Med. 2015;45(4):577-585.",
     },
     {
       text: "Pallarés JG, Hernández-Belmonte A, Martínez-Cava A, et al. Effects of range of motion on resistance training adaptations: a systematic review and meta-analysis. Scand J Med Sci Sports. 2021;31(10):1866-1881.",
@@ -416,6 +416,56 @@ export const DOC_SOURCES: Record<string, Citation[]> = {
     },
     {
       text: "Gardner CD, et al. Effect of low-fat vs low-carbohydrate diet on 12-month weight loss in overweight adults and the association with genotype pattern or insulin secretion: the DIETFITS randomized clinical trial. JAMA. 2018;319(7):667-679.",
+    },
+  ],
+  "training-at-home": [
+    {
+      text: "Lopez P, et al. Resistance training load effects on muscle hypertrophy and strength gain. Med Sci Sports Exerc. 2021. doi:10.1249/MSS.0000000000002585",
+    },
+    {
+      text: "Schoenfeld BJ, et al. Strength and hypertrophy adaptations between low- vs. high-load resistance training. J Strength Cond Res. 2017. doi:10.1519/JSC.0000000000002200",
+    },
+    {
+      text: "Lasevicius T, et al. Muscle failure promotes greater muscle hypertrophy in low-load but not in high-load resistance training. J Strength Cond Res. 2022. doi:10.1519/JSC.0000000000003454",
+    },
+    {
+      text: "Currier BS, et al. ACSM position stand: resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults. Med Sci Sports Exerc. 2026. doi:10.1249/MSS.0000000000003897",
+    },
+    {
+      text: "Kikuchi N, Nakazato K. Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. J Exerc Sci Fit. 2017. doi:10.1016/j.jesf.2017.06.003",
+    },
+    {
+      text: "Calatayud J, et al. Bench press and push-up at comparable levels of muscle activity results in similar strength gains. J Strength Cond Res. 2015. doi:10.1519/JSC.0000000000000589",
+    },
+    {
+      text: "Ebben WP, et al. Kinetic analysis of several variations of push-ups. J Strength Cond Res. 2011. doi:10.1519/JSC.0b013e31820c8587",
+    },
+    {
+      text: "Lopes JSS, et al. Effects of training with elastic resistance versus conventional resistance on muscular strength. SAGE Open Med. 2019. doi:10.1177/2050312119831116",
+    },
+    {
+      text: "Iversen VM, et al. Multiple-joint exercises using elastic resistance bands vs. conventional resistance-training equipment. Eur J Sport Sci. 2017. doi:10.1080/17461391.2017.1337229",
+    },
+    {
+      text: "DeForest BA, et al. Muscle activity in single- vs. double-leg squats. Int J Exerc Sci. 2014. doi:10.70252/MXVZ7653",
+    },
+    {
+      text: "Speirs DE, et al. Unilateral vs. bilateral squat training for strength, sprints, and agility in academy rugby players. J Strength Cond Res. 2016. doi:10.1519/JSC.0000000000001096",
+    },
+    {
+      text: "Saeterbakken AH, et al. Resistance-training exercises with different stability requirements: time course of task specificity. Eur J Appl Physiol. 2016. doi:10.1007/s00421-016-3470-3",
+    },
+    {
+      text: "Mattocks KT, et al. Practicing the test produces strength equivalent to higher volume training. Med Sci Sports Exerc. 2017. doi:10.1249/MSS.0000000000001300",
+    },
+    {
+      text: "Cintineo HP, et al. Effects of minimal-equipment resistance training and blood flow restriction on military-relevant performance outcomes. J Strength Cond Res. 2024. doi:10.1519/JSC.0000000000004596",
+    },
+    {
+      text: "Schoenfeld BJ, et al. Effect of repetition duration during resistance training on muscle hypertrophy. Sports Med. 2015. doi:10.1007/s40279-015-0304-0",
+    },
+    {
+      text: "Reynolds JM, et al. Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry. J Strength Cond Res. 2006. doi:10.1519/R-15304.1",
     },
   ],
 };
