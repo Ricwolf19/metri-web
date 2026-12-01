@@ -307,6 +307,17 @@ critical flows on a real iPhone before a release.
 
 Read `docs/sync.md` before touching `app/api/sync/*` or `lib/sync/*`. Load-bearing rules:
 
+- **Paused since 2026-12-01** (owner's call: every user's operations sit in one table as rows;
+  the app's SQLite gets reshaped first and sync is rebuilt with only the essentials near the Play
+  Store launch). `SYNC_PAUSED` in `lib/sync/paused.ts` is the one switch: push and pull answer
+  `503 { error: "sync_paused" }` first, before the session or the database — the app reads that
+  code as a pause, never a refused session or a failure to report, so never change it to a
+  401/403/500. Only the bridges are off; the routes, contract and store stay compiled and
+  tested (`app/api/sync/paused.test.ts` runs them with the switch off). The plan stays on offer:
+  every place that offers or shows Premium sync (the plans card, the download page's modes, the
+  account's plan row, the synced activity and body pages, the Terms) carries `SyncPausedNote` or
+  a paragraph that follows the flag. Flip it to resume.
+
 - `userId` always comes from the session, never the payload (cross-tenant guard).
 - `plan` is re-read from the DB per call (30s in-memory cache in `guard.ts`;
   `invalidatePlanCache()` is called from the admin plan mutation).

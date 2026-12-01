@@ -9,6 +9,18 @@ app repo:
 > **Mobile companion doc:**
 > [`Ricwolf19/metri` → `docs/sync.md`](https://github.com/Ricwolf19/metri/blob/main/docs/sync.md)
 
+> **Paused for maintenance since 2026-12-01** (owner's call: the mirror keeps
+> every user's operations as rows of one table, `sync_row`; the app's SQLite gets
+> reshaped first, and sync comes back with only the essentials, done properly,
+> close to the Play Store launch). One switch, `SYNC_PAUSED` in
+> `lib/sync/paused.ts`, makes both endpoints answer
+> `503 { "error": "sync_paused" }` before the session or the database. The app
+> pauses its own side with its own switch and reads that code as a pause — never
+> a refused session, never a failure to report. Only the bridges are off: the
+> code below is untouched and compiled, the mirror keeps what was synced, the
+> account pages and the monthly report still read it, and the tombstone purge
+> cron still runs. Flip the switch to resume.
+
 Start with the glossary if terms like *cursor* or *tombstone* are new — the
 rest of the doc uses them freely.
 
@@ -149,7 +161,8 @@ Two standing rules follow:
 ## Endpoints
 
 Both are `POST`, both premium-only, both return `401` unauthenticated /
-`403` without the entitlement.
+`403` without the entitlement — and, while `SYNC_PAUSED` holds,
+`503 { "error": "sync_paused" }` to every caller before any of that.
 
 ### `/api/sync/push`
 
