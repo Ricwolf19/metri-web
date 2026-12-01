@@ -105,7 +105,7 @@ describe.each(LOCALES)("sectionMetadata (%s)", (locale) => {
         type: "website",
         siteName: "Metri",
         url: absoluteUrl(path),
-        title: `${title} · Metri`,
+        title,
         description,
         locale: locale === "es" ? "es_MX" : "en_US",
       },

@@ -147,9 +147,5 @@ export const routeMetadata = ({
  */
 export const sectionMetadata = (id: SectionId, locale: Locale): Metadata => {
   const { title, description } = sectionCopy(id, locale);
-  const base = routeMetadata({ id, locale, title, description });
-  return {
-    ...base,
-    openGraph: { ...base.openGraph, title: `${title} · Metri` },
-  };
+  return routeMetadata({ id, locale, title, description });
 };
