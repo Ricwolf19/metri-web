@@ -58,6 +58,7 @@ describe("sync endpoints while paused", () => {
       expect(res.status).toBe(503);
       expect(await res.json()).toEqual({ error: "sync_paused" });
       expect(res.headers.get("Cache-Control")).toBe("no-store");
+      expect(Number(res.headers.get("Retry-After"))).toBeGreaterThan(0);
       expect(mock.access).not.toHaveBeenCalled();
       expect(mock.applyPush).not.toHaveBeenCalled();
       expect(mock.pullSince).not.toHaveBeenCalled();
