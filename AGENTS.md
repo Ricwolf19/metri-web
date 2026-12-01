@@ -255,8 +255,8 @@ critical flows on a real iPhone before a release.
   analytics tabs (see Admin analytics below). One model, `components/admin/nav.ts`: `ADMIN_PAGES`
   (each page's kicker, title and description, printed by its `PageHeader` and its `loading.tsx`)
   and `ADMIN_NAV_GROUPS` (groups → sections → subsections: Monitor holds Overview and Analytics →
-  Behavior, Heatmaps, Traffic, Search, Errors; Manage holds People → Users and Data → Saved
-  calculations). `AdminShell` draws it on the shared `SideNav` in a sticky column from `lg` up and
+  Behavior, Heatmaps, Traffic, Search, Errors; Manage holds People → Users, Data → Saved
+  calculations and App → Releases). `AdminShell` draws it on the shared `SideNav` in a sticky column from `lg` up and
   behind a "Section › Subsection" sheet button below; the current section opens and is lit, the
   pill marks the subsection, and `SECTION_PARAMS` carries the date window between analytics tabs.
   A new admin feature (rules for the app or the web) is a subsection of the section it belongs to,
@@ -314,20 +314,34 @@ Contract with the mobile repo's release workflow (the pipeline itself lives ther
   `metri-<version>.apk.sha256` and `release.json` =
   `{ version, tag, runtimeVersion, apk, sha256, sizeBytes }`. Asset names and the tag shape are
   load-bearing (`TAG_RE`/`buildRelease` in `lib/releases/github.ts` cross-check all of it).
-- CI then calls `POST /api/releases/notify` (`Bearer RELEASE_WEBHOOK_SECRET`, body `{ tag }`; 503
-  while the secret is unset). Only the tag is trusted — everything stored is re-read from GitHub.
+- The release workflow queues the EAS build and doesn't wait for it. A scheduled job in the mobile
+  repo, `release-finish.yml` (every 15 minutes), attaches the files of the build made from the
+  tag's exact commit (`release.json` last, so it never names a missing APK), then calls
+  `POST /api/releases/notify`, which can be hours after `published_at`. Dispatching it with a tag
+  re-attaches and notifies again: the upsert refreshes the manifest and no email repeats. The
+  webhook takes `Bearer RELEASE_WEBHOOK_SECRET` and body `{ tag }` (503 while the secret is
+  unset). Only the tag is trusted — everything stored is re-read from GitHub.
   It upserts `app_release`, expires the `app-release` cache tag, and emails verified users with
   `user.release_emails` once. The audience is frozen to accounts created at or before
   `published_at`, sent in id order; `notify_cursor` (last accepted user id) is saved after each
   batch, so a replay resumes instead of re-mailing, and the key `release-<tag>-after-<cursor|start>`
   dedupes a batch Resend accepted before the cursor was saved. Batches are paced 600 ms apart (one
   retry on 429); the first failure stops the run. `notified_at` is stamped only when it finished.
+- `/admin/releases` (Manage → App → Releases) shows where each release stands, read live (GitHub
+  with `no-store`, `app_release` uncached) beside what `getLatestRelease()` serves: the newest five
+  `metri-v*` releases, which files are attached, whether `release.json` passes `buildRelease`'s
+  check, whether it's stored and how far its email got, as one state from `releaseState`
+  (`lib/releases/state.ts`, pure and tested). Its "Sync and send" button is a server action
+  (`requireAdminActor`, then `TAG_RE`) that runs the same `notifyRelease`, so verification,
+  idempotency and resume are the webhook's; it is disabled, with its reason, until the files are
+  complete. The web has no cron for this: the scheduled job or that button finishes a release.
 - `getLatestRelease()` (`use cache`, tagged) = newest row by `published_at`, else GitHub's newest
   stable release with a `release.json`. It feeds `GET /api/latest-version` (public, CDN-cached)
   and the Download page, which links the VERSIONED `apkUrl` — never replaced under a download.
 - The tagged release is the ONLY download source (the rolling `apk-beta` release is gone). With no
   release known the page links the GitHub releases list. Never `releases/latest/…`: release-please
-  creates the release about an hour before CI attaches its APK.
+  creates the release as long before the finisher attaches its APK as Expo's queue takes (1.25.0's
+  build took about two hours).
 - The Download button and QR point at `/download/apk` (`app/download/apk/route.ts`), which streams
   the versioned GitHub asset with `Content-Type: application/vnd.android.package-archive`, a
   filename and Range passthrough. GitHub serves `application/octet-stream`, and Android's download
