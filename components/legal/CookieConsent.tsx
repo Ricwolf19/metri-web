@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -13,6 +13,7 @@ import {
 } from "@/lib/legal/consent";
 import { routePath } from "@/lib/i18n/routes";
 import { useViewportReserve } from "@/lib/useViewportReserve";
+import { cn } from "@/lib/utils";
 
 /** Subscribe to consent changes (decision made anywhere in the tree). */
 const subscribe = (onChange: () => void) => {
@@ -21,8 +22,8 @@ const subscribe = (onChange: () => void) => {
 };
 
 /**
- * Cookie-consent banner — pinned to the bottom-left corner (the PWA install
- * prompt owns bottom-right). Only shown until the visitor makes a choice;
+ * Cookie-consent banner — pinned to the bottom-right corner (the PWA install
+ * prompt owns bottom-left). Only shown until the visitor makes a choice;
  * accepting/declining persists to a cookie and notifies analytics providers
  * via the consent event (no reload). Strictly-necessary cookies are exempt and
  * keep working regardless of the choice.
@@ -37,11 +38,17 @@ export const CookieConsent = () => {
     () => "ssr" as const,
   );
 
-  const decide = (value: ConsentValue) => writeConsent(value);
+  // A choice made here plays the banner's exit before it unmounts; one made
+  // elsewhere (another tab) simply removes it.
+  const [leaving, setLeaving] = useState(false);
+  const decide = (value: ConsentValue) => {
+    setLeaving(true);
+    writeConsent(value);
+  };
   const ref = useRef<HTMLDivElement>(null);
   useViewportReserve("consent", ref, consent === null);
 
-  if (consent !== null) return null;
+  if (consent !== null && !leaving) return null;
 
   // A labelled region, not a dialog: it neither traps nor takes focus, and a
   // `role="dialog"` that does neither misleads a screen reader.
@@ -50,7 +57,14 @@ export const CookieConsent = () => {
       ref={ref}
       role="region"
       aria-label={t("cookies.title")}
-      className="animate-rise fixed right-4 bottom-4 z-50 max-w-[calc(100vw-2rem)] sm:max-w-sm"
+      inert={leaving}
+      onAnimationEnd={(e) => {
+        if (leaving && e.target === e.currentTarget) setLeaving(false);
+      }}
+      className={cn(
+        "fixed right-4 bottom-4 z-50 max-w-[calc(100vw-2rem)] sm:max-w-sm",
+        leaving ? "animate-toast-out" : "animate-rise",
+      )}
     >
       <div className="rounded-card border border-ink-600 bg-ink-850/95 p-4 shadow-2xl backdrop-blur">
         <p className="font-mono text-xs leading-relaxed tracking-wide text-ink-200">

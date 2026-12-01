@@ -5,7 +5,9 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { CheckIcon, ChevronRightIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
-/** Radix Select, themed with ink tokens — a drop-in for native `<select>`. */
+/** Radix Select, themed with ink tokens — a drop-in for native `<select>`. The
+ * list opens and closes with the shared `animate-pop`, grown from the
+ * trigger. */
 export const Select = SelectPrimitive.Root;
 export const SelectValue = SelectPrimitive.Value;
 
@@ -43,7 +45,7 @@ export const SelectContent = ({
     <SelectPrimitive.Content
       position={position}
       className={cn(
-        "relative z-50 max-h-[min(18rem,var(--radix-select-content-available-height))] min-w-[8rem] [animation:metri-pop-in_0.14s_ease-out] overflow-hidden rounded-card border border-ink-600 bg-ink-800 text-ink-100 shadow-xl",
+        "relative z-50 max-h-[min(18rem,var(--radix-select-content-available-height))] min-w-[8rem] origin-(--radix-select-content-transform-origin) animate-pop overflow-hidden rounded-card border border-ink-600 bg-ink-800 text-ink-100 shadow-xl",
         position === "popper" &&
           "w-[var(--radix-select-trigger-width)] data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
         className,

@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * Radix Dropdown Menu — keyboard nav, focus management and outside-click close
- * for free. Themed with ink tokens; entrance is the shared `metri-pop-in`
- * keyframe. Used for the header account menu.
+ * for free. Themed with ink tokens; it opens and closes with the shared
+ * `animate-pop`, grown from the trigger. Used for the header account menu.
  */
 export const DropdownMenu = DropdownMenuPrimitive.Root;
 export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
@@ -23,7 +23,7 @@ export const DropdownMenuContent = ({
       sideOffset={sideOffset}
       align={align}
       className={cn(
-        "z-50 min-w-52 [animation:metri-pop-in_0.15s_ease-out] rounded-card border border-ink-600 bg-ink-850 p-1.5 shadow-2xl focus:outline-none",
+        "z-50 min-w-52 origin-(--radix-dropdown-menu-content-transform-origin) animate-pop rounded-card border border-ink-600 bg-ink-850 p-1.5 shadow-2xl focus:outline-none",
         className,
       )}
       {...props}

@@ -9,6 +9,7 @@ import { track } from "@/lib/analytics/track";
 import { useT } from "@/lib/i18n";
 import { CONSENT_EVENT, readConsent } from "@/lib/legal/consent";
 import { useViewportReserve } from "@/lib/useViewportReserve";
+import { cn } from "@/lib/utils";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -56,6 +57,8 @@ export const InstallPrompt = () => {
   const [consented, setConsented] = useState(false);
   const [ready, setReady] = useState(false);
   const [gone, setGone] = useState(false);
+  // Dismissed and still playing its exit; unmounts when that ends.
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
     if (isStandalone() || dismissedUntil() > Date.now()) return;
@@ -87,17 +90,19 @@ export const InstallPrompt = () => {
   const ref = useRef<HTMLDivElement>(null);
   useViewportReserve("install", ref, shown);
 
-  if (!deferred || !shown) return null;
+  if (!deferred || !(shown || leaving)) return null;
 
   const dismiss = () => {
     silence();
     setGone(true);
+    setLeaving(true);
     track("pwa_prompt_dismissed");
   };
 
   const install = async () => {
     const event = deferred;
     setGone(true);
+    setLeaving(true);
     try {
       await event.prompt();
       const { outcome } = await event.userChoice;
@@ -114,7 +119,14 @@ export const InstallPrompt = () => {
       ref={ref}
       role="region"
       aria-labelledby="pwa-prompt-title"
-      className="animate-rise fixed bottom-4 left-4 z-40 w-[calc(100vw-2rem)] max-w-sm rounded-card border border-ink-600 bg-ink-850 p-4 shadow-2xl"
+      inert={leaving}
+      onAnimationEnd={(e) => {
+        if (leaving && e.target === e.currentTarget) setLeaving(false);
+      }}
+      className={cn(
+        "fixed bottom-4 left-4 z-40 w-[calc(100vw-2rem)] max-w-sm rounded-card border border-ink-600 bg-ink-850 p-4 shadow-2xl",
+        leaving ? "animate-toast-out" : "animate-rise",
+      )}
     >
       <button
         type="button"

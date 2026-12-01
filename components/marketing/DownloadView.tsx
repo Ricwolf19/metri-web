@@ -21,6 +21,7 @@ import { Container } from "@/components/shared/Container";
 import { CopyButton } from "@/components/shared/CopyButton";
 import { PageHero } from "@/components/shared/PageHero";
 import { buttonVariants } from "@/components/ui/button";
+import { Disclosure } from "@/components/ui/disclosure";
 import {
   intlLocale,
   createT,
@@ -339,21 +340,21 @@ export const DownloadView = async ({ locale }: { locale: Locale }) => {
               <Panel title={t("download.faqTitle")}>
                 <div className="divide-y divide-ink-700">
                   {FAQ_KEYS.map(([q, a]) => (
-                    <details
+                    <Disclosure
                       key={q}
                       className="group py-3 first:pt-0 last:pb-0"
                     >
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-ink-50 [&::-webkit-details-marker]:hidden">
+                      <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm font-medium text-ink-50">
                         {t(q)}
                         <ArrowRightIcon
                           size={16}
-                          className="shrink-0 text-ink-400 transition-transform duration-300 group-open:rotate-90"
+                          className="shrink-0 text-ink-400 transition-transform duration-300 group-disclosure-open:rotate-90"
                         />
                       </summary>
                       <p className="mt-2 text-sm leading-relaxed text-ink-300">
                         {t(a)}
                       </p>
-                    </details>
+                    </Disclosure>
                   ))}
                 </div>
               </Panel>

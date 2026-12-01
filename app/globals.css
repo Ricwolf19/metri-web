@@ -427,6 +427,13 @@ summary {
   );
 }
 
+/* The landing's app tour, below `lg` (`AppTour`): where its stage pins under
+ * the header and the steps advance with scroll. Motion allowed, script
+ * running (nothing else could advance a step) and room for the tabs, a
+ * legible phone and the copy; anywhere else the same markup is the tabbed
+ * layout. `TOUR_PIN_QUERY` in `tour-scroll.ts` is this query: keep them equal. */
+@custom-variant tour-pin (@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 40rem));
+
 /*
  * Neon ring — a brand-green light that travels smoothly around an element's
  * border (the floating command launcher). A conic gradient rotated via an
@@ -613,6 +620,105 @@ summary {
   to {
     opacity: 0;
     transform: translateY(8px) scale(0.98);
+  }
+}
+
+/*
+ * Open and close for site chrome, keyed off Radix's `data-state`. Radix keeps
+ * a closing node mounted until its `data-state=closed` animation ends, so each
+ * pair is an entrance and a quicker exit. Reduced motion turns both into an
+ * instant (the rule at the end of this file) and the node still unmounts.
+ *   animate-fade        scrims behind dialogs, sheets and the palette
+ *   animate-pop         menus, selects, dialogs, the palette, the nav panel
+ *   animate-panel-swap  the next desktop nav panel sliding in from the side
+ *                       its trigger is on (Radix's `data-motion`). The one it
+ *                       replaces can't leave gracefully: inside a Viewport,
+ *                       Radix unmounts it at once whatever its animation.
+ *   animate-toast-out   a corner card leaving (toasts, the cookie banner, the
+ *                       install prompt); no Radix here, so its owner unmounts
+ *                       it on `animationend`, which reduced motion still fires.
+ */
+@utility animate-fade {
+  &[data-state="open"] {
+    animation: metri-overlay-in 0.2s ease-out;
+  }
+  &[data-state="closed"] {
+    animation: metri-overlay-out 0.15s ease-in forwards;
+  }
+}
+@utility animate-pop {
+  &[data-state="open"] {
+    animation: metri-pop-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  &[data-state="closed"] {
+    animation: metri-pop-out 0.12s ease-in forwards;
+  }
+}
+@utility animate-toast-out {
+  animation: metri-toast-out 0.18s ease-in forwards;
+}
+@keyframes metri-swap-in-start {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+@keyframes metri-swap-in-end {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+@utility animate-panel-swap {
+  &[data-motion="from-start"] {
+    animation: metri-swap-in-start 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  &[data-motion="from-end"] {
+    animation: metri-swap-in-end 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/*
+ * `Disclosure` (components/ui/disclosure.tsx): a native <details> whose body
+ * eases open and shut. The body (`::details-content`) sits in a grid row that
+ * runs 0fr ↔ 1fr. Closing first sets `data-closing`, which folds the row while
+ * the element is still [open] (WebKit drops the body from layout the moment
+ * [open] goes), then lets go. `disclosure-open:` is that open-and-staying
+ * state, for chevrons that should turn as the fold starts. Engines without
+ * ::details-content open and close instantly. Every disclosure draws its own
+ * chevron, so the browser's marker is off here, not on each summary (WebKit's
+ * is a pseudo-element of its own, in a rule of its own so an engine that
+ * doesn't know it still reads the first).
+ */
+@custom-variant disclosure-open (&[open]:not([data-closing]));
+@layer components {
+  .disclosure > summary {
+    list-style: none;
+  }
+  .disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  @supports selector(::details-content) {
+    /* `start`: between 0fr and 1fr the grid has room to spare, which would
+     * otherwise stretch the summary's row mid-fold and nudge its label. */
+    .disclosure {
+      display: grid;
+      grid-template-rows: auto 0fr;
+      align-content: start;
+      transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .disclosure[open]:not([data-closing]) {
+      grid-template-rows: auto 1fr;
+    }
+    .disclosure[data-closing] {
+      transition-duration: 0.16s;
+    }
+    /* Clipped top and bottom only, so a focus ring at the side still shows. */
+    .disclosure::details-content {
+      min-height: 0;
+      overflow-x: visible;
+      overflow-y: clip;
+    }
   }
 }
 

@@ -1,16 +1,23 @@
 "use client";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { createContext, useContext, useState } from "react";
 
 import { XIcon } from "@/components/icons";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
+/** Whether the sheet is open, for the `backdrop` scrim: Radix only fades its
+ * own (modal) overlay, and the scrim needs a `data-state` to fade out with the
+ * panel instead of vanishing under it. */
+const SheetOpenContext = createContext(false);
+
 /**
  * Radix Dialog presented as an edge sheet — focus trap, scroll lock, Escape and
  * outside-click close for free. Themed with ink tokens. Enter/exit are CSS
  * keyframes keyed off `data-state` (see globals.css); Radix keeps the node
- * mounted until the exit animation ends.
+ * mounted until the exit animation ends. `Sheet` is `Dialog.Root`, controlled
+ * or not, that also tells `SheetContent` whether it is open.
  *
  * `side="top"` is the phone navigation drawer: full width, slides down from
  * under the header and caps at most of the viewport. Pair it with
@@ -18,16 +25,36 @@ import { cn } from "@/lib/utils";
  * not be touched (no scroll-lock padding, no `pointer-events: none` on body),
  * which is what stops the content from "jumping" when the menu opens.
  */
-export const Sheet = DialogPrimitive.Root;
+export const Sheet = ({
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Root>) => {
+  const [uncontrolled, setUncontrolled] = useState(defaultOpen);
+  const isOpen = open ?? uncontrolled;
+  return (
+    <SheetOpenContext value={isOpen}>
+      <DialogPrimitive.Root
+        {...props}
+        open={isOpen}
+        onOpenChange={(next) => {
+          setUncontrolled(next);
+          onOpenChange?.(next);
+        }}
+      />
+    </SheetOpenContext>
+  );
+};
 export const SheetTrigger = DialogPrimitive.Trigger;
 export const SheetClose = DialogPrimitive.Close;
 export const SheetTitle = DialogPrimitive.Title;
 
 const SIDE: Record<"left" | "right" | "top", string> = {
   right:
-    "inset-y-0 right-0 h-full w-3/4 max-w-xs border-l data-[state=closed]:[animation:metri-sheet-out-right_0.22s_ease-in_forwards] data-[state=open]:[animation:metri-sheet-in-right_0.32s_cubic-bezier(0.22,1,0.36,1)]",
-  left: "inset-y-0 left-0 h-full w-3/4 max-w-xs border-r data-[state=closed]:[animation:metri-sheet-out-left_0.22s_ease-in_forwards] data-[state=open]:[animation:metri-sheet-in-left_0.32s_cubic-bezier(0.22,1,0.36,1)]",
-  top: "inset-x-0 top-0 max-h-[88dvh] w-full overflow-y-auto overscroll-contain rounded-b-[1.75rem] border-b data-[state=closed]:[animation:metri-sheet-out-top_0.22s_ease-in_forwards] data-[state=open]:[animation:metri-sheet-in-top_0.34s_cubic-bezier(0.22,1,0.36,1)]",
+    "inset-y-0 right-0 h-full w-3/4 max-w-xs border-l data-[state=closed]:[animation:metri-sheet-out-right_0.2s_ease-in_forwards] data-[state=open]:[animation:metri-sheet-in-right_0.26s_cubic-bezier(0.22,1,0.36,1)]",
+  left: "inset-y-0 left-0 h-full w-3/4 max-w-xs border-r data-[state=closed]:[animation:metri-sheet-out-left_0.2s_ease-in_forwards] data-[state=open]:[animation:metri-sheet-in-left_0.26s_cubic-bezier(0.22,1,0.36,1)]",
+  top: "inset-x-0 top-0 max-h-[88dvh] w-full overflow-y-auto overscroll-contain rounded-b-[1.75rem] border-b data-[state=closed]:[animation:metri-sheet-out-top_0.2s_ease-in_forwards] data-[state=open]:[animation:metri-sheet-in-top_0.28s_cubic-bezier(0.22,1,0.36,1)]",
 };
 
 export const SheetContent = ({
@@ -43,14 +70,16 @@ export const SheetContent = ({
   backdrop?: boolean;
 }) => {
   const t = useT();
+  const open = useContext(SheetOpenContext);
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink-950/70 backdrop-blur-sm data-[state=closed]:[animation:metri-overlay-out_0.2s_ease-in_forwards] data-[state=open]:[animation:metri-overlay-in_0.2s_ease-out]" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 animate-fade bg-ink-950/70 backdrop-blur-sm" />
       {backdrop && (
         <DialogPrimitive.Close asChild>
           <div
             aria-hidden
-            className="fixed inset-0 z-50 [animation:metri-overlay-in_0.2s_ease-out] touch-none bg-ink-950/70 backdrop-blur-sm"
+            data-state={open ? "open" : "closed"}
+            className="fixed inset-0 z-50 animate-fade touch-none bg-ink-950/70 backdrop-blur-sm data-[state=closed]:pointer-events-none"
           />
         </DialogPrimitive.Close>
       )}

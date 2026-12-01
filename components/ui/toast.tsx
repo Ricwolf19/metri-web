@@ -107,7 +107,7 @@ const ToastCard = ({
       className={cn(
         "pointer-events-auto flex w-full items-start gap-3 rounded-card border px-4 py-3 shadow-2xl",
         toast.closing
-          ? "[animation:metri-toast-out_0.18s_ease-in_forwards]"
+          ? "animate-toast-out"
           : "[animation:metri-toast-in_0.26s_cubic-bezier(0.22,1,0.36,1)]",
         container,
       )}

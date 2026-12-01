@@ -8,6 +8,7 @@ import { ArrowRightIcon, BookIcon, ChevronRightIcon } from "@/components/icons";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CalculatorSkeleton } from "@/components/skeletons/CalculatorSkeleton";
 import { Container } from "@/components/shared/Container";
+import { Disclosure } from "@/components/ui/disclosure";
 import { createT, type Locale } from "@/lib/i18n/config";
 import { CALC_IDS, routePath, type CalcRouteId } from "@/lib/i18n/routes";
 import { CALC_CONTENT } from "@/lib/calculators/content";
@@ -287,21 +288,21 @@ export const CalculatorPage = async ({
               </h2>
               <div className="mt-4 space-y-3">
                 {c.faq.map((f) => (
-                  <details
+                  <Disclosure
                     key={f.q}
-                    className="group rounded-xl border border-ink-600 bg-ink-800 px-5 py-4 [&_summary::-webkit-details-marker]:hidden"
+                    className="group rounded-xl border border-ink-600 bg-ink-800 px-5 py-4"
                   >
                     <summary className="flex items-center justify-between gap-4 font-semibold text-pretty text-ink-50 select-none">
                       {f.q}
                       <ChevronRightIcon
                         size={18}
-                        className="shrink-0 text-ink-400 transition-transform group-open:rotate-90"
+                        className="shrink-0 text-ink-400 transition-transform group-disclosure-open:rotate-90"
                       />
                     </summary>
                     <p className="mt-3 longform text-ink-300">
                       {autoLinkTerms(f.a, locale)}
                     </p>
-                  </details>
+                  </Disclosure>
                 ))}
               </div>
             </section>

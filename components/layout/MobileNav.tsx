@@ -9,6 +9,7 @@ import {
   type MenuLink,
   type MenuSection,
 } from "@/components/layout/site-nav";
+import { Disclosure } from "@/components/ui/disclosure";
 import { SheetClose } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
@@ -85,9 +86,9 @@ const SubLink = ({ link, current }: { link: MenuLink; current: boolean }) => {
 
 /**
  * The site menu in the phone drawer: the same sections as the desktop bar,
- * each group a native disclosure (`<details>`: keyboard and screen reader
- * support for free), open from the start on the section you're in. The
- * roadmap is a direct row.
+ * each group a native disclosure (`Disclosure`, a `<details>`: keyboard and
+ * screen reader support for free, and it eases open and shut), open from the
+ * start on the section you're in. The roadmap is a direct row.
  */
 export const MobileNav = ({
   sections,
@@ -119,18 +120,13 @@ export const MobileNav = ({
           </SheetClose>
         );
       return (
-        <details key={section.id} open={active} className="group/section">
-          <summary
-            className={cn(
-              rowClass(active),
-              "cursor-pointer list-none [&::-webkit-details-marker]:hidden",
-            )}
-          >
+        <Disclosure key={section.id} open={active} className="group/section">
+          <summary className={cn(rowClass(active), "cursor-pointer")}>
             <SectionIcon section={section} active={active} />
             <span className="text-base font-semibold">{section.label}</span>
             <ChevronRightIcon
               size={16}
-              className="ml-auto shrink-0 text-ink-500 transition-transform group-open/section:rotate-90"
+              className="ml-auto shrink-0 text-ink-500 transition-transform group-disclosure-open/section:rotate-90"
             />
           </summary>
           <div className="mt-1 mb-2 ml-6 border-l border-ink-700 pl-3">
@@ -172,7 +168,7 @@ export const MobileNav = ({
               </SheetClose>
             ) : null}
           </div>
-        </details>
+        </Disclosure>
       );
     })}
   </nav>

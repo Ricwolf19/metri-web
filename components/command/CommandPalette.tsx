@@ -95,10 +95,10 @@ export const CommandPalette = ({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 [animation:metri-overlay-in_0.2s_ease-out] bg-ink-950/70 backdrop-blur-sm" />
+        <Dialog.Overlay className="fixed inset-0 z-50 animate-fade bg-ink-950/70 backdrop-blur-sm" />
         <Dialog.Content
           onKeyDown={onKeyDown}
-          className="fixed top-[12vh] left-1/2 z-50 w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 [animation:metri-pop-in_0.15s_ease-out] overflow-hidden rounded-card border border-ink-600 bg-ink-900 shadow-2xl"
+          className="fixed top-[12vh] left-1/2 z-50 w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 animate-pop overflow-hidden rounded-card border border-ink-600 bg-ink-900 shadow-2xl"
         >
           <Dialog.Title className="sr-only">{t("cmd.title")}</Dialog.Title>
           <Dialog.Description className="sr-only">

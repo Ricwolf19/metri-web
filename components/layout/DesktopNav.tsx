@@ -106,7 +106,8 @@ const PanelLink = ({
  * focus or click (Radix Navigation Menu: arrow keys, Escape, and a short
  * grace period so a diagonal move toward the panel doesn't close it); the
  * roadmap is a plain link. Panels open in one frame under the bar, so the
- * bar's layout never changes.
+ * bar's layout never changes; the frame pops in and out and eases to the next
+ * panel's size while that panel slides in from its trigger's side.
  */
 export const DesktopNav = ({
   sections,
@@ -174,7 +175,7 @@ export const DesktopNav = ({
                 />
                 <Underline active={active} />
               </Nav.Trigger>
-              <Nav.Content className="absolute top-0 left-0">
+              <Nav.Content className="absolute top-0 left-0 animate-panel-swap">
                 <div
                   className={cn(
                     "p-3",
@@ -247,7 +248,7 @@ export const DesktopNav = ({
         bar is centred in the header), so even the wide Tools panel stays on
         screen at tablet widths. It takes the open content's size. */}
       <div className="absolute top-full left-1/2 z-50 -translate-x-1/2">
-        <Nav.Viewport className="relative mt-2 h-(--radix-navigation-menu-viewport-height) w-(--radix-navigation-menu-viewport-width) origin-top overflow-hidden rounded-card border border-ink-600 bg-ink-850 shadow-2xl transition-[width,height] duration-200 data-[state=open]:animate-[metri-pop-in_0.14s_ease-out]" />
+        <Nav.Viewport className="relative mt-2 h-(--radix-navigation-menu-viewport-height) w-(--radix-navigation-menu-viewport-width) origin-top animate-pop overflow-hidden rounded-card border border-ink-600 bg-ink-850 shadow-2xl transition-[width,height] duration-200" />
       </div>
     </Nav.Root>
   );
