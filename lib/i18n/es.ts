@@ -858,14 +858,14 @@ export const es: Record<TranslationKey, string> = {
   "download.devBadge": "App móvil en desarrollo",
   "download.devTitle": "Una app nativa está en camino",
   "download.devBody":
-    "Metri es gratis y de código abierto en la web: todas las calculadoras y guías, sin cuenta, para siempre. La app nativa de iOS y Android es un extra opcional que funciona por completo sin cuenta (modo local); una cuenta gratuita añade exportar/importar y restauración del perfil, y Premium añade sync automático en la nube.",
+    "Metri es gratis y de código abierto en la web: todas las calculadoras y guías, sin cuenta, para siempre. La app nativa de iOS y Android es un extra opcional que funciona por completo sin cuenta (modo local), exportar e importar incluidos; una cuenta gratuita añade la restauración del perfil y tu historial en metri.info, y Premium añade sync automático en la nube.",
   "download.devCtaTools": "Explorar las calculadoras",
   "download.devCtaGithub": "Sigue el avance en GitHub",
 
   "download.betaBadge": "Versión beta · instalación manual",
   "download.betaTitle": "Prueba la beta de Metri",
   "download.betaBody":
-    "La app nativa de Android está disponible como descarga directa mientras preparamos el lanzamiento en tienda. Descarga el APK más reciente abajo; recibe actualizaciones OTA entre versiones. Úsala sin cuenta (modo local, tus datos se quedan en tu teléfono) o crea una gratuita (correo o Google / GitHub, sin tarjeta) para exportar/importar y restaurar tu perfil. Premium añade sync automático en la nube.",
+    "La app nativa de Android está disponible como descarga directa mientras preparamos el lanzamiento en tienda. Descarga el APK más reciente abajo; recibe actualizaciones OTA entre versiones. Úsala sin cuenta (modo local: tus datos se quedan en tu teléfono y puedes exportarlos e importarlos cuando quieras) o crea una gratuita (correo o Google / GitHub, sin tarjeta) para restaurar tu perfil y tener tu historial en metri.info. Premium añade sync automático en la nube.",
   "download.androidDownload": "Descargar APK para Android",
   "download.iosBeta": "Beta de iOS · próximamente",
   "download.githubReleases": "Ver todos los releases y changelog",

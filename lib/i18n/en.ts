@@ -843,14 +843,14 @@ export const en = {
   "download.devBadge": "Mobile app in development",
   "download.devTitle": "A native app is on the way",
   "download.devBody":
-    "Metri is free and open source on the web: every calculator and guide, no account, forever. The native iOS and Android app is an optional extra that works fully without an account (local mode); a free account adds export/import and profile restore, and Premium adds automatic cloud sync.",
+    "Metri is free and open source on the web: every calculator and guide, no account, forever. The native iOS and Android app is an optional extra that works fully without an account (local mode), export and import included; a free account adds profile restore and your history on metri.info, and Premium adds automatic cloud sync.",
   "download.devCtaTools": "Explore the calculators",
   "download.devCtaGithub": "Follow progress on GitHub",
 
   "download.betaBadge": "Beta build · manual install",
   "download.betaTitle": "Try the Metri beta",
   "download.betaBody":
-    "The native Android app is available as a direct download while we prepare the store release. Grab the latest APK below; it self-updates over the air between builds. Use it with no account at all (local mode, data stays on your phone), or create a free one (email or Google / GitHub, no card) for export/import and profile restore. Premium adds automatic cloud sync.",
+    "The native Android app is available as a direct download while we prepare the store release. Grab the latest APK below; it self-updates over the air between builds. Use it with no account at all (local mode: your data stays on your phone, and you can export and import it any time), or create a free one (email or Google / GitHub, no card) for profile restore and your history on metri.info. Premium adds automatic cloud sync.",
   "download.androidDownload": "Download APK for Android",
   "download.iosBeta": "iOS beta · coming soon",
   "download.githubReleases": "See all releases & changelog",
