@@ -48,7 +48,6 @@ export const es: Record<TranslationKey, string> = {
   "nav.menu": "Menú",
   "nav.sections": "Secciones",
   "nav.links": "Enlaces",
-  "nav.currentPage": "Página actual",
   "nav.skipToContent": "Saltar al contenido",
   "nav.switchLanguage": "Cambiar idioma: {language} ({code})",
 
@@ -766,7 +765,7 @@ export const es: Record<TranslationKey, string> = {
   "app.feature.volume":
     "La app convierte las series que registras en volumen semanal por músculo y muestra la fatiga y el último entreno en un mapa corporal, todo en un solo teléfono.",
   "app.feature.energy":
-    "La app abre cada día con tu TMB y tu GET, calculados con tu perfil, así tu gasto diario es lo primero que ves.",
+    "La pestaña Nutrición de la app guarda tu TMB y tu GET, calculados con tu perfil, junto a la fase cuyas calorías parten de ellos.",
   "nearby.title": "Cerca de ti",
   "nearby.gym": "Gimnasios",
   "nearby.gym.query": "gimnasios cerca de mí",
@@ -898,7 +897,7 @@ export const es: Record<TranslationKey, string> = {
   "download.copy": "Copiar",
   "download.noReleaseYet":
     "Todavía no hay una versión publicada; el botón lleva a la página de releases en GitHub.",
-  "download.reqAndroid": "Android 7.0 o más reciente",
+  "download.reqAndroid": "Android 8.0 o más reciente",
   "download.reqSize": "Unos {size} MB",
   "download.reqSizeUnknown": "Descarga ligera",
   "download.reqOffline": "Funciona totalmente sin conexión",
@@ -1610,7 +1609,7 @@ export const es: Record<TranslationKey, string> = {
   "roadmap.cancel": "Cancelar",
   "roadmap.history.title": "Lo que has hecho",
   "roadmap.history.empty":
-    "Nada todavía. Marca un paso cuando lo hagas; con una cuenta, tus cálculos guardados, el test de conocimientos y los pesajes sincronizados marcan pasos por ti.",
+    "Nada todavía. Marca un paso cuando lo hagas y aparecerá aquí con el día en que lo hiciste.",
   "roadmap.history.started": "Empezaste este plan",
   "roadmap.history.past": "Planes anteriores",
   "roadmap.history.pastLine": "{done} de {total} pasos",

@@ -45,7 +45,6 @@ export const en = {
   "nav.menu": "Menu",
   "nav.sections": "Sections",
   "nav.links": "Links",
-  "nav.currentPage": "Current page",
   "nav.skipToContent": "Skip to content",
   "nav.switchLanguage": "Switch language: {language} ({code})",
 
@@ -753,7 +752,7 @@ export const en = {
   "app.feature.volume":
     "The app turns the sets you log into weekly volume per muscle and shows fatigue and recency on a body map, all on one phone.",
   "app.feature.energy":
-    "The app opens each day on your BMR and TDEE, worked out from your profile, so your daily energy is the first thing you see.",
+    "The app's Nutrition tab keeps your BMR and TDEE, worked out from your profile, beside the phase whose calories start from them.",
   "nearby.title": "Near you",
   "nearby.gym": "Gyms",
   "nearby.gym.query": "gyms near me",
@@ -883,7 +882,7 @@ export const en = {
   "download.copy": "Copy",
   "download.noReleaseYet":
     "No release has been published yet; the button links to the GitHub releases page.",
-  "download.reqAndroid": "Android 7.0 or newer",
+  "download.reqAndroid": "Android 8.0 or newer",
   "download.reqSize": "About {size} MB",
   "download.reqSizeUnknown": "Small download",
   "download.reqOffline": "Works fully offline",
@@ -1576,7 +1575,7 @@ export const en = {
   "roadmap.cancel": "Cancel",
   "roadmap.history.title": "What you've done",
   "roadmap.history.empty":
-    "Nothing yet. Tick a step when you've done it; with an account, saved calculations, the knowledge check and synced weigh-ins tick steps for you.",
+    "Nothing yet. Tick a step when you've done it, and it shows up here with the day you did.",
   "roadmap.history.started": "Started this plan",
   "roadmap.history.past": "Earlier plans",
   "roadmap.history.pastLine": "{done} of {total} steps",
