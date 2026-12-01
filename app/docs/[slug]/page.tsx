@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { TrackView } from "@/components/analytics/TrackView";
 import { DocArticle } from "@/components/docs/DocArticle";
 import { getDoc, getDocSlugs } from "@/lib/docs";
+import { socialMetadata } from "@/lib/seo/pages";
 
 export const generateStaticParams = () =>
   getDocSlugs("en").map((slug) => ({ slug }));
@@ -26,11 +27,13 @@ export const generateMetadata = async ({
         "x-default": `/docs/${slug}`,
       },
     },
-    openGraph: {
-      type: "article",
+    ...socialMetadata({
+      path: `/docs/${slug}`,
+      locale: "en",
       title: doc.meta.title,
       description: doc.meta.description,
-    },
+      type: "article",
+    }),
   };
 };
 

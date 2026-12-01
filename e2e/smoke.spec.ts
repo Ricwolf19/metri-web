@@ -5,8 +5,8 @@ import { CALC_IDS, ROUTES, type RouteId } from "../lib/i18n/routes";
 /**
  * Every public page, in both languages, on every browser in
  * `playwright.config.ts`: it must load, throw nothing and fit the screen, and
- * hand Googlebot its title and canonical in the HTML. The overflow check is
- * what catches a layout that only breaks on a phone.
+ * hand Googlebot its title, canonical and og:url in the HTML. The overflow
+ * check is what catches a layout that only breaks on a phone.
  */
 
 const PUBLIC_PAGES: RouteId[] = [
@@ -76,7 +76,7 @@ for (const path of paths) {
     expect(problems).toEqual([]);
   });
 
-  test(`Googlebot gets title and canonical in the HTML: ${path}`, async ({
+  test(`Googlebot gets title, canonical and og:url in the HTML: ${path}`, async ({
     request,
   }) => {
     const html = await (
@@ -84,8 +84,21 @@ for (const path of paths) {
     ).text();
     const head = html.slice(0, html.indexOf("</head>"));
     expect(head).toMatch(/<title>[^<]+<\/title>/);
-    expect(head).toContain('rel="canonical"');
-    if (!NOINDEX_BY_DESIGN.has(path)) expect(head).not.toContain("noindex");
+    const canonical = head.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    expect(canonical, "canonical").toBeDefined();
+    if (NOINDEX_BY_DESIGN.has(path)) return;
+    expect(head).not.toContain("noindex");
+    // A page without its own `alternates` inherits the root layout's
+    // canonical and tells Google it is a duplicate of the home page.
+    expect(
+      new URL(canonical ?? "").pathname,
+      "self-referencing canonical",
+    ).toBe(path);
+    // Same for the share card: without its own social tags a page previews
+    // as the home page (`socialMetadata`, `routeMetadata`).
+    const ogUrl = head.match(/<meta property="og:url" content="([^"]+)"/)?.[1];
+    expect(ogUrl, "og:url").toBeDefined();
+    expect(new URL(ogUrl ?? "").pathname, "og:url is the page").toBe(path);
   });
 }
 

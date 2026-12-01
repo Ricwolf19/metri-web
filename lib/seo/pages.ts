@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { type Locale, translate } from "@/lib/i18n/config";
-import { metaAlternates, ROUTES } from "@/lib/i18n/routes";
+import { metaAlternates, type RouteId, ROUTES } from "@/lib/i18n/routes";
 import { absoluteUrl } from "@/lib/utils";
 
 /** Section pages with their own Open Graph card. */
@@ -87,6 +87,59 @@ export const sectionCopy = (id: SectionId, locale: Locale): SectionCopy => {
 };
 
 /**
+ * Open Graph and X tags in a page's own words, at its own URL. A page that
+ * sets none inherits the root layout's (the home page's title, description
+ * and `og:url`), so a shared guide, calculator or legal page would preview as
+ * the landing page. The card image still comes from the segment's
+ * `opengraph-image.tsx`.
+ */
+export const socialMetadata = ({
+  path,
+  locale,
+  title,
+  description,
+  type = "website",
+}: {
+  path: string;
+  locale: Locale;
+  title: string;
+  description: string;
+  type?: "website" | "article";
+}): Pick<Metadata, "openGraph" | "twitter"> => ({
+  openGraph: {
+    type,
+    siteName: "Metri",
+    url: absoluteUrl(path),
+    title,
+    description,
+    locale: locale === "es" ? "es_MX" : "en_US",
+  },
+  twitter: { card: "summary_large_image", title, description },
+});
+
+/**
+ * Metadata of a page in `ROUTES`: its title and description, its own
+ * canonical and hreflang alternates, and the social tags at that same URL,
+ * so the canonical and `og:url` come from one route and never disagree.
+ */
+export const routeMetadata = ({
+  id,
+  locale,
+  title,
+  description,
+}: {
+  id: RouteId;
+  locale: Locale;
+  title: string;
+  description: string;
+}): Metadata => ({
+  title,
+  description,
+  alternates: metaAlternates(id, locale),
+  ...socialMetadata({ path: ROUTES[id][locale], locale, title, description }),
+});
+
+/**
  * Metadata of a section page: title, description, alternates and the social
  * tags, so a shared link carries the page's own words instead of the root
  * layout's. The card image comes from the segment's `opengraph-image.tsx`
@@ -94,18 +147,9 @@ export const sectionCopy = (id: SectionId, locale: Locale): SectionCopy => {
  */
 export const sectionMetadata = (id: SectionId, locale: Locale): Metadata => {
   const { title, description } = sectionCopy(id, locale);
+  const base = routeMetadata({ id, locale, title, description });
   return {
-    title,
-    description,
-    alternates: metaAlternates(id, locale),
-    openGraph: {
-      type: "website",
-      siteName: "Metri",
-      url: absoluteUrl(ROUTES[id][locale]),
-      title: `${title} · Metri`,
-      description,
-      locale: locale === "es" ? "es_MX" : "en_US",
-    },
-    twitter: { card: "summary_large_image", title, description },
+    ...base,
+    openGraph: { ...base.openGraph, title: `${title} · Metri` },
   };
 };
