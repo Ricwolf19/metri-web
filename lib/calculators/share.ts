@@ -60,6 +60,17 @@ export const readState = (
   };
 };
 
+/** Whether a calculator URL carries a state of its own (a shared or edited
+ * result), which a prefill must never overwrite. Unknown params (utm and the
+ * like) don't count. */
+export const hasUrlState = (
+  config: CalcConfig,
+  get: (key: string) => string | null,
+): boolean =>
+  config.fields.some((f) => get(f.name) !== null) ||
+  get("b") !== null ||
+  get("compare") !== null;
+
 /** Build the query string for a calculator URL (A always; B only when comparing). */
 export const buildSearch = (
   config: CalcConfig,

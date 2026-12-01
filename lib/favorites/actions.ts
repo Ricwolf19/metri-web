@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
-import { cacheLife, cacheTag, updateTag } from "next/cache";
+import { updateTag } from "next/cache";
 
 import { getSession } from "@/lib/auth/session";
 import { tags } from "@/lib/cache/tags";
@@ -67,37 +67,6 @@ export const toggleFavorite = async ({
   }
 };
 
-export type FavoriteRow = {
-  itemType: FavoriteItemType;
-  itemId: string;
-};
-
-/** Cached per user and tagged `favorites:<userId>` — `toggleFavorite` calls
- * `updateTag` on the same tag, so a pin is visible on the very next read.
- * `userId` is a parameter, not read from the session inside: a `use cache`
- * function can't touch `headers()`. */
-const loadFavorites = async (userId: string): Promise<FavoriteRow[]> => {
-  "use cache";
-  cacheTag(tags.favorites(userId));
-  cacheLife("hours");
-  try {
-    const rows = await db
-      .select({ itemType: favorite.itemType, itemId: favorite.itemId })
-      .from(favorite)
-      .where(eq(favorite.userId, userId))
-      .orderBy(favorite.createdAt);
-    return rows.map((r) => ({
-      itemType: r.itemType as FavoriteItemType,
-      itemId: r.itemId,
-    }));
-  } catch {
-    return [];
-  }
-};
-
-/** All favorites for the current user (newest first). Empty when logged out. */
-export const listFavorites = async (): Promise<FavoriteRow[]> => {
-  const session = await getSession();
-  if (!session) return [];
-  return loadFavorites(session.user.id);
-};
+// The pinned list is read on load from `GET /api/me/favorites`
+// (`lib/favorites/read.ts`), not an action: actions are for a person's clicks
+// (`lib/account/read-own.ts`).

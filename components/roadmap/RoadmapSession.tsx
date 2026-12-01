@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { loadRoadmap, saveRoadmap } from "@/app/roadmap/actions";
+import { saveRoadmap } from "@/app/roadmap/actions";
 import { Diagnostic } from "@/components/roadmap/Diagnostic";
 import { RoadmapOverview } from "@/components/roadmap/RoadmapOverview";
 import { RoadmapStatus } from "@/components/roadmap/RoadmapStatus";
@@ -13,10 +13,13 @@ import { RoadmapTimeline } from "@/components/roadmap/RoadmapTimeline";
 import { StickyColumn } from "@/components/shared/StickyColumn";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
+import { readOwn } from "@/lib/account/read-own";
 import { track } from "@/lib/analytics/track";
+import { useSession } from "@/lib/auth/client";
 import type { CalcFacts } from "@/lib/calculators/prefill";
 import { useI18n } from "@/lib/i18n";
 import type { Answers } from "@/lib/roadmap/diagnostic";
+import type { RoadmapLoad } from "@/lib/roadmap/load";
 import { readLocalRoadmap, writeLocalRoadmap } from "@/lib/roadmap/local";
 import { nearbyFor } from "@/lib/roadmap/nearby";
 import { recommend } from "@/lib/roadmap/recommend";
@@ -41,6 +44,46 @@ type Loaded = {
   /** The draft is the one stored in this browser (made as a visitor). */
   draftLocal: boolean;
   facts: CalcFacts | null;
+};
+
+/** The route that serves the signed-in account's roadmap (`app/api/me`). */
+const ROADMAP_PATH = "/api/me/roadmap";
+
+/** The page's state from the account's answer (null: the read failed) and
+ * the draft this browser holds. */
+const toLoaded = (
+  res: RoadmapLoad | null,
+  local: RoadmapState | null,
+): Loaded => {
+  if (res === null) {
+    // Signed in, but the plan couldn't be fetched: a retry, never "no plan".
+    return {
+      signedIn: true,
+      failed: true,
+      kept: null,
+      draft: local,
+      draftLocal: local !== null,
+      facts: null,
+    };
+  }
+  if (!res.signedIn) {
+    return {
+      signedIn: false,
+      failed: false,
+      kept: null,
+      draft: local,
+      draftLocal: true,
+      facts: null,
+    };
+  }
+  return {
+    signedIn: true,
+    failed: res.readFailed,
+    kept: res.roadmap,
+    draft: local,
+    draftLocal: local !== null,
+    facts: res.facts,
+  };
 };
 
 const prefersImperial = (facts: CalcFacts | null) => {
@@ -79,38 +122,30 @@ export const RoadmapSession = ({
   const [retaking, setRetaking] = useState(false);
   const [keeping, setKeeping] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const { data: session, isPending: sessionPending } = useSession();
+  const hasSession = session != null;
+  /** The session and attempt last loaded: a session refetch on focus doesn't
+   * load the page again. */
+  const loadedFor = useRef<string | null>(null);
 
+  // A visitor's plan is the one in this browser, so a visitor asks the server
+  // nothing; the client session (the header reads it anyway) says which. An
+  // account's plan is a GET that never rejects (`readOwn`, METRI-WEB-B).
   useEffect(() => {
-    let active = true;
-    const local = readLocalRoadmap();
-    void loadRoadmap()
-      .catch(() => ({ signedIn: false }) as const)
-      .then((res) => {
-        if (!active) return;
-        if (!res.signedIn) {
-          setLoaded({
-            signedIn: false,
-            failed: false,
-            kept: null,
-            draft: local,
-            draftLocal: true,
-            facts: null,
-          });
-          return;
-        }
-        setLoaded({
-          signedIn: true,
-          failed: res.readFailed,
-          kept: res.roadmap,
-          draft: local,
-          draftLocal: local !== null,
-          facts: res.facts,
-        });
-      });
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
+    if (sessionPending) return;
+    const key = `${hasSession}:${attempt}`;
+    if (loadedFor.current === key) return;
+    const controller = new AbortController();
+    const read: Promise<RoadmapLoad | null> = hasSession
+      ? readOwn<RoadmapLoad>(ROADMAP_PATH, controller.signal)
+      : Promise.resolve({ signedIn: false });
+    void read.then((res) => {
+      if (controller.signal.aborted) return;
+      loadedFor.current = key;
+      setLoaded(toLoaded(res, readLocalRoadmap()));
+    });
+    return () => controller.abort();
+  }, [sessionPending, hasSession, attempt]);
 
   if (!loaded) return <RoadmapSkeleton locale={locale} />;
 
@@ -207,9 +242,11 @@ export const RoadmapSession = ({
       return;
     }
     setLoaded({ ...loaded, kept: next });
-    void saveRoadmap(next).then((res) => {
-      if (!res.ok) toast({ title: t("roadmap.saveError"), variant: "error" });
-    });
+    void saveRoadmap(next)
+      .catch(() => ({ ok: false }) as const)
+      .then((res) => {
+        if (!res.ok) toast({ title: t("roadmap.saveError"), variant: "error" });
+      });
   };
   const retake = () => setRetaking(true);
   const when = schedule(state.startedAt, plan, new Date());

@@ -1,10 +1,12 @@
+import { readOwn } from "@/lib/account/read-own";
+
 import type { CalcConfig, CalcId, CalcValues } from "./types";
 
 /**
  * What we know about a signed-in user, in calculator units (kg, cm, %, kcal,
- * years), assembled server-side by `getCalcFacts` from their profile, the
- * latest readings the phone synced and their own saved calculations. Every
- * fact is null when unknown.
+ * years), assembled server-side by `readCalcFacts` from their profile, the
+ * latest readings the phone synced and their own saved calculations, and
+ * served by `GET /api/me/calc-facts`. Every fact is null when unknown.
  */
 export type CalcFacts = {
   sex: string | null;
@@ -119,3 +121,25 @@ export const applyFactsToValues = (
   }
   return { values: next, changed };
 };
+
+/** The route that serves the signed-in account's facts (`app/api/me`). */
+export const CALC_FACTS_PATH = "/api/me/calc-facts";
+
+/**
+ * The facts a calculator visit prefills from, or null to leave the form as
+ * it is. Nothing is requested for a visitor (the caller knows from the client
+ * session, which costs no extra request) or when the URL already carries a
+ * shared or edited state; and a failed read is null, never a rejection: the
+ * prefill is a best-effort read on page load, and a rejection there reached
+ * Sentry as an unhandled error (METRI-WEB-B).
+ */
+export const loadPrefillFacts = async ({
+  signedIn,
+  urlHasState,
+  signal,
+}: {
+  signedIn: boolean;
+  urlHasState: boolean;
+  signal?: AbortSignal;
+}): Promise<CalcFacts | null> =>
+  signedIn && !urlHasState ? readOwn<CalcFacts>(CALC_FACTS_PATH, signal) : null;

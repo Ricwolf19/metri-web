@@ -29,12 +29,15 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { StableLabel } from "@/components/ui/StableLabel";
 import { track } from "@/lib/analytics/track";
+import { useSession } from "@/lib/auth/client";
 import { useI18n, useT } from "@/lib/i18n";
 import { routePath } from "@/lib/i18n/routes";
-import { applyFactsToValues } from "@/lib/calculators/prefill";
-import { getCalcFacts } from "@/lib/calculators/profile";
+import {
+  applyFactsToValues,
+  loadPrefillFacts,
+} from "@/lib/calculators/prefill";
 import { CALCULATORS } from "@/lib/calculators/registry";
-import { buildSearch, readState } from "@/lib/calculators/share";
+import { buildSearch, hasUrlState, readState } from "@/lib/calculators/share";
 import {
   type CalcConfig,
   type CalcId,
@@ -650,6 +653,8 @@ export const Calculator = ({ id }: { id: CalcId }) => {
   const hasUnits = config.fields.some(
     (f) => f.kind === "number" && convertible(f.unit),
   );
+  /** The person changed something: a prefill landing later must not undo it. */
+  const touched = useRef(false);
 
   const [units, setUnits] = useState<Units>(() => {
     try {
@@ -661,6 +666,7 @@ export const Calculator = ({ id }: { id: CalcId }) => {
     }
   });
   const setUnitsPersist = (u: Units) => {
+    touched.current = true;
     setUnits(u);
     try {
       localStorage.setItem("metri_units", u);
@@ -671,6 +677,9 @@ export const Calculator = ({ id }: { id: CalcId }) => {
 
   const [initial] = useState(() =>
     readState(config, (k) => searchParams.get(k)),
+  );
+  const [urlHasState] = useState(() =>
+    hasUrlState(config, (k) => searchParams.get(k)),
   );
   const [a, setA] = useState<CalcValues>(initial.a);
   const [compare, setCompare] = useState(initial.compare);
@@ -729,20 +738,26 @@ export const Calculator = ({ id }: { id: CalcId }) => {
   // One-time prefill from what we know about the signed-in user (profile,
   // synced logs, saved calculations), only on a fresh visit (no shared or
   // edited state in the URL). Runs client-side so the page stays statically
-  // generated. Values stay fully editable afterwards.
-  const prefillRan = useRef(false);
+  // generated. Values stay fully editable afterwards. It waits for the client
+  // session the header reads anyway, so a visitor sends no request; the read
+  // is a GET that never rejects, so a failure leaves the form as it is
+  // (METRI-WEB-B); and an edit made before the facts land wins.
+  const { data: session, isPending: sessionPending } = useSession();
+  const signedIn = session != null;
+  const prefillDone = useRef(false);
   useEffect(() => {
-    if (prefillRan.current) return;
-    prefillRan.current = true;
-    const urlHasState =
-      config.fields.some((f) => searchParams.get(f.name) !== null) ||
-      searchParams.get("b") !== null ||
-      searchParams.get("compare") !== null;
-    if (urlHasState) return;
-
-    let active = true;
-    void getCalcFacts().then((facts) => {
-      if (!active || !facts) return;
+    if (sessionPending || prefillDone.current) return;
+    // Aborted on cleanup and asked again by the next run (Strict Mode, a
+    // route <Activity> hid), so only an answer marks the prefill done.
+    const controller = new AbortController();
+    void loadPrefillFacts({
+      signedIn,
+      urlHasState,
+      signal: controller.signal,
+    }).then((facts) => {
+      if (controller.signal.aborted) return;
+      prefillDone.current = true;
+      if (!facts || touched.current) return;
       const { values, changed } = applyFactsToValues(config, a, facts);
       if (changed) {
         setA(values);
@@ -753,23 +768,24 @@ export const Calculator = ({ id }: { id: CalcId }) => {
         setUnits(facts.unitsPreference === "lb" ? "imperial" : "metric");
       }
     });
-    return () => {
-      active = false;
-    };
+    return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [sessionPending, signedIn]);
 
   const updateA = (name: string, val: number | string) => {
+    touched.current = true;
     const next = { ...a, [name]: val };
     setA(next);
     commit(next, b, compare);
   };
   const updateB = (name: string, val: number | string) => {
+    touched.current = true;
     const next = { ...b, [name]: val };
     setB(next);
     commit(a, next, compare);
   };
   const toggleCompare = () => {
+    touched.current = true;
     const next = !compare;
     const nextB = next ? { ...a } : b;
     setCompare(next);
