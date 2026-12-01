@@ -1,11 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { AnimatePresence, m } from "motion/react";
-import { useState } from "react";
+import { AnimatePresence, m, useMotionValueEvent } from "motion/react";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { ArrowRightIcon } from "@/components/icons";
 import { MotionPauseButton } from "@/components/marketing/MotionPauseButton";
+import {
+  scrollAndSettle,
+  stepAt,
+  TOUR_PIN_QUERY,
+  TOUR_WIDE_QUERY,
+  useMediaQuery,
+  useTourParallax,
+  useTourProgress,
+} from "@/components/marketing/tour-scroll";
 import {
   CARD_IN,
   delayStyle,
@@ -28,12 +43,29 @@ import { appDistribution } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const SCREEN_EASE = [0.22, 1, 0.36, 1] as const;
+const STEPS = TOUR_STEPS.length;
+/** Scroll that pins each step of the phone layout. */
+const PHONE_STEP = "70svh";
 
 /**
- * Guided tour of the mobile app, tab by tab. Desktop: the phone stays pinned
- * while the five steps scroll past and each one swaps the screen as it enters
- * the middle of the viewport. Below `lg` the same steps become a segmented
- * tab control above a single phone, since there is no room to pin anything.
+ * Guided tour of the mobile app, tab by tab, stepped by scroll at every width
+ * (`tour-scroll.ts`).
+ *
+ * Phones and tablets: a stage under the header (the tabs, one phone and the
+ * current step's copy) stays pinned for `PHONE_STEP` of scroll per step, and
+ * the step changes as the reader scrolls on. A tab jumps there by scrolling,
+ * so the scroll stays the one source of the step. The stage is in CSS
+ * (`tour-pin` in globals.css): where it can't pin (reduced motion, no script,
+ * a short screen) the same markup is the tabbed layout, and the tabs switch
+ * the step in place. Every step's copy is stacked in one cell, so the stage
+ * is as tall as the longest and nothing moves when a step changes; the
+ * hidden ones stay readable to screen readers.
+ *
+ * Desktop: the phone stays pinned while the five step cards scroll past, and
+ * the card at the middle of the viewport is the current step.
+ *
+ * Both phones drift and swivel against the copy and their glow lags behind
+ * (`useTourParallax`), unless motion is paused or reduced.
  *
  * A step that becomes the current one enters in the phone mocks' vocabulary
  * (`tour/live.tsx`): the icon box pops like the app's tab icon, the copy and
@@ -50,11 +82,88 @@ export const AppTour = () => {
   const [played, setPlayed] = useState<TourStepId | null>(null);
   const paused = useMotionPaused();
   const reduced = usePrefersReducedMotion();
+  const wide = useMediaQuery(TOUR_WIDE_QUERY);
+  const pinned = useMediaQuery(TOUR_PIN_QUERY);
   const plays = (id: TourStepId) => played === id && !paused && !reduced;
-  const show = (id: TourStepId) => {
+
+  const current = useRef(0);
+  const goTo = useCallback((index: number) => {
+    if (index === current.current) return;
+    current.current = index;
+    const { id } = TOUR_STEPS[index];
     setActive(id);
     setPlayed(id);
+  }, []);
+
+  const track = useRef<HTMLDivElement>(null);
+  const tabs = useRef<HTMLDivElement>(null);
+  const cards = useRef<HTMLOListElement>(null);
+  const narrow = useTourProgress(
+    track,
+    ["start end", "start start", "end end", "end start"],
+    STEPS,
+  );
+  const desk = useTourProgress(
+    cards,
+    ["start end", "start center", "end center", "end start"],
+    STEPS,
+  );
+  const narrowFx = useTourParallax(narrow, pinned && !wide && !paused);
+  const deskFx = useTourParallax(desk, wide && !paused && !reduced);
+
+  // A tab's jump holds its step while the page scrolls there, so the screens
+  // in between don't flash past.
+  const holding = useRef(false);
+  const endJump = useRef<(() => void) | null>(null);
+
+  useMotionValueEvent(narrow.pos, "change", (pos) => {
+    if (!wide && pinned && !holding.current) goTo(stepAt(pos, STEPS));
+  });
+  useMotionValueEvent(desk.pos, "change", (pos) => {
+    if (wide) goTo(stepAt(pos, STEPS));
+  });
+
+  // A layout that takes over (a resize across `lg`, the OS motion setting)
+  // starts from wherever the page already is.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      if (wide) goTo(stepAt(desk.pos.get(), STEPS));
+      else if (pinned) goTo(stepAt(narrow.pos.get(), STEPS));
+    });
+    return () => cancelAnimationFrame(id);
+  }, [wide, pinned, goTo, desk.pos, narrow.pos]);
+
+  useEffect(() => () => endJump.current?.(), []);
+
+  const jump = (id: TourStepId) => {
+    const index = TOUR_STEPS.findIndex((s) => s.id === id);
+    const el = track.current;
+    endJump.current?.();
+    goTo(index);
+    if (!pinned || wide || !el) return;
+    // The middle of the step's stretch of scroll. The stepping third of
+    // `narrow` runs from the track's top at the viewport's top to its bottom
+    // at the viewport's bottom.
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const span = el.offsetHeight - document.documentElement.clientHeight;
+    holding.current = true;
+    endJump.current = scrollAndSettle(
+      top + (span * (index + 0.5)) / STEPS,
+      () => {
+        holding.current = false;
+        endJump.current = null;
+        goTo(stepAt(narrow.pos.get(), STEPS));
+      },
+      // A press on another tab is that tab's jump, not a take-over: ending
+      // the hold on its pointerdown would flash the step the scroll is
+      // passing until its click lands. A wheel is a take-over anywhere.
+      (e) =>
+        e.type !== "wheel" &&
+        e.target instanceof Node &&
+        !!tabs.current?.contains(e.target),
+    );
   };
+
   const step = TOUR_STEPS.find((s) => s.id === active) ?? TOUR_STEPS[0];
   const tabOptions = TOUR_STEPS.map((s) => ({
     value: s.id,
@@ -63,10 +172,11 @@ export const AppTour = () => {
 
   // The screens play their own loops (`tour/live.tsx`). The provider sits
   // outside the swap, so a screen that mounts while the phone is live starts
-  // its loop at once instead of flashing its still frame first.
+  // its loop at once instead of flashing its still frame first. Each layout
+  // sets the frame's width in `--tour-phone-w`.
   const phone = (
     <LiveProvider>
-      <DeviceFrame className="w-[17rem] sm:w-[18rem] xl:w-[20rem]">
+      <DeviceFrame className="w-(--tour-phone-w)">
         <AnimatePresence mode="wait" initial={false}>
           <m.div
             key={step.id}
@@ -100,52 +210,85 @@ export const AppTour = () => {
         subtitle={t("tour.subtitle")}
       />
 
-      {/* Mobile and tablet: tabs + one phone + the active step's copy. */}
-      <div className="mt-10 lg:hidden">
-        <Segmented
-          size="sm"
-          value={active}
-          onValueChange={show}
-          options={tabOptions}
-          aria-label={t("tour.tabsAria")}
-          className="mx-auto max-w-xl"
-        />
-        <div className="relative isolate mx-auto mt-8 max-w-sm">
-          <div
-            aria-hidden
-            className="glow-orb pointer-events-none absolute -inset-x-20 -inset-y-12 -z-10"
+      {/* Phones and tablets: the scroll track and its pinned stage (tabs,
+          phone, copy). Without `tour-pin` both are plain blocks. */}
+      <div
+        ref={track}
+        className="mt-10 lg:hidden tour-pin:h-[calc(100svh-4rem+var(--tour-steps)*var(--tour-step))]"
+        style={
+          { "--tour-steps": STEPS, "--tour-step": PHONE_STEP } as CSSProperties
+        }
+      >
+        <div className="tour-pin:sticky tour-pin:top-16 tour-pin:flex tour-pin:h-[calc(100svh-4rem)] tour-pin:flex-col tour-pin:pt-3 tour-pin:pb-5">
+          <Segmented
+            ref={tabs}
+            size="sm"
+            value={active}
+            onValueChange={jump}
+            options={tabOptions}
+            aria-label={t("tour.tabsAria")}
+            className="mx-auto w-full max-w-xl tour-pin:shrink-0"
           />
-          {phone}
-        </div>
-        {/* The screens move on their own: the site's shared pause (WCAG 2.2.2). */}
-        <div className="mt-5 flex justify-center">
-          <MotionPauseButton />
-        </div>
-        {/* Keyed by step, so a tab change remounts it and it rises again. */}
-        <div key={step.id} className="mx-auto mt-6 max-w-md text-center">
-          <h3
-            className={cn(
-              "text-xl font-bold text-ink-50",
-              plays(step.id) && CARD_IN,
-            )}
-          >
-            {t(step.titleKey)}
-          </h3>
-          <p
-            className={cn(
-              "mt-2 text-pretty text-ink-300",
-              plays(step.id) && CARD_IN,
-            )}
-            style={plays(step.id) ? delayStyle(RISE_STEP_MS) : undefined}
-          >
-            {t(step.bodyKey)}
-          </p>
-          <TourStepPoints
-            keys={step.pointKeys}
-            play={plays(step.id)}
-            start={2 * RISE_STEP_MS}
-            className="mx-auto mt-5 w-fit max-w-full text-left"
-          />
+          {/* Pinned, the phone takes whatever height the tabs and the copy
+              leave and scales down to fit it (`100cqh` over its own height;
+              `tan(atan2())` divides two lengths into a number). */}
+          <div className="relative isolate mx-auto mt-8 w-full max-w-sm [--tour-phone-w:17rem] sm:[--tour-phone-w:18rem] tour-pin:[container-type:size] tour-pin:mt-4 tour-pin:min-h-0 tour-pin:flex-1">
+            <m.div
+              aria-hidden
+              style={narrowFx.glow}
+              className="glow-orb pointer-events-none absolute -inset-x-20 -inset-y-12 -z-10"
+            />
+            <div className="tour-pin:absolute tour-pin:top-1/2 tour-pin:left-1/2 tour-pin:-translate-1/2 tour-pin:[scale:min(1,tan(atan2(100cqh,var(--tour-phone-w)*19.5/9)),tan(atan2(100cqw,var(--tour-phone-w))))]">
+              <m.div style={narrowFx.phone}>{phone}</m.div>
+            </div>
+            {/* The screens move on their own: the site's shared pause
+                (WCAG 2.2.2). Pinned, it sits in the corner beside the phone. */}
+            <div className="mt-5 flex justify-center tour-pin:absolute tour-pin:right-0 tour-pin:bottom-0 tour-pin:mt-0">
+              <MotionPauseButton />
+            </div>
+          </div>
+          <ol className="mx-auto mt-6 grid w-full max-w-md text-center tour-pin:mt-4 tour-pin:shrink-0">
+            {TOUR_STEPS.map((s) => {
+              const current = s.id === active;
+              const play = plays(s.id);
+              return (
+                <li
+                  key={s.id}
+                  aria-current={current ? "step" : undefined}
+                  className={cn(
+                    "col-start-1 row-start-1 transition-opacity duration-150",
+                    !current && "pointer-events-none opacity-0",
+                  )}
+                >
+                  <h3
+                    className={cn(
+                      "text-xl font-bold text-ink-50",
+                      play && CARD_IN,
+                    )}
+                  >
+                    {t(s.titleKey)}
+                  </h3>
+                  <p
+                    className={cn(
+                      "mt-2 text-pretty text-ink-300",
+                      play && CARD_IN,
+                    )}
+                    style={play ? delayStyle(RISE_STEP_MS) : undefined}
+                  >
+                    {t(s.bodyKey)}
+                  </p>
+                  {/* A pinned stage on a phone has room for the phone, the
+                      title and the paragraph; the points stay for readers. */}
+                  <TourStepPoints
+                    keys={s.pointKeys}
+                    play={play}
+                    start={2 * RISE_STEP_MS}
+                    className="mx-auto mt-5 w-fit max-w-full text-left tour-pin:[@media(max-height:63rem)]:sr-only"
+                  />
+                </li>
+              );
+            })}
+          </ol>
         </div>
       </div>
 
@@ -153,18 +296,19 @@ export const AppTour = () => {
       <div className="mt-16 hidden gap-12 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:gap-20">
         <div className="relative">
           <div
-            className="sticky isolate flex flex-col items-center [--phone-h:39rem] xl:[--phone-h:43.4rem]"
+            className="sticky isolate flex flex-col items-center [--phone-h:39rem] [--tour-phone-w:18rem] xl:[--phone-h:43.4rem] xl:[--tour-phone-w:20rem]"
             style={{
               top: "max(5.5rem, calc((100vh - var(--phone-h) - 3.5rem) / 2))",
             }}
           >
             {/* Oversized orb, centred on the phone, so the glow fades out on
                 every side instead of ending on the edge of a box. */}
-            <div
+            <m.div
               aria-hidden
+              style={deskFx.glow}
               className="glow-orb pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[150%] w-[200%] -translate-x-1/2 -translate-y-1/2"
             />
-            {phone}
+            <m.div style={deskFx.phone}>{phone}</m.div>
             <div className="mt-6 flex items-center justify-center gap-4">
               <ol className="flex gap-2" aria-hidden>
                 {TOUR_STEPS.map((s) => (
@@ -184,16 +328,16 @@ export const AppTour = () => {
           </div>
         </div>
 
-        <ol className="space-y-6">
+        {/* Equal rows (`auto-rows-fr`), so each card is one equal stretch of
+            the progress that picks the step. */}
+        <ol ref={cards} className="grid auto-rows-fr gap-6">
           {TOUR_STEPS.map((s, i) => {
             const Icon = s.icon;
             const current = s.id === active;
             const play = plays(s.id);
             return (
-              <m.li
+              <li
                 key={s.id}
-                onViewportEnter={() => show(s.id)}
-                viewport={{ margin: "-45% 0px -45% 0px" }}
                 className={cn(
                   "min-h-[60vh] scroll-mt-28 rounded-card border p-8 transition-colors duration-300",
                   current
@@ -232,7 +376,7 @@ export const AppTour = () => {
                   start={2 * RISE_STEP_MS}
                   className="mt-6"
                 />
-              </m.li>
+              </li>
             );
           })}
         </ol>
