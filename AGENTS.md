@@ -330,7 +330,10 @@ Read `docs/sync.md` before touching `app/api/sync/*` or `lib/sync/*`. Load-beari
   `now()`/`defaultNow()`.
 - LWW is strictly newer (`>`); pushes carry a `deviceId` stored as `origin` so pulls exclude a
   device's own writes. Tombstones are purged after 90 days by `/api/cron/purge-sync`
-  (`CRON_SECRET`-guarded, daily via `vercel.json`).
+  (`CRON_SECRET`-guarded, daily via `vercel.json`) — EXCEPT while `SYNC_PAUSED`: the cron then
+  purges nothing (owner's call, 2026-12-01), because the 90-day window assumes devices keep
+  pulling, and purging during a long pause would bring deleted rows back on resume. Resuming
+  sync does not resume the purge: it stays off for 90 days after (the cron's header says why).
 
 ## Auth & email
 

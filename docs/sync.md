@@ -18,8 +18,13 @@ app repo:
 > pauses its own side with its own switch and reads that code as a pause — never
 > a refused session, never a failure to report. Only the bridges are off: the
 > code below is untouched and compiled, the mirror keeps what was synced, the
-> account pages and the monthly report still read it, and the tombstone purge
-> cron still runs. Flip the switch to resume.
+> account pages and the monthly report still read it. The tombstone purge cron
+> pauses with it (it answers `{ ok: true, purged: 0, paused: true }`): no device
+> pulls during the pause, so purging past the 90-day window below would lose
+> deletions a device never saw, and resuming would bring those rows back. Flip
+> the switch to resume sync, but keep the purge off for 90 more days: the
+> tombstones aged through the pause unpulled, so a purge on resume day would
+> delete them before any device saw them.
 
 Start with the glossary if terms like *cursor* or *tombstone* are new — the
 rest of the doc uses them freely.
@@ -82,6 +87,9 @@ than **90 days** (`purgeTombstones` in `store.ts`). The window is a
 correctness bound, not a tuning knob: a device that never pulled a tombstone
 and stays offline longer than the window will keep the deleted row locally,
 and a later edit there can push it back to life. Live rows are never purged.
+While `SYNC_PAUSED` is true the cron purges nothing, since the window assumes
+devices keep pulling (owner's call, 2026-12-01), and it must stay off for 90
+days after sync resumes, for the same reason.
 
 **Why opaque:** the mobile schema changes far more often than this one. A
 relational mirror would mean a coordinated migration in both repos for every

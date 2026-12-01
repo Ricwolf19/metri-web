@@ -7,10 +7,14 @@
  * While true, `POST /api/sync/push` and `POST /api/sync/pull` answer
  * `503 { error: "sync_paused" }` before they read the session or touch the
  * database. The app reads that code as a maintenance pause: never a refused session
- * (it signs nobody out) and never a failure to report. Nothing else changes: the
- * mirror keeps what was already synced, the account pages and the monthly report
- * still read it, and Premium stays a plan (`can(plan, "sync")`). Flip it to false to
- * resume; the routes, the contract and the store are untouched.
+ * (it signs nobody out) and never a failure to report. The daily tombstone purge
+ * (`/api/cron/purge-sync`) purges nothing while it is true: no device pulls during
+ * the pause, so purging past the 90-day window would lose deletions and let the rows
+ * come back on resume. Nothing else changes: the mirror keeps what was already
+ * synced, the account pages and the monthly report still read it, and Premium stays
+ * a plan (`can(plan, "sync")`). Flip it to false to resume; the routes, the contract
+ * and the store are untouched. The purge does NOT resume with it: it stays off for
+ * 90 days after sync comes back (the cron's header says why).
  *
  * Isomorphic on purpose (no `server-only`, no `next/server`): the marketing and
  * account pages read the flag to say the pause beside the Premium plan.
