@@ -67,7 +67,7 @@ export const CookieConsent = () => {
       )}
     >
       <div className="rounded-card border border-ink-600 bg-ink-850/95 p-4 shadow-2xl backdrop-blur">
-        <p className="font-mono text-xs leading-relaxed tracking-wide text-ink-200">
+        <p className="text-base leading-relaxed text-ink-200 sm:text-sm">
           {t("cookies.message")}{" "}
           <Link
             href={routePath("privacy", locale)}

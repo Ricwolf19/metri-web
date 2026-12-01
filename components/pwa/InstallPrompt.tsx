@@ -147,7 +147,7 @@ export const InstallPrompt = () => {
           >
             {t("pwa.installTitle")}
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-ink-300">
+          <p className="mt-1 text-base leading-relaxed text-ink-300 sm:text-sm">
             {t("pwa.installBody")}
           </p>
         </div>
