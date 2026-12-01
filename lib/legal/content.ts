@@ -21,10 +21,10 @@ export type LegalContent = {
 const syncPausedTerms: Record<Locale, string[]> = SYNC_PAUSED
   ? {
       en: [
-        "Premium sync is temporarily paused for maintenance. While it is, the app sends nothing and receives nothing, the copy already stored stays as it was, and your data keeps living on your phone, where you can export it at any time.",
+        "Premium sync is temporarily paused for maintenance. While it is, sync sends and receives nothing, the copy already stored stays as it was, and your data keeps living on your phone, where you can export it at any time.",
       ],
       es: [
-        "El sync Premium está pausado temporalmente por mantenimiento. Mientras tanto, la app no envía ni recibe nada, la copia que ya estaba guardada se queda como estaba y tus datos siguen viviendo en tu teléfono, donde puedes exportarlos cuando quieras.",
+        "El sync Premium está pausado temporalmente por mantenimiento. Mientras tanto, el sync no envía ni recibe nada, la copia que ya estaba guardada se queda como estaba y tus datos siguen viviendo en tu teléfono, donde puedes exportarlos cuando quieras.",
       ],
     }
   : { en: [], es: [] };
