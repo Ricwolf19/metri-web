@@ -56,13 +56,24 @@ critical flows on a real iPhone before a release.
   after React `<Activity>` hides a route — never WebGL). Below-the-fold reveals use
   `Reveal` from `components/motion` inside a `MotionProvider`; never import `motion`
   (the full component) — `LazyMotion` is `strict`. One side navigation: `components/ui/SideNav.tsx`
-  (docs, account). Section pages open with `components/shared/PageHero.tsx`. Glows behind
+  (docs, account, admin; an item's `items` are subsections). Section pages open with
+  `components/shared/PageHero.tsx`. Glows behind
   centred objects use `.glow-orb` (fades on every side); `.glow-brand` is top-anchored and shows a
   hard edge if its box starts inside the viewport.
+- **Open and close**: everything that opens animates in and out, in CSS only (site chrome is on
+  every page, outside any `MotionProvider`), and instantly under reduced motion. Radix surfaces
+  take the shared `animate-pop` (menus, selects, dialogs, the palette, the nav panel) or
+  `animate-fade` (scrims) from `globals.css`, keyed off `data-state`, so Radix keeps them mounted
+  for the exit; sheets keep their per-side slides in `components/ui/sheet.tsx`, and a corner card
+  (toast, cookie banner, install prompt) leaves with `animate-toast-out`. A `<details>` is
+  `Disclosure` (`components/ui/disclosure.tsx`), whose body eases open and shut and which hides
+  the browser's marker; turn its chevron with `group-disclosure-open:`, not `group-open:`. Keep
+  it quick (about 0.2 s in, a little less out) and on transform and opacity, apart from the
+  disclosure's grid row and the desktop menu's frame, which eases to the next panel's size.
 - **Loading**: a page or a whole form that is loading shows its skeleton (`components/skeletons`,
   built from `components/ui/Skeleton.tsx`): the page's own layout in grey shapes, so nothing jumps
   when the data lands. This covers every `loading.tsx` and every Suspense fallback, down to a single
-  admin panel (`AdminSkeleton` with `header={false}`); the calculator, quiz, roadmap and contact
+  admin card's body (`CardBody`, see Admin analytics); the calculator, quiz, roadmap and contact
   fallbacks are also what the prerendered HTML shows. A button that is waiting shows `Button
   loading`: the spinner takes the label's place at the same size.
 - **Footer stays out of the way**: `main` is at least a screen tall, a flow whose height changes step
@@ -82,8 +93,8 @@ critical flows on a real iPhone before a release.
   test); its menu name is the calculator's `h1`, passed from the root layout so the content module
   never ships to the client. Learn mirrors Tools: a recommended column (glossary, knowledge check),
   then the guides in `FEATURED_DOCS` (`lib/docs/featured.ts`, each held to both locales by its test,
-  titles from the docs index via the root layout) and "All guides". `/admin` keeps its own flat
-  section list.
+  titles from the docs index via the root layout) and "All guides". `/admin` keeps this menu (an
+  Admin badge, no locale switch); its own sections are its sidebar's.
 - **Narrow screens never spill text**: a `Segmented` keeps every label on one line: options share
   the width when they fit, otherwise the row scrolls sideways under `ScrollHint`'s fades and the
   chosen option scrolls clear of them (calculator presets also keep one scrolling line under the
@@ -99,7 +110,13 @@ critical flows on a real iPhone before a release.
   16px on phones (iOS zooms into a smaller field), and a long-form h1 steps down to `text-3xl`.
 - **Landing** (`components/marketing/Home.tsx`) is five beats and no more: hero, the two link strips
   (`Marquees`), the app tour, the web half (`WebPreview`, calculators + docs in one section) and
-  plans with the ownership strip. Don't add a section; extend one.
+  plans with the ownership strip. Don't add a section; extend one. The app tour (`AppTour`) steps
+  with scroll at every width (`tour-scroll.ts`): below `lg` a stage of tabs, phone and copy pins
+  under the header for 70svh per step and a tab scrolls to its step; from `lg` the phone pins
+  beside the step cards. The pinned stage is CSS (the `tour-pin` variant: motion allowed, script
+  on, 40rem tall, equal to `TOUR_PIN_QUERY`); anywhere else the same markup is the tabbed layout.
+  Its parallax (the phone drifts and swivels, the glow lags) is transform-only and rests under
+  the motion pause and reduced motion.
 - **App phones** (`components/marketing/tour`, the landing's app tour and the download page's
   `LivePhone`): live HTML mocks of the mobile app, kept faithful to it (its tabs, floating top and
   tab bars, tokens) and to its changelog's headline features. One persona tells one story on
@@ -131,6 +148,11 @@ critical flows on a real iPhone before a release.
   results live on `/quiz/result` for that reason, see `lib/quiz/metadata.ts`), and a Suspense
   around `useSearchParams` renders the real content as its fallback (`DocsIndex`), or the
   prerendered HTML ships without it.
+  Every indexable page sets its own `alternates` (the root layout's canonical is `/`, so a page
+  without them tells Google it duplicates the home page; the smoke spec checks the canonical is
+  the page's own path) and its own social tags through `sectionMetadata`, `routeMetadata` (a page
+  in `ROUTES`) or `socialMetadata` (`lib/seo/pages.ts`), or it shares the home page's `og:url`,
+  title and X card.
 - **JSON-LD emits one `<script type="application/ld+json">` per node, never one array.** A bare
   array makes `JSON.parse(el.textContent)["@context"]` undefined, which is how page-scanning
   browser extensions crash on our pages (`components/seo/JsonLd.tsx` explains the escaping too).
@@ -172,11 +194,21 @@ critical flows on a real iPhone before a release.
   (`StableLabel`), so nothing above the inputs moves while they change. Signed-in prefill is
   `PREFILL` (field → fact, `lib/calculators/prefill.ts`) over `buildCalcFacts` (`facts.ts`): a
   synced reading beats the profile, the profile beats the user's last saved calculation, and a fact
-  only lands if the field accepts it.
+  only lands if the field accepts it. It is read on load (`loadPrefillFacts`, a page-load read as
+  below), only on a fresh visit, and an edit made before it lands wins.
 - **Forms** use react-hook-form: Save stays disabled until `isDirty`, a successful save calls
   `reset(values)` so the same values are never written twice, `isSubmitting` is the only pending
   flag, and server errors go through `setError` (`root.server` for the form, the field otherwise).
   Live calculators are not forms: their state is the URL.
+- **Page-load reads are GETs, never server actions** (Sentry METRI-WEB-B). Account data a client
+  component reads when it mounts (calculator prefill, the roadmap, pinned favorites) comes from a
+  `GET /api/me/*` route handler built with `serveOwn` (`lib/account/serve-own.ts`: user from the
+  session, nothing in the request, `private, no-store`) through `readOwn` (`lib/account/read-own.ts`), which resolves to null on any failure
+  and never rejects. It is sent only once `useSession` (the session the header already reads) says
+  someone is signed in, so a visitor sends nothing. A server action is a POST to the page's own
+  URL (a prerendered page answers 405 when its `next-action` header doesn't arrive), its id
+  changes every deploy, and the client runs actions one at a time: keep them for a person's
+  clicks, and catch their rejection (toast or `setError`).
 - **Roadmap** (`/roadmap`, `lib/roadmap`): a ten-question diagnostic → `recommend()` (phase, pace,
   block length from the `choosing-your-phase` tables: body fat sets the direction, experience the
   pace, a long diet earns a maintenance block first) → ordered steps in four stages, each linking a
@@ -193,7 +225,8 @@ critical flows on a real iPhone before a release.
   locales (`ROADMAP_DOCS`).
 - **App tie-ins**: where a guide section or a roadmap step is something the mobile app does, it
   names an id from `APP_FEATURES` (`lib/app-features.ts`, copy in `app.feature.<id>`; claims stay
-  true to the app: no sleep, hydration or step tracking). A guide ends that section with
+  true to the app: it logs water, but it only reads steps, active energy and sleep from Health
+  Connect live and keeps none of them, so never claim it tracks them). A guide ends that section with
   `<AppCallout feature="…" />` (one per guide, two only for two different features, the same
   features in both locales, held by `lib/docs/app-callouts.test.ts`); a step sets `app` and the
   timeline shows one quiet line under its links until the step is ticked. Both link only to the
@@ -219,8 +252,19 @@ critical flows on a real iPhone before a release.
   per upstream (Postgres, PostHog, Sentry, GA4) so a missing key shows there, then first-party
   series, the PostHog traffic calendar and weekday/hour heatmaps (`components/admin/charts`, plain
   SVG, no chart package) and the top lists; every card degrades on its own. Drilldowns are the
-  analytics tabs (see Admin analytics below). It has no sidebar: the site header
-  swaps its sections for `ADMIN_NAV_GROUPS` on admin paths (`isAdminPath`), and the footer and
+  analytics tabs (see Admin analytics below). One model, `components/admin/nav.ts`: `ADMIN_PAGES`
+  (each page's kicker, title and description, printed by its `PageHeader` and its `loading.tsx`)
+  and `ADMIN_NAV_GROUPS` (groups → sections → subsections: Monitor holds Overview and Analytics →
+  Behavior, Heatmaps, Traffic, Search, Errors; Manage holds People → Users and Data → Saved
+  calculations). `AdminShell` draws it on the shared `SideNav` in a sticky column from `lg` up and
+  behind a "Section › Subsection" sheet button below; the current section opens and is lit, the
+  pill marks the subsection, and `SECTION_PARAMS` carries the date window between analytics tabs.
+  A new admin feature (rules for the app or the web) is a subsection of the section it belongs to,
+  a page entry and a route; never a placeholder. The shell renders only after `requireAdmin`
+  passes, inside the layout's Suspense (`AdminShellSkeleton` until then), so the layout never
+  blocks prerendering. A page's `loading.tsx` sits next to its `page.tsx`; the overview and
+  Behavior live in route groups (`(overview)`, `(behavior)`) so theirs never stands in for a
+  sibling under the wrong title. The site header stays public and lean, and the footer and
   launcher stay off (`isChromelessPath`). Admin grids always declare `grid-cols-1` below their
   breakpoint and `Card` is `min-w-0`: an implicit `auto` column grows to its widest child (the
   hour heatmap, a truncated Sentry title) and pushes the whole page past a phone's edge.
@@ -296,7 +340,10 @@ Contract with the mobile repo's release workflow (the pipeline itself lives ther
   link anywhere in the email) and `versionHeading: false` (the heading already names the version).
 - `proxy.ts` (locale detection) only ever redirects a `GET` document navigation: Server Action
   POSTs, RSC fetches and prefetches pass through untouched, or the client receives HTML where it
-  expects a Flight payload ("An unexpected response was received from the server").
+  expects a Flight payload ("An unexpected response was received from the server"). It never
+  redirects a crawler or link-preview bot (`isCrawler`, held by `proxy.test.ts`): Google's
+  locale-aware crawling sends `Accept-Language`, and a 307 from an EN URL makes it read as a
+  redirect to the ES page.
 - Release emails: on by default, one-click opt-out. Unsubscribe tokens are HMACs keyed off
   `BETTER_AUTH_SECRET` (`lib/emails/unsubscribe.ts`); rotating it dead-links old emails. A GET
   never unsubscribes (link scanners) — only the page's form or the RFC 8058 POST does. The mobile
@@ -331,21 +378,39 @@ verified accounts with `user.monthly_report_emails = true`. Code lives in `lib/r
 
 ## Admin analytics
 
-`/admin/analytics` is one tab per source, all over the same date window: Behavior (PostHog,
-`lib/analytics/behavior.ts`), Heatmaps (PostHog, `heatmaps.ts` + `heatmap-queries.ts` + `heat.ts`),
+`/admin/analytics` is one sidebar subsection per source, all over the same date window: Behavior
+(PostHog, `lib/analytics/behavior.ts`), Heatmaps (PostHog, `heatmaps.ts` + `heatmap-queries.ts` + `heat.ts`),
 Traffic (GA4, `ga.ts`), Search (Search Console, `search.ts` + `search-console.ts`) and Errors
 (Sentry, `errors.ts` + `sentry.ts`). Panels live in `components/admin/analytics`.
 
 - **The window** is `lib/analytics/range.ts`: `?range=7d|30d|90d|365d` or `?from=&to=`, inclusive
   days on `ANALYTICS_TIME_ZONE` (the operator's clock). A page awaits `searchParams`, calls
-  `readAnalyticsRequest` (it reads the clock, so never before), renders `RangeBar`, and wraps the
-  panel in a Suspense keyed by `windowKey` so a new range shows the loader, not stale numbers.
-  Sources with less history clamp and say so (heatmaps 90 days, Sentry 90, Search Console ends 3
-  days back on final data).
-- **Every card is a `SourceCard`**: not configured → which keys to set; `null` → the source didn't
-  answer; empty → nothing in the range. Readers keep that contract: null only on failure, `[]` for
-  an answer with no rows. Each tab opens with `SourceNotice`: one connect card when its source is
-  off (and nothing else), a banner when it's simulated.
+  `readAnalyticsRequest` (it reads the clock, so never before), renders `RangeBar`, and keys the
+  panel by `windowKey`, so a new range mounts fresh card bodies that show their loaders, not stale
+  numbers. Sources with less history clamp and say so (heatmaps 90 days, Sentry 90, Search Console
+  ends 3 days back on final data).
+- **Titles load first.** Page headers, card titles, subtitles, headline labels and their ⓘ are
+  static, so they render at once and only the data waits. Panels are not async: they start every
+  read and hand the promise down. `SourceCard` (and `Card` + `Await`) wraps only its body in a
+  Suspense whose fallback is a `CardBody` shape (`components/skeletons/AdminCardSkeleton.tsx`: the
+  9rem chart, a list's `rows`, the calendar's height…), `StatGrid` gives each number its own grey
+  value under a live label, and the page-level fallbacks (`AdminSkeleton`, every `loading.tsx`)
+  print the page's real header over grey frames. A heavier card passes `fallback` (the heatmap's
+  preview) or `lead` (its stat row).
+- **Every card is a `SourceCard`**: not configured → which keys to set (nothing is awaited); `null`
+  → the source didn't answer; empty → nothing in the range. Readers keep that contract: null only
+  on failure, `[]` for an answer with no rows. Each tab opens with `SourceNotice`: one connect card
+  when its source is off (and nothing else), a banner when it's simulated.
+- **Every card and headline number explains itself**: `info="<page>.<id>"` on `SourceCard`, `Card`,
+  each `StatGrid` stat and the overview's pulses draws an ⓘ (`InfoHint`: hover or keyboard focus
+  shows the one-line summary in a Radix tooltip, a click or tap opens a dialog with What it shows /
+  How it's calculated / Why it matters / How to read it / Example; the dialog mounts on first open).
+  The copy is `lib/analytics/explainers/` (server-only, one file per page, resolved by `InfoTitle`
+  so the registry never ships to the browser). "How it's calculated" says what our reader really
+  computes (query, window, clock, limits, what's left out), so changing a reader or a window means
+  changing its entry. `explainers.test.ts` holds every entry to one sentence of summary and five
+  short sections; `components/admin/explainers-usage.test.ts` holds every card to an entry and
+  every entry to a card.
 - **Simulated mode** (`lib/analytics/simulate.ts`): on `next dev` without a source's keys, every
   reader of that source answers with seeded made-up data in the live shapes, and every card and
   pulse says "Simulated". `sourceMode()` is the one switch; `simulating()` only ever returns true
@@ -370,6 +435,8 @@ Traffic (GA4, `ga.ts`), Search (Search Console, `search.ts` + `search-console.ts
   hourly access token is part of a fetch cache key, which would re-inspect every sitemap URL each
   hour. Index coverage runs URL Inspection on every sitemap URL, once a day per URL (quota 2,000 a
   day per property), five at a time; a failure throws inside the cache scope so it is never cached.
+  Page URLs print through `pageLabel`: a path (query and `#fragment` kept) on the canonical origin,
+  the host on any other (`www.`, `http://`), never merged, since Google reports each as its own URL.
 - **GA4** goes through the gRPC SDK, so its reads cache with `use cache` + `cacheTag(metrics.ga)`.
   **Sentry** counts `outcome=accepted` error events and filters org endpoints by numeric project id.
 
