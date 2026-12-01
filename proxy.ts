@@ -11,8 +11,8 @@ import { ROUTES } from "@/lib/i18n/routes";
  * sibling and persist the cookie so it never redirects again. Any explicit
  * choice is captured by stamping the cookie with the locale of the URL the
  * visitor actually lands on — so navigating EN↔ES (e.g. via LocaleToggle)
- * always wins over detection. Both URLs stay independently crawlable (crawlers
- * send `en`, get EN; 307 keeps it non-authoritative).
+ * always wins over detection. Both URLs stay independently crawlable: crawlers
+ * are never redirected (`isCrawler`), and the 307 keeps it non-authoritative.
  */
 
 const EN_TO_ES = new Map<string, string>(
@@ -42,6 +42,24 @@ const prefersSpanish = (header: string | null): boolean => {
   const tag = preferredLang(header);
   return tag === "es" || (tag?.startsWith("es-") ?? false);
 };
+
+/**
+ * Search engines and link-preview fetchers. Googlebot usually sends no
+ * Accept-Language, but its locale-aware crawling sends one, and so can
+ * Bingbot or a chat app unfurling a link from a Spanish phone: each must
+ * still get the English page at the English URL, or that URL reads as a
+ * redirect to its Spanish sibling. Matching broadly is safe, because a false
+ * positive only means a person isn't redirected and keeps the language switch.
+ * The generic tokens cover Bing (`bingbot`, `MicrosoftPreview`) and Baidu
+ * (`Baiduspider`); the names are for fetchers without one (`Google-
+ * InspectionTool`, `GoogleOther`, `YandexImages`, WhatsApp). No bare `bing`:
+ * it only matched people, in the Bing app (`BingWeb`, `BingSapphire`).
+ */
+const CRAWLER_UA =
+  /bot|crawl|spider|slurp|google|yandex|facebookexternalhit|whatsapp|preview/i;
+
+const isCrawler = (request: NextRequest): boolean =>
+  CRAWLER_UA.test(request.headers.get("user-agent") ?? "");
 
 const localeForPath = (pathname: string): Locale =>
   pathname === "/es" || pathname.startsWith("/es/") ? "es" : "en";
@@ -74,9 +92,13 @@ export const proxy = (request: NextRequest): NextResponse => {
     return res;
   }
 
-  // First visit to an EN path. If the device prefers Spanish and we know the
-  // ES sibling, 307-redirect once; otherwise stay on EN. Either way, persist.
-  if (prefersSpanish(request.headers.get("accept-language"))) {
+  // First visit to an EN path. If a person's device prefers Spanish and we
+  // know the ES sibling, 307-redirect once; otherwise stay on EN. Either way,
+  // persist.
+  if (
+    !isCrawler(request) &&
+    prefersSpanish(request.headers.get("accept-language"))
+  ) {
     const esPath = EN_TO_ES.get(pathname);
     if (esPath) {
       const url = request.nextUrl.clone();
