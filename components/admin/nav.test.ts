@@ -1,3 +1,6 @@
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { ADMIN_NAV_GROUPS, ADMIN_PAGES, SECTION_PARAMS } from "./nav";
@@ -7,6 +10,24 @@ import { ADMIN_NAV_GROUPS, ADMIN_PAGES, SECTION_PARAMS } from "./nav";
 // unique (`SideNav` finds the link to put its pill on by id).
 const sections = ADMIN_NAV_GROUPS.flatMap((g) => g.items);
 const pages = sections.flatMap((s) => s.items ?? [s]);
+
+/** Every `page.tsx` under app/admin by its URL (a route group `(x)` adds no
+ * segment) → the folder it sits in. */
+const routes = (dir = "app/admin", url = "/admin"): [string, string][] =>
+  readdirSync(join(process.cwd(), dir), { withFileTypes: true }).flatMap(
+    (entry) => {
+      if (entry.isFile())
+        return entry.name === "page.tsx"
+          ? [[url, dir] as [string, string]]
+          : [];
+      if (!entry.isDirectory()) return [];
+      const group = /^\(.+\)$/.test(entry.name);
+      return routes(
+        join(dir, entry.name),
+        group ? url : `${url}/${entry.name}`,
+      );
+    },
+  );
 
 describe("admin nav", () => {
   it("uses every id once across the tree", () => {
@@ -21,6 +42,18 @@ describe("admin nav", () => {
     expect(pages.map((p) => p.id).sort()).toEqual(
       Object.keys(ADMIN_PAGES).sort(),
     );
+  });
+
+  it("points every link at a route with its loading state beside it", () => {
+    const byUrl = new Map(routes());
+    for (const { id, href } of pages) {
+      const dir = byUrl.get(href);
+      expect(dir, `${id}: no page.tsx for ${href}`).toBeDefined();
+      expect(
+        existsSync(join(process.cwd(), `${dir}/loading.tsx`)),
+        `${dir}/loading.tsx`,
+      ).toBe(true);
+    }
   });
 
   it("lands a section on its first subsection", () => {

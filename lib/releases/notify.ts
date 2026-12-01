@@ -33,7 +33,16 @@ const RATE_LIMIT_BACKOFF_MS = 1500;
 const UNSUBSCRIBE_PLACEHOLDER = "__METRI_UNSUBSCRIBE_URL__";
 
 export type NotifyOutcome =
-  | { ok: true; emailed: number }
+  | {
+      ok: true;
+      /** Messages Resend accepted in this run. */
+      emailed: number;
+      /** Everyone eligible has the announcement (`notified_at` is set). False
+       * when the run stopped early; the next one resumes. */
+      complete: boolean;
+      /** It had gone out before this run, which only re-stored the release. */
+      alreadySent: boolean;
+    }
   | { ok: false; reason: FetchFailure };
 
 type Recipient = { id: string; email: string; locale: Locale };
@@ -224,9 +233,10 @@ export const notifyRelease = async (tag: string): Promise<NotifyOutcome> => {
   revalidateTag(tags.appRelease, { expire: 0 });
   event.info("release.stored", { tag, version: release.version });
 
-  if (notified) return { ok: true, emailed: 0 };
+  if (notified)
+    return { ok: true, emailed: 0, complete: true, alreadySent: true };
 
   const { emailed, complete } = await sendAnnouncement(release, cursor);
   if (complete) await markNotified(tag);
-  return { ok: true, emailed };
+  return { ok: true, emailed, complete, alreadySent: false };
 };

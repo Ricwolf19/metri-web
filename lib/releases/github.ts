@@ -3,7 +3,12 @@ import "server-only";
 import { event } from "@/lib/log/logger";
 import { mobileAppRepo } from "@/lib/site";
 
-import type { AppRelease } from "./types";
+import type {
+  AppRelease,
+  GithubReleaseStatus,
+  ManifestCheck,
+  ReleaseFiles,
+} from "./types";
 
 /**
  * GitHub side of the release contract. The mobile repo's CI uploads, to every
@@ -22,6 +27,9 @@ const API = mobileAppRepo.replace(
 );
 const MANIFEST = "release.json";
 const TIMEOUT_MS = 10_000;
+/** Releases one list request reads: enough that the repo's other tags can't
+ * crowd the newest `metri-v*` ones off the page. */
+const LIST_PAGE = 30;
 /** Release-please changelogs are a few KB; anything past this is not one. */
 const MAX_NOTES = 50_000;
 
@@ -218,4 +226,66 @@ export const fetchLatestFromGithub = async (): Promise<AppRelease | null> => {
   if (!candidate) return null;
   const result = await resolveManifest(candidate);
   return result.ok ? result.release : null;
+};
+
+/** The webhook's own check (`resolveManifest` → `buildRelease`) on a release
+ * whose three files are attached, as the admin board reports it. */
+const checkManifest = async (
+  release: GithubRelease,
+): Promise<ManifestCheck> => {
+  const result = await resolveManifest(release);
+  if (result.ok) return "valid";
+  return result.reason === "invalid" ? "invalid" : "unreadable";
+};
+
+const checkRelease = async (
+  release: GithubRelease,
+  version: string,
+): Promise<GithubReleaseStatus> => {
+  const names = new Set(release.assets.map((a) => a.name));
+  const files: ReleaseFiles = {
+    apk: names.has(`metri-${version}.apk`),
+    checksum: names.has(`metri-${version}.apk.sha256`),
+    manifest: names.has(MANIFEST),
+  };
+  const complete = files.apk && files.checksum && files.manifest;
+  return {
+    tag: release.tag_name,
+    version,
+    publishedAt: release.published_at,
+    prerelease: release.prerelease,
+    releaseUrl: `${mobileAppRepo}/releases/tag/${release.tag_name}`,
+    files,
+    manifest: complete ? await checkManifest(release) : "unchecked",
+  };
+};
+
+/**
+ * The newest `limit` `metri-v*` releases as GitHub has them now, newest
+ * first: which of the three files each carries and, once all three are
+ * attached, whether `release.json` passes the webhook's check. Never cached
+ * (the admin board reads it to see what CI has attached so far). Drafts are
+ * left out, pre-releases kept and flagged. Null when GitHub didn't answer.
+ */
+export const fetchRecentReleases = async (
+  limit: number,
+): Promise<GithubReleaseStatus[] | null> => {
+  const res = await getJson(`${API}/releases?per_page=${LIST_PAGE}`, {
+    headers: apiHeaders(),
+    cache: "no-store",
+  });
+  if (res.status !== "ok" || !Array.isArray(res.body)) return null;
+  const recent = res.body
+    .map(parseGithubRelease)
+    .flatMap((r) => {
+      const version = r && !r.draft ? TAG_RE.exec(r.tag_name)?.[1] : null;
+      return r && version ? [{ release: r, version }] : [];
+    })
+    .sort(
+      (a, b) =>
+        (Date.parse(b.release.published_at) || 0) -
+        (Date.parse(a.release.published_at) || 0),
+    )
+    .slice(0, limit);
+  return Promise.all(recent.map((r) => checkRelease(r.release, r.version)));
 };

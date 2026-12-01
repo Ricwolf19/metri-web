@@ -13,6 +13,8 @@ import { GET as latestVersion } from "@/app/api/latest-version/route";
 import { POST as notify } from "@/app/api/releases/notify/route";
 import { POST as oneClickUnsubscribe } from "@/app/api/releases/unsubscribe/route";
 import { db } from "@/lib/db";
+import { readReleaseBoard } from "@/lib/releases/board";
+import { notifyRelease } from "@/lib/releases/notify";
 
 import {
   signUnsubscribeToken,
@@ -375,6 +377,162 @@ describe("POST /api/releases/notify — store + announce", () => {
 
   it("404s a tag GitHub does not know", async () => {
     expect((await callNotify({ tag: "metri-v0.0.1" })).status).toBe(404);
+  });
+});
+
+describe("notifyRelease — what the admin's Sync and send reports", () => {
+  it("says whether the send finished and whether it had gone out before", async () => {
+    publishRelease(TAG, "2026-09-28T12:00:00Z");
+    expect(await notifyRelease(TAG)).toEqual({
+      ok: true,
+      emailed: 2,
+      complete: true,
+      alreadySent: false,
+    });
+    expect(await notifyRelease(TAG)).toEqual({
+      ok: true,
+      emailed: 0,
+      complete: true,
+      alreadySent: true,
+    });
+  });
+
+  it("reports a stopped send as incomplete, so it can be resumed", async () => {
+    publishRelease(TAG, "2026-09-28T12:00:00Z");
+    batchSend.mockResolvedValueOnce({
+      data: null,
+      error: { message: "boom", name: "internal_server_error" },
+    });
+    vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
+    expect(await notifyRelease(TAG)).toEqual({
+      ok: true,
+      emailed: 0,
+      complete: false,
+      alreadySent: false,
+    });
+  });
+});
+
+describe("readReleaseBoard (/admin/releases)", () => {
+  type File = "apk" | "sha256" | "json";
+  /** A release in GitHub's list, with the files CI attached so far. */
+  const listed = (
+    tag: string,
+    published: string,
+    files: File[],
+    prerelease = false,
+  ) => {
+    const version = tag.slice(7);
+    const names: Record<File, string> = {
+      apk: `metri-${version}.apk`,
+      sha256: `metri-${version}.apk.sha256`,
+      json: "release.json",
+    };
+    const release = {
+      ...ghRelease(tag, published),
+      prerelease,
+      assets: files.map((f) => ({
+        name: names[f],
+        browser_download_url: `${DOWNLOAD}/${tag}/${names[f]}`,
+      })),
+    };
+    routes[`${API}/releases/tags/${tag}`] = release;
+    routes[`${DOWNLOAD}/${tag}/release.json`] = manifest(tag);
+    return release;
+  };
+  const ALL: File[] = ["apk", "sha256", "json"];
+  const LIST = `${API}/releases?per_page=30`;
+
+  it("shows the 1.25.0 incident: nothing attached, the site still on 1.24.0", async () => {
+    const list = [
+      listed("metri-v1.26.0-beta.1", "2026-11-30T12:00:00Z", ALL, true),
+      listed("metri-v1.25.0", "2026-11-28T12:00:00Z", []),
+      listed("metri-v1.24.0", "2026-11-20T12:00:00Z", ALL),
+      listed("metri-v1.23.0", "2026-11-10T12:00:00Z", ALL),
+      listed("metri-v1.22.0", "2026-11-01T12:00:00Z", ["apk", "json"]),
+      listed("metri-v1.21.0", "2026-10-20T12:00:00Z", ALL),
+    ];
+    // Not a release tag of this app: left out, never counted in the five.
+    routes[LIST] = [
+      { ...ghRelease("other-v9.0.0", "2026-12-01T00:00:00Z"), assets: [] },
+      ...list,
+    ];
+    // 1.23.0's manifest names an APK that isn't the version's.
+    routes[`${DOWNLOAD}/metri-v1.23.0/release.json`] = manifest(
+      "metri-v1.23.0",
+      { apk: "metri-1.22.0.apk" },
+    );
+    await notifyRelease("metri-v1.24.0");
+    fetchMock.mockClear();
+
+    const board = await readReleaseBoard();
+    expect(board.served?.version).toBe("1.24.0");
+    expect(board.site).toEqual({ id: "current", waiting: "1.25.0" });
+    expect(board.dbAnswered).toBe(true);
+    expect(
+      board.releases?.map((r) => [
+        r.version,
+        r.state.id,
+        r.manifest,
+        r.email.id,
+      ]),
+    ).toEqual([
+      ["1.26.0-beta.1", "prerelease", "valid", "not_started"],
+      ["1.25.0", "waiting", "unchecked", "not_started"],
+      ["1.24.0", "done", "valid", "sent"],
+      ["1.23.0", "invalid", "invalid", "not_started"],
+      ["1.22.0", "superseded", "unchecked", "not_started"],
+    ]);
+    expect(board.releases?.[1].files).toEqual({
+      apk: false,
+      checksum: false,
+      manifest: false,
+    });
+    expect(board.releases?.[1].blocked).toBe(
+      "Needs the APK, the checksum, and release.json on GitHub first.",
+    );
+    // Live: the list and each complete release's manifest, never cached,
+    // and no manifest download for a release still missing files.
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    expect(calls.map(([url]) => url).sort()).toEqual(
+      [
+        LIST,
+        `${DOWNLOAD}/metri-v1.26.0-beta.1/release.json`,
+        `${DOWNLOAD}/metri-v1.24.0/release.json`,
+        `${DOWNLOAD}/metri-v1.23.0/release.json`,
+      ].sort(),
+    );
+    for (const [, init] of calls)
+      expect(init).toMatchObject({ cache: "no-store" });
+  });
+
+  it("turns behind once the files land, and done after Sync and send", async () => {
+    routes[LIST] = [
+      listed("metri-v1.25.0", "2026-11-28T12:00:00Z", ALL),
+      listed("metri-v1.24.0", "2026-11-20T12:00:00Z", ALL),
+    ];
+    await notifyRelease("metri-v1.24.0");
+
+    const before = await readReleaseBoard();
+    expect(before.site).toEqual({ id: "behind", latest: "1.25.0" });
+    expect(before.releases?.[0].state.id).toBe("not_synced");
+    expect(before.releases?.[0].blocked).toBeNull();
+
+    // 1.24.0 already mailed everyone; 1.25.0 still has to.
+    expect(await notifyRelease("metri-v1.25.0")).toMatchObject({
+      emailed: 2,
+      complete: true,
+    });
+    const after = await readReleaseBoard();
+    expect(after.served?.version).toBe("1.25.0");
+    expect(after.site).toEqual({ id: "current", waiting: null });
+    expect(after.releases?.[0].state.id).toBe("done");
+  });
+
+  it("degrades per source: GitHub down is null, not an empty list", async () => {
+    const board = await readReleaseBoard();
+    expect(board.releases).toBeNull();
+    expect(board.site).toEqual({ id: "unknown" });
   });
 });
 

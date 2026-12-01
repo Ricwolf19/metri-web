@@ -1,6 +1,7 @@
 import {
   DatabaseIcon,
   HomeIcon,
+  SmartphoneIcon,
   TrendingUpIcon,
   UsersIcon,
 } from "@/components/icons";
@@ -15,8 +16,8 @@ import type { SideNavGroup } from "@/components/ui/SideNav";
  * Shape: groups ("Monitor", "Manage") hold sections; a section is a page or
  * a set of subsections, shown while the section is current. A new admin
  * feature is a subsection of the section it belongs to (rules for the mobile
- * app would be a "Rules" section under Manage), a page entry below and a
- * route; never a placeholder for something that doesn't exist yet.
+ * app would sit under Manage → App, beside Releases), a page entry below and
+ * a route; never a placeholder for something that doesn't exist yet.
  */
 
 export type AdminPage = {
@@ -75,6 +76,12 @@ export const ADMIN_PAGES = {
     title: "Saved calculations",
     description:
       "Every calculator result saved to the database: filter by calculator, owner or date, sort any column, export the page or the whole result set.",
+  },
+  releases: {
+    kicker: "App · GitHub",
+    title: "Releases",
+    description:
+      "Where each mobile app release stands, read live: its files on GitHub, the check on release.json, whether it's stored and whether its email went out. Sync and send runs the release webhook's own step.",
   },
 } as const satisfies Record<string, AdminPage>;
 
@@ -163,6 +170,13 @@ export const ADMIN_NAV_GROUPS: SideNavGroup[] = [
             label: "Saved calculations",
           },
         ],
+      },
+      {
+        id: "app",
+        href: "/admin/releases",
+        label: "App",
+        icon: SmartphoneIcon,
+        items: [{ id: "releases", href: "/admin/releases", label: "Releases" }],
       },
     ],
   },

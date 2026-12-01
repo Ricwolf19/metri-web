@@ -1,6 +1,6 @@
 import "server-only";
 
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { tags } from "@/lib/cache/tags";
@@ -9,6 +9,7 @@ import { appRelease } from "@/lib/db/schema";
 import { event } from "@/lib/log/logger";
 
 import { fetchLatestFromGithub } from "./github";
+import type { StoredRelease } from "./state";
 import type { AppRelease } from "./types";
 
 type Row = typeof appRelease.$inferSelect;
@@ -98,6 +99,34 @@ export const saveNotifyCursor = async (
     .update(appRelease)
     .set({ notifyCursor: cursor })
     .where(eq(appRelease.tag, tag));
+};
+
+/**
+ * How far each of `releaseTags` got, read live for the admin board (never
+ * cached, unlike `getLatestRelease`): a tag missing from the map isn't
+ * stored. Throws when the database doesn't answer; the caller says so.
+ */
+export const readStoredReleases = async (
+  releaseTags: string[],
+): Promise<Map<string, StoredRelease>> => {
+  if (releaseTags.length === 0) return new Map();
+  const rows = await db
+    .select({
+      tag: appRelease.tag,
+      notifiedAt: appRelease.notifiedAt,
+      notifyCursor: appRelease.notifyCursor,
+    })
+    .from(appRelease)
+    .where(inArray(appRelease.tag, releaseTags));
+  return new Map(
+    rows.map((r) => [
+      r.tag,
+      {
+        notifiedAt: r.notifiedAt?.toISOString() ?? null,
+        notifyCursor: r.notifyCursor,
+      },
+    ]),
+  );
 };
 
 export const markNotified = async (tag: string): Promise<void> => {

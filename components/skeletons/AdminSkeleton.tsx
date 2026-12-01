@@ -6,6 +6,7 @@ import {
   StatValueSkeleton,
 } from "@/components/skeletons/AdminCardSkeleton";
 import { ListSkeleton } from "@/components/skeletons/ListSkeleton";
+import { ReleasesPageSkeleton } from "@/components/skeletons/ReleasesSkeleton";
 import { Skeleton, SkeletonScreen } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/utils";
 
@@ -80,7 +81,13 @@ const RangeBarSkeleton = () => (
   </div>
 );
 
-type Body = "dashboard" | "overview" | "list" | "heatmap" | "search";
+type Body =
+  | "dashboard"
+  | "overview"
+  | "list"
+  | "heatmap"
+  | "search"
+  | "releases";
 
 /**
  * An admin page, or the part of it under the header, while it loads. With
@@ -88,8 +95,8 @@ type Body = "dashboard" | "overview" | "list" | "heatmap" | "search";
  * live region, since the titles are static and never wait; without it (the
  * page's own Suspense, under its header) only the rest. `range` adds the
  * date range bar's shape. The body follows what's coming: an analytics tab's
- * numbers and cards, the overview, a list's table, the heatmap tab or the
- * search tab.
+ * numbers and cards, the overview, a list's table, the heatmap tab, the
+ * search tab or the release board.
  */
 export const AdminSkeleton = ({
   label,
@@ -108,6 +115,7 @@ export const AdminSkeleton = ({
       {range ? <RangeBarSkeleton /> : null}
       <div aria-hidden className="space-y-6">
         {body === "list" ? <ListSkeleton /> : null}
+        {body === "releases" ? <ReleasesPageSkeleton /> : null}
         {body === "dashboard" ? (
           <>
             <StatFrames count={4} />
