@@ -32,8 +32,11 @@ export const BarList = ({
             <span className="block truncate text-xs text-ink-300">
               {it.label}
             </span>
+            {/* The quiet line wraps rather than truncates: it carries
+                numbers ("1,363 impr. · pos. 58.4"), and a number cut off
+                mid-way is worse than a second line. */}
             {it.hint ? (
-              <span className="block truncate font-mono text-[10px] text-ink-500">
+              <span className="block font-mono text-[10px] leading-snug [overflow-wrap:anywhere] text-ink-500">
                 {it.hint}
               </span>
             ) : null}

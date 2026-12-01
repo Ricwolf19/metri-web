@@ -2,10 +2,10 @@ import { loadInitialList, type SearchParamsLike } from "listkit/server";
 import { Suspense } from "react";
 
 import { listAdminUsers } from "@/app/admin/users/actions";
+import { ADMIN_PAGES } from "@/components/admin/nav";
 import { PageHeader } from "@/components/admin/ui";
-import { ListSkeleton } from "@/components/skeletons/ListSkeleton";
-import { SkeletonScreen } from "@/components/ui/Skeleton";
 import { UsersList } from "@/components/admin/UsersList";
+import { AdminSkeleton } from "@/components/skeletons/AdminSkeleton";
 import { usersListConfig } from "@/lib/lists/users";
 
 type SearchParams = Promise<SearchParamsLike>;
@@ -24,17 +24,8 @@ const UsersData = async ({ searchParams }: { searchParams: SearchParams }) => {
 
 const UsersPage = ({ searchParams }: { searchParams: SearchParams }) => (
   <>
-    <PageHeader
-      title="Users"
-      description="Registered accounts. Search, filter by plan, role, verification or join date, grant or revoke Premium per user, or delete an account permanently (cascades to everything it owns)."
-    />
-    <Suspense
-      fallback={
-        <SkeletonScreen label="Loading users…">
-          <ListSkeleton />
-        </SkeletonScreen>
-      }
-    >
+    <PageHeader {...ADMIN_PAGES.users} />
+    <Suspense fallback={<AdminSkeleton label="Loading users…" body="list" />}>
       <UsersData searchParams={searchParams} />
     </Suspense>
   </>

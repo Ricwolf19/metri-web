@@ -1,7 +1,10 @@
 import { BarList } from "@/components/admin/charts/BarList";
 import { TrendTabs } from "@/components/admin/charts/TrendTabs";
 import { SourceCard, SourceNotice } from "@/components/admin/SourceCard";
-import { Card, fmt, Placeholder, Stat } from "@/components/admin/ui";
+import { StatGrid } from "@/components/admin/StatGrid";
+import { fmt, Placeholder } from "@/components/admin/ui";
+import { RealtimeBodySkeleton } from "@/components/skeletons/AdminCardSkeleton";
+import type { ExplainerId } from "@/lib/analytics/explainers";
 import {
   type GaBreakdownId,
   getGaBreakdown,
@@ -16,77 +19,134 @@ const BREAKDOWN_CARDS: {
   id: GaBreakdownId;
   title: string;
   subtitle: string;
+  info: ExplainerId;
+  /** Lines its skeleton draws: the reader's row limit. */
+  rows: number;
 }[] = [
   {
     id: "channels",
     title: "Channels",
     subtitle: "Sessions by default channel group",
+    info: "traffic.channels",
+    rows: 8,
   },
-  { id: "sourceMedium", title: "Source / medium", subtitle: "Sessions" },
+  {
+    id: "sourceMedium",
+    title: "Source / medium",
+    subtitle: "Sessions",
+    info: "traffic.sourceMedium",
+    rows: 10,
+  },
   {
     id: "landingPages",
     title: "Landing pages",
     subtitle: "Sessions by the page they started on",
+    info: "traffic.landingPages",
+    rows: 10,
   },
-  { id: "pages", title: "Top pages", subtitle: "Pageviews" },
-  { id: "countries", title: "Countries", subtitle: "Active users" },
-  { id: "devices", title: "Devices", subtitle: "Active users" },
-  { id: "browsers", title: "Browsers", subtitle: "Active users" },
-  { id: "newVsReturning", title: "New vs returning", subtitle: "Active users" },
+  {
+    id: "pages",
+    title: "Top pages",
+    subtitle: "Pageviews",
+    info: "traffic.pages",
+    rows: 10,
+  },
+  {
+    id: "countries",
+    title: "Countries",
+    subtitle: "Active users",
+    info: "traffic.countries",
+    rows: 10,
+  },
+  {
+    id: "devices",
+    title: "Devices",
+    subtitle: "Active users",
+    info: "traffic.devices",
+    rows: 3,
+  },
+  {
+    id: "browsers",
+    title: "Browsers",
+    subtitle: "Active users",
+    info: "traffic.browsers",
+    rows: 8,
+  },
+  {
+    id: "newVsReturning",
+    title: "New vs returning",
+    subtitle: "Active users",
+    info: "traffic.newVsReturning",
+    rows: 2,
+  },
 ];
 
 /**
  * GA4: who arrives and from where. Headline numbers for the window, the
  * daily trend, who's on the site right now and every acquisition breakdown.
  * GA4 counts days in its property's own time zone.
+ *
+ * Not async: every read starts here and is awaited inside its own card, so
+ * labels and titles are on screen while the numbers load. The page keys the
+ * panel by its window, so a new range shows the loaders again.
  */
-export const TrafficPanel = async ({ window }: { window: AnalyticsWindow }) => {
+export const TrafficPanel = ({ window }: { window: AnalyticsWindow }) => {
   if (sourceMode("ga") === "off") return <SourceNotice source="ga" />;
-
-  const [summary, daily, realtime, breakdowns] = await Promise.all([
-    getGaSummary(window),
-    getGaDaily(window),
-    getGaRealtime(),
-    Promise.all(BREAKDOWN_CARDS.map((c) => getGaBreakdown(c.id, window))),
-  ]);
 
   return (
     <div className="space-y-6">
       <SourceNotice source="ga" />
-      {summary ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Stat label="Active users" value={summary.activeUsers} />
-          <Stat label="New users" value={summary.newUsers} />
-          <Stat label="Sessions" value={summary.sessions} />
-          <Stat label="Pageviews" value={summary.pageviews} />
-          <Stat
-            label="Engagement rate"
-            value={summary.engagementRate}
-            format="percent"
-            hint="Sessions of 10 s+, 2+ pages or a key event"
-          />
-          <Stat
-            label="Engagement time"
-            value={summary.engagementPerUser}
-            format="duration"
-            hint="Per active user"
-          />
-        </div>
-      ) : (
-        <Card title="Visitors">
-          <Placeholder>
-            Google Analytics didn&apos;t answer. Try again in a minute.
-          </Placeholder>
-        </Card>
-      )}
+      <StatGrid
+        data={getGaSummary(window)}
+        className="sm:grid-cols-2 lg:grid-cols-3"
+        failed="Google Analytics didn't answer. Try again in a minute."
+        stats={[
+          {
+            label: "Active users",
+            info: "traffic.activeUsers",
+            value: (s) => s.activeUsers,
+          },
+          {
+            label: "New users",
+            info: "traffic.newUsers",
+            value: (s) => s.newUsers,
+          },
+          {
+            label: "Sessions",
+            info: "traffic.sessions",
+            value: (s) => s.sessions,
+          },
+          {
+            label: "Pageviews",
+            info: "traffic.pageviews",
+            value: (s) => s.pageviews,
+          },
+          {
+            label: "Engagement rate",
+            info: "traffic.engagementRate",
+            value: (s) => s.engagementRate,
+            format: "percent",
+            hint: "Sessions of 10 s+, 2+ pages or a key event",
+          },
+          {
+            label: "Engagement time",
+            info: "traffic.engagementTime",
+            value: (s) => s.engagementPerUser,
+            format: "duration",
+            hint: "Per active user",
+          },
+        ]}
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <SourceCard
           source="ga"
-          data={daily}
+          data={getGaDaily(window)}
           title="Daily traffic"
           subtitle="GA4, by the property's day"
+          info="traffic.daily"
           className="lg:col-span-2"
+          skeleton="trend"
           isEmpty={(d) => d.users.every((p) => p.value === 0)}
         >
           {(d) => (
@@ -113,9 +173,11 @@ export const TrafficPanel = async ({ window }: { window: AnalyticsWindow }) => {
         </SourceCard>
         <SourceCard
           source="ga"
-          data={realtime}
+          data={getGaRealtime()}
           title="Right now"
           subtitle="Active users · last 30 minutes"
+          info="traffic.realtime"
+          fallback={<RealtimeBodySkeleton />}
           isEmpty={() => false}
         >
           {(r) => (
@@ -137,13 +199,15 @@ export const TrafficPanel = async ({ window }: { window: AnalyticsWindow }) => {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {BREAKDOWN_CARDS.map((card, i) => (
+        {BREAKDOWN_CARDS.map((card) => (
           <SourceCard
             key={card.id}
             source="ga"
-            data={breakdowns[i]}
+            data={getGaBreakdown(card.id, window)}
             title={card.title}
             subtitle={card.subtitle}
+            info={card.info}
+            rows={card.rows}
           >
             {(rows) => <BarList items={rows} />}
           </SourceCard>

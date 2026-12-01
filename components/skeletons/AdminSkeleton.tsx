@@ -1,64 +1,175 @@
+import { PageHeader } from "@/components/admin/ui";
+import { ADMIN_PAGES, type AdminPageId } from "@/components/admin/nav";
+import {
+  CardBody,
+  type CardBodyShape,
+  StatValueSkeleton,
+} from "@/components/skeletons/AdminCardSkeleton";
 import { ListSkeleton } from "@/components/skeletons/ListSkeleton";
 import { Skeleton, SkeletonScreen } from "@/components/ui/Skeleton";
+import { cn } from "@/lib/utils";
 
-type Body = "dashboard" | "list" | "heatmap" | "card";
+/**
+ * Admin loading states above the card level. Titles never wait: a card's
+ * body waits as a `CardBody` shape (`AdminCardSkeleton.tsx`) under its real
+ * title; the page-level `AdminSkeleton` (loading.tsx, the range's Suspense)
+ * prints the page's real header and stands in for its cards with grey frames
+ * of the same layout. Every grid declares one column below its breakpoint,
+ * as every admin grid must.
+ */
 
-const Stats = () => (
-  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-    {Array.from({ length: 4 }, (_, i) => (
-      <Skeleton key={i} className="h-24 rounded-card" />
+const StatFrames = ({ count }: { count: number }) => (
+  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {Array.from({ length: count }, (_, i) => (
+      <div
+        key={i}
+        className="min-w-0 rounded-card border border-ink-600 bg-ink-800 p-5"
+      >
+        <span className="flex h-5 items-center">
+          <Skeleton className="h-3 w-24" />
+        </span>
+        <StatValueSkeleton hint />
+      </div>
     ))}
   </div>
 );
 
+/** A card frame whose title hasn't arrived either: the page-level stand-in. */
+const CardFrame = ({
+  shape,
+  rows,
+  className,
+}: {
+  shape: CardBodyShape;
+  rows?: number;
+  className?: string;
+}) => (
+  <div
+    className={cn(
+      "min-w-0 rounded-card border border-ink-600 bg-ink-800 p-5",
+      className,
+    )}
+  >
+    <span className="flex h-5 items-center">
+      <Skeleton className="h-3 w-32" />
+    </span>
+    <span className="mt-0.5 flex h-4 items-center">
+      <Skeleton className="h-2.5 w-48 max-w-full" />
+    </span>
+    <div className="mt-4">
+      <CardBody shape={shape} rows={rows} />
+    </div>
+  </div>
+);
+
+/** The date range bar while the URL is read: presets, then from/to/apply,
+ * then the window's line. */
+const RangeBarSkeleton = () => (
+  <div aria-hidden className="mb-6 space-y-2">
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <Skeleton className="h-[2.375rem] w-72 max-w-full rounded-field" />
+      <div className="flex flex-wrap items-end gap-2">
+        <Skeleton className="h-[3.25rem] w-36 rounded-field" />
+        <Skeleton className="h-[3.25rem] w-36 rounded-field" />
+        <Skeleton className="h-9 w-16 self-end rounded-field" />
+      </div>
+    </div>
+    <span className="flex h-4 items-center">
+      <Skeleton className="h-2.5 w-64 max-w-full" />
+    </span>
+  </div>
+);
+
+type Body = "dashboard" | "overview" | "list" | "heatmap" | "search";
+
 /**
- * An admin page or panel while it loads. With `header` it stands in for a
- * whole page (title and description first); without, for a panel under a
- * header and range bar already on screen. The body follows what's coming:
- * headline numbers and two charts, a list's table, a heatmap (numbers and
- * the tall preview) or one chart card. `caption` shows the label too, for a
- * read slow enough to explain (inspecting every sitemap URL). Grids declare
- * one column below their breakpoint, as every admin grid must.
+ * An admin page, or the part of it under the header, while it loads. With
+ * `page` (a loading.tsx) it prints that page's real header first, outside the
+ * live region, since the titles are static and never wait; without it (the
+ * page's own Suspense, under its header) only the rest. `range` adds the
+ * date range bar's shape. The body follows what's coming: an analytics tab's
+ * numbers and cards, the overview, a list's table, the heatmap tab or the
+ * search tab.
  */
 export const AdminSkeleton = ({
   label,
-  header = true,
+  page,
+  range = false,
   body = "dashboard",
-  caption = false,
 }: {
   label: string;
-  header?: boolean;
+  page?: AdminPageId;
+  range?: boolean;
   body?: Body;
-  caption?: boolean;
 }) => (
-  <SkeletonScreen label={label} className="space-y-6">
-    {header ? (
-      <div>
-        <Skeleton className="h-7 w-48" />
-        <Skeleton className="mt-2.5 h-3 w-96 max-w-full" />
+  <>
+    {page ? <PageHeader {...ADMIN_PAGES[page]} /> : null}
+    <SkeletonScreen label={label}>
+      {range ? <RangeBarSkeleton /> : null}
+      <div aria-hidden className="space-y-6">
+        {body === "list" ? <ListSkeleton /> : null}
+        {body === "dashboard" ? (
+          <>
+            <StatFrames count={4} />
+            <CardFrame shape="trend" />
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <CardFrame shape="bars" />
+              <CardFrame shape="bars" />
+            </div>
+          </>
+        ) : null}
+        {body === "search" ? (
+          <>
+            <StatFrames count={4} />
+            <CardFrame shape="trend" />
+            <CardFrame shape="table" rows={8} />
+          </>
+        ) : null}
+        {body === "overview" ? (
+          <>
+            <StatFrames count={4} />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <CardFrame shape="number" />
+              <CardFrame shape="number" />
+              <CardFrame shape="number" />
+            </div>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <CardFrame shape="area" />
+              <CardFrame shape="area" />
+            </div>
+          </>
+        ) : null}
+        {body === "heatmap" ? (
+          <>
+            <Skeleton className="h-28 rounded-card" />
+            <CardFrame shape="preview" />
+          </>
+        ) : null}
       </div>
-    ) : null}
-    {caption ? (
-      <p aria-hidden className="font-mono text-xs text-ink-400">
-        {label}
-      </p>
-    ) : null}
-    {body === "list" ? <ListSkeleton /> : null}
-    {body === "card" ? <Skeleton className="h-72 rounded-card" /> : null}
-    {body === "dashboard" ? (
-      <>
-        <Stats />
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Skeleton className="h-72 rounded-card" />
-          <Skeleton className="h-72 rounded-card" />
+    </SkeletonScreen>
+  </>
+);
+
+/** The admin shell while the gate checks the session: the sidebar's place
+ * in grey (a phone's menu button below `lg`), then a page. Mirrors
+ * `AdminShell`'s grid so the real one lands on top of it. */
+export const AdminShellSkeleton = () => (
+  <SkeletonScreen label="Loading admin…">
+    <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
+      <div aria-hidden className="hidden space-y-2 lg:block">
+        {Array.from({ length: 5 }, (_, i) => (
+          <Skeleton key={i} className="h-9 rounded-lg" />
+        ))}
+      </div>
+      <div className="min-w-0">
+        <Skeleton className="mb-6 h-[2.875rem] rounded-card lg:hidden" />
+        <div aria-hidden className="mb-8">
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="mt-3 h-7 w-48" />
+          <Skeleton className="mt-2.5 h-3 w-96 max-w-full" />
         </div>
-      </>
-    ) : null}
-    {body === "heatmap" ? (
-      <>
-        <Stats />
-        <Skeleton className="mx-auto h-[36rem] w-full max-w-md rounded-lg" />
-      </>
-    ) : null}
+        <StatFrames count={4} />
+      </div>
+    </div>
   </SkeletonScreen>
 );

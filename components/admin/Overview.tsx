@@ -1,19 +1,25 @@
-import Link from "next/link";
 import { connection } from "next/server";
+import { Suspense } from "react";
 
 import { AreaLine } from "@/components/admin/charts/AreaLine";
 import { BarList } from "@/components/admin/charts/BarList";
 import { CalendarHeatmap } from "@/components/admin/charts/CalendarHeatmap";
 import { HourHeatmap } from "@/components/admin/charts/HourHeatmap";
-import { SimulatedBadge } from "@/components/admin/SourceCard";
-import { Card, fmt, Placeholder } from "@/components/admin/ui";
+import { Pulse } from "@/components/admin/Pulse";
+import { SimulatedBadge, SourceCard } from "@/components/admin/SourceCard";
+import { Await, Card, fmt, Placeholder } from "@/components/admin/ui";
+import {
+  CardBody,
+  type CardBodyShape,
+} from "@/components/skeletons/AdminCardSkeleton";
 import {
   getActivityGrid,
   getBehaviorSummary,
   getBreakdown,
   getDailyActivity,
 } from "@/lib/analytics/behavior";
-import { getDbMetrics } from "@/lib/analytics/db-metrics";
+import { type DbMetrics, getDbMetrics } from "@/lib/analytics/db-metrics";
+import type { ExplainerId } from "@/lib/analytics/explainers";
 import { getGaRealtime } from "@/lib/analytics/ga";
 import {
   ANALYTICS_TIME_ZONE,
@@ -25,8 +31,7 @@ import {
   getSentryErrorTotals,
   getTopSentryIssues,
 } from "@/lib/analytics/sentry";
-import { SOURCES, type SourceMode, sourceMode } from "@/lib/analytics/sources";
-import { cn } from "@/lib/utils";
+import { SOURCES, sourceMode } from "@/lib/analytics/sources";
 
 const COLORS = ["#84cc16", "#38bdf8", "#f59e0b", "#8b5cf6", "#22c55e"];
 const CALENDAR_DAYS = 84;
@@ -36,80 +41,38 @@ const PULSE_SOURCES = ["posthog", "sentry", "ga"] as const;
 const listFormat = new Intl.ListFormat("en", { type: "conjunction" });
 const HOURLY_DAYS = 30;
 
-type Source = "db" | "posthog" | "ga" | "sentry";
-
-const SOURCE_LABEL: Record<Source, string> = {
-  db: "Postgres",
-  posthog: "PostHog",
-  ga: "GA4",
-  sentry: "Sentry",
-};
-
-/** One headline number with where it comes from. A source that's `off`
- * says "connect it" instead of a dash, so a blank is never mistaken for zero;
- * a simulated one says so on its badge. */
-const Pulse = ({
-  label,
-  value,
-  source,
-  mode,
-  href,
-  tone,
+/** A Postgres card: its frame at once, its body when the metrics land. */
+const DbCard = ({
+  title,
+  subtitle,
+  info,
+  db,
+  skeleton,
+  rows,
+  children,
 }: {
-  label: string;
-  value: number | null;
-  source: Source;
-  mode: SourceMode;
-  href?: string;
-  tone?: "flame";
+  title: string;
+  subtitle: string;
+  info: ExplainerId;
+  db: Promise<DbMetrics>;
+  skeleton: CardBodyShape;
+  /** Lines of a list skeleton. */
+  rows?: number;
+  children: (metrics: NonNullable<DbMetrics>) => React.ReactNode;
 }) => (
-  <div className="min-w-0 rounded-card border border-ink-600 bg-ink-800 p-5">
-    <div className="flex items-start justify-between gap-2">
-      <p className="min-w-0 text-sm text-ink-400">{label}</p>
-      {/* One short pill, never wrapped: the source, and a flame dot when the
-          number is simulated (the note above the strip says which). */}
-      <span
-        title={mode === "simulated" ? "Simulated data" : undefined}
-        className={cn(
-          "inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 font-mono text-[10px] tracking-wide whitespace-nowrap uppercase",
-          mode === "live"
-            ? "border-ink-600 text-ink-400"
-            : "border-flame/40 text-flame",
-        )}
-      >
-        {mode === "simulated" ? (
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-flame" />
-        ) : null}
-        {SOURCE_LABEL[source]}
-        {mode === "simulated" ? (
-          <span className="sr-only"> (simulated)</span>
-        ) : null}
-      </span>
-    </div>
-    <p
-      className={cn(
-        "mt-1 font-mono text-3xl font-bold",
-        tone === "flame" && value ? "text-flame" : "text-ink-50",
-      )}
-    >
-      {mode === "off" ? (
-        href ? (
-          <Link
-            href={href}
-            className="text-base font-medium text-ink-300 underline-offset-4 hover:underline"
-          >
-            Connect
-          </Link>
-        ) : (
-          "—"
-        )
-      ) : value === null ? (
-        "—"
-      ) : (
-        fmt(value)
-      )}
-    </p>
-  </div>
+  <Card title={title} subtitle={subtitle} info={info}>
+    <Suspense fallback={<CardBody shape={skeleton} rows={rows} />}>
+      <Await data={db}>
+        {(m) =>
+          m ? children(m) : <Placeholder>Database not configured.</Placeholder>
+        }
+      </Await>
+    </Suspense>
+  </Card>
+);
+
+const BigNumber = ({ value }: { value: number }) => (
+  <p className="font-mono text-3xl font-bold text-ink-50">{fmt(value)}</p>
 );
 
 /**
@@ -118,36 +81,23 @@ const Pulse = ({
  * when the site is used (calendar + weekday/hour heatmaps from PostHog), and
  * the top lists. Every upstream degrades on its own: a card never blanks the
  * page. Drilldowns live under /admin/analytics.
+ *
+ * Not async: every read starts here and is awaited inside its own card, so
+ * the whole page's titles are on screen while the numbers load.
  */
-export const Overview = async () => {
-  // Every window below runs to today, which is request-time data.
-  await connection();
-  const today = todayIn(ANALYTICS_TIME_ZONE, new Date());
-  const [
-    dbMetrics,
-    week,
-    daily,
-    hourly,
-    topPages,
-    sentryTotals,
-    issues,
-    realtime,
-  ] = await Promise.all([
-    getDbMetrics(),
-    getBehaviorSummary(lastDays(7, today)),
-    getDailyActivity(lastDays(CALENDAR_DAYS, today)),
-    getActivityGrid(lastDays(HOURLY_DAYS, today)),
-    getBreakdown("pages", lastDays(30, today)),
-    getSentryErrorTotals(),
-    getTopSentryIssues(lastDays(14, today), today, 5),
-    getGaRealtime(),
-  ]);
+export const Overview = () => {
+  // Every window below runs to today, which is request-time data: no read
+  // starts before the request is known.
+  const ready = connection().then(() =>
+    todayIn(ANALYTICS_TIME_ZONE, new Date()),
+  );
+  const db = ready.then(() => getDbMetrics());
+  const week = ready.then((t) => getBehaviorSummary(lastDays(7, t)));
+  const sentryTotals = ready.then(() => getSentryErrorTotals());
+  const realtime = ready.then(() => getGaRealtime());
+
   const phMode = sourceMode("posthog");
   const sentryMode = sourceMode("sentry");
-  const ph = phMode !== "off";
-  const sentry = sentryMode !== "off";
-  const phBadge = phMode === "simulated" ? <SimulatedBadge /> : null;
-
   const simulated = PULSE_SOURCES.filter((s) => sourceMode(s) === "simulated");
 
   return (
@@ -169,20 +119,23 @@ export const Overview = async () => {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Pulse
             label="Registered users"
-            value={dbMetrics?.totals.users ?? null}
+            info="overview.users"
+            value={db.then((m) => m?.totals.users ?? null)}
             source="db"
-            mode={dbMetrics === null ? "off" : "live"}
+            mode="live"
           />
           <Pulse
             label="Pageviews · 7 days"
-            value={week?.pageviews ?? null}
+            info="overview.pageviews"
+            value={week.then((s) => s?.pageviews ?? null)}
             source="posthog"
             mode={phMode}
             href="/admin/analytics"
           />
           <Pulse
             label="Errors · 24 hours"
-            value={sentryTotals?.last24h ?? null}
+            info="overview.errors"
+            value={sentryTotals.then((t) => t?.last24h ?? null)}
             source="sentry"
             mode={sentryMode}
             href="/admin/analytics/sentry"
@@ -190,7 +143,8 @@ export const Overview = async () => {
           />
           <Pulse
             label="On the site right now"
-            value={realtime?.activeUsers ?? null}
+            info="overview.realtime"
+            value={realtime.then((r) => r?.activeUsers ?? null)}
             source="ga"
             mode={sourceMode("ga")}
             href="/admin/analytics/google"
@@ -199,131 +153,141 @@ export const Overview = async () => {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card
+        <DbCard
           title="Active sessions"
           subtitle="Signed-in sessions not yet expired"
+          info="overview.activeSessions"
+          db={db}
+          skeleton="number"
         >
-          <p className="font-mono text-3xl font-bold text-ink-50">
-            {dbMetrics ? fmt(dbMetrics.totals.activeSessions) : "—"}
-          </p>
-        </Card>
-        <Card title="Saved calculations" subtitle="All time">
-          <p className="font-mono text-3xl font-bold text-ink-50">
-            {dbMetrics ? fmt(dbMetrics.totals.calculations) : "—"}
-          </p>
-        </Card>
-        <Card title="Favorites" subtitle="Pinned calculators, all accounts">
-          <p className="font-mono text-3xl font-bold text-ink-50">
-            {dbMetrics ? fmt(dbMetrics.totals.favorites) : "—"}
-          </p>
-        </Card>
+          {(m) => <BigNumber value={m.totals.activeSessions} />}
+        </DbCard>
+        <DbCard
+          title="Saved calculations"
+          subtitle="All time"
+          info="overview.calculations"
+          db={db}
+          skeleton="number"
+        >
+          {(m) => <BigNumber value={m.totals.calculations} />}
+        </DbCard>
+        <DbCard
+          title="Favorites"
+          subtitle="Pinned calculators and guides, all accounts"
+          info="overview.favorites"
+          db={db}
+          skeleton="number"
+        >
+          {(m) => <BigNumber value={m.totals.favorites} />}
+        </DbCard>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card title="Saved calculations" subtitle="Per day · last 30 days">
-          {dbMetrics ? (
+        <DbCard
+          title="Saved calculations"
+          subtitle="Per UTC day · last 30 days"
+          info="overview.calculationsPerDay"
+          db={db}
+          skeleton="area"
+        >
+          {(m) => (
             <AreaLine
-              points={dbMetrics.calcsPerDay}
+              points={m.calcsPerDay}
               title="Saved calculations per day"
             />
-          ) : (
-            <Placeholder>Database not configured.</Placeholder>
           )}
-        </Card>
-        <Card title="Signups" subtitle="New users per day · last 30 days">
-          {dbMetrics ? (
+        </DbCard>
+        <DbCard
+          title="Signups"
+          subtitle="New users per UTC day · last 30 days"
+          info="overview.signups"
+          db={db}
+          skeleton="area"
+        >
+          {(m) => (
             <AreaLine
-              points={dbMetrics.signupsPerDay}
+              points={m.signupsPerDay}
               color="#38bdf8"
               title="Signups per day"
             />
-          ) : (
-            <Placeholder>Database not configured.</Placeholder>
           )}
-        </Card>
+        </DbCard>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card
+        <SourceCard
+          source="posthog"
+          data={ready.then((t) => getDailyActivity(lastDays(CALENDAR_DAYS, t)))}
           title="Traffic calendar"
-          aside={phBadge}
           subtitle={`Pageviews per day · last ${CALENDAR_DAYS} days · PostHog`}
+          info="overview.calendar"
+          skeleton="calendar"
         >
-          {!ph ? (
-            <Placeholder>
-              Connect PostHog: set POSTHOG_PERSONAL_API_KEY and
-              POSTHOG_PROJECT_ID.
-            </Placeholder>
-          ) : daily ? (
-            <CalendarHeatmap days={daily} title="Pageviews per day" />
-          ) : (
-            <Placeholder>No PostHog data available.</Placeholder>
-          )}
-        </Card>
-        <Card
+          {(days) => <CalendarHeatmap days={days} title="Pageviews per day" />}
+        </SourceCard>
+        <SourceCard
+          source="posthog"
+          data={ready.then((t) => getActivityGrid(lastDays(HOURLY_DAYS, t)))}
           title="When people come"
-          aside={phBadge}
           subtitle={`Pageviews by weekday and hour (${ANALYTICS_ZONE_LABEL}) · last ${HOURLY_DAYS} days · PostHog`}
+          info="overview.hours"
+          skeleton="hours"
         >
-          {!ph ? (
-            <Placeholder>
-              Connect PostHog: set POSTHOG_PERSONAL_API_KEY and
-              POSTHOG_PROJECT_ID.
-            </Placeholder>
-          ) : hourly ? (
+          {(cells) => (
             <HourHeatmap
-              cells={hourly}
+              cells={cells}
               title="Pageviews by weekday and hour"
               zone={ANALYTICS_ZONE_LABEL}
             />
-          ) : (
-            <Placeholder>No PostHog data available.</Placeholder>
           )}
-        </Card>
+        </SourceCard>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card
+        <DbCard
           title="Top calculators"
           subtitle="By saved calculations · Postgres"
+          info="overview.topCalculators"
+          db={db}
+          skeleton="bars"
+          rows={6}
         >
-          {dbMetrics ? (
+          {(m) => (
             <BarList
-              items={dbMetrics.topCalculators.map((c, i) => ({
+              items={m.topCalculators.map((c, i) => ({
                 label: c.name,
                 value: c.value,
                 color: COLORS[i % COLORS.length],
               }))}
             />
-          ) : (
-            <Placeholder>Database not configured.</Placeholder>
           )}
-        </Card>
-        <Card
+        </DbCard>
+        <SourceCard
+          source="posthog"
+          data={ready.then((t) => getBreakdown("pages", lastDays(30, t)))}
           title="Top pages"
-          aside={phBadge}
           subtitle="By pageviews · last 30 days · PostHog"
+          info="overview.topPages"
+          rows={6}
         >
-          {!ph ? (
-            <Placeholder>Connect PostHog to see pages.</Placeholder>
-          ) : topPages && topPages.length > 0 ? (
+          {(pages) => (
             <BarList
-              items={topPages
+              items={pages
                 .slice(0, 6)
                 .map((p) => ({ label: p.label, value: p.value }))}
             />
-          ) : (
-            <Placeholder>No PostHog data available.</Placeholder>
           )}
-        </Card>
-        <Card
+        </SourceCard>
+        <SourceCard
+          source="sentry"
+          data={ready.then((t) => getTopSentryIssues(lastDays(14, t), t, 5))}
           title="Top issues"
           subtitle="Unresolved · last 14 days · Sentry"
-          aside={sentryMode === "simulated" ? <SimulatedBadge /> : null}
+          info="overview.topIssues"
+          skeleton="issues"
+          empty="No unresolved issues. Good."
         >
-          {!sentry ? (
-            <Placeholder>Connect Sentry to see issues.</Placeholder>
-          ) : issues && issues.length > 0 ? (
+          {(issues) => (
             <ul className="space-y-2.5">
               {issues.map((i) => (
                 <li key={i.id} className="flex items-start gap-3">
@@ -346,10 +310,8 @@ export const Overview = async () => {
                 </li>
               ))}
             </ul>
-          ) : (
-            <Placeholder>No unresolved issues. Good.</Placeholder>
           )}
-        </Card>
+        </SourceCard>
       </div>
     </div>
   );

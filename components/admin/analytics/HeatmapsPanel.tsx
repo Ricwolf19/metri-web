@@ -5,8 +5,11 @@ import {
   PagePreview,
 } from "@/components/admin/heatmaps/PagePreview";
 import { SourceCard } from "@/components/admin/SourceCard";
-import { fmt, Stat } from "@/components/admin/ui";
+import { StatGrid } from "@/components/admin/StatGrid";
+import { fmt } from "@/components/admin/ui";
+import { MapBodySkeleton } from "@/components/skeletons/AdminCardSkeleton";
 import { getActivityGrid, getDailyActivity } from "@/lib/analytics/behavior";
+import type { ExplainerId } from "@/lib/analytics/explainers";
 import { formatMetric, ratio } from "@/lib/analytics/format";
 import {
   depthReachedBy,
@@ -28,6 +31,7 @@ import {
   deviceWidthRange,
   HEATMAP_POINT_LIMIT,
   HEATMAP_RETENTION_DAYS,
+  type HeatmapMap,
   type HeatmapParams,
 } from "@/lib/analytics/heatmaps";
 import {
@@ -35,6 +39,14 @@ import {
   type AnalyticsWindow,
   windowLabel,
 } from "@/lib/analytics/range";
+
+const MAP_INFO: Record<HeatmapMap["id"], ExplainerId> = {
+  click: "heatmaps.map.click",
+  rageclick: "heatmaps.map.rageclick",
+  deadclick: "heatmaps.map.deadclick",
+  mousemove: "heatmaps.map.mousemove",
+  scrolldepth: "heatmaps.map.scrolldepth",
+};
 
 const Legend = ({ low, high }: { low: string; high: string }) => (
   <div className="flex items-center gap-3 font-mono text-[11px] text-ink-400">
@@ -61,8 +73,11 @@ const Notes = ({ items }: { items: string[] }) => (
  * chosen device's viewport. Clicks, rage clicks, dead clicks and movement draw
  * as blobs; scroll depth as bands coloured by the share of visits that got
  * that far.
+ *
+ * Not async: the title, the subtitle and the four headline labels come from
+ * the URL and render at once; the numbers and the preview wait on their own.
  */
-export const HeatmapSection = async ({
+export const HeatmapSection = ({
   params,
   window,
   clamped,
@@ -72,17 +87,10 @@ export const HeatmapSection = async ({
   clamped: boolean;
 }) => {
   const { page, device, map, agg } = params;
-  const scroll = map.id === "scrolldepth";
-  const [src, points, fold, buckets, zones] = await Promise.all([
-    previewPath(params, window),
-    scroll ? Promise.resolve([]) : getHeatPoints(params, window),
-    scroll ? Promise.resolve(null) : getHeatFold(params, window),
-    scroll ? getScrollDepth(params, window) : Promise.resolve([]),
-    scroll ? Promise.resolve([]) : getHeatZones(params, window),
-  ]);
-
   const title = `${map.label} on ${page.label}`;
-  const subtitle = `${device.label} (${deviceWidthRange(device)}) · ${agg === "unique" ? "unique visitors" : "every interaction"} · ${windowLabel(window)}`;
+  // A clamped window keeps its preset, which would still say "12 months".
+  const span = windowLabel(clamped ? { ...window, preset: "custom" } : window);
+  const subtitle = `${device.label} (${deviceWidthRange(device)}) · ${agg === "unique" ? "unique visitors" : "every interaction"} · ${span}`;
   const notes = [
     "English and Spanish visits together, drawn on the English page.",
     page.template
@@ -96,54 +104,75 @@ export const HeatmapSection = async ({
     clamped
       ? `PostHog keeps heatmaps for ${HEATMAP_RETENTION_DAYS} days, so the map starts there.`
       : null,
-    !scroll && points && points.length >= HEATMAP_POINT_LIMIT
-      ? `Only the ${fmt(HEATMAP_POINT_LIMIT)} busiest spots are drawn.`
-      : null,
   ].filter((n): n is string => n !== null);
+  const src = previewPath(params, window);
 
-  if (scroll) {
+  if (map.id === "scrolldepth") {
+    const data = Promise.all([src, getScrollDepth(params, window)]).then(
+      ([s, buckets]) => (buckets === null ? null : { src: s, buckets }),
+    );
+    const stats = data.then((d) => {
+      if (!d || d.buckets.length === 0) return null;
+      const bands = scrollReachBands(d.buckets);
+      return {
+        total: d.buckets.reduce((n, b) => n + b.count, 0),
+        half: depthReachedBy(bands, 0.5),
+        pastFirst: scrolledPast(d.buckets, device.height),
+        deepest: bands.at(-1)?.bottom ?? 0,
+      };
+    });
     return (
       <SourceCard
         source="posthog"
-        data={buckets}
+        data={data}
         title={title}
         subtitle={subtitle}
+        info={MAP_INFO[map.id]}
+        fallback={<MapBodySkeleton />}
+        isEmpty={(d) => d.buckets.length === 0}
         empty="No scroll depth recorded for this page and device in the range."
+        lead={
+          <StatGrid
+            data={stats}
+            stats={[
+              {
+                label: agg === "unique" ? "Visitors" : "Visits",
+                info: "heatmaps.scroll.visits",
+                value: (s) => s.total,
+              },
+              {
+                label: "Half of visits reached",
+                info: "heatmaps.scroll.half",
+                value: (s) => s.half,
+                hint: "px from the top",
+              },
+              {
+                label: "Scrolled past the first screen",
+                info: "heatmaps.scroll.pastFirst",
+                value: (s) => s.pastFirst,
+                format: "percent",
+                hint: `Below ${fmt(device.height)} px`,
+              },
+              {
+                label: "Deepest",
+                info: "heatmaps.scroll.deepest",
+                value: (s) => s.deepest,
+                hint: "px",
+              },
+            ]}
+          />
+        }
       >
-        {(list) => {
-          const bands = scrollReachBands(list);
-          const total = list.reduce((n, b) => n + b.count, 0);
+        {({ src: path, buckets }) => {
+          const bands = scrollReachBands(buckets);
           const markers: Guide[] = REACH_MARKERS.map((share) => ({
             y: depthReachedBy(bands, share),
             label: `${Math.round(share * 100)}% of visits reached here`,
           })).filter((m) => m.y > 0);
-          const pastFirst = scrolledPast(list, device.height);
           return (
             <div className="space-y-5">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Stat
-                  label={agg === "unique" ? "Visitors" : "Visits"}
-                  value={total}
-                />
-                <Stat
-                  label="Half of visits reached"
-                  value={depthReachedBy(bands, 0.5)}
-                  hint="px from the top"
-                />
-                <Stat
-                  label="Scrolled past the first screen"
-                  value={pastFirst}
-                  format="percent"
-                  hint={`Below ${fmt(device.height)} px`}
-                />
-                <Stat
-                  label="Deepest"
-                  value={bands.at(-1)?.bottom ?? 0}
-                  hint="px"
-                />
-              </div>
               <PagePreview
-                src={src}
+                src={path}
                 summary={`${title}: half of visits reached ${fmt(depthReachedBy(bands, 0.5))} px`}
                 width={device.width}
                 height={device.height}
@@ -164,68 +193,98 @@ export const HeatmapSection = async ({
     );
   }
 
+  const data = Promise.all([
+    src,
+    getHeatPoints(params, window),
+    getHeatFold(params, window),
+    getHeatZones(params, window),
+  ]).then(([s, points, fold, zones]) =>
+    points === null ? null : { src: s, points, fold, zones: zones ?? [] },
+  );
+  const stats = data.then((d) => {
+    if (!d || d.points.length === 0) return null;
+    return {
+      ...pointStats(d.points),
+      below: d.fold ? ratio(d.fold.belowFold, d.fold.total) : null,
+      foldY: d.fold?.medianViewport ?? device.height,
+    };
+  });
   return (
     <SourceCard
       source="posthog"
-      data={points}
+      data={data}
       title={title}
       subtitle={subtitle}
+      info={MAP_INFO[map.id]}
+      fallback={<MapBodySkeleton />}
+      isEmpty={(d) => d.points.length === 0}
       empty={`No ${map.noun} recorded for this page and device in the range.`}
+      lead={
+        <StatGrid
+          data={stats}
+          stats={[
+            agg === "unique"
+              ? {
+                  label: "Visitors at the hottest spot",
+                  info: "heatmaps.points.hottest",
+                  value: (s) => s.hottest,
+                }
+              : {
+                  label: `Total ${map.noun}`,
+                  info: "heatmaps.points.total",
+                  value: (s) => s.total,
+                },
+            {
+              label: "Below the fold",
+              info: "heatmaps.points.belowFold",
+              value: (s) => s.below,
+              format: "percent",
+              hint: (s) => `Under the first ${fmt(s.foldY)} px`,
+            },
+            {
+              label: "On fixed elements",
+              info: "heatmaps.points.fixed",
+              value: (s) => s.fixedShare,
+              format: "percent",
+              hint: "Header, menus, dialogs",
+            },
+            {
+              label: "Distinct spots",
+              info: "heatmaps.points.spots",
+              value: (s) => s.spots,
+              hint: (s) =>
+                s.spots >= HEATMAP_POINT_LIMIT ? "The busiest only" : undefined,
+            },
+          ]}
+        />
+      }
     >
-      {(list) => {
-        const stats = pointStats(list);
+      {({ src: path, points, fold, zones }) => {
+        const stat = pointStats(points);
         const foldY = fold?.medianViewport ?? device.height;
-        const below = fold ? ratio(fold.belowFold, fold.total) : null;
+        const limited =
+          points.length >= HEATMAP_POINT_LIMIT
+            ? [`Only the ${fmt(HEATMAP_POINT_LIMIT)} busiest spots are drawn.`]
+            : [];
         return (
           <div className="space-y-5">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {agg === "unique" ? (
-                <Stat
-                  label="Visitors at the hottest spot"
-                  value={stats.hottest}
-                />
-              ) : (
-                <Stat label={`Total ${map.noun}`} value={stats.total} />
-              )}
-              <Stat
-                label="Below the fold"
-                value={below}
-                format="percent"
-                hint={`Under the first ${fmt(foldY)} px`}
-              />
-              <Stat
-                label="On fixed elements"
-                value={stats.fixedShare}
-                format="percent"
-                hint="Header, menus, dialogs"
-              />
-              <Stat
-                label="Distinct spots"
-                value={stats.spots}
-                hint={
-                  stats.spots >= HEATMAP_POINT_LIMIT
-                    ? "The busiest only"
-                    : undefined
-                }
-              />
-            </div>
             <PagePreview
-              src={src}
-              summary={`${title}: ${fmt(stats.total)} ${map.noun} across ${fmt(stats.spots)} spots`}
+              src={path}
+              summary={`${title}: ${fmt(stat.total)} ${map.noun} across ${fmt(stat.spots)} spots`}
               width={device.width}
               height={device.height}
-              points={list}
+              points={points}
               bands={[]}
               markers={[]}
               fold={{ y: foldY, label: "Fold" }}
-              zones={zones ?? []}
+              zones={zones}
               noun={map.noun}
             />
             <Legend
               low={`Fewer ${map.noun}`}
-              high={`${formatMetric(intensityCap(list))}+ ${map.noun}`}
+              high={`${formatMetric(intensityCap(points))}+ ${map.noun}`}
             />
-            <Notes items={notes} />
+            <Notes items={[...notes, ...limited]} />
           </div>
         );
       }}
@@ -234,26 +293,28 @@ export const HeatmapSection = async ({
 };
 
 /** When people browse: pageviews by weekday and hour, the full range. */
-export const ActivitySection = async ({
+export const ActivitySection = ({
   window,
   agg,
 }: {
   window: AnalyticsWindow;
   agg: HeatmapParams["agg"];
 }) => {
-  const cells = await getActivityGrid(window, agg);
+  const noun = agg === "unique" ? "Visitors" : "Pageviews";
   return (
     <SourceCard
       source="posthog"
-      data={cells}
+      data={getActivityGrid(window, agg)}
       title="When people browse"
-      subtitle={`${agg === "unique" ? "Visitors" : "Pageviews"} by weekday and hour · ${ANALYTICS_ZONE_LABEL} time`}
+      subtitle={`${noun} by weekday and hour · ${ANALYTICS_ZONE_LABEL} time`}
+      info="heatmaps.activity"
+      skeleton="hours"
       isEmpty={(c) => c.flat().every((n) => n === 0)}
     >
       {(c) => (
         <HourHeatmap
           cells={c}
-          title="Pageviews by weekday and hour"
+          title={`${noun} by weekday and hour`}
           zone={ANALYTICS_ZONE_LABEL}
         />
       )}
@@ -262,23 +323,25 @@ export const ActivitySection = async ({
 };
 
 /** Day by day across the full range. */
-export const CalendarSection = async ({
+export const CalendarSection = ({
   window,
   agg,
 }: {
   window: AnalyticsWindow;
   agg: HeatmapParams["agg"];
 }) => {
-  const days = await getDailyActivity(window, agg);
+  const noun = agg === "unique" ? "Visitors" : "Pageviews";
   return (
     <SourceCard
       source="posthog"
-      data={days}
+      data={getDailyActivity(window, agg)}
       title="Day by day"
-      subtitle={`${agg === "unique" ? "Visitors" : "Pageviews"} per day · ${ANALYTICS_ZONE_LABEL} time`}
+      subtitle={`${noun} per day · ${ANALYTICS_ZONE_LABEL} time`}
+      info="heatmaps.calendar"
+      skeleton="calendar"
       isEmpty={(d) => d.every((x) => x.count === 0)}
     >
-      {(d) => <CalendarHeatmap days={d} title="Pageviews per day" />}
+      {(d) => <CalendarHeatmap days={d} title={`${noun} per day`} />}
     </SourceCard>
   );
 };

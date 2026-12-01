@@ -1,7 +1,8 @@
 import { BarList } from "@/components/admin/charts/BarList";
 import { TrendTabs } from "@/components/admin/charts/TrendTabs";
 import { SourceCard, SourceNotice } from "@/components/admin/SourceCard";
-import { Card, fmt, Placeholder, Stat } from "@/components/admin/ui";
+import { StatGrid } from "@/components/admin/StatGrid";
+import { fmt } from "@/components/admin/ui";
 import {
   Table,
   TableBody,
@@ -11,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { SentryIssue } from "@/lib/analytics/errors";
+import type { ExplainerId } from "@/lib/analytics/explainers";
 import { formatInstant } from "@/lib/analytics/format";
 import type { AnalyticsWindow } from "@/lib/analytics/range";
 import {
@@ -22,11 +24,15 @@ import {
 } from "@/lib/analytics/sentry";
 import { sourceMode } from "@/lib/analytics/sources";
 
-const BREAKDOWN_CARDS: { id: SentryBreakdownId; title: string }[] = [
-  { id: "release", title: "By release" },
-  { id: "page", title: "By route" },
-  { id: "browser", title: "By browser" },
-  { id: "os", title: "By operating system" },
+const BREAKDOWN_CARDS: {
+  id: SentryBreakdownId;
+  title: string;
+  info: ExplainerId;
+}[] = [
+  { id: "release", title: "By release", info: "errors.release" },
+  { id: "page", title: "By route", info: "errors.page" },
+  { id: "browser", title: "By browser", info: "errors.browser" },
+  { id: "os", title: "By operating system", info: "errors.os" },
 ];
 
 /** Errors draw in the flame token. */
@@ -82,8 +88,12 @@ const IssuesTable = ({ issues }: { issues: SentryIssue[] }) => (
  * (the two numbers worth a daily glance), then errors per day, the unresolved
  * issues behind them and where they cluster. Sentry is read for the last 90
  * days at most.
+ *
+ * Not async: every read starts here and is awaited inside its own card, so
+ * labels and titles are on screen while the numbers load. The page keys the
+ * panel by its window, so a new range shows the loaders again.
  */
-export const ErrorsPanel = async ({
+export const ErrorsPanel = ({
   window,
   today,
 }: {
@@ -92,40 +102,35 @@ export const ErrorsPanel = async ({
 }) => {
   if (sourceMode("sentry") === "off") return <SourceNotice source="sentry" />;
 
-  const [totals, daily, issues, breakdowns] = await Promise.all([
-    getSentryErrorTotals(),
-    getSentryDaily(window, today),
-    getTopSentryIssues(window, today),
-    Promise.all(
-      BREAKDOWN_CARDS.map((c) => getSentryBreakdown(c.id, window, today)),
-    ),
-  ]);
-
   return (
     <div className="space-y-6">
       <SourceNotice source="sentry" />
-      {totals ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Stat label="Errors · 24 hours" value={totals.last24h} />
-          <Stat
-            label="Errors · 14 days"
-            value={totals.last14d}
-            hint={`About ${fmt(Math.round(totals.last14d / 14))} a day`}
-          />
-        </div>
-      ) : (
-        <Card title="Error volume">
-          <Placeholder>
-            Sentry didn&apos;t answer. Try again in a minute.
-          </Placeholder>
-        </Card>
-      )}
+      <StatGrid
+        data={getSentryErrorTotals()}
+        className="sm:grid-cols-2"
+        failed="Sentry didn't answer. Try again in a minute."
+        stats={[
+          {
+            label: "Errors · 24 hours",
+            info: "errors.last24h",
+            value: (t) => t.last24h,
+          },
+          {
+            label: "Errors · 14 days",
+            info: "errors.last14d",
+            value: (t) => t.last14d,
+            hint: (t) => `About ${fmt(Math.round(t.last14d / 14))} a day`,
+          },
+        ]}
+      />
 
       <SourceCard
         source="sentry"
-        data={daily}
+        data={getSentryDaily(window, today)}
         title="Errors per day"
         subtitle="Accepted error events"
+        info="errors.daily"
+        skeleton="line"
         empty="No errors in this range."
         isEmpty={(d) => d.every((p) => p.value === 0)}
       >
@@ -138,22 +143,26 @@ export const ErrorsPanel = async ({
 
       <SourceCard
         source="sentry"
-        data={issues}
+        data={getTopSentryIssues(window, today)}
         title="Unresolved issues"
         subtitle="Seen in this range, most events first · open one in Sentry"
+        info="errors.issues"
+        skeleton="table"
         empty="No unresolved issue in this range. Good."
       >
         {(list) => <IssuesTable issues={list} />}
       </SourceCard>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {BREAKDOWN_CARDS.map((card, i) => (
+        {BREAKDOWN_CARDS.map((card) => (
           <SourceCard
             key={card.id}
             source="sentry"
-            data={breakdowns[i]}
+            data={getSentryBreakdown(card.id, window, today)}
             title={card.title}
             subtitle="Error events"
+            rows={8}
+            info={card.info}
             empty="No errors in this range."
           >
             {(rows) => (

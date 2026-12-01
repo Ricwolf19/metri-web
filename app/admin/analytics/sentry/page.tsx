@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 
 import { ErrorsPanel } from "@/components/admin/analytics/ErrorsPanel";
+import { ADMIN_PAGES } from "@/components/admin/nav";
 import { RangeBar } from "@/components/admin/RangeBar";
+import { PageHeader } from "@/components/admin/ui";
 import { AdminSkeleton } from "@/components/skeletons/AdminSkeleton";
 import { SENTRY_MAX_DAYS, sentryPeriod } from "@/lib/analytics/errors";
 import type { SearchParams } from "@/lib/analytics/range";
@@ -25,20 +27,22 @@ const Dashboard = async ({ searchParams }: Props) => {
             : "Sentry's own clock (UTC)"
         }
       />
-      <Suspense
-        key={windowKey(window)}
-        fallback={<AdminSkeleton label="Loading Sentry…" header={false} />}
-      >
-        <ErrorsPanel window={window} today={today} />
-      </Suspense>
+      <ErrorsPanel key={windowKey(window)} window={window} today={today} />
     </>
   );
 };
 
 const AnalyticsErrorsPage = ({ searchParams }: Props) => (
-  <Suspense fallback={<AdminSkeleton label="Loading analytics…" />}>
-    <Dashboard searchParams={searchParams} />
-  </Suspense>
+  <>
+    <PageHeader {...ADMIN_PAGES.errors} />
+    <Suspense
+      fallback={
+        <AdminSkeleton label="Loading Sentry…" range body="dashboard" />
+      }
+    >
+      <Dashboard searchParams={searchParams} />
+    </Suspense>
+  </>
 );
 
 export default AnalyticsErrorsPage;

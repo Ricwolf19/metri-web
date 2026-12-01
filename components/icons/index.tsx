@@ -23,6 +23,7 @@ import {
   Code,
   Compass,
   Copy,
+  Database,
   DataTransferBoth,
   Download,
   Droplet,
@@ -171,3 +172,4 @@ export const EditIcon = sized(EditPencil, "EditIcon");
 export const SwapIcon = sized(DataTransferBoth, "SwapIcon");
 export const SkipIcon = sized(FastArrowRight, "SkipIcon");
 export const ExternalLinkIcon = sized(OpenNewWindow, "ExternalLinkIcon");
+export const DatabaseIcon = sized(Database, "DatabaseIcon");

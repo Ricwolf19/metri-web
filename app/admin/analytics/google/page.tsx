@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 
 import { TrafficPanel } from "@/components/admin/analytics/TrafficPanel";
+import { ADMIN_PAGES } from "@/components/admin/nav";
 import { RangeBar } from "@/components/admin/RangeBar";
+import { PageHeader } from "@/components/admin/ui";
 import { AdminSkeleton } from "@/components/skeletons/AdminSkeleton";
 import type { SearchParams } from "@/lib/analytics/range";
 import { readAnalyticsRequest, windowKey } from "@/lib/analytics/request";
@@ -19,22 +21,26 @@ const Dashboard = async ({ searchParams }: Props) => {
         today={today}
         note="GA4 counts days in its property's time zone"
       />
-      <Suspense
-        key={windowKey(window)}
-        fallback={
-          <AdminSkeleton label="Loading Google Analytics…" header={false} />
-        }
-      >
-        <TrafficPanel window={window} />
-      </Suspense>
+      <TrafficPanel key={windowKey(window)} window={window} />
     </>
   );
 };
 
 const AnalyticsTrafficPage = ({ searchParams }: Props) => (
-  <Suspense fallback={<AdminSkeleton label="Loading analytics…" />}>
-    <Dashboard searchParams={searchParams} />
-  </Suspense>
+  <>
+    <PageHeader {...ADMIN_PAGES.traffic} />
+    <Suspense
+      fallback={
+        <AdminSkeleton
+          label="Loading Google Analytics…"
+          range
+          body="dashboard"
+        />
+      }
+    >
+      <Dashboard searchParams={searchParams} />
+    </Suspense>
+  </>
 );
 
 export default AnalyticsTrafficPage;

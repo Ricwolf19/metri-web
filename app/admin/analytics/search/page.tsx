@@ -2,11 +2,14 @@ import { Suspense } from "react";
 
 import { IndexCoverage } from "@/components/admin/analytics/IndexCoverage";
 import { SearchPanel } from "@/components/admin/analytics/SearchPanel";
+import { ADMIN_PAGES } from "@/components/admin/nav";
 import { RangeBar } from "@/components/admin/RangeBar";
+import { PageHeader } from "@/components/admin/ui";
 import { AdminSkeleton } from "@/components/skeletons/AdminSkeleton";
 import { type SearchParams, windowLabel } from "@/lib/analytics/range";
 import { readAnalyticsRequest, windowKey } from "@/lib/analytics/request";
 import { SEARCH_CONSOLE_LAG_DAYS, searchWindow } from "@/lib/analytics/search";
+import { sourceMode } from "@/lib/analytics/sources";
 
 type Props = { searchParams: Promise<SearchParams> };
 
@@ -27,35 +30,27 @@ const Dashboard = async ({ searchParams }: Props) => {
         }
       />
       <div className="space-y-6">
-        <Suspense
-          key={windowKey(search.window)}
-          fallback={
-            <AdminSkeleton label="Loading Search Console…" header={false} />
-          }
-        >
-          <SearchPanel window={search.window} />
-        </Suspense>
-        <Suspense
-          fallback={
-            <AdminSkeleton
-              label="Inspecting every sitemap URL…"
-              header={false}
-              body="list"
-              caption
-            />
-          }
-        >
-          <IndexCoverage />
-        </Suspense>
+        <SearchPanel key={windowKey(search.window)} window={search.window} />
+        {/* Index coverage ignores the range: it is today's state of every
+            sitemap URL, so it isn't keyed and never reloads with it. With
+            Search Console off, the panel's connect card says it all. */}
+        {sourceMode("gsc") === "off" ? null : <IndexCoverage />}
       </div>
     </>
   );
 };
 
 const AnalyticsSearchPage = ({ searchParams }: Props) => (
-  <Suspense fallback={<AdminSkeleton label="Loading analytics…" />}>
-    <Dashboard searchParams={searchParams} />
-  </Suspense>
+  <>
+    <PageHeader {...ADMIN_PAGES.search} />
+    <Suspense
+      fallback={
+        <AdminSkeleton label="Loading Search Console…" range body="search" />
+      }
+    >
+      <Dashboard searchParams={searchParams} />
+    </Suspense>
+  </>
 );
 
 export default AnalyticsSearchPage;

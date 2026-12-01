@@ -4,6 +4,7 @@ import { lastDays } from "./range";
 import {
   canonicalMismatch,
   coverageGroups,
+  pageLabel,
   parseInspection,
   parseSearchRows,
   parseSitemaps,
@@ -38,6 +39,32 @@ describe("searchWindow", () => {
 
   it("leaves a window that already ended alone", () => {
     expect(searchWindow(lastDays(7, "2026-11-01"), TODAY).shifted).toBe(false);
+  });
+});
+
+describe("pageLabel", () => {
+  const ORIGIN = "https://metri.info";
+
+  it("prints a canonical URL as its path, query and fragment", () => {
+    expect(pageLabel("https://metri.info/es/docs/tdee", ORIGIN)).toBe(
+      "/es/docs/tdee",
+    );
+    expect(pageLabel("https://metri.info/?ref=x", ORIGIN)).toBe("/?ref=x");
+    expect(pageLabel("https://metri.info/#plans", ORIGIN)).toBe("/#plans");
+  });
+
+  it("keeps another host or protocol, so two homes never both read /", () => {
+    const rows = [
+      "https://metri.info/",
+      "https://www.metri.info/",
+      "http://metri.info/",
+    ].map((url) => pageLabel(url, ORIGIN));
+    expect(rows).toEqual(["/", "www.metri.info/", "http://metri.info/"]);
+    expect(new Set(rows).size).toBe(rows.length);
+  });
+
+  it("returns what it can't parse untouched", () => {
+    expect(pageLabel("not a url", ORIGIN)).toBe("not a url");
   });
 });
 

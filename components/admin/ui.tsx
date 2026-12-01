@@ -1,56 +1,49 @@
-import { formatMetric, type MetricFormat } from "@/lib/analytics/format";
+import { InfoTitle } from "@/components/admin/InfoTitle";
+import type { ExplainerId } from "@/lib/analytics/explainers";
 import { cn } from "@/lib/utils";
 
-/** Section page header — title plus a short description. Consistent across every
- * admin section. */
+/** Section page header: the section path and source as a mono kicker, the
+ * title, a short description. Static, so it renders before any data. */
 export const PageHeader = ({
+  kicker,
   title,
   description,
 }: {
+  kicker?: string;
   title: string;
   description: string;
 }) => (
   <header className="mb-8">
-    <h1 className="text-2xl font-bold text-ink-50">{title}</h1>
+    {kicker ? (
+      <p className="font-mono text-[11px] font-medium tracking-widest text-ink-500 uppercase">
+        {kicker}
+      </p>
+    ) : null}
+    <h1 className={cn("text-2xl font-bold text-ink-50", kicker && "mt-1.5")}>
+      {title}
+    </h1>
     <p className="mt-1 max-w-2xl text-sm text-ink-300">{description}</p>
   </header>
 );
 
-const fmt = (n: number) => n.toLocaleString("en-US");
+/** A count with thousands separators, the admin's one number format. */
+export const fmt = (n: number) => n.toLocaleString("en-US");
 
-/** Headline metric card — a label over a large monospaced number, and an
- * optional quiet line under it. `null` renders an em-dash so an unconfigured
- * or silent source degrades cleanly. */
-export const Stat = ({
-  label,
-  value,
-  format,
-  hint,
-}: {
-  label: string;
-  value: number | null;
-  format?: MetricFormat;
-  hint?: string;
-}) => (
-  <div className="min-w-0 rounded-card border border-ink-600 bg-ink-800 p-5">
-    <p className="text-sm text-ink-400">{label}</p>
-    <p className="mt-1 font-mono text-3xl font-bold text-ink-50">
-      {value === null ? "—" : formatMetric(value, format)}
-    </p>
-    {hint ? <p className="mt-1 text-xs text-ink-400">{hint}</p> : null}
-  </div>
-);
-
-/** Titled surface for charts and grouped figures. */
+/** Titled surface for charts and grouped figures. The title row (title, ⓘ,
+ * `aside`) and subtitle are static; a body that waits on data wraps itself in
+ * a Suspense (`SourceCard` does), so the title never does. */
 export const Card = ({
   title,
   subtitle,
+  info,
   aside,
   className,
   children,
 }: {
   title: string;
   subtitle?: string;
+  /** The card's explainer (`lib/analytics/explainers`), drawn as an ⓘ. */
+  info?: ExplainerId;
   /** Beside the title, e.g. a source badge. */
   aside?: React.ReactNode;
   className?: string;
@@ -63,7 +56,11 @@ export const Card = ({
     )}
   >
     <div className="flex items-start justify-between gap-3">
-      <h2 className="text-sm font-semibold text-ink-100">{title}</h2>
+      <InfoTitle
+        title={title}
+        info={info}
+        className="text-sm font-semibold text-ink-100"
+      />
       {aside}
     </div>
     {subtitle ? (
@@ -77,4 +74,12 @@ export const Placeholder = ({ children }: { children: React.ReactNode }) => (
   <p className="text-sm text-ink-400">{children}</p>
 );
 
-export { fmt };
+/** Renders `children` with a promise's value: the async step a static card
+ * frame waits on inside its own Suspense. */
+export const Await = async <T,>({
+  data,
+  children,
+}: {
+  data: Promise<T>;
+  children: (value: T) => React.ReactNode;
+}) => children(await data);

@@ -1,7 +1,8 @@
 import { BarList } from "@/components/admin/charts/BarList";
 import { TrendTabs } from "@/components/admin/charts/TrendTabs";
 import { SourceCard, SourceNotice } from "@/components/admin/SourceCard";
-import { Card, fmt, Placeholder, Stat } from "@/components/admin/ui";
+import { StatGrid } from "@/components/admin/StatGrid";
+import { fmt } from "@/components/admin/ui";
 import {
   Table,
   TableBody,
@@ -15,7 +16,7 @@ import { type AnalyticsWindow, fillDays } from "@/lib/analytics/range";
 import {
   deviceName,
   type Opportunity,
-  pagePath,
+  pageLabel,
   type SearchRow,
   type Sitemap,
   sitemapStatus,
@@ -24,7 +25,7 @@ import {
 } from "@/lib/analytics/search";
 import { getSitemaps, querySearch } from "@/lib/analytics/search-console";
 import { sourceMode } from "@/lib/analytics/sources";
-import { absoluteUrl, cn } from "@/lib/utils";
+import { absoluteUrl, cn, siteUrl } from "@/lib/utils";
 
 const num = "text-right font-mono tabular-nums";
 
@@ -38,14 +39,20 @@ const carryForward = (points: { date: string; value: number }[]) => {
   });
 };
 
+/** A Search Console page URL as the table prints it (see `pageLabel`). */
+const page = (url: string) => pageLabel(url, siteUrl);
+
 const RowsTable = ({
   rows,
   label,
   gain,
+  format = (key) => key,
 }: {
   rows: (SearchRow | Opportunity)[];
   label: string;
   gain?: string;
+  /** How the row's key prints (a page URL as its path). */
+  format?: (key: string) => string;
 }) => (
   <Table frameClassName="my-0">
     <TableHeader>
@@ -65,7 +72,7 @@ const RowsTable = ({
             className="max-w-72 truncate text-ink-100"
             title={r.keys[0]}
           >
-            {label === "Page" ? pagePath(r.keys[0] ?? "") : r.keys[0]}
+            {format(r.keys[0] ?? "")}
           </TableCell>
           <TableCell className={num}>{fmt(r.clicks)}</TableCell>
           <TableCell className={num}>{fmt(r.impressions)}</TableCell>
@@ -110,7 +117,7 @@ const SitemapsTable = ({ sitemaps }: { sitemaps: Sitemap[] }) => (
         return (
           <TableRow key={s.path}>
             <TableCell className="font-mono text-xs text-ink-100">
-              {pagePath(s.path)}
+              {page(s.path)}
               {s.isIndex ? " (index)" : ""}
             </TableCell>
             <TableCell
@@ -136,91 +143,104 @@ const SitemapsTable = ({ sitemaps }: { sitemaps: Sitemap[] }) => (
   </Table>
 );
 
+/** The totals of a window Google has no row for: every number zero. */
+const NO_SEARCH: SearchRow = {
+  keys: [],
+  clicks: 0,
+  impressions: 0,
+  ctr: 0,
+  position: 0,
+};
+
+const byClicks = (a: SearchRow, b: SearchRow) =>
+  b.clicks - a.clicks || b.impressions - a.impressions;
+
 /**
  * Search Console: how Google Search sends people here. Final data only, so
  * the window ends about three days back (the page says so). Opportunities
  * rank the queries where a title or a little more content would earn clicks
  * the impressions already show.
+ *
+ * Not async: every read starts here and is awaited inside its own card (the
+ * 1,000 queries once, for three cards), so labels and titles are on screen
+ * while the numbers load. The page keys the panel by its window, so a new
+ * range shows the loaders again.
  */
-export const SearchPanel = async ({ window }: { window: AnalyticsWindow }) => {
+export const SearchPanel = ({ window }: { window: AnalyticsWindow }) => {
   if (sourceMode("gsc") === "off") return <SourceNotice source="gsc" />;
 
-  const [totals, daily, queries, pages, countries, devices, sitemaps] =
-    await Promise.all([
-      querySearch(window),
-      querySearch(window, ["date"], window.days + 1),
-      querySearch(window, ["query"], 1000),
-      querySearch(window, ["page"], 25),
-      querySearch(window, ["country"], 10),
-      querySearch(window, ["device"], 3),
-      getSitemaps(),
-    ]);
-
-  const total = totals?.[0] ?? null;
-  const series = (pick: (r: SearchRow) => number) =>
+  const queries = querySearch(window, ["query"], 1000);
+  const daily = querySearch(window, ["date"], window.days + 1);
+  const series = (rows: SearchRow[] | null, pick: (r: SearchRow) => number) =>
     fillDays(
       window,
-      new Map((daily ?? []).map((r) => [r.keys[0] ?? "", pick(r)])),
+      new Map((rows ?? []).map((r) => [r.keys[0] ?? "", pick(r)])),
     );
 
   return (
     <div className="space-y-6">
       <SourceNotice source="gsc" />
-      {totals ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Clicks" value={total?.clicks ?? 0} />
-          <Stat label="Impressions" value={total?.impressions ?? 0} />
-          <Stat
-            label="CTR"
-            value={total?.ctr ?? 0}
-            format="percent"
-            hint="Clicks per impression"
-          />
-          <Stat
-            label="Average position"
-            value={total && total.impressions > 0 ? total.position : null}
-            format="position"
-            hint="Lower is better"
-          />
-        </div>
-      ) : (
-        <Card title="Google Search">
-          <Placeholder>
-            Search Console didn&apos;t answer. Try again in a minute.
-          </Placeholder>
-        </Card>
-      )}
+      <StatGrid
+        data={querySearch(window).then((rows) =>
+          rows ? (rows[0] ?? NO_SEARCH) : null,
+        )}
+        failed="Search Console didn't answer. Try again in a minute."
+        stats={[
+          { label: "Clicks", info: "search.clicks", value: (t) => t.clicks },
+          {
+            label: "Impressions",
+            info: "search.impressions",
+            value: (t) => t.impressions,
+          },
+          {
+            label: "CTR",
+            info: "search.ctr",
+            value: (t) => t.ctr,
+            format: "percent",
+            hint: "Clicks per impression",
+          },
+          {
+            label: "Average position",
+            info: "search.position",
+            value: (t) => (t.impressions > 0 ? t.position : null),
+            format: "position",
+            hint: "Lower is better",
+          },
+        ]}
+      />
 
       <SourceCard
         source="gsc"
         data={daily}
         title="Search performance"
         subtitle="Google Search by day, Pacific time"
+        info="search.daily"
+        skeleton="trend"
       >
-        {() => (
+        {(rows) => (
           <TrendTabs
             views={[
               {
                 id: "clicks",
                 label: "Clicks",
-                points: series((r) => r.clicks),
+                points: series(rows, (r) => r.clicks),
               },
               {
                 id: "impressions",
                 label: "Impressions",
-                points: series((r) => r.impressions),
+                points: series(rows, (r) => r.impressions),
               },
               {
                 id: "ctr",
                 label: "CTR",
-                points: series((r) => r.ctr),
+                points: series(rows, (r) => r.ctr),
                 format: "percent",
                 aggregate: "mean",
               },
               {
                 id: "position",
                 label: "Position",
-                points: carryForward(series((r) => r.position)),
+                points: carryForward(series(rows, (r) => r.position)),
                 format: "position",
                 aggregate: "mean",
                 lowerIsBetter: true,
@@ -235,15 +255,14 @@ export const SearchPanel = async ({ window }: { window: AnalyticsWindow }) => {
         data={queries}
         title="Top queries"
         subtitle="By clicks · Google withholds rare queries for privacy, so these don't add up to the total"
+        info="search.queries"
+        skeleton="table"
+        rows={8}
         empty="No query has an impression in this range yet."
       >
         {(rows) => (
           <RowsTable
-            rows={[...rows]
-              .sort(
-                (a, b) => b.clicks - a.clicks || b.impressions - a.impressions,
-              )
-              .slice(0, 15)}
+            rows={[...rows].sort(byClicks).slice(0, 15)}
             label="Query"
           />
         )}
@@ -252,18 +271,22 @@ export const SearchPanel = async ({ window }: { window: AnalyticsWindow }) => {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <SourceCard
           source="gsc"
-          data={queries ? underperforming(queries) : null}
+          data={queries.then((q) => (q ? underperforming(q) : null))}
           title="Seen, not clicked"
           subtitle="Page one, under half the usual click-through: rewrite the title and description"
+          info="search.underperforming"
+          skeleton="table"
           empty="No page-one query is falling short of its click-through. Good."
         >
           {(rows) => <RowsTable rows={rows} label="Query" gain="Missed" />}
         </SourceCard>
         <SourceCard
           source="gsc"
-          data={queries ? strikingDistance(queries) : null}
+          data={queries.then((q) => (q ? strikingDistance(q) : null))}
           title="Striking distance"
           subtitle="Ranking 8–20: a stronger page could move these onto page one"
+          info="search.striking"
+          skeleton="table"
           empty="Nothing ranks between 8 and 20 yet."
         >
           {(rows) => <RowsTable rows={rows} label="Query" gain="At #3" />}
@@ -272,42 +295,51 @@ export const SearchPanel = async ({ window }: { window: AnalyticsWindow }) => {
 
       <SourceCard
         source="gsc"
-        data={pages}
+        data={querySearch(window, ["page"], 25)}
         title="Top pages"
-        subtitle="By clicks"
+        subtitle="By clicks · each URL as Google reports it, so a www, http or #section address is its own row"
+        info="search.pages"
+        skeleton="table"
+        rows={8}
       >
-        {(rows) => <RowsTable rows={rows} label="Page" />}
+        {(rows) => <RowsTable rows={rows} label="Page" format={page} />}
       </SourceCard>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <SourceCard
           source="gsc"
-          data={countries}
+          data={querySearch(window, ["country"], 10)}
           title="Countries"
           subtitle="Clicks"
+          info="search.countries"
+          skeleton="bars-hint"
+          rows={10}
         >
           {(rows) => (
             <BarList
               items={rows.map((r) => ({
                 label: (r.keys[0] ?? "").toUpperCase(),
                 value: r.clicks,
-                hint: `${fmt(r.impressions)} impressions · position ${formatMetric(r.position, "position")}`,
+                hint: `${fmt(r.impressions)} impr. · pos. ${formatMetric(r.position, "position")}`,
               }))}
             />
           )}
         </SourceCard>
         <SourceCard
           source="gsc"
-          data={devices}
+          data={querySearch(window, ["device"], 3)}
           title="Devices"
           subtitle="Clicks"
+          info="search.devices"
+          skeleton="bars-hint"
+          rows={3}
         >
           {(rows) => (
             <BarList
               items={rows.map((r) => ({
                 label: deviceName(r.keys[0] ?? ""),
                 value: r.clicks,
-                hint: `${fmt(r.impressions)} impressions · ${formatMetric(r.ctr, "percent")} CTR`,
+                hint: `${fmt(r.impressions)} impr. · ${formatMetric(r.ctr, "percent")} CTR`,
               }))}
             />
           )}
@@ -316,9 +348,12 @@ export const SearchPanel = async ({ window }: { window: AnalyticsWindow }) => {
 
       <SourceCard
         source="gsc"
-        data={sitemaps}
+        data={getSitemaps()}
         title="Sitemaps"
         subtitle="What Search Console has on file"
+        info="search.sitemaps"
+        skeleton="table"
+        rows={1}
         empty={`No sitemap on file. Submit ${absoluteUrl("/sitemap.xml")} in Search Console.`}
       >
         {(list) => <SitemapsTable sitemaps={list} />}

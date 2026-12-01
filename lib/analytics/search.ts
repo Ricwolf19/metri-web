@@ -97,11 +97,24 @@ export const strikingDistance = (rows: readonly SearchRow[]): Opportunity[] =>
     .sort((a, b) => b.impressions - a.impressions || a.position - b.position)
     .slice(0, 10);
 
-/** `https://metri.info/es/docs/x` → `/es/docs/x`. */
-export const pagePath = (url: string): string => {
+/**
+ * How a URL Search Console reports reads in a table, against the site's
+ * canonical `origin`. On that origin it is its path, query and fragment
+ * (`/es/docs/x`, `/#plans`: Google lists a jump-to link as its own URL); on
+ * any other host or protocol it keeps the host (`www.metri.info/`,
+ * `http://metri.info/`). Never merged: a domain property covers every host
+ * and protocol, and Google reports each as a separate URL with its own
+ * clicks and position, so two rows that both printed "/" were two different
+ * results, and a www or http one ranking at all is worth seeing (a redirect
+ * or canonical not doing its job).
+ */
+export const pageLabel = (url: string, origin: string): string => {
   try {
     const u = new URL(url);
-    return `${u.pathname}${u.search}` || "/";
+    const path = `${u.pathname}${u.search}${u.hash}` || "/";
+    if (u.origin === new URL(origin).origin) return path;
+    const scheme = u.protocol === "https:" ? "" : `${u.protocol}//`;
+    return `${scheme}${u.host}${path}`;
   } catch {
     return url;
   }

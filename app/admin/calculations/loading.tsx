@@ -1,7 +1,11 @@
 import { AdminSkeleton } from "@/components/skeletons/AdminSkeleton";
 
-const AdminSectionLoading = () => (
-  <AdminSkeleton label="Loading calculations…" body="list" />
+const CalculationsLoading = () => (
+  <AdminSkeleton
+    label="Loading calculations…"
+    page="calculations"
+    body="list"
+  />
 );
 
-export default AdminSectionLoading;
+export default CalculationsLoading;

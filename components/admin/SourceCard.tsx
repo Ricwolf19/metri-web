@@ -1,4 +1,11 @@
-import { Card, Placeholder } from "@/components/admin/ui";
+import { Suspense } from "react";
+
+import { Await, Card, Placeholder } from "@/components/admin/ui";
+import {
+  CardBody,
+  type CardBodyShape,
+} from "@/components/skeletons/AdminCardSkeleton";
+import type { ExplainerId } from "@/lib/analytics/explainers";
 import {
   type AnalyticsSource,
   SOURCES,
@@ -8,27 +15,47 @@ import {
 const isEmptyList = (data: unknown) => Array.isArray(data) && data.length === 0;
 
 /**
- * A dashboard card fed by one upstream. It owns the ways a card can be
- * without real content, so no panel repeats them: the source isn't connected
- * (says which keys to set), it didn't answer (`data === null`), or it
- * answered with nothing in the range. Otherwise `children` renders the data —
- * badged "Simulated" when a dev server made it up.
+ * A dashboard card fed by one upstream. Its frame (title, ⓘ, subtitle, the
+ * "Simulated" badge) renders at once; only the body waits for `data`, as the
+ * `skeleton` shape (or a `fallback` of the caller's), so a slow source never
+ * holds a title back. It owns the ways a card can be without real content,
+ * so no panel repeats them: the source isn't connected (says which keys to
+ * set, and nothing is awaited), it didn't answer (`data` resolves to null),
+ * or it answered with nothing in the range. Otherwise `children` renders the
+ * data. `lead` sits between the subtitle and the body and never waits on its
+ * own (a `StatGrid` whose numbers have their own grey shapes).
+ *
+ * A new window must show the loader, not the old range's numbers: panels are
+ * keyed by `windowKey`, so every card's boundary is new when the range moves.
  */
 export const SourceCard = <T,>({
   source,
   data,
   title,
   subtitle,
+  info,
   className,
+  skeleton = "bars",
+  rows,
+  fallback,
+  lead,
   empty = "Nothing in this range yet.",
   isEmpty = isEmptyList,
   children,
 }: {
   source: AnalyticsSource;
-  data: T | null;
+  data: Promise<T | null>;
   title: string;
   subtitle?: string;
+  info: ExplainerId;
   className?: string;
+  /** What the body looks like while it loads. */
+  skeleton?: CardBodyShape;
+  /** Lines in a list or table skeleton. */
+  rows?: number;
+  /** A body skeleton of the caller's, instead of a `skeleton` shape. */
+  fallback?: React.ReactNode;
+  lead?: React.ReactNode;
   empty?: string;
   isEmpty?: (data: T) => boolean;
   children: (data: T) => React.ReactNode;
@@ -38,20 +65,35 @@ export const SourceCard = <T,>({
     <Card
       title={title}
       subtitle={subtitle}
+      info={info}
       className={className}
       aside={mode === "simulated" ? <SimulatedBadge /> : null}
     >
       {mode === "off" ? (
         <ConnectHint source={source} />
-      ) : data === null ? (
-        <Placeholder>
-          {SOURCES[source].label} didn&apos;t answer. The keys are set; it may
-          be rate limiting or down, so try again in a minute.
-        </Placeholder>
-      ) : isEmpty(data) ? (
-        <Placeholder>{empty}</Placeholder>
       ) : (
-        children(data)
+        <div className="space-y-5">
+          {lead}
+          <Suspense
+            fallback={fallback ?? <CardBody shape={skeleton} rows={rows} />}
+          >
+            <Await data={data}>
+              {(d) =>
+                d === null ? (
+                  <Placeholder>
+                    {SOURCES[source].label} didn&apos;t answer. The keys are
+                    set; it may be rate limiting or down, so try again in a
+                    minute.
+                  </Placeholder>
+                ) : isEmpty(d) ? (
+                  <Placeholder>{empty}</Placeholder>
+                ) : (
+                  children(d)
+                )
+              }
+            </Await>
+          </Suspense>
+        </div>
       )}
     </Card>
   );

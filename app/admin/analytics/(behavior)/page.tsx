@@ -1,13 +1,18 @@
 import { Suspense } from "react";
 
 import { BehaviorPanel } from "@/components/admin/analytics/BehaviorPanel";
+import { ADMIN_PAGES } from "@/components/admin/nav";
 import { RangeBar } from "@/components/admin/RangeBar";
+import { PageHeader } from "@/components/admin/ui";
 import { AdminSkeleton } from "@/components/skeletons/AdminSkeleton";
 import { ANALYTICS_ZONE_LABEL, type SearchParams } from "@/lib/analytics/range";
 import { readAnalyticsRequest, windowKey } from "@/lib/analytics/request";
 
 type Props = { searchParams: Promise<SearchParams> };
 
+// The panel is keyed by the window: a new range mounts fresh card bodies, so
+// they show their loaders instead of the previous range's numbers, while the
+// titles (static) stay put.
 const Dashboard = async ({ searchParams }: Props) => {
   const { params, today, window } = await readAnalyticsRequest(searchParams);
   return (
@@ -19,20 +24,22 @@ const Dashboard = async ({ searchParams }: Props) => {
         today={today}
         note={`Days in ${ANALYTICS_ZONE_LABEL} time · visitors who declined cookies aren't counted`}
       />
-      <Suspense
-        key={windowKey(window)}
-        fallback={<AdminSkeleton label="Loading PostHog…" header={false} />}
-      >
-        <BehaviorPanel window={window} />
-      </Suspense>
+      <BehaviorPanel key={windowKey(window)} window={window} />
     </>
   );
 };
 
 const AnalyticsBehaviorPage = ({ searchParams }: Props) => (
-  <Suspense fallback={<AdminSkeleton label="Loading analytics…" />}>
-    <Dashboard searchParams={searchParams} />
-  </Suspense>
+  <>
+    <PageHeader {...ADMIN_PAGES.behavior} />
+    <Suspense
+      fallback={
+        <AdminSkeleton label="Loading PostHog…" range body="dashboard" />
+      }
+    >
+      <Dashboard searchParams={searchParams} />
+    </Suspense>
+  </>
 );
 
 export default AnalyticsBehaviorPage;

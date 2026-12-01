@@ -3,9 +3,9 @@ import { Suspense } from "react";
 
 import { listAdminCalculations } from "@/app/admin/calculations/actions";
 import { CalculationsList } from "@/components/admin/CalculationsList";
+import { ADMIN_PAGES } from "@/components/admin/nav";
 import { PageHeader } from "@/components/admin/ui";
-import { ListSkeleton } from "@/components/skeletons/ListSkeleton";
-import { SkeletonScreen } from "@/components/ui/Skeleton";
+import { AdminSkeleton } from "@/components/skeletons/AdminSkeleton";
 import { calculationsListConfig } from "@/lib/lists/calculations";
 
 type SearchParams = Promise<SearchParamsLike>;
@@ -27,16 +27,9 @@ const CalculationsData = async ({
 
 const CalculationsPage = ({ searchParams }: { searchParams: SearchParams }) => (
   <>
-    <PageHeader
-      title="Saved calculations"
-      description="Every calculator result saved to the database: filter by calculator, owner or date, sort any column, export the page or the whole result set."
-    />
+    <PageHeader {...ADMIN_PAGES.calculations} />
     <Suspense
-      fallback={
-        <SkeletonScreen label="Loading calculations…">
-          <ListSkeleton />
-        </SkeletonScreen>
-      }
+      fallback={<AdminSkeleton label="Loading calculations…" body="list" />}
     >
       <CalculationsData searchParams={searchParams} />
     </Suspense>

@@ -6,8 +6,10 @@ import {
   HeatmapSection,
 } from "@/components/admin/analytics/HeatmapsPanel";
 import { HeatmapControls } from "@/components/admin/heatmaps/HeatmapControls";
+import { ADMIN_PAGES } from "@/components/admin/nav";
 import { RangeBar } from "@/components/admin/RangeBar";
 import { SourceNotice } from "@/components/admin/SourceCard";
+import { PageHeader } from "@/components/admin/ui";
 import { AdminSkeleton } from "@/components/skeletons/AdminSkeleton";
 import {
   deviceWidthRange,
@@ -40,6 +42,10 @@ const OPTIONS = {
   count: HEATMAP_AGGS.map((a) => ({ id: a.id, label: a.label })),
 };
 
+// Each section is keyed by what it reads (the map by page, device, map,
+// count and its clamped window; the grids by count and window), so changing
+// any of them mounts fresh card bodies that show their loaders instead of
+// the previous numbers, while the titles stay put.
 const Dashboard = async ({ searchParams }: Props) => {
   const { params, today, window } = await readAnalyticsRequest(searchParams);
   const heat = parseHeatmapParams(params);
@@ -66,39 +72,23 @@ const Dashboard = async ({ searchParams }: Props) => {
           }}
           defaults={HEATMAP_DEFAULTS}
         />
-        <Suspense
+        <HeatmapSection
           key={`${heat.page.id}:${heat.device.id}:${heat.map.id}:${heat.agg}:${windowKey(map.window)}`}
-          fallback={
-            <AdminSkeleton
-              label="Drawing the heatmap…"
-              header={false}
-              body="heatmap"
-            />
-          }
-        >
-          <HeatmapSection
-            params={heat}
-            window={map.window}
-            clamped={map.clamped}
-          />
-        </Suspense>
+          params={heat}
+          window={map.window}
+          clamped={map.clamped}
+        />
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <Suspense
+          <ActivitySection
             key={`activity:${heat.agg}:${windowKey(window)}`}
-            fallback={
-              <AdminSkeleton label="Loading…" header={false} body="card" />
-            }
-          >
-            <ActivitySection window={window} agg={heat.agg} />
-          </Suspense>
-          <Suspense
+            window={window}
+            agg={heat.agg}
+          />
+          <CalendarSection
             key={`calendar:${heat.agg}:${windowKey(window)}`}
-            fallback={
-              <AdminSkeleton label="Loading…" header={false} body="card" />
-            }
-          >
-            <CalendarSection window={window} agg={heat.agg} />
-          </Suspense>
+            window={window}
+            agg={heat.agg}
+          />
         </div>
       </div>
     </>
@@ -106,9 +96,16 @@ const Dashboard = async ({ searchParams }: Props) => {
 };
 
 const AnalyticsHeatmapsPage = ({ searchParams }: Props) => (
-  <Suspense fallback={<AdminSkeleton label="Loading analytics…" />}>
-    <Dashboard searchParams={searchParams} />
-  </Suspense>
+  <>
+    <PageHeader {...ADMIN_PAGES.heatmaps} />
+    <Suspense
+      fallback={
+        <AdminSkeleton label="Loading heatmaps…" range body="heatmap" />
+      }
+    >
+      <Dashboard searchParams={searchParams} />
+    </Suspense>
+  </>
 );
 
 export default AnalyticsHeatmapsPage;
