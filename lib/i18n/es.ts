@@ -469,6 +469,11 @@ export const es: Record<TranslationKey, string> = {
   "plans.premium.f2": "Dispositivos ilimitados, siempre sincronizados",
   "plans.premium.f3": "Vistas de actividad sincronizada en la web",
   "plans.premium.f4": "Apps futuras incluidas (versión para reloj en progreso)",
+  // Mientras los puentes del sync están en pausa (lib/sync/paused.ts).
+  "sync.paused":
+    "La sincronización está pausada temporalmente por mantenimiento.",
+  "sync.pausedActivity":
+    "La sincronización está pausada temporalmente por mantenimiento, así que aquí ves lo que la app sincronizó antes de la pausa.",
   "plans.note":
     "Premium requiere primero una cuenta gratuita. Durante la beta abierta se concede bajo petición por correo; no hay pago, tarjeta ni prueba. Detalles en los",
   "plans.noteLink": "Términos.",

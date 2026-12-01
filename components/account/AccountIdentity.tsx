@@ -6,6 +6,7 @@ import {
   LockIcon,
   StarIcon,
 } from "@/components/icons";
+import { SyncPausedNote } from "@/components/shared/SyncPausedNote";
 import type { AccountStats } from "@/lib/account/stats";
 import { can } from "@/lib/entitlements";
 import { createT, type Locale } from "@/lib/i18n/config";
@@ -147,6 +148,10 @@ export const AccountIdentity = ({
                 <p className="truncate text-xs text-ink-400">
                   {t("account.tier.proDesc")}
                 </p>
+                <SyncPausedNote
+                  label={t("sync.paused")}
+                  className="mt-1 text-xs"
+                />
               </div>
               {isPremium ? (
                 <span className="shrink-0 font-mono text-[10px] tracking-wide text-brand uppercase">

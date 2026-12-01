@@ -8,6 +8,7 @@ import { WeightChart } from "@/components/body/WeightChart";
 import { ArrowLeftIcon, CloudSyncIcon } from "@/components/icons";
 import { Container } from "@/components/shared/Container";
 import { PageHero } from "@/components/shared/PageHero";
+import { SyncPausedNote } from "@/components/shared/SyncPausedNote";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { FIGURES } from "@/lib/body/figure";
 import { encodeBodyShare } from "@/lib/body/share";
@@ -120,6 +121,10 @@ export const BodyView = async ({
       compact
     >
       {children}
+      <SyncPausedNote
+        label={t(can(plan, "sync") ? "sync.pausedActivity" : "sync.paused")}
+        className="mt-4 text-sm print:hidden"
+      />
       {askMonthlyReport && <MonthlyReportPrompt className="mt-6" />}
     </PageHero>
   );

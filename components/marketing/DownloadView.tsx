@@ -20,6 +20,7 @@ import { ReleaseNotes } from "@/components/marketing/ReleaseNotes";
 import { Container } from "@/components/shared/Container";
 import { CopyButton } from "@/components/shared/CopyButton";
 import { PageHero } from "@/components/shared/PageHero";
+import { SyncPausedNote } from "@/components/shared/SyncPausedNote";
 import { buttonVariants } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { tourFigure } from "@/lib/body/tour-figure";
@@ -332,6 +333,10 @@ export const DownloadView = async ({ locale }: { locale: Locale }) => {
                     </li>
                   ))}
                 </ul>
+                <SyncPausedNote
+                  label={t("sync.paused")}
+                  className="mt-3 text-sm"
+                />
                 <div className="mt-5 flex items-center gap-3 rounded-field border border-ink-600/70 bg-ink-850 px-4 py-3 text-sm text-ink-300">
                   <AppleIcon size={18} className="shrink-0 text-ink-400" />
                   {t("download.iosNote")}

@@ -456,6 +456,10 @@ export const en = {
   "plans.premium.f2": "Unlimited devices, always in sync",
   "plans.premium.f3": "Synced activity views on the web",
   "plans.premium.f4": "Future apps included (watch in progress)",
+  // While the sync bridges are paused (lib/sync/paused.ts).
+  "sync.paused": "Sync is temporarily paused for maintenance.",
+  "sync.pausedActivity":
+    "Sync is temporarily paused for maintenance, so this shows what the app synced before the pause.",
   "plans.note":
     "Premium needs a free account first. During the open beta it is granted on request by email; there is no payment, card or trial. Details in the",
   "plans.noteLink": "Terms.",

@@ -7,6 +7,7 @@ import {
   ProfileIcon,
   type IconProps,
 } from "@/components/icons";
+import { SyncPausedNote } from "@/components/shared/SyncPausedNote";
 import { useT } from "@/lib/i18n";
 import type { TranslationKey } from "@/lib/i18n/en";
 import { cn } from "@/lib/utils";
@@ -163,6 +164,16 @@ const TierCard = ({ tier, compact }: { tier: Tier; compact: boolean }) => {
           </li>
         ))}
       </ul>
+      {/* The plan stays on offer; its sync is paused (`lib/sync/paused.ts`). */}
+      {tier.id === "premium" && (
+        <SyncPausedNote
+          label={t("sync.paused")}
+          className={cn(
+            "relative",
+            compact ? "mt-3 text-xs leading-snug" : "mt-4 text-sm",
+          )}
+        />
+      )}
     </div>
   );
 };
