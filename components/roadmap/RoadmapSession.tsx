@@ -122,30 +122,45 @@ export const RoadmapSession = ({
   const [retaking, setRetaking] = useState(false);
   const [keeping, setKeeping] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const { data: session, isPending: sessionPending } = useSession();
-  const hasSession = session != null;
+  const {
+    data: session,
+    isPending: sessionPending,
+    error: sessionError,
+  } = useSession();
+  /** Who is here: an account, a visitor, or unknown (the session itself
+   * couldn't be read, e.g. a flaky network on first load). */
+  const who =
+    session != null ? "account" : sessionError ? "unknown" : "visitor";
   /** The session and attempt last loaded: a session refetch on focus doesn't
    * load the page again. */
   const loadedFor = useRef<string | null>(null);
 
   // A visitor's plan is the one in this browser, so a visitor asks the server
   // nothing; the client session (the header reads it anyway) says which. An
-  // account's plan is a GET that never rejects (`readOwn`, METRI-WEB-B).
+  // account's plan is a GET that never rejects (`readOwn`, METRI-WEB-B). When
+  // the session couldn't be read, the server is asked, since it knows; if it
+  // can't be reached either, the page is the visitor's, which never writes to
+  // the server, so a signed-in person offline loses nothing.
   useEffect(() => {
     if (sessionPending) return;
-    const key = `${hasSession}:${attempt}`;
+    const key = `${who}:${attempt}`;
     if (loadedFor.current === key) return;
     const controller = new AbortController();
-    const read: Promise<RoadmapLoad | null> = hasSession
-      ? readOwn<RoadmapLoad>(ROADMAP_PATH, controller.signal)
-      : Promise.resolve({ signedIn: false });
+    const read: Promise<RoadmapLoad | null> =
+      who === "account"
+        ? readOwn<RoadmapLoad>(ROADMAP_PATH, controller.signal)
+        : who === "unknown"
+          ? readOwn<RoadmapLoad>(ROADMAP_PATH, controller.signal).then(
+              (res) => res ?? { signedIn: false },
+            )
+          : Promise.resolve({ signedIn: false });
     void read.then((res) => {
       if (controller.signal.aborted) return;
       loadedFor.current = key;
       setLoaded(toLoaded(res, readLocalRoadmap()));
     });
     return () => controller.abort();
-  }, [sessionPending, hasSession, attempt]);
+  }, [sessionPending, who, attempt]);
 
   if (!loaded) return <RoadmapSkeleton locale={locale} />;
 
