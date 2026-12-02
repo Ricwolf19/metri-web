@@ -84,6 +84,8 @@ for (const path of paths) {
     ).text();
     const head = html.slice(0, html.indexOf("</head>"));
     expect(head).toMatch(/<title>[^<]+<\/title>/);
+    // The root template adds " · Metri"; a title must not say it twice.
+    expect(head).not.toMatch(/<title>[^<]*Metri · Metri/);
     const canonical = head.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     expect(canonical, "canonical").toBeDefined();
     if (NOINDEX_BY_DESIGN.has(path)) return;

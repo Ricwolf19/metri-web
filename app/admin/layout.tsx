@@ -6,7 +6,7 @@ import { AdminShellSkeleton } from "@/components/skeletons/AdminSkeleton";
 import { requireAdmin } from "@/lib/auth/admin";
 
 export const metadata: Metadata = {
-  title: "Admin · Metri",
+  title: "Admin",
   robots: { index: false, follow: false },
 };
 

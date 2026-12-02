@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { TrackView } from "@/components/analytics/TrackView";
 import { DocArticle } from "@/components/docs/DocArticle";
 import { getDoc, getDocSlugs } from "@/lib/docs";
-import { socialMetadata } from "@/lib/seo/pages";
+import { pageTitle, socialMetadata } from "@/lib/seo/pages";
 
 export const generateStaticParams = () =>
   getDocSlugs("es").map((slug) => ({ slug }));
@@ -17,7 +17,7 @@ export const generateMetadata = async ({
   const doc = getDoc("es", slug);
   if (!doc) return {};
   return {
-    title: doc.meta.title,
+    title: pageTitle(doc.meta.title),
     description: doc.meta.description,
     alternates: {
       canonical: `/es/docs/${slug}`,

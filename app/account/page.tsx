@@ -10,7 +10,7 @@ import { getAccountStats } from "@/lib/account/stats";
 import { requireUser } from "@/lib/auth/admin";
 
 export const metadata: Metadata = {
-  title: "My account · Metri",
+  title: "My account",
   robots: { index: false, follow: false },
 };
 

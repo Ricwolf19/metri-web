@@ -87,6 +87,14 @@ export const sectionCopy = (id: SectionId, locale: Locale): SectionCopy => {
 };
 
 /**
+ * A page's `<title>`. The root layout's template appends " · Metri", so a
+ * title that already names Metri ("About Metri", "Download the Metri app")
+ * skips it instead of reading "… Metri · Metri".
+ */
+export const pageTitle = (title: string): Metadata["title"] =>
+  /\bMetri\b/.test(title) ? { absolute: title } : title;
+
+/**
  * Open Graph and X tags in a page's own words, at its own URL. A page that
  * sets none inherits the root layout's (the home page's title, description
  * and `og:url`), so a shared guide, calculator or legal page would preview as
@@ -133,7 +141,7 @@ export const routeMetadata = ({
   title: string;
   description: string;
 }): Metadata => ({
-  title,
+  title: pageTitle(title),
   description,
   alternates: metaAlternates(id, locale),
   ...socialMetadata({ path: ROUTES[id][locale], locale, title, description }),

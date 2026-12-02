@@ -4,6 +4,7 @@ import { CALC_IDS, ROUTES, type RouteId } from "@/lib/i18n/routes";
 import { absoluteUrl } from "@/lib/utils";
 
 import {
+  pageTitle,
   routeMetadata,
   sectionCopy,
   sectionMetadata,
@@ -28,6 +29,20 @@ const SECTIONS: SectionId[] = [
   "roadmap",
 ];
 const ROUTED: RouteId[] = ["about", "privacy", "terms", ...CALC_IDS];
+
+describe("pageTitle", () => {
+  it("lets the root template add the brand to a plain title", () => {
+    expect(pageTitle("Knowledge Base")).toBe("Knowledge Base");
+    expect(pageTitle("What metri.info is")).toBe("What metri.info is");
+  });
+
+  it("never repeats the brand when the title already names it", () => {
+    expect(pageTitle("About Metri")).toEqual({ absolute: "About Metri" });
+    expect(pageTitle("Descarga la app de Metri")).toEqual({
+      absolute: "Descarga la app de Metri",
+    });
+  });
+});
 
 describe("socialMetadata", () => {
   it("puts the page's own words at its own URL, in its language", () => {
@@ -91,7 +106,7 @@ describe.each(LOCALES)("sectionMetadata (%s)", (locale) => {
     const { title, description } = sectionCopy(id, locale);
     const path = ROUTES[id][locale];
     expect(sectionMetadata(id, locale)).toEqual({
-      title,
+      title: pageTitle(title),
       description,
       alternates: {
         canonical: path,

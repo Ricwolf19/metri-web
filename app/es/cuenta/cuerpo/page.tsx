@@ -9,7 +9,7 @@ import { requireUser } from "@/lib/auth/admin";
 import { parseWindow } from "@/lib/body/windows";
 
 export const metadata: Metadata = {
-  title: "Mapa corporal y de entreno · Metri",
+  title: "Mapa corporal y de entreno",
   robots: { index: false, follow: false },
 };
 

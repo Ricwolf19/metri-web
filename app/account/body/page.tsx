@@ -9,7 +9,7 @@ import { requireUser } from "@/lib/auth/admin";
 import { parseWindow } from "@/lib/body/windows";
 
 export const metadata: Metadata = {
-  title: "Body & training map · Metri",
+  title: "Body & training map",
   robots: { index: false, follow: false },
 };
 

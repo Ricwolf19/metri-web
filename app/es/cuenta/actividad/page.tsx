@@ -4,7 +4,7 @@ import { ActivityView } from "@/components/account/ActivityView";
 import { requireUser } from "@/lib/auth/admin";
 
 export const metadata: Metadata = {
-  title: "Mi actividad · Metri",
+  title: "Mi actividad",
   robots: { index: false, follow: false },
 };
 
