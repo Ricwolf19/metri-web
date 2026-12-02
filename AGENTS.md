@@ -73,9 +73,14 @@ critical flows on a real iPhone before a release.
 - **Loading**: a page or a whole form that is loading shows its skeleton (`components/skeletons`,
   built from `components/ui/Skeleton.tsx`): the page's own layout in grey shapes, so nothing jumps
   when the data lands. This covers every `loading.tsx` and every Suspense fallback, down to a single
-  admin card's body (`CardBody`, see Admin analytics); the calculator, quiz, roadmap and contact
-  fallbacks are also what the prerendered HTML shows. A button that is waiting shows `Button
-  loading`: the spinner takes the label's place at the same size.
+  admin card's body (`CardBody`, see Admin analytics); the calculator and contact fallbacks are
+  also what the prerendered HTML shows. The knowledge check and the roadmap have no skeleton: their
+  fallback is their static intro (`QuizIntro`, `RoadmapIntro`, built from
+  `components/shared/FlowIntro.tsx`), so the HTML carries the real page, and the flow renders the
+  same intro until it knows the reader's state; only its Start waits (`FlowStartButton`, loading
+  until the flow wraps the intro in a ready `FlowStart`). The intro's entrance rises on a wrapper
+  outside the Suspense, so the fallback-to-flow swap never replays it. A button that is waiting
+  shows `Button loading`: the spinner takes the label's place at the same size.
 - **Footer stays out of the way**: `main` is at least a screen tall, a flow whose height changes step
   to step (roadmap, quiz, contact) sits in `components/shared/Stage.tsx` (reserves a full screen,
   so a shorter step never pulls the footer into view), and a page with little to say (404, offline,
@@ -111,21 +116,34 @@ critical flows on a real iPhone before a release.
 - **Landing** (`components/marketing/Home.tsx`) is five beats and no more: hero, the two link strips
   (`Marquees`), the app tour, the web half (`WebPreview`, calculators + docs in one section) and
   plans with the ownership strip. Don't add a section; extend one. The app tour (`AppTour`) steps
-  with scroll at every width (`tour-scroll.ts`): below `lg` a stage of tabs, phone and copy pins
-  under the header for 70svh per step and a tab scrolls to its step; from `lg` the phone pins
-  beside the step cards. The pinned stage is CSS (the `tour-pin` variant: motion allowed, script
-  on, 40rem tall, equal to `TOUR_PIN_QUERY`); anywhere else the same markup is the tabbed layout.
+  with scroll at every width (`tour-scroll.ts`, the step and a tab's jump in `useTourStep`):
+  below `lg` a stage of tabs, phone and copy (`TourStage`) pins under the header for 70svh per
+  step and a tab scrolls to its step; from `lg` the phone pins beside the step cards
+  (`TourCards`). Its steps (`TOUR_STEPS`) are the app's four tabs, Train shown as a workout, then
+  Guides & tools. The pinned stage is CSS (the `tour-pin` variant: motion allowed, script on,
+  40rem tall, equal to `TOUR_PIN_QUERY`); anywhere else the same markup is the tabbed layout.
   Its parallax (the phone drifts and swivels, the glow lags) is transform-only and rests under
   the motion pause and reduced motion.
 - **App phones** (`components/marketing/tour`, the landing's app tour and the download page's
-  `LivePhone`): live HTML mocks of the mobile app, kept faithful to it (its tabs, floating top and
-  tab bars, tokens) and to its changelog's headline features. One persona tells one story on
-  every screen: `demo.ts` holds numbers only, words are `tour.mock.*`; draw with `mock-ui.tsx`
-  inside `PhoneChrome` at about 0.7 px per dp. Each screen runs one `useBeat` loop from
-  `live.tsx` that plays only on screen, unpaused and without reduced motion. The still frame is
-  what the server renders and must be complete. Animate with CSS only and snap on beat 0. A loop
-  fits `LivePhone`'s 7.5 s per tab. Every top-level card enters with `Rise` and then gets a
-  movement of its own. Every phone that moves sits next to a `MotionPauseButton`.
+  `LivePhone`): live HTML mocks of the mobile app, kept faithful to it (its four tabs in the
+  docked tab bar, each tab's title row with the avatar, flask, book and gear, a nested screen's
+  fixed top bar with no tab bar, each tab's sections in its order, its tokens) and to its
+  changelog's headline features; Guides & tools is a nested screen, never a tab. The avatar's
+  sync ring is the app's grey `paused` while the app's `SYNC_PAUSED` holds. A label the app fits
+  to its box (`adjustsFontSizeToFit`) takes `fitFont` in a `FIT_BOX`, so the 16rem phone and
+  Spanish never clip it; one the app wraps, wraps. One persona
+  tells one story on every screen: `demo.ts` holds numbers only, words are `tour.mock.*` (the
+  body map's muscle names and view words reuse the account map's `muscle.*` and `body.*` keys,
+  which mirror the app); draw with `mock-ui.tsx` inside `PhoneChrome` at about 0.7 px per dp.
+  A beat scrolls a screen to a named anchor (`MockScroll`, `data-anchor` on a `Rise` or
+  `MockCard`), measured from the layout so it lands at every phone width. The body map's path
+  data is server-only (`tourFigure`), handed to the phone as a prop through
+  `MockFigureProvider`. The app's nutrition series colours are tokens (`meal-*`, `macro-*`,
+  `water` in `globals.css`). Each screen runs one `useBeat` loop from `live.tsx` that plays only
+  on screen, unpaused and without reduced motion. The still frame is what the server renders and
+  must be complete. Animate with CSS only and snap on beat 0. A loop fits `LivePhone`'s 7.5 s
+  per screen. Every top-level card enters with `Rise` and then gets a movement of its own. Every
+  phone that moves sits next to a `MotionPauseButton`.
 - **i18n**: flat dotted keys in `lib/i18n/{en,es}.ts`; `es.ts` must cover every `en.ts` key.
   `useT()` in client components; Server Components receive `locale` from the page and use
   `createT(locale)` from `lib/i18n/config`.
@@ -152,7 +170,9 @@ critical flows on a real iPhone before a release.
   without them tells Google it duplicates the home page; the smoke spec checks the canonical is
   the page's own path) and its own social tags through `sectionMetadata`, `routeMetadata` (a page
   in `ROUTES`) or `socialMetadata` (`lib/seo/pages.ts`), or it shares the home page's `og:url`,
-  title and X card.
+  title and X card. The root title template appends " · Metri": a page's own title never ends
+  in it, and one that names Metri ("About Metri") goes through `pageTitle`, which skips the
+  template (the smoke spec fails on "Metri · Metri").
 - **JSON-LD emits one `<script type="application/ld+json">` per node, never one array.** A bare
   array makes `JSON.parse(el.textContent)["@context"]` undefined, which is how page-scanning
   browser extensions crash on our pages (`components/seo/JsonLd.tsx` explains the escaping too).
@@ -187,7 +207,11 @@ critical flows on a real iPhone before a release.
   browser's localStorage for everyone, `quiz_attempt` for any signed-in account (`can(plan,
   "history")` is the one switch if that ever narrows). It recommends guides, it never locks one.
   Writing rule, held by `content.test.ts`: the right answer must not be the longest option more
-  often than chance, and never by a wide margin.
+  often than chance, and never by a wide margin. The page opens with `QuizIntro` (facts in the hero,
+  Start, how it works, the areas and levels it scores); every number in it, the hero and the
+  page's metadata comes from the code (`QUIZ_LENGTH`, `QUIZ_MINUTES`, `QUIZ_AREAS`,
+  `QUIZ_MAX_LEVEL`), never typed.
+  A reader with a last result gets that map with "Take it again" in the intro's place.
 - **Calculator inputs**: a field a formula ignores declares `usedWhen` (`lib/calculators/types.ts`;
   TDEE body fat is Katch-McArdle only, Navy hip is women only) and renders disabled with its reason,
   never as an error. Share / Save / Compare sit at the top of the calculator with fixed-width labels
@@ -222,7 +246,10 @@ critical flows on a real iPhone before a release.
   still in the browser at sign-in is offered as that draft, never saved on its own. A failed read is
   never treated as "no plan", or the next save would overwrite it. `parseRoadmap` guards both stores; answers, step ids
   and phases are a stored format, so add values, never rename them. Guides a step links must exist in both
-  locales (`ROADMAP_DOCS`).
+  locales (`ROADMAP_DOCS`). The page opens with `RoadmapIntro`: facts in the hero, Start, how it
+  works, and a preview drawn from the code (`PHASES` with their `BLOCK_WEEKS`, `STAGE_OUTLINE`: each
+  stage's steps every plan has); the diagnostic opens on its first question. A returning reader's
+  plan replaces the intro under the same hero.
 - **App tie-ins**: where a guide section or a roadmap step is something the mobile app does, it
   names an id from `APP_FEATURES` (`lib/app-features.ts`, copy in `app.feature.<id>`; claims stay
   true to the app: it logs water, but it only reads steps, active energy and sleep from Health
