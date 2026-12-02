@@ -772,7 +772,7 @@ export const es: Record<TranslationKey, string> = {
   "calc.metric": "Métrico",
   "calc.imperial": "Imperial",
   "calc.profilePrefilled":
-    "Rellenado con tu perfil y tus últimos registros. Edita lo que quieras abajo.",
+    "Llenamos esto con tu perfil y tus últimos registros. Edita lo que quieras abajo.",
   "calc.hint.bodyFatKatch":
     "Solo la fórmula Katch-McArdle usa la grasa corporal; Mifflin y Harris la ignoran.",
   "calc.hint.useKatch": "Usar Katch-McArdle",
