@@ -1,9 +1,10 @@
 import type { TranslationKey } from "@/lib/i18n/en";
 
 /**
- * Mirrored 1:1 from the mobile app (`src/features/quiz/areas.ts`). The four
- * knowledge areas the quiz assesses; ids are persisted on both sides, never
- * rename them. Order is the radar's axis order.
+ * The four knowledge areas the quiz assesses. They came from the app's former
+ * in-app quiz (removed 2026-10-20); the web is the quiz's home now, and the ids
+ * are a stored format here (localStorage, `quiz_attempt`): add, never rename.
+ * Order is the radar's axis order.
  */
 export type QuizArea = "nutrition" | "training" | "body" | "fundamentals";
 

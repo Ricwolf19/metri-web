@@ -1,0 +1,62 @@
+# Landing and app phones (`components/marketing`) — agent guide
+
+The landing page, its app tour and the live phone mocks on the landing and the Download page.
+Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close detail:
+[`components/AGENTS.md`](../AGENTS.md). The Download page's buttons and APK link:
+[`lib/releases/AGENTS.md`](../../lib/releases/AGENTS.md).
+
+## Landing
+
+- **`components/marketing/Home.tsx` is five beats and no more**: the hero, the two link strips
+  (`Marquees`), the app tour (`AppTour`), the web half (`WebPreview`: calculators and guides in
+  one section) and the plans with the ownership strip (`PlansSection`). Don't add a section;
+  extend one.
+- **The hero's copy is CSS-only** (`animate-rise`). Its only script is the decorative `HeroField`
+  canvas: 2D, never WebGL, and self-contained in one effect so it restarts after React
+  `<Activity>` hides the route.
+
+## App tour
+
+- **It steps with scroll at every width** (`tour-scroll.ts`; the step and a tab's jump in
+  `useTourStep`). Below `lg`, a stage of tabs, phone and copy (`TourStage`) pins under the header
+  for 70svh per step, and a tab scrolls to its step. From `lg`, the phone pins beside the step
+  cards (`TourCards`).
+- **Its steps** (`TOUR_STEPS`, `lib/app-tour.ts`) are the app's four tabs in the app's order
+  (app `src/app/(tabs)/_layout.tsx`), Train shown as a workout, then Guides & tools.
+- **The pinned stage is CSS**: the `tour-pin` variant in `app/globals.css` (motion allowed,
+  script on, at least 40rem tall) equals `TOUR_PIN_QUERY`; keep the two equal. Anywhere else the
+  same markup is the tabbed layout.
+- **Its parallax** (the phone drifts and swivels, the glow lags) is transform-only and rests under
+  the motion pause and reduced motion.
+
+## App phones
+
+`components/marketing/tour`: live HTML mocks of the app, on the landing's tour and the Download
+page's `LivePhone`.
+
+- **Faithful to the app**: its four tabs in the docked tab bar; each tab's title row with the
+  avatar, flask, book and gear; a nested screen's fixed top bar with no tab bar; each tab's
+  sections in the app's order; its tokens; and its changelog's headline features. Nothing floats
+  and nothing hides on scroll (`PhoneChrome`).
+- **Guides & tools is a nested screen** (app `src/app/explore.tsx`), never a tab.
+- **The avatar's sync ring is the app's grey `paused`** while the app's `SYNC_PAUSED` holds (app
+  `src/features/sync/paused.ts`).
+- **Labels.** One the app fits to its box (`adjustsFontSizeToFit`) takes `fitFont` in a `FIT_BOX`
+  (`mock-ui.tsx`), so the 16rem phone and Spanish never clip it; one the app wraps, wraps.
+- **One persona tells one story on every screen**: `demo.ts` holds numbers only, words are
+  `tour.mock.*`. The body map's muscle names and view words reuse the account map's `muscle.*`
+  and `body.*` keys, which mirror the app.
+- **Drawing**: `mock-ui.tsx` inside `PhoneChrome`, at about 0.7 px per dp. The app's nutrition
+  series colours are tokens (`meal-*`, `macro-*`, `water` in `app/globals.css`).
+- **The body map's path data is server-only** (`tourFigure`, `lib/body/tour-figure.ts`), handed to
+  the phone as a prop through `MockFigureProvider`.
+- **A beat scrolls a screen to a named anchor** (`PhoneChrome`'s `scroll`, a `MockScroll`;
+  `data-anchor` on a `Rise` or `MockCard`), measured from the layout so it lands at every phone
+  width.
+- **One loop per screen**: each runs one `useBeat` loop (`live.tsx`) that plays only on screen,
+  unpaused and without reduced motion. A loop fits `LivePhone`'s 7.5 s per screen.
+- **The still frame is what the server renders and must be complete.** Animate with CSS only and
+  snap on beat 0.
+- **Every top-level card enters with `Rise`**, then gets a movement of its own.
+- **Every phone that moves sits next to a `MotionPauseButton`.**
+- **Claims stay true to the app** (root, Two repos): what the phones show is what the app ships.

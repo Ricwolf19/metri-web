@@ -1,0 +1,119 @@
+# Admin (`/admin`) — agent guide
+
+The operator's console: `app/admin`, `components/admin` and `lib/analytics`, plus the `listkit`
+lists (`lib/lists`), which the account history shares. Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md). The Releases page's pipeline:
+[`lib/releases/AGENTS.md`](../../lib/releases/AGENTS.md).
+
+## Shell
+
+- **EN-only, gated by `requireAdmin`.** The site header stays public and lean (it keeps the site
+  menu, with an Admin badge, no search button and no locale switch; ⌘K still opens the
+  palette); the footer stays off (`isChromelessPath`).
+- **One model, `components/admin/nav.ts`**: `ADMIN_PAGES` (each page's kicker, title and
+  description, printed by its `PageHeader` and its `loading.tsx`) and `ADMIN_NAV_GROUPS` (groups →
+  sections → subsections). Monitor holds Overview and Analytics → Behavior, Heatmaps, Traffic,
+  Search, Errors; Manage holds People → Users, Data → Saved calculations and App → Releases.
+- **`AdminShell` draws it on the shared `SideNav`**: a sticky column from `lg` up, a "Section ›
+  Subsection" sheet button below. The current section opens and is lit, the pill marks the
+  subsection, and `SECTION_PARAMS` carries the date window between analytics tabs.
+- **A new admin feature** (rules for the app or the web) is a subsection of the section it belongs
+  to, a page entry and a route; never a placeholder.
+- **The shell renders only after `requireAdmin` passes**, inside the layout's Suspense
+  (`AdminShellSkeleton` until then), so the layout never blocks prerendering.
+- **A page's `loading.tsx` sits next to its `page.tsx`.** The overview and Behavior live in route
+  groups (`(overview)`, `(behavior)`), so their loaders never stand in for a sibling under the
+  wrong title.
+- **Admin grids always declare `grid-cols-1` below their breakpoint, and `Card` is `min-w-0`**: an
+  implicit `auto` column grows to its widest child (the hour heatmap, a truncated Sentry title)
+  and pushes the whole page past a phone's edge.
+
+## Overview
+
+- **It opens with one number per upstream** (Postgres, PostHog, Sentry, GA4), so a missing key
+  shows there; then first-party series, the PostHog traffic calendar and weekday/hour heatmaps
+  (`components/admin/charts`: plain SVG, no chart package) and the top lists.
+- **Every card degrades on its own.** Drilldowns are the analytics tabs.
+
+## Analytics
+
+`/admin/analytics` is one sidebar subsection per source, all over the same date window: Behavior
+(PostHog, `lib/analytics/behavior.ts`), Heatmaps (PostHog, `heatmaps.ts`, `heatmap-queries.ts`,
+`heat.ts`), Traffic (GA4, `ga.ts`), Search (Search Console, `search.ts`, `search-console.ts`) and
+Errors (Sentry, `errors.ts`, `sentry.ts`), all in `lib/analytics`. Panels live in
+`components/admin/analytics`.
+
+- **The window** is `lib/analytics/range.ts`: `?range=7d|30d|90d|365d` or `?from=&to=`, inclusive
+  days on `ANALYTICS_TIME_ZONE` (the operator's clock). A page awaits `searchParams`, calls
+  `readAnalyticsRequest` (it reads the clock, so never before), renders `RangeBar`, and keys the
+  panel by `windowKey`, so a new range mounts fresh card bodies that show their loaders, not stale
+  numbers. Sources with less history clamp and say so (heatmaps 90 days, Sentry 90, Search
+  Console ends 3 days back on final data).
+- **Titles load first.** Page headers, card titles, subtitles, headline labels and their ⓘ are
+  static, so they render at once and only the data waits. Panels are not async: they start every
+  read and hand the promise down.
+- **Only a card's body waits.** `SourceCard` (and `Card` + `Await`) wraps only its body in a
+  Suspense whose fallback is a `CardBody` shape (`components/skeletons/AdminCardSkeleton.tsx`: the
+  9rem chart, a list's `rows`, the calendar's height…). `StatGrid` gives each number its own grey
+  value under a live label, and the page-level fallbacks (`AdminSkeleton`, every `loading.tsx`)
+  print the page's real header over grey frames. A heavier card passes `fallback` (the heatmap's
+  preview) or `lead` (its stat row).
+- **Every card is a `SourceCard`**: not configured → which keys to set (nothing is awaited);
+  `null` → the source didn't answer; empty → nothing in the range. Readers keep that contract:
+  null only on failure, `[]` for an answer with no rows. Each tab opens with `SourceNotice`: one
+  connect card when its source is off (and nothing else), a banner when it's simulated.
+- **Every card and headline number explains itself**: `info="<page>.<id>"` on `SourceCard`,
+  `Card`, each `StatGrid` stat and the overview's pulses draws an ⓘ (`InfoHint`: hover or keyboard
+  focus shows the one-line summary in a Radix tooltip; a click or tap opens a dialog with What it
+  shows / How it's calculated / Why it matters / How to read it / Example; the dialog mounts on
+  first open).
+- **The explainer copy** is `lib/analytics/explainers/` (server-only, one file per page, resolved
+  by `InfoTitle` so the registry never ships to the browser). "How it's calculated" says what our
+  reader really computes (query, window, clock, limits, what's left out), so changing a reader or
+  a window means changing its entry. `explainers.test.ts` holds every entry to one sentence of
+  summary and five short sections; `components/admin/explainers-usage.test.ts` holds every card to
+  an entry and every entry to a card.
+- **Simulated mode** (`lib/analytics/simulate.ts`): on `next dev` without a source's keys, every
+  reader of that source answers with seeded made-up data in the live shapes, and every card and
+  pulse says "Simulated". `sourceMode()` is the one switch; `simulating()` only ever returns true
+  when `NODE_ENV === "development"`, so a deployed or test build never invents a number. Values
+  are seeded per metric and day, so ranges agree with each other and totals match their trends. A
+  new reader gets a simulator next to the others, checked first (`if (simulated()) return sim…`).
+- **HogQL never holds request data.** Windows, types, viewport bounds and URL patterns go in
+  `runHogQL`'s `values` as `{name}`; only code constants are inlined (`lit`). Instants are bound in
+  UTC with a trailing `Z`. `behavior.test.ts` checks it. PostHog runs at most three queries at
+  once (`createLimiter`), and `createApiClient` retries a 429 once.
+- **Heatmaps** read PostHog's `heatmaps` table in HogQL (the `query:read` key, no extra scope): x
+  as a share of the viewport width, y in CSS px, devices filtered on the stored `viewport_width`
+  (CSS px / 16). Capture needs `enable_heatmaps` and `capture_dead_clicks` in `PostHogProvider`,
+  cookie consent, and heatmaps switched on in the PostHog project settings.
+- **The heatmap preview** is a same-origin iframe of the live English page in the admin's own
+  session, scaled, with the heat drawn on a canvas over it (`components/admin/heatmaps`). Two
+  things keep it honest: a framed page reads consent as declined (`readConsent`), so the preview
+  never tracks the admin or shows the banner; and nothing may send `X-Frame-Options: DENY` or
+  `frame-ancestors 'none'` for public pages (`SAMEORIGIN` / `'self'` is fine), or the preview
+  falls back to a blank sheet.
+- **Search Console** uses the GA4 service account (`GA4_CREDENTIALS_JSON`, added as a user on the
+  property) and `GSC_SITE_URL`. It caches with `use cache: remote`, never `fetch`'s data cache:
+  the hourly access token is part of a fetch cache key, which would re-inspect every sitemap URL
+  each hour.
+- **Index coverage** runs URL Inspection on every sitemap URL, once a day per URL (quota 2,000 a
+  day per property), five at a time; a failure throws inside the cache scope so it is never
+  cached.
+- **Page URLs print through `pageLabel`**: a path (query and `#fragment` kept) on the canonical
+  origin, the host on any other (`www.`, `http://`), never merged, since Google reports each as
+  its own URL.
+- **GA4** goes through the gRPC SDK, so its reads cache with `use cache` + `cacheTag(metrics.ga)`.
+- **Sentry** counts `outcome=accepted` error events and filters org endpoints by numeric project
+  id.
+
+## Lists
+
+Admin users, admin calculations and the account history are `listkit` lists:
+
+- **A config** built with `defineListConfig` from `listkit/server` in `lib/lists/*`.
+- **A `"use server"` fetcher** that runs `executeSqlList` (`listkit/sql`) on `lib/lists/pool.ts`
+  with a filter-id → column whitelist. The filter ids in the config ARE the whitelist's keys.
+- **A page** that seeds the first query with `loadInitialList`, and a client `NextListView`.
+- **Brand theme and tones** live in `lib/lists/theme.ts`; `<html class="dark">` is what switches
+  listkit to its dark variants.
+- **Never pass Drizzle objects to listkit**: it speaks text SQL with `$n` params through the pool.

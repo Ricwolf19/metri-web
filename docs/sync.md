@@ -4,10 +4,11 @@ This document covers the **web half** of metri's premium sync: the API
 endpoints, the validation rules, the storage model and the guarantees this
 server gives. The **mobile half** (when sync runs, how changes are gathered,
 how pulled rows are applied to SQLite, what the avatar ring shows) lives in the
-app repo:
+app repo, in `src/features/sync/` and its agent guide:
 
-> **Mobile companion doc:**
-> [`Ricwolf19/metri` → `docs/sync.md`](https://github.com/Ricwolf19/metri/blob/main/docs/sync.md)
+> **Mobile companion:**
+> [`Ricwolf19/metri` → `AGENTS.md`, "Sync (Premium)"](https://github.com/Ricwolf19/metri/blob/main/AGENTS.md)
+> (the app's own `docs/sync.md` was removed on 2026-09-28)
 
 Start with the glossary if terms like *cursor* or *tombstone* are new — the
 rest of the doc uses them freely.
@@ -20,7 +21,7 @@ rest of the doc uses them freely.
 | **Push** | The mobile app sending its local changes up to this server. |
 | **Pull** | The mobile app asking this server for changes it hasn't seen yet. |
 | **Cursor** | A bookmark the client keeps that means "I have everything up to this point". Ours is a timestamp: the pull request says *give me rows changed after `since`*, and the response includes the new bookmark. The client stores it and presents it on the next pull. Nothing is remembered server-side — the client carries its own position. |
-| **Watermark** | Same bookmark idea, but for the push direction (client-side only): the highest local change-timestamp already sent. Detailed in the mobile doc. |
+| **Watermark** | Same bookmark idea, but for the push direction (client-side only): the highest local change-timestamp already sent. Kept by the app (`src/features/sync/`). |
 | **Tombstone** | A record that says "this row was deleted". You cannot sync a deletion by just deleting — the other device would never hear about it. So deletes are stored as rows with `deleted = true` and pushed like any other change. |
 | **LWW (Last-Write-Wins)** | The conflict rule. When two devices edit the same row, the version with the newer client `updatedAt` wins. Simple, predictable, and enough for single-user fitness data. |
 | **Upsert** | Insert-or-update in one statement (`ON CONFLICT DO UPDATE`). How every pushed row lands. |
@@ -97,7 +98,10 @@ All in `lib/sync/`:
   only; `invalidatePlanCache(userId)` is called from the admin plan mutation.
 - **Table names are allow-listed** against `SYNC_TABLES` in `contract.ts`,
   which mirrors `src/features/sync/tables.ts` in the mobile repo. **Adding a
-  synced table means editing both.**
+  synced table means editing both, and this side deploys first**: one unknown
+  table fails the whole push, so a build that writes a table this server
+  doesn't know yet syncs nothing. A new *column* needs no change here (see
+  "Schema drift").
 - **Timestamps are clamped**, not just validated. A client clock reporting a
   far-future `updatedAt` would win Last-Write-Wins forever and freeze that row
   permanently. Anything beyond `now + 5min` is pulled back to now.
@@ -224,12 +228,26 @@ lives**, and old rows are never rewritten server-side.
   flattening errors to `500 sync_failed`: an unreported error here is invisible
   on both sides.
 - The client-side counterparts (per-row apply isolation, secondary unique
-  indexes, cursor stall guard) are documented in the
-  [mobile doc](https://github.com/Ricwolf19/metri/blob/main/docs/sync.md).
+  indexes, cursor stall guard) are documented in the app's
+  [`AGENTS.md`](https://github.com/Ricwolf19/metri/blob/main/AGENTS.md), "Sync (Premium)".
+
+## While the app's sync is paused
+
+Since 2026-12-01 the app runs no push or pull (`SYNC_PAUSED` in the app's
+`src/features/sync/paused.ts`, its one switch). Premium stays a plan here and
+the endpoints keep serving. Two things must land on this side before the app
+flips the switch back:
+
+- **`water_logs`**: the app's `tables.ts` already lists it and `SYNC_TABLES`
+  doesn't, so the first push holding a water row would be rejected whole.
+- **The pause response, if this side ever pauses too**: the app reads
+  `503 { "error": "sync_paused" }` as a maintenance pause (quiet, never
+  reported, nobody signed out). No route here sends it today; a bare 503
+  stays an ordinary failure to the app.
 
 ## Related
 
 - Entitlements: gate with `can(plan, "sync")` (`lib/entitlements.ts`), never
   `plan === "premium"`.
-- Mobile engine, watermark/cursor storage, UI states:
-  [`Ricwolf19/metri` → `docs/sync.md`](https://github.com/Ricwolf19/metri/blob/main/docs/sync.md).
+- Mobile engine, watermark/cursor storage, UI states: the app's
+  `src/features/sync/` and [`AGENTS.md`](https://github.com/Ricwolf19/metri/blob/main/AGENTS.md), "Sync (Premium)".
