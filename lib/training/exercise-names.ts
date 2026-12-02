@@ -29,7 +29,7 @@ export const EXERCISE_NAMES: Record<string, Record<Locale, string>> = {
     en: "Dumbbell Overhead Press",
     es: "Press militar con mancuernas",
   },
-  "lat-pulldown": { en: "Lat Pulldown", es: "Jalones en polea" },
+  "lat-pulldown": { en: "Lat Pulldown", es: "Jalón al pecho" },
   "leg-press": { en: "Leg Press", es: "Prensa de piernas" },
   "leg-extension": { en: "Leg Extension", es: "Extensión de cuádriceps" },
   "lying-leg-curl": { en: "Leg Curl", es: "Curl femoral" },
@@ -41,16 +41,19 @@ export const EXERCISE_NAMES: Record<string, Record<Locale, string>> = {
   "hammer-curl": { en: "Hammer Curl", es: "Curl martillo" },
   skullcrusher: {
     en: "Lying Dumbbell French Press",
-    es: "Press francés tumbado con mancuernas",
+    es: "Press francés acostado con mancuernas",
   },
   "barbell-skullcrusher": {
     en: "Lying Barbell French Press",
-    es: "Press francés tumbado con barra",
+    es: "Press francés acostado con barra",
   },
-  "back-extension": { en: "Back Extension", es: "Extensiones lumbares" },
-  crunch: { en: "Crunch", es: "Abdominales" },
+  "back-extension": {
+    en: "Back Extension (Hyperextension)",
+    es: "Hiperextensiones",
+  },
+  crunch: { en: "Floor Crunch", es: "Crunch en el piso" },
   "cable-crunch": { en: "Cable Crunch", es: "Crunch en polea" },
-  "standing-calf-raise": { en: "Calf Raise", es: "Gemelos" },
+  "standing-calf-raise": { en: "Calf Raise", es: "Elevación de pantorrillas" },
   "machine-chest-press": {
     en: "Machine Chest Press",
     es: "Chest press en máquina",
@@ -62,15 +65,18 @@ export const EXERCISE_NAMES: Record<string, Record<Locale, string>> = {
     en: "Cable Lateral Raise",
     es: "Elevaciones laterales en polea",
   },
-  "rear-delt-fly": { en: "Rear Delt Fly", es: "Hombro posterior" },
+  "rear-delt-fly": {
+    en: "Dumbbell Rear Delt Fly",
+    es: "Hombro posterior con mancuernas",
+  },
   "machine-shoulder-press": {
     en: "Machine Shoulder Press",
     es: "Press militar en máquina",
   },
-  pullover: { en: "Pullover", es: "Pullover" },
+  pullover: { en: "Dumbbell Pullover", es: "Pullover con mancuerna" },
   "machine-row": { en: "Machine Row", es: "Remo en máquina" },
   "dumbbell-row": { en: "Dumbbell Row", es: "Remo con mancuernas" },
-  "seated-cable-row": { en: "Seated Cable Row", es: "Remo Gironda" },
+  "seated-cable-row": { en: "Seated Cable Row", es: "Remo sentado en polea" },
   "t-bar-row": { en: "T-Bar Row", es: "Remo T" },
   "hack-squat": { en: "Hack Squat", es: "Hack squat" },
   "bulgarian-split-squat": {
@@ -78,7 +84,10 @@ export const EXERCISE_NAMES: Record<string, Record<Locale, string>> = {
     es: "Sentadilla búlgara",
   },
   "preacher-curl": { en: "Preacher Curl", es: "Curl Scott" },
-  "spider-curl": { en: "Spider Curl", es: "Spider curl" },
+  "spider-curl": {
+    en: "Dumbbell Spider Curl",
+    es: "Spider curl con mancuernas",
+  },
   "incline-dumbbell-curl": {
     en: "Incline Dumbbell Curl",
     es: "Curl inclinado con mancuerna",
@@ -148,10 +157,13 @@ export const EXERCISE_NAMES: Record<string, Record<Locale, string>> = {
     en: "Machine Lateral Raise",
     es: "Elevaciones laterales en máquina",
   },
-  "seated-calf-raise": { en: "Seated Calf Raise", es: "Gemelos sentado" },
+  "seated-calf-raise": {
+    en: "Seated Calf Raise",
+    es: "Elevación de pantorrillas sentado",
+  },
   "single-leg-calf-raise": {
     en: "Single-Leg Dumbbell Calf Raise",
-    es: "Gemelos a una pierna con mancuerna",
+    es: "Elevación de pantorrilla a una pierna con mancuerna",
   },
 };
 
