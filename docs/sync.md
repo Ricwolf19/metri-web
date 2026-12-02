@@ -22,10 +22,12 @@ app repo, in `src/features/sync/` and its agent guide:
 > account pages and the monthly report still read it. The tombstone purge cron
 > pauses with it (it answers `{ ok: true, purged: 0, paused: true }`): no device
 > pulls during the pause, so purging past the 90-day window below would lose
-> deletions a device never saw, and resuming would bring those rows back. Flip
-> the switch to resume sync, but keep the purge off for 90 more days: the
-> tombstones aged through the pause unpulled, so a purge on resume day would
-> delete them before any device saw them.
+> deletions a device never saw, and resuming would bring those rows back. The
+> purge stays off for 90 more days after sync resumes, for the same reason:
+> the tombstones aged through the pause unpulled, so a purge on resume day would
+> delete them before any device saw them. That hold is code, not a reminder:
+> resuming sets `SYNC_RESUMED_ON` beside the switch, and the cron counts its 90
+> days from it (`tombstonePurgeHeld`).
 
 Start with the glossary if terms like *cursor* or *tombstone* are new — the
 rest of the doc uses them freely.
@@ -88,9 +90,8 @@ than **90 days** (`purgeTombstones` in `store.ts`). The window is a
 correctness bound, not a tuning knob: a device that never pulled a tombstone
 and stays offline longer than the window will keep the deleted row locally,
 and a later edit there can push it back to life. Live rows are never purged.
-While `SYNC_PAUSED` is true the cron purges nothing, since the window assumes
-devices keep pulling (owner's call, 2026-12-01), and it must stay off for 90
-days after sync resumes, for the same reason.
+The window assumes devices keep pulling, so the cron purges nothing while sync
+is paused and for 90 days after it resumes (the pause note at the top).
 
 **Why opaque:** the mobile schema changes far more often than this one. A
 relational mirror would mean a coordinated migration in both repos for every
@@ -264,8 +265,9 @@ either flips back:
 - **The pause answer stays `503 { "error": "sync_paused" }`**: the app reads
   that exact code as a maintenance pause (quiet, never reported, nobody signed
   out); a bare 503 or any other status reads as an ordinary failure.
-- **The purge stays off for 90 days after** the switch flips (see the note at
-  the top).
+- **Set `SYNC_RESUMED_ON`** (the UTC day, `"YYYY-MM-DD"`) in the change that
+  flips `SYNC_PAUSED` to false: the purge stays off until 90 days after it, and
+  `lib/sync/paused.test.ts` fails while the switch is off without it.
 
 ## Related
 
