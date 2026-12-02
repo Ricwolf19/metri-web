@@ -247,7 +247,7 @@ lives**, and old rows are never rewritten server-side.
 
 - **Sync failures are silent on the device by design** — the line over the tab
   bar (red after a failure) and the menu's Sync row are the only user-facing
-  signal. That is why both routes report to Sentry *before*
+  signals. That is why both routes report to Sentry *before*
   flattening errors to `500 sync_failed`: an unreported error here is invisible
   on both sides.
 - The client-side counterparts (per-row apply isolation, secondary unique
