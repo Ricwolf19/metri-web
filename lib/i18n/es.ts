@@ -902,6 +902,8 @@ export const es: Record<TranslationKey, string> = {
   "nearby.nutritionist.query": "nutriólogo cerca de mí",
   "nearby.supplements": "Tiendas de suplementos",
   "nearby.supplements.query": "tienda de suplementos cerca de mí",
+  "nearby.sporting-goods": "Tiendas de deportes",
+  "nearby.sporting-goods.query": "tienda de deportes cerca de mí",
   "nearby.note":
     "Se abre Google Maps. Metri no ve ni guarda tu ubicación, y los resultados son de Google, no recomendaciones nuestras.",
   "nearby.newTab": "(abre Google Maps en una pestaña nueva)",

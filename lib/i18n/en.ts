@@ -887,6 +887,8 @@ export const en = {
   "nearby.nutritionist.query": "registered dietitian near me",
   "nearby.supplements": "Supplement stores",
   "nearby.supplements.query": "supplement store near me",
+  "nearby.sporting-goods": "Sporting goods stores",
+  "nearby.sporting-goods.query": "sporting goods store near me",
   "nearby.note":
     "Opens Google Maps. Metri doesn't see or store your location, and the results are Google's, not our picks.",
   "nearby.newTab": "(opens Google Maps in a new tab)",

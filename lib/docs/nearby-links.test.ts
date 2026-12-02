@@ -23,9 +23,20 @@ describe("NearbyLinks in the guides", () => {
     expect(taggedGuides(byLocale.es)).toEqual(taggedGuides(byLocale.en));
   });
 
-  it.each(GUIDE_LOCALES)("keeps to one per guide in %s", (locale) => {
+  // A guide may point out more than once only where it ends two sections in
+  // different errands (training-at-home: buying the kit, finding a gym).
+  it.each(GUIDE_LOCALES)("names a place once per guide in %s", (locale) => {
     for (const [slug, places] of Object.entries(byLocale[locale]))
-      expect(places.length, `${locale}/${slug}`).toBeLessThanOrEqual(1);
+      expect(new Set(places).size, `${locale}/${slug}`).toBe(places.length);
+  });
+
+  it.each(GUIDE_LOCALES)("keeps to one per section in %s", (locale) => {
+    for (const [slug, source] of Object.entries(sources[locale]))
+      for (const section of source.split(/^## /m))
+        expect(
+          section.match(/<NearbyLinks\b/g)?.length ?? 0,
+          `${locale}/${slug}: ${section.split("\n")[0]}`,
+        ).toBeLessThanOrEqual(1);
   });
 
   // Two boxes pointing out of the guide in one section is one too many.

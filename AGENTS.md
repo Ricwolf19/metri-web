@@ -259,12 +259,14 @@ critical flows on a real iPhone before a release.
   timeline shows one quiet line under its links until the step is ticked. Both link only to the
   download page. Don't hand-write a `<Callout>` that pitches the app.
 - **Near you** (`lib/nearby.ts`, `components/shared/NearbyLinks.tsx`): keyless Google Maps searches
-  (gym, dietitian, supplement store) that open the Maps app on a phone: no API key, no billing,
-  never a location on our side, and the results are Google's, not picks of ours. A guide puts
-  `<NearbyLinks place="…" />` at the end of a section the reader acts on in person (at most one
-  per guide, never in a section with an `<AppCallout>`, the same place in EN and ES, held by
-  `lib/docs/nearby-links.test.ts`); the roadmap's plan card shows `nearbyFor(answers)`. Each click
-  is `nearby_opened { place, surface }`, the signal for whether a fuller map is worth building.
+  (gym, dietitian, supplement store, sporting-goods store — the app's places and words) that open
+  the Maps app on a phone: no API key, no billing, never a location on our side, and the results
+  are Google's, not picks of ours. A guide puts `<NearbyLinks place="…" />` at the end of a
+  section the reader acts on in person (one per section and a place once per guide — only
+  `training-at-home` has two, the kit's store and the gym — never in a section with an
+  `<AppCallout>`, the same places in EN and ES, held by `lib/docs/nearby-links.test.ts`); the
+  roadmap's plan card shows `nearbyFor(answers)`. Each click is `nearby_opened { place, surface }`,
+  the signal for whether a fuller map is worth building.
 - **Glossary** (`lib/glossary/data.ts`, drawn by `GlossaryView` on `/docs/glossary`): one
   bilingual entry per term, its `id` the anchor. A guide links a term where it first explains it
   with `<Term id="…">` (the same terms in EN and ES); `lib/glossary/data.test.ts` holds every id
