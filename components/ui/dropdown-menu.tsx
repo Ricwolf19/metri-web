@@ -8,8 +8,17 @@ import { cn } from "@/lib/utils";
  * Radix Dropdown Menu — keyboard nav, focus management and outside-click close
  * for free. Themed with ink tokens; it opens and closes with the shared
  * `animate-pop`, grown from the trigger. Used for the header account menu.
+ *
+ * Non-modal by default: a modal Radix menu locks the page's scroll while it
+ * is open, which hides the scrollbar. Escape, an outside click and focus
+ * return still work without it.
  */
-export const DropdownMenu = DropdownMenuPrimitive.Root;
+export const DropdownMenu = ({
+  modal = false,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) => (
+  <DropdownMenuPrimitive.Root modal={modal} {...props} />
+);
 export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 
 export const DropdownMenuContent = ({
