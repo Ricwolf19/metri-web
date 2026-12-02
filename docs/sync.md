@@ -3,7 +3,7 @@
 This document covers the **web half** of metri's premium sync: the API
 endpoints, the validation rules, the storage model and the guarantees this
 server gives. The **mobile half** (when sync runs, how changes are gathered,
-how pulled rows are applied to SQLite, what the avatar ring shows) lives in the
+how pulled rows are applied to SQLite, what the line over the tab bar shows) lives in the
 app repo, in `src/features/sync/` and its agent guide:
 
 > **Mobile companion:**
@@ -245,8 +245,9 @@ lives**, and old rows are never rewritten server-side.
 
 ## Failure modes worth knowing
 
-- **Sync failures are silent on the device by design** — the avatar ring is the
-  only user-facing signal. That is why both routes report to Sentry *before*
+- **Sync failures are silent on the device by design** — the line over the tab
+  bar (red after a failure) and the menu's Sync row are the only user-facing
+  signal. That is why both routes report to Sentry *before*
   flattening errors to `500 sync_failed`: an unreported error here is invisible
   on both sides.
 - The client-side counterparts (per-row apply isolation, secondary unique
