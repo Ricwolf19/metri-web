@@ -27,9 +27,7 @@ describe("syncOutcomeToast", () => {
     expect(
       syncOutcomeToast("1.25.0", {
         ok: true,
-        emailed: 1234,
-        complete: true,
-        alreadySent: false,
+        email: { id: "sent", emailed: 1234 },
       }),
     ).toEqual({
       title: "1.25.0 is synced and announced",
@@ -39,9 +37,7 @@ describe("syncOutcomeToast", () => {
     expect(
       syncOutcomeToast("1.25.0", {
         ok: true,
-        emailed: 1,
-        complete: true,
-        alreadySent: false,
+        email: { id: "sent", emailed: 1 },
       }).description,
     ).toBe("Emailed 1 account.");
   });
@@ -49,9 +45,7 @@ describe("syncOutcomeToast", () => {
   it("tells a stopped send from a finished one, and says it resumes", () => {
     const stopped = syncOutcomeToast("1.25.0", {
       ok: true,
-      emailed: 100,
-      complete: false,
-      alreadySent: false,
+      email: { id: "stopped", emailed: 100 },
     });
     expect(stopped.variant).toBe("error");
     expect(stopped.description).toMatch(/^100 accounts got it/);
@@ -59,21 +53,14 @@ describe("syncOutcomeToast", () => {
     expect(
       syncOutcomeToast("1.25.0", {
         ok: true,
-        emailed: 0,
-        complete: false,
-        alreadySent: false,
+        email: { id: "stopped", emailed: 0 },
       }).description,
     ).toMatch(/^No email went out/);
   });
 
   it("says an earlier announcement wasn't repeated", () => {
     expect(
-      syncOutcomeToast("1.24.0", {
-        ok: true,
-        emailed: 0,
-        complete: true,
-        alreadySent: true,
-      }),
+      syncOutcomeToast("1.24.0", { ok: true, email: { id: "already_sent" } }),
     ).toMatchObject({
       title: "1.24.0 was already announced",
       variant: "info",
@@ -81,10 +68,32 @@ describe("syncOutcomeToast", () => {
     expect(
       syncOutcomeToast("1.25.0", {
         ok: true,
-        emailed: 0,
-        complete: true,
-        alreadySent: false,
+        email: { id: "sent", emailed: 0 },
       }).title,
     ).toBe("1.25.0 is synced");
+  });
+
+  it("says why the guard held the email, naming the release that won", () => {
+    const newer = syncOutcomeToast("1.25.0", {
+      ok: true,
+      email: { id: "held", hold: { id: "not_newest", newest: "1.26.0" } },
+    });
+    expect(newer).toMatchObject({
+      title: "1.25.0 wasn't emailed",
+      variant: "info",
+    });
+    expect(newer.description).toContain("1.26.0 is newer");
+    expect(
+      syncOutcomeToast("1.25.0", {
+        ok: true,
+        email: { id: "held", hold: { id: "not_greater", emailed: "1.25.0" } },
+      }).description,
+    ).toContain("1.25.0 was already emailed");
+    expect(
+      syncOutcomeToast("1.25.0", {
+        ok: true,
+        email: { id: "held", hold: { id: "github_unavailable" } },
+      }).variant,
+    ).toBe("error");
   });
 });

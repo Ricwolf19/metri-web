@@ -1,6 +1,6 @@
 import "server-only";
 
-import { desc, eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray, isNotNull, or } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { tags } from "@/lib/cache/tags";
@@ -9,6 +9,7 @@ import { appRelease } from "@/lib/db/schema";
 import { event } from "@/lib/log/logger";
 
 import { fetchLatestFromGithub } from "./github";
+import type { EmailedRelease } from "./guard";
 import type { StoredRelease } from "./state";
 import type { AppRelease } from "./types";
 
@@ -133,6 +134,16 @@ export const readStoredReleases = async (
     ]),
   );
 };
+
+/** Every stored release whose email went out or started (a cursor saved):
+ * what the email guard holds a new version above. Uncached. */
+export const readEmailedReleases = async (): Promise<EmailedRelease[]> =>
+  db
+    .select({ tag: appRelease.tag, version: appRelease.version })
+    .from(appRelease)
+    .where(
+      or(isNotNull(appRelease.notifiedAt), isNotNull(appRelease.notifyCursor)),
+    );
 
 export const markNotified = async (tag: string): Promise<void> => {
   await db

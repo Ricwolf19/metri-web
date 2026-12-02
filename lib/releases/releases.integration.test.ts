@@ -93,6 +93,9 @@ const TAG = "metri-v1.12.0";
 const SHA = "a".repeat(64);
 const API = "https://api.github.com/repos/Ricwolf19/metri";
 const DOWNLOAD = "https://github.com/Ricwolf19/metri/releases/download";
+/** GitHub's release list: the board reads it, and so does the email guard
+ * (which release is the newest). */
+const LIST = `${API}/releases?per_page=30`;
 
 const ghRelease = (tag: string, published: string, withManifest = true) => ({
   tag_name: tag,
@@ -140,8 +143,11 @@ const publishRelease = (
   published: string,
   overrides: Record<string, unknown> = {},
 ) => {
-  routes[`${API}/releases/tags/${tag}`] = ghRelease(tag, published);
+  const release = ghRelease(tag, published);
+  routes[`${API}/releases/tags/${tag}`] = release;
   routes[`${DOWNLOAD}/${tag}/release.json`] = manifest(tag, overrides);
+  const list = (routes[LIST] ?? []) as { tag_name: string }[];
+  routes[LIST] = [...list.filter((r) => r.tag_name !== tag), release];
 };
 
 const callNotify = (body: unknown, auth: string | null = `Bearer ${SECRET}`) =>
@@ -227,7 +233,11 @@ describe("POST /api/releases/notify — store + announce", () => {
 
     const res = await callNotify({ tag: TAG, version: "9.9.9" });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ stored: true, emailed: 2 });
+    expect(await res.json()).toEqual({
+      stored: true,
+      emailed: 2,
+      email: "sent",
+    });
     expect(revalidateTag).toHaveBeenCalledWith("app-release", { expire: 0 });
 
     // Verified + opted-in only: u3 (unverified) and u4 (opted out) skipped.
@@ -275,7 +285,11 @@ describe("POST /api/releases/notify — store + announce", () => {
 
     // Replay: stored again, emails nobody.
     const again = await callNotify({ tag: TAG });
-    expect(await again.json()).toEqual({ stored: true, emailed: 0 });
+    expect(await again.json()).toEqual({
+      stored: true,
+      emailed: 0,
+      email: "already_sent",
+    });
     expect(batchSend).toHaveBeenCalledTimes(1);
   });
 
@@ -290,10 +304,12 @@ describe("POST /api/releases/notify — store + announce", () => {
     expect(await (await callNotify({ tag: TAG })).json()).toEqual({
       stored: true,
       emailed: 0,
+      email: "stopped",
     });
     expect(await (await callNotify({ tag: TAG })).json()).toEqual({
       stored: true,
       emailed: 2,
+      email: "sent",
     });
     // Nothing was accepted, so the retry rebuilds the same batch under the
     // same key — Resend drops it if the first call did land after all.
@@ -325,9 +341,10 @@ describe("POST /api/releases/notify — store + announce", () => {
     expect(await (await callNotify({ tag: TAG })).json()).toEqual({
       stored: true,
       emailed: 100,
+      email: "stopped",
     });
     const retry = await (await callNotify({ tag: TAG })).json();
-    expect(retry).toEqual({ stored: true, emailed: 52 });
+    expect(retry).toEqual({ stored: true, emailed: 52, email: "sent" });
 
     const [, second, third] = batchSend.mock.calls;
     const cursor = (batchSend.mock.calls[0][0] as { to: string }[]).length;
@@ -351,6 +368,7 @@ describe("POST /api/releases/notify — store + announce", () => {
     expect(await (await callNotify({ tag: TAG })).json()).toEqual({
       stored: true,
       emailed: 2,
+      email: "sent",
     });
     expect(batchSend).toHaveBeenCalledTimes(2);
   });
@@ -382,6 +400,113 @@ describe("POST /api/releases/notify — store + announce", () => {
   });
 });
 
+describe("POST /api/releases/notify — the email guard", () => {
+  const storedRows = async () =>
+    (
+      await db.execute(
+        sql`select version, notified_at is not null as notified from app_release order by version`,
+      )
+    ).rows;
+
+  it("stores an older release attached late, and emails nobody", async () => {
+    publishRelease(TAG, "2026-09-28T12:00:00Z");
+    publishRelease("metri-v1.13.0", "2026-10-05T12:00:00Z");
+
+    const res = await callNotify({ tag: TAG });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      stored: true,
+      emailed: 0,
+      email: "held",
+      held: "not_newest",
+    });
+    expect(batchSend).not.toHaveBeenCalled();
+    expect(await storedRows()).toEqual([
+      { version: "1.12.0", notified: false },
+    ]);
+    expect(revalidateTag).toHaveBeenCalledWith("app-release", { expire: 0 });
+
+    // The newest one goes out, once.
+    expect(await notifyRelease("metri-v1.13.0")).toEqual({
+      ok: true,
+      email: { id: "sent", emailed: 2 },
+    });
+    // Its own run doesn't hold it on a replay, and the older stays held.
+    expect(await notifyRelease("metri-v1.13.0")).toEqual({
+      ok: true,
+      email: { id: "already_sent" },
+    });
+    expect(await notifyRelease(TAG)).toEqual({
+      ok: true,
+      email: { id: "held", hold: { id: "not_newest", newest: "1.13.0" } },
+    });
+    expect(batchSend).toHaveBeenCalledTimes(1);
+  });
+
+  it("never emails a version that didn't go up past one already emailed", async () => {
+    publishRelease("metri-v1.13.0", "2026-10-05T12:00:00Z");
+    await notifyRelease("metri-v1.13.0");
+    batchSend.mockClear();
+    // Published later, so it is GitHub's newest, but its version is lower.
+    publishRelease("metri-v1.12.1", "2026-10-06T12:00:00Z");
+
+    expect(await notifyRelease("metri-v1.12.1")).toEqual({
+      ok: true,
+      email: { id: "held", hold: { id: "not_greater", emailed: "1.13.0" } },
+    });
+    expect(batchSend).not.toHaveBeenCalled();
+  });
+
+  it("resumes a stopped run of the newest release", async () => {
+    publishRelease("metri-v1.11.0", "2026-09-01T12:00:00Z");
+    await notifyRelease("metri-v1.11.0");
+    publishRelease(TAG, "2026-09-28T12:00:00Z");
+    batchSend.mockReset();
+    batchSend.mockResolvedValueOnce({
+      data: null,
+      error: { message: "boom", name: "internal_server_error" },
+    });
+    vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
+    expect(await notifyRelease(TAG)).toEqual({
+      ok: true,
+      email: { id: "stopped", emailed: 0 },
+    });
+    batchSend.mockResolvedValueOnce({
+      data: { data: [{}, {}] },
+      error: null,
+    });
+    expect(await notifyRelease(TAG)).toEqual({
+      ok: true,
+      email: { id: "sent", emailed: 2 },
+    });
+  });
+
+  it("stores but holds the email (502, so the caller retries) while GitHub's list is down", async () => {
+    publishRelease(TAG, "2026-09-28T12:00:00Z");
+    delete routes[LIST];
+
+    const res = await callNotify({ tag: TAG });
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({
+      stored: true,
+      emailed: 0,
+      email: "held",
+      held: "github_unavailable",
+    });
+    expect(batchSend).not.toHaveBeenCalled();
+    expect(await storedRows()).toEqual([
+      { version: "1.12.0", notified: false },
+    ]);
+
+    publishRelease(TAG, "2026-09-28T12:00:00Z");
+    expect(await (await callNotify({ tag: TAG })).json()).toEqual({
+      stored: true,
+      emailed: 2,
+      email: "sent",
+    });
+  });
+});
+
 describe("POST /api/releases/notify — OTA releases", () => {
   const OTA = "metri-v1.13.0";
   /** An OTA release carries release.json only; its APK is 1.12.0's. */
@@ -401,6 +526,10 @@ describe("POST /api/releases/notify — OTA releases", () => {
       apkTag: TAG,
       ...overrides,
     });
+    routes[LIST] = [
+      routes[`${API}/releases/tags/${OTA}`],
+      ...(routes[LIST] as unknown[]),
+    ];
   };
 
   it("stores an OTA release with the download URL of the APK it rides on", async () => {
@@ -409,6 +538,11 @@ describe("POST /api/releases/notify — OTA releases", () => {
 
     const res = await callNotify({ tag: OTA });
     expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      stored: true,
+      emailed: 2,
+      email: "sent",
+    });
     const rows = await db.execute(
       sql`select version, kind, apk_tag, apk_url, sha256, runtime_version from app_release`,
     );
@@ -488,15 +622,11 @@ describe("notifyRelease — what the admin's Sync and send reports", () => {
     publishRelease(TAG, "2026-09-28T12:00:00Z");
     expect(await notifyRelease(TAG)).toEqual({
       ok: true,
-      emailed: 2,
-      complete: true,
-      alreadySent: false,
+      email: { id: "sent", emailed: 2 },
     });
     expect(await notifyRelease(TAG)).toEqual({
       ok: true,
-      emailed: 0,
-      complete: true,
-      alreadySent: true,
+      email: { id: "already_sent" },
     });
   });
 
@@ -509,9 +639,7 @@ describe("notifyRelease — what the admin's Sync and send reports", () => {
     vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
     expect(await notifyRelease(TAG)).toEqual({
       ok: true,
-      emailed: 0,
-      complete: false,
-      alreadySent: false,
+      email: { id: "stopped", emailed: 0 },
     });
   });
 });
@@ -544,7 +672,6 @@ describe("readReleaseBoard (/admin/releases)", () => {
     return release;
   };
   const ALL: File[] = ["apk", "sha256", "json"];
-  const LIST = `${API}/releases?per_page=30`;
 
   it("shows the 1.25.0 incident: nothing attached, the site still on 1.24.0", async () => {
     const list = [
@@ -565,7 +692,11 @@ describe("readReleaseBoard (/admin/releases)", () => {
       "metri-v1.23.0",
       { apk: "metri-1.22.0.apk" },
     );
+    // 1.24.0 went out while it was the newest release.
+    const full = routes[LIST];
+    routes[LIST] = [list[2]];
     await notifyRelease("metri-v1.24.0");
+    routes[LIST] = full;
     fetchMock.mockClear();
 
     const board = await readReleaseBoard();
@@ -610,11 +741,10 @@ describe("readReleaseBoard (/admin/releases)", () => {
   });
 
   it("turns behind once the files land, and done after Sync and send", async () => {
-    routes[LIST] = [
-      listed("metri-v1.25.0", "2026-11-28T12:00:00Z", ALL),
-      listed("metri-v1.24.0", "2026-11-20T12:00:00Z", ALL),
-    ];
+    const v124 = listed("metri-v1.24.0", "2026-11-20T12:00:00Z", ALL);
+    routes[LIST] = [v124];
     await notifyRelease("metri-v1.24.0");
+    routes[LIST] = [listed("metri-v1.25.0", "2026-11-28T12:00:00Z", ALL), v124];
 
     const before = await readReleaseBoard();
     expect(before.site).toEqual({ id: "behind", latest: "1.25.0" });
@@ -622,9 +752,9 @@ describe("readReleaseBoard (/admin/releases)", () => {
     expect(before.releases?.[0].blocked).toBeNull();
 
     // 1.24.0 already mailed everyone; 1.25.0 still has to.
-    expect(await notifyRelease("metri-v1.25.0")).toMatchObject({
-      emailed: 2,
-      complete: true,
+    expect(await notifyRelease("metri-v1.25.0")).toEqual({
+      ok: true,
+      email: { id: "sent", emailed: 2 },
     });
     const after = await readReleaseBoard();
     expect(after.served?.version).toBe("1.25.0");

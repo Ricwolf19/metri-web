@@ -4,6 +4,7 @@ import { event } from "@/lib/log/logger";
 import { mobileAppRepo } from "@/lib/site";
 
 import { type Manifest, parseManifest, TAG_RE, versionOfTag } from "./contract";
+import { type ListedRelease, newestStableTag } from "./guard";
 import type {
   AppRelease,
   DeclaredRelease,
@@ -298,6 +299,20 @@ export const fetchLatestFromGithub = async (): Promise<AppRelease | null> => {
   if (!releases || !candidate) return null;
   const { result } = await inspectRelease(candidate, findIn(releases));
   return result.ok ? result.release : null;
+};
+
+const toListed = (release: GithubRelease): ListedRelease => ({
+  tag: release.tag_name,
+  publishedAt: release.published_at,
+  draft: release.draft,
+  prerelease: release.prerelease,
+});
+
+/** GitHub's newest stable `metri-v*` release tag, read live for the email
+ * guard (`emailHold`); null when GitHub didn't answer. */
+export const fetchNewestStableTag = async (): Promise<string | null> => {
+  const releases = await listReleases(LIST_PAGE, { cache: "no-store" });
+  return releases ? newestStableTag(releases.map(toListed)) : null;
 };
 
 /** The webhook's own check on a release whose files are attached, as the

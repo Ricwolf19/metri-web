@@ -35,7 +35,9 @@ const STATUS_BY_REASON = {
  *
  * Only the tag is read from the body; everything stored comes from GitHub.
  * Fails closed (503) while the secret is unset. Idempotent per tag — see
- * `notifyRelease`.
+ * `notifyRelease`. 200 `{ stored, emailed, email, held? }`: `email` is what
+ * the run did (`sent`, `stopped`, `already_sent`, `held` with the guard's
+ * reason).
  */
 export const POST = async (req: Request) => {
   const secret = process.env.RELEASE_WEBHOOK_SECRET;
@@ -63,7 +65,19 @@ export const POST = async (req: Request) => {
         { status: STATUS_BY_REASON[outcome.reason] },
       );
     }
-    return NextResponse.json({ stored: true, emailed: outcome.emailed });
+    const { email } = outcome;
+    const held = email.id === "held" ? email.hold.id : null;
+    return NextResponse.json(
+      {
+        stored: true,
+        emailed: "emailed" in email ? email.emailed : 0,
+        email: email.id,
+        ...(held ? { held } : {}),
+      },
+      // Stored, but whether to email it couldn't be decided: a 502 makes the
+      // caller retry (its curl does), and a retry is safe.
+      { status: held === "github_unavailable" ? 502 : 200 },
+    );
   } catch (error) {
     event.error("release.notify-failed", { tag, error });
     Sentry.captureException(error);

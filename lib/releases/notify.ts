@@ -14,8 +14,18 @@ import { routePath } from "@/lib/i18n/routes";
 import { event } from "@/lib/log/logger";
 import { absoluteUrl } from "@/lib/utils";
 
-import { type FetchFailure, fetchReleaseByTag } from "./github";
-import { markNotified, saveNotifyCursor, upsertRelease } from "./store";
+import {
+  type FetchFailure,
+  fetchNewestStableTag,
+  fetchReleaseByTag,
+} from "./github";
+import { type EmailHold, emailHold } from "./guard";
+import {
+  markNotified,
+  readEmailedReleases,
+  saveNotifyCursor,
+  upsertRelease,
+} from "./store";
 import type { AppRelease } from "./types";
 import {
   signUnsubscribeToken,
@@ -32,17 +42,21 @@ const RATE_LIMIT_BACKOFF_MS = 1500;
 /** Swapped for each recipient's own link after rendering once per locale. */
 const UNSUBSCRIBE_PLACEHOLDER = "__METRI_UNSUBSCRIBE_URL__";
 
+/** What a run did about the email, once the release was stored. */
+export type EmailOutcome =
+  /** It had gone out before this run, which only re-stored the release. */
+  | { id: "already_sent" }
+  /** The guard (`emailHold`) kept it from going out; nothing was sent. */
+  | { id: "held"; hold: EmailHold }
+  /** Everyone eligible has it now (`notified_at` is set); `emailed` is how
+   * many messages Resend accepted in this run. */
+  | { id: "sent"; emailed: number }
+  /** The run stopped early (a refused batch, a missing key); the next one
+   * resumes after the last accepted batch. */
+  | { id: "stopped"; emailed: number };
+
 export type NotifyOutcome =
-  | {
-      ok: true;
-      /** Messages Resend accepted in this run. */
-      emailed: number;
-      /** Everyone eligible has the announcement (`notified_at` is set). False
-       * when the run stopped early; the next one resumes. */
-      complete: boolean;
-      /** It had gone out before this run, which only re-stored the release. */
-      alreadySent: boolean;
-    }
+  | { ok: true; email: EmailOutcome }
   | { ok: false; reason: FetchFailure };
 
 type Recipient = { id: string; email: string; locale: Locale };
@@ -212,10 +226,22 @@ const sendAnnouncement = async (
   return { emailed, complete };
 };
 
+/** The guard's verdict for a stored release: GitHub's newest stable release
+ * and every release already emailed, both read live. */
+const checkGuard = async (release: AppRelease): Promise<EmailHold | null> => {
+  const [newestTag, emailed] = await Promise.all([
+    fetchNewestStableTag(),
+    readEmailedReleases(),
+  ]);
+  return emailHold({ release, newestTag, emailed });
+};
+
 /**
- * The release webhook's work: fetch the release from GitHub by tag (the
- * webhook body is never trusted beyond the tag), store it, expire the cached
- * "latest", and announce it once. A replay after a clean announcement
+ * The release webhook's work (and the admin's "Resume email"): fetch the
+ * release from GitHub by tag (the webhook body is never trusted beyond the
+ * tag), store it, expire the cached "latest", and announce it once, only
+ * while the guard allows (`emailHold`: the newest stable release, above
+ * every version already emailed). A replay after a clean announcement
  * refreshes the row and emails nobody; a replay after a partial failure
  * resumes from the saved cursor, so nobody is mailed twice.
  */
@@ -231,12 +257,22 @@ export const notifyRelease = async (tag: string): Promise<NotifyOutcome> => {
   // Webhook semantics: expire now, so the next read (API or Download page)
   // blocks on fresh data instead of serving the previous release once more.
   revalidateTag(tags.appRelease, { expire: 0 });
-  event.info("release.stored", { tag, version: release.version });
+  event.info("release.stored", {
+    tag,
+    version: release.version,
+    kind: release.kind,
+  });
 
-  if (notified)
-    return { ok: true, emailed: 0, complete: true, alreadySent: true };
+  if (notified) return { ok: true, email: { id: "already_sent" } };
+
+  const hold = await checkGuard(release);
+  if (hold) {
+    event.info("release.email.held", { tag, hold });
+    return { ok: true, email: { id: "held", hold } };
+  }
 
   const { emailed, complete } = await sendAnnouncement(release, cursor);
-  if (complete) await markNotified(tag);
-  return { ok: true, emailed, complete, alreadySent: false };
+  if (!complete) return { ok: true, email: { id: "stopped", emailed } };
+  await markNotified(tag);
+  return { ok: true, email: { id: "sent", emailed } };
 };
