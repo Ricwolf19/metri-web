@@ -107,7 +107,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: { en: "BMI", es: "IMC" },
     def: {
       en: "Body Mass Index: weight relative to height. A population screening tool, not a body-composition measure.",
-      es: "Índice de Masa Corporal: peso en relación a la altura. Herramienta de cribado poblacional, no mide composición corporal.",
+      es: "Índice de Masa Corporal: peso en relación a la altura. Herramienta de tamizaje poblacional, no mide composición corporal.",
     },
     related: ["bmi-healthy-weight"],
   },
