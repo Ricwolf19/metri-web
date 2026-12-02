@@ -87,7 +87,7 @@ The app signs in here and shares these contracts; change both sides together (th
 | Entitlements           | `lib/entitlements.ts` (`history` is web-only)                | `src/features/auth/entitlements.ts`                                             |
 | Muscle model, catalog  | `lib/training/{muscles,muscle-load,catalog}.ts`              | `src/features/training/{muscles,muscle-load,exercises.seed}.ts`                 |
 | Body math, map colours | `lib/body/{sites,weekly,map}.ts`                             | `src/features/body/{sites,weekly}.ts`, `src/features/training/muscle-colors.ts` |
-| Near you               | `lib/nearby.ts`                                              | `src/features/nearby/nearby.ts` (plus `sporting-goods`)                         |
+| Near you               | `lib/nearby.ts`                                              | `src/features/nearby/nearby.ts`                                                 |
 | Quiz areas             | `lib/quiz/areas.ts`, a stored format here only               | none: the in-app quiz was removed on 2026-10-20                                 |
 
 - **A new synced table deploys here first**: the server rejects a whole push that names an
@@ -221,8 +221,9 @@ two that took production down:
   Terms follow the flag (`lib/legal/content.test.ts`).
 - **The tombstone purge is off while paused, and for 90 days after** (`/api/cron/purge-sync`; its
   header says why): no device pulls during the pause, so a purge would drop deletions no device
-  saw and bring those rows back on resume. Before resuming, also ship `water_logs` here
-  ([`docs/sync.md`](docs/sync.md#before-sync-resumes)).
+  saw and bring those rows back on resume. Resuming sets `SYNC_RESUMED_ON` beside the switch,
+  which the purge counts its 90 days from (`lib/sync/paused.test.ts` fails without it). Before
+  resuming, also ship `water_logs` here ([`docs/sync.md`](docs/sync.md#before-sync-resumes)).
 
 ## Auth & email
 

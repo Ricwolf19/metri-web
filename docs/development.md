@@ -53,8 +53,9 @@ in Vercel for production. `NEXT_PUBLIC_*` values are inlined at build time.
 | Admin bootstrap | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` (read only by `admin:bootstrap`)                                                  | Defaults; a password is generated and printed once |
 | Kill switch     | `BETTER_AUTH_RATE_LIMIT_ENABLED=false`                                                                                          | Auth rate limits stay on                           |
 
-`.env.example` documents each key inline. On `next dev` without an analytics source's keys, the
-admin dashboards show seeded, clearly labelled simulated data.
+`.env.example` documents its keys inline; `CRON_SECRET`, `ADMIN_NAME` and
+`BETTER_AUTH_RATE_LIMIT_ENABLED` are only in this table. On `next dev` without an analytics
+source's keys, the admin dashboards show seeded, clearly labelled simulated data.
 
 ## Database and migrations
 
@@ -79,7 +80,9 @@ Drizzle over Neon Postgres. The schema is `lib/db/schema.ts`.
 
 Vercel, from `main`. Two crons in [`vercel.json`](../vercel.json), both guarded by `CRON_SECRET`:
 
-- `/api/cron/purge-sync`, daily: purges sync tombstones older than 90 days.
+- `/api/cron/purge-sync`, daily: purges sync tombstones older than 90 days. It purges nothing
+  while sync is paused and for 90 days after it resumes
+  ([`sync.md`](./sync.md#before-sync-resumes)).
 - `/api/cron/monthly-report`, days 2 to 4 of each month: the monthly email.
 
 The app's release workflow calls `POST /api/releases/notify` with `RELEASE_WEBHOOK_SECRET`; the

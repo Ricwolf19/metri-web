@@ -61,11 +61,11 @@ Se encuentran en unos pocos contratos. Si cambias un lado, cambia el otro:
 | Cuentas      | Better Auth en `/api/auth`, perfil en `/api/profile`                      | Inicia sesión contra metri.info                                                       |
 | Sync Premium | `app/api/sync/*`, `SYNC_TABLES` · [`docs/sync.md`](./docs/sync.md)        | [`src/features/sync/tables.ts`][app-sync]                                             |
 | Versiones    | `/api/releases/notify`, `/api/latest-version` · [AGENTS.md][distribution] | [Releases](https://github.com/Ricwolf19/metri/releases) `metri-v<versión>` con el APK |
-| Fórmulas     | `lib/calculations` · [AGENTS.md][invariants]                              | [`src/features/calculators/math`][app-math]                                           |
+| Fórmulas     | `lib/calculations` · [AGENTS.md][calc-math]                               | [`src/features/calculators/math`][app-math]                                           |
 | Guías        | `content/docs/{en,es}` (MDX)                                              | Generadas por `scripts/sync-docs.ts`                                                  |
 
 [distribution]: ./AGENTS.md#mobile-app-distribution
-[invariants]: ./AGENTS.md#invariants
+[calc-math]: ./lib/calculators/AGENTS.md#mirrored-with-the-app
 [app-sync]: https://github.com/Ricwolf19/metri/blob/main/src/features/sync/tables.ts
 [app-math]: https://github.com/Ricwolf19/metri/tree/main/src/features/calculators/math
 
