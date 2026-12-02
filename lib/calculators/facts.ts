@@ -32,6 +32,11 @@ const GOAL_FROM_PHASE: Record<string, string> = {
   bulk: "bulk",
 };
 
+/** The phases that end on a planned weight, and which way they move toward
+ * it: a cut loses, a bulk gains (the deficit calculator reads a goal above
+ * the current weight as a daily surplus). Mirrors the app's `facts.ts`. */
+const PHASE_DIRECTION: Record<string, 1 | -1> = { cut: -1, bulk: 1 };
+
 export type SavedCalc = {
   calculatorType: string;
   inputs: unknown;
@@ -138,7 +143,10 @@ const estimateMaintenance = (f: CalcFacts): number | null => {
 /**
  * Merge the three sources, freshest kind first: a dated reading the phone
  * logged beats the profile (set once, often long ago), and the profile beats
- * whatever the user typed into a calculator last time.
+ * whatever the user typed into a calculator last time. An active cut or bulk
+ * seeds the deficit calculator with its planned end weight (start + rate ×
+ * weeks) and its weekly rate; a phase without a rate leaves both to the last
+ * saved deficit run.
  */
 export const buildCalcFacts = ({
   profile,
@@ -154,12 +162,13 @@ export const buildCalcFacts = ({
   const s = factsFromSaved(saved, now);
   const goal = logs.goal;
   const phase = goal ? (GOAL_FROM_PHASE[goal.phase] ?? null) : null;
+  // A cut's rate is stored negative, a bulk's positive: the phase gives the direction.
+  const direction = goal ? PHASE_DIRECTION[goal.phase] : undefined;
+  const rate =
+    direction && goal?.rateKgPerWeek ? Math.abs(goal.rateKgPerWeek) : null;
   const target =
-    goal?.phase === "cut" &&
-    goal.startWeightKg &&
-    goal.rateKgPerWeek &&
-    goal.durationWeeks
-      ? goal.startWeightKg - Math.abs(goal.rateKgPerWeek) * goal.durationWeeks
+    direction && rate && goal?.startWeightKg && goal.durationWeeks
+      ? goal.startWeightKg + direction * rate * goal.durationWeeks
       : null;
 
   const facts: CalcFacts = {
@@ -181,10 +190,7 @@ export const buildCalcFacts = ({
     hipsCm: logs.tape.hips ?? asNum(s.hipsCm),
     goal: phase ?? oneOf(GOALS, s.goal),
     targetWeightKg: target ?? asNum(s.targetWeightKg),
-    rateKgPerWeek:
-      goal?.phase === "cut" && goal.rateKgPerWeek
-        ? Math.abs(goal.rateKgPerWeek)
-        : asNum(s.rateKgPerWeek),
+    rateKgPerWeek: rate ?? asNum(s.rateKgPerWeek),
     unitsPreference: profile?.unitsPreference ?? "kg",
   };
   facts.maintenanceKcal = plausibleKcal(

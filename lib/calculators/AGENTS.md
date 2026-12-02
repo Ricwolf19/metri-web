@@ -30,6 +30,13 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md). UI pieces live in `compone
 - `PREFILL` (field → fact, `lib/calculators/prefill.ts`) over `buildCalcFacts`
   (`lib/calculators/facts.ts`): a synced reading beats the profile, the profile beats the user's
   last saved calculation, and a fact only lands if the field accepts it.
+- **The app runs the same prefill** (app `src/features/calculators/facts.ts`, `PREFILL` 1:1).
+  An active cut OR bulk seeds the deficit calculator with its planned end weight (start + rate ×
+  weeks) and its weekly rate, which that calculator reads as a deficit or a surplus; a maintain or
+  recomp phase leaves both to the last saved deficit run. The app led with the bulk (2026-12-02)
+  and this side mirrors it: change one, change both. The one deliberate difference: the app reads
+  weight and body fat from the profile first (there the profile takes "Save to my profile" and is
+  never older than the logs), where this side puts a synced reading first.
 - It is read on load (`loadPrefillFacts` → `GET /api/me/calc-facts`, a page-load read: root,
   Data and accounts), only on a fresh visit, and an edit made before it lands wins.
 

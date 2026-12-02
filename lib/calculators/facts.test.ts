@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { buildCalcFacts, type LogFacts, type ProfileFacts } from "./facts";
+import {
+  buildCalcFacts,
+  type LogFacts,
+  type ProfileFacts,
+  type SavedCalc,
+} from "./facts";
 import { applyFactsToValues, PREFILL } from "./prefill";
 import { CALCULATORS } from "./registry";
 import { readValues } from "./share";
@@ -25,6 +30,14 @@ const PROFILE: ProfileFacts = {
   bmrFormula: "katch_mcardle",
   latestTdee: null,
   unitsPreference: "kg",
+};
+
+const CUT: NonNullable<LogFacts["goal"]> = {
+  phase: "cut",
+  startWeightKg: 80,
+  rateKgPerWeek: -0.5,
+  durationWeeks: 12,
+  tdeeAtStart: 2400,
 };
 
 const defaults = (id: keyof typeof CALCULATORS): CalcValues =>
@@ -72,19 +85,10 @@ describe("buildCalcFacts", () => {
     expect(facts.restingHr).toBe(58);
   });
 
-  it("turns an active cut into a deficit target and goal", () => {
+  it("turns an active cut into a deficit target, rate and goal", () => {
     const facts = buildCalcFacts({
       profile: PROFILE,
-      logs: {
-        ...NO_LOGS,
-        goal: {
-          phase: "cut",
-          startWeightKg: 80,
-          rateKgPerWeek: -0.5,
-          durationWeeks: 12,
-          tdeeAtStart: 2400,
-        },
-      },
+      logs: { ...NO_LOGS, goal: CUT },
       saved: [],
       now: NOW,
     });
@@ -92,6 +96,72 @@ describe("buildCalcFacts", () => {
     expect(facts.targetWeightKg).toBe(74);
     expect(facts.rateKgPerWeek).toBe(0.5);
     expect(facts.maintenanceKcal).toBe(2400);
+  });
+
+  // Mirrors the app: the deficit calculator reads a goal above the current
+  // weight as a surplus, so a bulk's planned end weight seeds it as a cut's does.
+  it("turns an active bulk into a surplus target and rate, and a recomp into nothing", () => {
+    const at = (phase: string) =>
+      buildCalcFacts({
+        profile: PROFILE,
+        logs: { ...NO_LOGS, goal: { ...CUT, phase, rateKgPerWeek: 0.25 } },
+        saved: [],
+        now: NOW,
+      });
+    expect(at("bulk")).toMatchObject({
+      goal: "bulk",
+      targetWeightKg: 83,
+      rateKgPerWeek: 0.25,
+    });
+    expect(at("recomp")).toMatchObject({
+      goal: null,
+      targetWeightKg: null,
+      rateKgPerWeek: null,
+    });
+  });
+
+  it("leaves the target to a saved run when the phase holds no rate", () => {
+    const kept: SavedCalc = {
+      calculatorType: "deficit",
+      inputs: { current: 80, goal: 76, rate: 0.4 },
+      createdAt: NOW,
+    };
+    const facts = buildCalcFacts({
+      profile: PROFILE,
+      logs: {
+        ...NO_LOGS,
+        goal: { ...CUT, phase: "maintain", rateKgPerWeek: 0 },
+      },
+      saved: [kept],
+      now: NOW,
+    });
+    expect(facts).toMatchObject({
+      goal: "maintain",
+      targetWeightKg: 76,
+      rateKgPerWeek: 0.4,
+    });
+  });
+
+  it("seeds the deficit calculator with a bulk's surplus", () => {
+    const facts = buildCalcFacts({
+      profile: PROFILE,
+      logs: {
+        ...NO_LOGS,
+        weightKg: 75,
+        goal: { ...CUT, phase: "bulk", startWeightKg: 75, rateKgPerWeek: 0.5 },
+      },
+      saved: [],
+      now: NOW,
+    });
+    const { values } = applyFactsToValues(
+      CALCULATORS.deficit,
+      defaults("deficit"),
+      facts,
+    );
+    expect(values).toMatchObject({ current: 75, goal: 81, rate: 0.5 });
+    expect(CALCULATORS.deficit.compute(values)?.primaryLabelKey).toBe(
+      "calc.result.dailySurplus",
+    );
   });
 
   it("estimates maintenance from complete facts when nothing stored it", () => {
