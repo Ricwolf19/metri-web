@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-import { ExploreScreen } from "@/components/marketing/tour/ExploreScreen";
+import { GuidesScreen } from "@/components/marketing/tour/GuidesScreen";
 import { HomeScreen } from "@/components/marketing/tour/HomeScreen";
 import { MetricsScreen } from "@/components/marketing/tour/MetricsScreen";
 import { NutritionScreen } from "@/components/marketing/tour/NutritionScreen";
@@ -14,7 +14,7 @@ const MOCKUPS: Record<TourStepId, React.ComponentType> = {
   train: TrainScreen,
   metrics: MetricsScreen,
   nutrition: NutritionScreen,
-  explore: ExploreScreen,
+  guides: GuidesScreen,
 };
 
 /** A real capture when the step has one, otherwise the living CSS mockup

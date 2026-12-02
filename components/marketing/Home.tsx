@@ -4,6 +4,7 @@ import { Marquees } from "@/components/marketing/Marquees";
 import { PlansSection } from "@/components/marketing/PlansSection";
 import { WebPreview } from "@/components/marketing/WebPreview";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { tourFigure } from "@/lib/body/tour-figure";
 import type { Locale } from "@/lib/i18n/config";
 
 /** Homepage composition — shared by EN (/) and ES (/es). Five beats: the hero,
@@ -15,7 +16,7 @@ export const Home = ({ locale }: { locale: Locale }) => (
     <Hero />
     <Marquees locale={locale} />
     <MotionProvider>
-      <AppTour />
+      <AppTour figure={tourFigure()} />
       <WebPreview />
       <PlansSection />
     </MotionProvider>

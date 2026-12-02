@@ -1,31 +1,28 @@
 "use client";
 
+import {
+  DAY_MS,
+  TODAY_UTC,
+  useDayMonth,
+} from "@/components/marketing/tour/dates";
 import { DEMO } from "@/components/marketing/tour/demo";
-import { MockTap } from "@/components/marketing/tour/mock-ui";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /**
  * The Body section's `TrendChart` (Metrics tab), drawn as inline SVG: grey
- * daily weigh-ins, the lime weekly-average line with its ringed dots, the
- * dashed Plan line, three dashed grid lines and the axis values beside. Above
- * it the readout names the point a finger is on, or the latest one at rest
- * (1.21 chart scrubbing); the legend sits under it.
+ * weigh-ins, the lime weekly-average line with its ringed dots, the dashed
+ * Plan line, three dashed grid lines and the axis values beside. Above it the
+ * readout reads the latest weekly point; the legend sits under it.
  *
  * The series are the persona's twelve weeks of cut (`DEMO`): blocks run
  * Thursday to Wednesday from the phase start, so today closes the twelfth,
  * the "Week of" a block names its first day, and each average sits mid-block
- * as the app plots it. The weekly averages are `DEMO`'s; the daily scatter
- * around them is local, since no screen quotes a single weigh-in.
+ * as the app plots it. The weekly averages are `DEMO`'s; the weigh-ins around
+ * them are local, since no screen quotes a single one.
  */
 
-const DAY_MS = 86_400_000;
 const WEEKS = DEMO.phase.week;
-const TODAY_UTC = Date.UTC(
-  DEMO.today.year,
-  DEMO.today.month - 1,
-  DEMO.today.date,
-);
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -40,14 +37,15 @@ const WEEK_AVG = [
   DEMO.body.weekAvgKg,
 ];
 
-/** Four weigh-ins a block (Thu, Sat, Mon, Wed); each pattern sums to zero,
- * so a block's readings average to its weekly value. */
-const WEIGH_DAYS = [0, 2, 4, 6];
+/** Three weigh-ins a block, the mornings the app's reminder asks for (Fri,
+ * Mon, Wed); each pattern sums to zero, so a block's readings average to its
+ * weekly value. */
+const WEIGH_DAYS = [1, 4, 6];
 const NOISE = [
-  [0.3, -0.1, 0.1, -0.3],
-  [0.2, 0.2, -0.3, -0.1],
-  [-0.1, 0.3, -0.2, 0],
-  [0.4, -0.2, -0.1, -0.1],
+  [0.3, -0.1, -0.2],
+  [0.2, 0.1, -0.3],
+  [-0.1, 0.3, -0.2],
+  [0.4, -0.2, -0.2],
 ];
 
 type Point = { x: number; y: number };
@@ -65,8 +63,7 @@ const PLAN: Point[] = Array.from({ length: WEEKS + 1 }, (_, i) => ({
   y: DEMO.body.startKg + DEMO.phase.rateKgPerWeek * i,
 }));
 
-/** Index of the latest weekly point: what the readout reads at rest. */
-export const LATEST = LINE.length - 1;
+const LATEST = LINE.length - 1;
 
 // Geometry: a 180 × 80 box (about the app's 132 dp plot at mock scale), with
 // victory's domain padding and an 8 % padded y domain (`paddedDomain`).
@@ -100,36 +97,17 @@ const AXIS = [Y1, (Y0 + Y1) / 2, Y0].map((v) => v.toFixed(1));
 const DRAW_MS = 900;
 const reach = (x: number) => `${Math.round((sx(x) / VW) * DRAW_MS)}ms`;
 
-type BodyTrendProps = {
-  /** The line has drawn in (and its dots with it). */
-  drawn: boolean;
-  /** The readout has data: "—" before the draw, as the app's empty readout. */
-  read: boolean;
-  /** The weekly point a finger is on (`null` = at rest, reads the latest). */
-  pick: number | null;
-  /** The finger just landed (its tap ripple). */
-  touch: boolean;
-  /** The pick glides to its next point (a drag), rather than jumping. */
-  slide: boolean;
-  /** The seam: no transitions. */
-  instant: boolean;
-};
-
 export const BodyTrend = ({
   drawn,
-  read,
-  pick,
-  touch,
-  slide,
   instant,
-}: BodyTrendProps) => {
+}: {
+  /** The line has drawn in (and its dots with it). */
+  drawn: boolean;
+  /** The seam: no transitions. */
+  instant: boolean;
+}) => {
   const t = useT();
-  const months = t("tour.mock.metrics.months").split(",");
-  const dayMonth = (d: Date) =>
-    t("tour.mock.metrics.dayMonth", {
-      month: months[d.getUTCMonth()],
-      day: d.getUTCDate(),
-    });
+  const dayMonth = useDayMonth();
   const numeric = (d: Date) =>
     t("tour.mock.metrics.date", {
       d: d.getUTCDate(),
@@ -137,28 +115,25 @@ export const BodyTrend = ({
       y: d.getUTCFullYear(),
     });
 
-  const at = pick ?? LATEST;
-  const point = LINE[at];
+  const point = LINE[LATEST];
   const caption = `${t("tour.mock.metrics.legendWeekly")} · ${t(
     "tour.mock.metrics.weekOf",
-    { date: dayMonth(blockStart(at)) },
+    { date: dayMonth(blockStart(LATEST)) },
   )}`;
   const fade = instant ? "transition-none" : "transition-opacity duration-150";
-  const mx = sx(point.x);
-  const my = sy(point.y);
 
   return (
     <div>
-      {/* ChartReadout: two lines always, so scrubbing never moves the plot. */}
+      {/* ChartReadout: two lines always, so nothing under it moves. */}
       <div className="mb-1.5">
         <p className="flex min-w-0 items-baseline">
           <span className="text-[14px] leading-[18px] font-bold text-ink-50">
-            {read ? point.y.toFixed(1) : "—"}
+            {point.y.toFixed(1)}
           </span>
-          {read && <span className="ml-1 text-[8.5px] text-ink-400">kg</span>}
+          <span className="ml-1 text-[8.5px] text-ink-400">kg</span>
         </p>
         <p className="mt-0.5 truncate text-[8.5px] leading-[11px] text-ink-400">
-          {read ? caption : " "}
+          {caption}
         </p>
       </div>
 
@@ -233,45 +208,7 @@ export const BodyTrend = ({
                 />
               </g>
             ))}
-            {/* The scrub: a hairline through the pick and a ringed lime dot. */}
-            <g className={cn(fade, pick === null && "opacity-0")}>
-              <g
-                className={cn(
-                  slide && "transition-transform duration-150 ease-out",
-                )}
-                style={{ transform: `translate(${mx}px, 0)` }}
-              >
-                <line
-                  x1={0}
-                  x2={0}
-                  y1={0}
-                  y2={VH}
-                  strokeWidth={0.75}
-                  className="stroke-ink-500"
-                />
-              </g>
-              <g
-                className={cn(
-                  slide && "transition-transform duration-150 ease-out",
-                )}
-                style={{ transform: `translate(${mx}px, ${my}px)` }}
-              >
-                <circle r={4.2} className="fill-ink-800" />
-                <circle r={3.1} className="fill-brand" />
-              </g>
-            </g>
           </svg>
-          {touch && (
-            <span
-              className="absolute h-0 w-0"
-              style={{
-                left: `${(mx / VW) * 100}%`,
-                top: `${(my / VH) * 100}%`,
-              }}
-            >
-              <MockTap className="-mt-3.5 -ml-3.5 h-7 w-7" />
-            </span>
-          )}
         </div>
         <div className="ml-1.5 flex w-[17px] flex-col justify-between text-right font-mono text-[7px] leading-[9px] text-ink-500">
           {AXIS.map((v, i) => (
@@ -286,12 +223,12 @@ export const BodyTrend = ({
 
       <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[8px] leading-[10px] text-ink-400">
         <span className="flex items-center gap-1">
-          <span className="h-[1.5px] w-3 rounded-full bg-brand" />
-          {t("tour.mock.metrics.legendWeekly")}
-        </span>
-        <span className="flex items-center gap-1">
           <span className="h-1 w-1 rounded-full bg-ink-500" />
           {t("tour.mock.metrics.legendDaily")}
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="h-[1.5px] w-3 rounded-full bg-brand" />
+          {t("tour.mock.metrics.legendWeekly")}
         </span>
         <span className="flex items-center gap-1">
           <span className="flex gap-px">

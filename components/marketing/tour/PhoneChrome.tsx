@@ -1,110 +1,190 @@
 "use client";
 
 import {
+  type ComponentType,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+} from "react";
+
+import {
+  AppleIcon,
+  BookIcon,
   ChevronLeftIcon,
+  DumbbellIcon,
   FlaskIcon,
   GearIcon,
-  HelpIcon,
+  HomeIcon,
+  type IconProps,
 } from "@/components/icons";
 import { MetriMark } from "@/components/layout/MetriMark";
 import { DEMO } from "@/components/marketing/tour/demo";
 import { GLIDE, TAB_POP } from "@/components/marketing/tour/live";
-import { TOUR_STEPS, type TourStepId } from "@/lib/app-tour";
+import { MockIconButton } from "@/components/marketing/tour/mock-ui";
 import { useT } from "@/lib/i18n";
+import type { TranslationKey } from "@/lib/i18n/en";
 import { cn } from "@/lib/utils";
 
 const SIGNAL_BARS = [3, 5, 7, 9];
 
-/** The avatar ring's colour: lime once synced, sky while a sync runs (the
- * app's `SyncRing`; only Premium accounts show one). */
-type MockSync = "synced" | "syncing";
+/** The app's four tabs, in its order (`src/app/(tabs)/_layout.tsx`). Guides &
+ * tools is no tab: the book in every tab's header opens it. */
+const MOCK_TABS = [
+  { id: "home", icon: HomeIcon, labelKey: "tour.tab.home" },
+  { id: "train", icon: DumbbellIcon, labelKey: "tour.tab.train" },
+  { id: "metrics", icon: null, labelKey: "tour.tab.metrics" },
+  { id: "nutrition", icon: AppleIcon, labelKey: "tour.tab.nutrition" },
+] as const satisfies readonly {
+  id: string;
+  icon: ComponentType<IconProps> | null;
+  labelKey: TranslationKey;
+}[];
 
-/** A pushed (stack) screen's pill: back chevron, title and subtitle, the
- * screen's own actions on the right. The app hides the tab bar there. */
-type MockPushed = {
+export type MockTabId = (typeof MOCK_TABS)[number]["id"];
+
+/** A nested screen's fixed top bar (`TopBar`): back, the page's title and
+ * subtitle, its own actions on the right (`MockIconButton`s). */
+type MockBar = {
   title: string;
   subtitle?: string;
-  /** Right side of the pill; use `PillAction` for the round buttons. */
-  actions?: React.ReactNode;
+  actions?: ReactNode;
+};
+
+/** Where the content has scrolled: the element marked `data-anchor={to}`,
+ * its top under the screen's top edge, or (`end`) its bottom above the
+ * screen's bottom edge. Null is the top of the screen. */
+export type MockScroll = { to: string; align?: "top" | "end" } | null;
+
+/** Room left between a scrolled-to anchor and the screen's edge. */
+const SCROLL_MARGIN = 10;
+
+/** An element's layout offset inside `root` (its positioned ancestor):
+ * transforms (a phone scaled to fit, a card rising in) never count. */
+const offsetWithin = (el: HTMLElement, root: HTMLElement) => {
+  let y = 0;
+  for (let n: HTMLElement | null = el; n && n !== root; ) {
+    y += n.offsetTop;
+    n = n.offsetParent as HTMLElement | null;
+  }
+  return y;
 };
 
 type PhoneChromeProps = {
-  /** The tab this screen belongs to: lit in the tab bar (and the screen's
-   * identity even when `pushed` hides the bar). */
-  tab: TourStepId;
-  /** The scrolling content, laid out at the mock scale (`mock-ui.tsx`). */
-  children: React.ReactNode;
-  /** In-content large title (`ScreenTitle`). Tab screens have none except
-   * Nutrition; the bar itself never shows one. */
+  /** A tab screen: the tab lit in the docked bar. */
+  tab?: MockTabId;
+  /** A tab's title row (`TabHeader`), the first block of its content. */
   title?: string;
+  /** What the tab is for, under its title row. */
   subtitle?: string;
-  /** Turns this into a pushed screen (the workout): back-and-title pill, no
-   * avatar, no tab bar. */
-  pushed?: MockPushed;
-  /** The avatar's sync ring. Default `synced`. */
-  sync?: MockSync;
-  /** How far the content has scrolled, in px; changes glide (700 ms), so a
-   * beat can scroll the screen. Snap it back on beat 0. */
-  scroll?: number;
-  /** The seam (beat 0): drop the frame's transitions, the scroll glide and
-   * the sync ring's colour, so it snaps. */
+  /** A nested screen instead: its fixed top bar, and no tab bar. */
+  bar?: MockBar;
+  /** Fixed under the top bar, above the scrolling content (the session strip,
+   * a search and its split). */
+  pinned?: ReactNode;
+  /** In the layout under the scrolling content (the workout's docked rest
+   * timer and ± bar): the content ends at its top edge. */
+  dock?: ReactNode;
+  /** The scrolling content, laid out at the mock scale (`mock-ui.tsx`). */
+  children: ReactNode;
+  /** Where the content has scrolled (`MockScroll`); changes glide (700 ms),
+   * so a beat can scroll the screen. Measured from the layout, so it lands
+   * on the same anchor at every phone width. Snap it back on beat 0. */
+  scroll?: MockScroll;
+  /** The seam (beat 0): drop the scroll's glide, so it snaps. */
   instant?: boolean;
-  /** Pinned layers over the content and under the bars (a rest bar, a sheet
-   * or modal). Position them yourself inside the screen (`absolute ...`). */
-  overlay?: React.ReactNode;
+  /** Layers over the whole screen (a sheet and its scrim). Position them
+   * yourself (`absolute inset-0 ...`). */
+  overlay?: ReactNode;
 };
 
 /**
- * The frame every mocked screen shares, drawn like the Android app: the
- * status bar; the floating pill `TopBar` (avatar in its sync ring and the beta
- * flask on the left, FAQ and settings chips on the right, no title); content
- * that scrolls under both bars; and the floating pill tab bar from
- * `(tabs)/_layout`: the active tab is a lime icon in a lime/13 % pill with a
- * lime label, and its icon pops (0.92 → 1, 180 ms) when it appears. The app
- * is dark only, so the mocks follow nothing else.
+ * The frame every mocked screen shares, drawn like the Android app since its
+ * docked redesign: the status bar, then either
+ * - a tab screen: content that starts with the tab's title row (the large
+ *   title, the avatar in its sync ring, the beta flask, the book that opens
+ *   Guides & tools and the gear menu) and scrolls away with it, over the
+ *   docked tab bar (full width, solid, a hairline on top; the active tab's
+ *   icon pops into a lime pill), or
+ * - a nested screen: its fixed top bar, content pinned under it and the
+ *   scrolling content, with no tab bar.
+ * Nothing floats and nothing hides on scroll. The app is dark only, so the
+ * mocks follow nothing else.
  */
 export const PhoneChrome = ({
   tab,
-  children,
   title,
   subtitle,
-  pushed,
-  sync = "synced",
-  scroll = 0,
+  bar,
+  pinned,
+  dock,
+  children,
+  scroll = null,
   instant = false,
   overlay,
-}: PhoneChromeProps) => (
-  <div className="relative h-full overflow-hidden bg-ink-900 text-[10px] leading-tight text-ink-50 select-none">
-    <div
-      className={cn("px-3.5 pt-[74px] pb-20", !instant && GLIDE)}
-      style={scroll ? { transform: `translateY(${-scroll}px)` } : undefined}
-    >
-      {title && (
-        <div className="mb-3.5">
-          <p className="text-[20px] leading-[25px] font-bold text-ink-50">
-            {title}
-          </p>
-          {subtitle && (
-            <p className="mt-1 text-[10px] leading-[14px] text-ink-400">
-              {subtitle}
-            </p>
-          )}
+}: PhoneChromeProps) => {
+  const viewport = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const to = scroll?.to ?? null;
+  const align = scroll?.align ?? "top";
+
+  // The offset is layout, read once the anchor is laid out and again when
+  // the content resizes (an entry growing in under the anchor); it never goes
+  // through state, so a beat costs no second render.
+  useLayoutEffect(() => {
+    const view = viewport.current;
+    const box = content.current;
+    if (!view || !box) return;
+    const apply = () => {
+      const anchor = to
+        ? box.querySelector<HTMLElement>(`[data-anchor="${to}"]`)
+        : null;
+      let y = 0;
+      if (anchor) {
+        const top = offsetWithin(anchor, box);
+        y =
+          align === "end"
+            ? top + anchor.offsetHeight - view.clientHeight + SCROLL_MARGIN
+            : top - SCROLL_MARGIN;
+        y = Math.min(Math.max(0, y), box.offsetHeight - view.clientHeight);
+      }
+      box.style.transform = y > 0 ? `translateY(${-y}px)` : "";
+    };
+    apply();
+    if (!to) return;
+    const resize = new ResizeObserver(apply);
+    resize.observe(box);
+    return () => resize.disconnect();
+  }, [to, align]);
+
+  return (
+    <div className="relative flex h-full flex-col overflow-hidden bg-ink-900 text-[10px] leading-tight text-ink-50 select-none">
+      <StatusBar />
+      {bar && <TopBar {...bar} />}
+      {pinned}
+      <div ref={viewport} className="relative min-h-0 flex-1 overflow-hidden">
+        <div
+          ref={content}
+          className={cn("relative px-3.5 pb-6", !instant && GLIDE)}
+        >
+          {title && <TabHeader title={title} subtitle={subtitle} />}
+          {children}
         </div>
-      )}
-      {children}
+      </div>
+      {dock}
+      {tab && <TabBar tab={tab} />}
+      {/* Android's gesture bar, in the bottom inset the bars keep clear. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute bottom-[5px] left-1/2 z-40 h-[3px] w-16 -translate-x-1/2 rounded-full bg-ink-300/70"
+      />
+      {overlay}
     </div>
-
-    {overlay}
-
-    <StatusBar />
-    <TopPill pushed={pushed} sync={sync} instant={instant} />
-    {!pushed && <TabBar tab={tab} />}
-  </div>
-);
+  );
+};
 
 /** Android's status bar over the safe area the content never scrolls into. */
 const StatusBar = () => (
-  <div className="absolute inset-x-0 top-0 z-10 flex h-6 items-center justify-between bg-ink-900 px-5 pt-1 text-[9px] font-medium text-ink-200">
+  <div className="flex h-6 shrink-0 items-center justify-between bg-ink-900 px-5 pt-1 text-[9px] font-medium text-ink-200">
     <span>{DEMO.clock}</span>
     <span className="flex items-center gap-1.5" aria-hidden>
       <span className="flex items-end gap-px">
@@ -123,135 +203,116 @@ const StatusBar = () => (
   </div>
 );
 
-/** A 36 dp round chip in the top pill. */
-const Chip = ({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) => (
-  <span
-    className={cn(
-      "flex h-[25px] w-[25px] shrink-0 items-center justify-center rounded-full bg-ink-800 text-ink-300",
-      className,
-    )}
-  >
-    {children}
+/** The avatar in its sync ring, the app's only sync signal (Premium alone
+ * shows one). Cloud sync is paused in the app (`SYNC_PAUSED`), so the ring
+ * is its `paused` state (`SyncRing`): solid ink-500, a neutral grey, never
+ * lime's "synced". No photo set, so the avatar is the isotype. */
+const SyncAvatar = () => (
+  <span className="flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink-500">
+    <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-ink-950">
+      <MetriMark className="h-[13px] w-[13px]" />
+    </span>
   </span>
 );
 
-/** A round action for a pushed screen's pill: `danger` (discard ×) or
- * `brand` (finish ✓), as the workout screen's `IconButton`s. */
-export const PillAction = ({
-  tone,
-  children,
+/** A tab's title row (`TabHeader`): the title on one line, then the avatar,
+ * the beta flask, the book and the gear, in that order; the lead under it. */
+const TabHeader = ({
+  title,
+  subtitle,
 }: {
-  tone: "danger" | "brand";
-  children: React.ReactNode;
+  title: string;
+  subtitle?: string;
 }) => (
-  <Chip
-    className={cn(
-      tone === "brand" && "bg-brand text-brand-contrast",
-      tone === "danger" && "text-red-500",
-    )}
-  >
-    {children}
-  </Chip>
-);
-
-const TopPill = ({
-  pushed,
-  sync,
-  instant,
-}: {
-  pushed?: MockPushed;
-  sync: MockSync;
-  instant: boolean;
-}) => (
-  <div className="absolute inset-x-[11px] top-[26px] z-20 rounded-full border border-ink-700/60 bg-ink-850/95 shadow-[0_6px_14px_rgb(0_0_0/0.3)]">
-    <div className="flex items-center gap-2 px-3 py-[6px]">
-      {pushed ? (
-        <>
-          <ChevronLeftIcon size={18} className="-ml-1 shrink-0 text-ink-100" />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[10.5px] leading-[13px] font-semibold text-ink-50">
-              {pushed.title}
-            </span>
-            {pushed.subtitle && (
-              <span className="block truncate text-[7.5px] leading-[10px] text-ink-400">
-                {pushed.subtitle}
-              </span>
-            )}
-          </span>
-          {pushed.actions && (
-            <span className="flex shrink-0 items-center gap-1.5">
-              {pushed.actions}
-            </span>
-          )}
-        </>
-      ) : (
-        <>
-          <span
-            className={cn(
-              "flex h-[25px] w-[25px] shrink-0 items-center justify-center rounded-full border-[1.5px]",
-              !instant && "transition-colors duration-300",
-              sync === "syncing" ? "border-sky-400" : "border-brand",
-            )}
-          >
-            {/* No photo set: the app's avatar is the Metri isotype. */}
-            <span className="flex h-[19px] w-[19px] items-center justify-center rounded-full bg-ink-950">
-              <MetriMark className="h-[14px] w-[14px]" />
-            </span>
-          </span>
-          <Chip className="border border-brand/30 bg-brand/10 text-brand">
-            <FlaskIcon size={12} />
-          </Chip>
-          <span className="flex-1" />
-          <Chip>
-            <HelpIcon size={13} />
-          </Chip>
-          <Chip>
-            <GearIcon size={13} />
-          </Chip>
-        </>
-      )}
+  <div className="mb-3.5 pt-1.5">
+    <div className="flex min-h-[34px] items-center gap-2">
+      <p className="min-w-0 flex-1 truncate text-[20px] leading-[25px] font-bold text-ink-50">
+        {title}
+      </p>
+      <span className="flex shrink-0 items-center gap-[7px]">
+        <SyncAvatar />
+        <MockIconButton tone="tint">
+          <FlaskIcon size={12} />
+        </MockIconButton>
+        <MockIconButton>
+          <BookIcon size={13} />
+        </MockIconButton>
+        <MockIconButton>
+          <GearIcon size={13} />
+        </MockIconButton>
+      </span>
     </div>
+    {subtitle && (
+      <p className="mt-1 text-[10px] leading-[14px] text-ink-400">{subtitle}</p>
+    )}
   </div>
 );
 
-const TabBar = ({ tab }: { tab: TourStepId }) => {
+/** A nested screen's top bar (`TopBar`): ink-900 like the page, fixed. */
+const TopBar = ({ title, subtitle, actions }: MockBar) => (
+  <div className="flex min-h-[34px] shrink-0 items-center px-3.5">
+    <ChevronLeftIcon size={18} className="mr-1 -ml-1.5 shrink-0 text-ink-100" />
+    <span className="min-w-0 flex-1">
+      <span
+        className={cn(
+          "block truncate font-semibold text-ink-50",
+          subtitle
+            ? "text-[10.5px] leading-[13px]"
+            : "text-[12px] leading-[15px]",
+        )}
+      >
+        {title}
+      </span>
+      {subtitle && (
+        <span className="block truncate text-[8.5px] leading-[11px] text-ink-400">
+          {subtitle}
+        </span>
+      )}
+    </span>
+    {actions && (
+      <span className="ml-2 flex shrink-0 items-center gap-[7px]">
+        {actions}
+      </span>
+    )}
+  </div>
+);
+
+/** The docked tab bar (`TabBar`): Material's navigation bar, in the layout
+ * under the screens, never hiding. */
+const TabBar = ({ tab }: { tab: MockTabId }) => {
   const t = useT();
   return (
-    <div className="absolute inset-x-[11px] bottom-[10px] z-20 flex rounded-full border border-ink-700/60 bg-ink-850/95 px-1 py-[5px] shadow-[0_8px_16px_rgb(0_0_0/0.45)]">
-      {TOUR_STEPS.map(({ id, icon: Icon, tabKey }) => {
-        const active = id === tab;
-        return (
-          <span
-            key={id}
-            className={cn(
-              "flex min-w-0 flex-1 flex-col items-center",
-              active ? "text-brand" : "text-ink-400",
-            )}
-          >
+    <div className="shrink-0 border-t border-ink-700 bg-ink-900 px-1 pt-[5px] pb-3">
+      <div className="flex">
+        {MOCK_TABS.map(({ id, icon: Icon, labelKey }) => {
+          const active = id === tab;
+          return (
             <span
+              key={id}
               className={cn(
-                "flex h-[22px] w-10 max-w-full items-center justify-center rounded-full",
-                active && cn(TAB_POP, "bg-brand/13"),
+                "flex min-w-0 flex-1 flex-col items-center",
+                active ? "text-brand" : "text-ink-400",
               )}
             >
-              {id === "metrics" ? (
-                <MetriMark className="h-[15px] w-[15px] text-current" />
-              ) : (
-                <Icon size={14} strokeWidth={active ? 2.4 : 2} />
-              )}
+              <span
+                className={cn(
+                  "flex h-[22px] w-[45px] max-w-full items-center justify-center rounded-full",
+                  active && cn(TAB_POP, "bg-brand/13"),
+                )}
+              >
+                {Icon ? (
+                  <Icon size={14} strokeWidth={active ? 2.4 : 2} />
+                ) : (
+                  <MetriMark className="h-[15px] w-[15px] text-current" />
+                )}
+              </span>
+              <span className="mt-0.5 w-full truncate text-center text-[8.5px] leading-[11px] font-medium">
+                {t(labelKey)}
+              </span>
             </span>
-            <span className="mt-px w-full truncate text-center text-[7px] leading-[9px] font-medium">
-              {t(tabKey)}
-            </span>
-          </span>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 };

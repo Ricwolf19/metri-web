@@ -22,6 +22,7 @@ import { CopyButton } from "@/components/shared/CopyButton";
 import { PageHero } from "@/components/shared/PageHero";
 import { buttonVariants } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
+import { tourFigure } from "@/lib/body/tour-figure";
 import {
   intlLocale,
   createT,
@@ -158,7 +159,7 @@ export const DownloadView = async ({ locale }: { locale: Locale }) => {
               aria-hidden
               className="glow-orb pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[130%] w-[200%] -translate-x-1/2 -translate-y-1/2"
             />
-            <LivePhone />
+            <LivePhone figure={tourFigure()} />
           </div>
         }
       >

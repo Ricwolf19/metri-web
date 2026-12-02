@@ -1,39 +1,66 @@
 "use client";
 
 import { CheckIcon, MinusIcon, PlusIcon, XIcon } from "@/components/icons";
+import { ControlBar } from "@/components/marketing/tour/ControlBar";
 import { DEMO } from "@/components/marketing/tour/demo";
 import { Rise, useBeat } from "@/components/marketing/tour/live";
-import { FADE_X, MockLabel } from "@/components/marketing/tour/mock-ui";
+import { LoadSheet } from "@/components/marketing/tour/LoadSheet";
+import {
+  FADE_X,
+  MockIconButton,
+  MockLabel,
+  MockSegmented,
+} from "@/components/marketing/tour/mock-ui";
 import { MockClock } from "@/components/marketing/tour/MockClock";
 import { MockRoll } from "@/components/marketing/tour/MockRoll";
-import {
-  PhoneChrome,
-  PillAction,
-} from "@/components/marketing/tour/PhoneChrome";
-import { RestBar } from "@/components/marketing/tour/RestBar";
+import { PhoneChrome } from "@/components/marketing/tour/PhoneChrome";
+import { RestTimer } from "@/components/marketing/tour/RestTimer";
 import { WorkoutCard } from "@/components/marketing/tour/WorkoutCard";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /**
- * Train's loop, the live workout ("Follow a program, log every set"), 7.4 s
+ * Train's loop, the live workout ("Follow a program, log every set"), 7.5 s
  * in all (the download phone's dwell per tab):
- * 0. Set 1 of the bench press is filled in, 70 kg × 10, effort Hard. The
- *    seam, so everything snaps here.
- * 1. A tap on the set's lime check.
- * 2. Logged: its ✓ disc lands and set 2 lights up; "8/29 sets" ticks to
- *    9/29 and the progress bar grows; the Bench chip turns amber (partly
- *    done); the rest bar rises at 3:00, its ± strip settling onto its seam.
- * 3. The countdown ticks to 2:59. The still frame.
- * 4. Time-lapse: the countdown rolls to 0:03, the elapsed clock with it.
- * 5–6. 0:02, 0:01.
- * 7. Rest over: the border turns solid and the pill fills, "Ready ✓".
+ * 0. Set 1 of the bench press is up: 70 kg (25 kg a side) × 10. The seam, so
+ *    everything snaps here.
+ * 1. A tap on the weight field, which opens the load sheet, never a keyboard.
+ * 2. The sheet rises: the 20 kg bar, a 25 on each side, 70 kg.
+ * 3. A tap on the 2.5 plate: it turns lime with its count, the bar takes
+ *    it on both sides and the total rolls to 75.
+ * 4. A tap on Apply; 5. the sheet goes, the field reads 75 and the row
+ *    spells out "25 + 2.5 kg" a side.
+ * 6. A tap on the set's lime check.
+ * 7. Logged: its ✓ disc lands, set 2 comes up at 75, 8/29 ticks to 9/29,
+ *    the Bench chip turns amber (partly done) and the rest docks above the
+ *    ± bar at 3:00.
+ * 8. The countdown ticks to 2:59. The still frame.
+ * 9. Time-lapse to 0:01; 10. rest over: Ready fills the countdown's slot,
+ *    the "−" dims and Skip goes.
  */
-const BEATS = [900, 400, 1000, 900, 1000, 600, 600, 2000];
-const STILL = 3;
+const BEATS = [500, 350, 900, 800, 450, 700, 350, 1000, 700, 600, 1150];
+const STILL = 8;
 const WORKOUT = DEMO.workout;
 /** Seconds of rest left on each beat; `null` before the set is logged. */
-const REST_LEFT = [null, null, 180, 179, 3, 2, 1, 0] as const;
+const REST_LEFT = [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  WORKOUT.restSec,
+  WORKOUT.restSec - 1,
+  1,
+  0,
+] as const;
+
+const OPEN_SHEET = 1;
+const ADD_PLATE = 3;
+const APPLY = 4;
+const CHECK = 6;
+const LOGGED = 7;
 
 type ChipState = "untouched" | "partial" | "done";
 
@@ -121,91 +148,131 @@ const SessionChip = ({
   );
 };
 
-/** The workout screen, Train's best showcase: the pinned session strip, the
- * exercise chips, the exercise in view and, once a set is logged, the rest
- * bar. A pushed screen, so the tab bar is hidden, as in the app. */
+/** The workout screen, Train's best showcase: a nested screen (top bar, no
+ * tab bar) with the pinned session strip, the exercise chips, the exercise in
+ * view, the load sheet its weight opens, and the docked unit: the rest while
+ * one runs, over the ± bar. */
 export const TrainScreen = () => {
   const t = useT();
   const beat = useBeat(BEATS, STILL);
   const instant = beat === 0;
-  const logged = beat >= 2;
+  const logged = beat >= LOGGED;
   const left = REST_LEFT[beat];
-  const elapsed =
-    left === null
-      ? WORKOUT.loggedAt - 1
-      : WORKOUT.loggedAt + WORKOUT.restSec - left;
+  const resting = left !== null;
+  const elapsed = resting
+    ? WORKOUT.loggedAt + WORKOUT.restSec - left
+    : WORKOUT.loggedAt - 1;
   const done = WORKOUT.setsBefore + (logged ? 1 : 0);
+  const added = beat >= ADD_PLATE;
+  const plates = added
+    ? [...WORKOUT.sidePlates, WORKOUT.addedPlate]
+    : WORKOUT.sidePlates;
+  const applied = beat > APPLY;
+  const rowPlates = applied ? plates : WORKOUT.sidePlates;
+  const kg =
+    WORKOUT.barKg + 2 * rowPlates.reduce((sum, plate) => sum + plate, 0);
   const [sitUp, crunch, bench, ...after] = t("tour.mock.train.chips").split(
     ",",
   );
 
   return (
     <PhoneChrome
-      tab="train"
-      pushed={{
+      bar={{
         title: t("tour.mock.train.split"),
         subtitle: t("tour.mock.train.week", { n: DEMO.program.phaseWeek }),
         actions: (
           <>
-            <PillAction tone="danger">
+            <MockIconButton className="text-red-500">
               <XIcon size={13} />
-            </PillAction>
-            <PillAction tone="brand">
+            </MockIconButton>
+            <MockIconButton tone="brand">
               <CheckIcon size={13} strokeWidth={2.4} />
-            </PillAction>
+            </MockIconButton>
           </>
         ),
       }}
+      pinned={
+        // The session strip, pinned while the sets scroll: progress, elapsed
+        // · sets, the kg/lb toggle and the exercise's place in the session.
+        <Rise order={0} className="shrink-0 px-3.5 pb-2">
+          <div className="flex items-center gap-2">
+            <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-ink-800">
+              <span
+                className={cn(
+                  "block h-full rounded-full bg-brand",
+                  !instant && "transition-[width] duration-500 ease-out",
+                )}
+                style={{ width: `${(done / WORKOUT.sets) * 100}%` }}
+              />
+            </span>
+            <span className="flex shrink-0 items-center gap-1.5 font-mono text-[8.5px] leading-[11px] font-medium text-ink-300">
+              <MockClock seconds={elapsed} trend={1} animated={!instant} />
+              <span className="text-ink-600">·</span>
+              <span className="tabular-nums">
+                <MockRoll value={done} animated={!instant} />/{WORKOUT.sets}{" "}
+                {t("tour.mock.train.sets")}
+              </span>
+            </span>
+          </div>
+          <div className="mt-[7px] flex items-center gap-2">
+            <MockSegmented
+              size="sm"
+              options={["kg", "lb"]}
+              value={0}
+              className="w-14"
+            />
+            <MockLabel className="min-w-0 flex-1 truncate text-right text-[8.5px] leading-[11px]">
+              {t("tour.mock.train.exerciseOf", {
+                n: WORKOUT.current,
+                total: WORKOUT.exercises,
+              })}
+            </MockLabel>
+          </div>
+        </Rise>
+      }
+      dock={
+        <Rise
+          order={3}
+          className={cn(
+            "shrink-0 bg-ink-900 pb-3",
+            !resting && "border-t border-ink-700",
+          )}
+        >
+          {/* The rest docks above the bar while one runs. */}
+          <div
+            className={cn(
+              "grid",
+              resting ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+              !instant &&
+                "transition-[grid-template-rows] duration-300 ease-out",
+            )}
+          >
+            <div className="min-h-0 overflow-hidden">
+              <RestTimer
+                left={left ?? WORKOUT.restSec}
+                landing={beat === BEATS.length - 1}
+                instant={instant}
+              />
+              <div className="mx-3 h-px bg-ink-800" />
+            </div>
+          </div>
+          <ControlBar />
+        </Rise>
+      }
       overlay={
-        <RestBar
-          shown={left !== null}
-          left={left ?? WORKOUT.restSec}
-          landing={beat === 7}
+        <LoadSheet
+          shown={beat > OPEN_SHEET && beat <= APPLY}
+          plates={plates}
+          tap={beat === ADD_PLATE ? WORKOUT.addedPlate : null}
+          applying={beat === APPLY}
           instant={instant}
         />
       }
+      instant={instant}
     >
-      {/* The pinned strip: progress, elapsed · sets, the kg/lb toggle and
-          the exercise's place in the session. */}
-      <Rise order={0} className="pb-2">
-        <div className="flex items-center gap-2">
-          <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-ink-800">
-            <span
-              className={cn(
-                "block h-full rounded-full bg-brand",
-                !instant && "transition-[width] duration-500 ease-out",
-              )}
-              style={{ width: `${(done / WORKOUT.sets) * 100}%` }}
-            />
-          </span>
-          <span className="flex shrink-0 items-center gap-1.5 font-mono text-[8.5px] leading-[11px] font-medium text-ink-300">
-            <MockClock seconds={elapsed} trend={1} animated={!instant} />
-            <span className="text-ink-600">·</span>
-            <span className="tabular-nums">
-              <MockRoll value={done} animated={!instant} />/{WORKOUT.sets}{" "}
-              {t("tour.mock.train.sets")}
-            </span>
-          </span>
-        </div>
-        <div className="mt-[7px] flex items-center gap-2">
-          <span className="flex w-14 shrink-0 rounded-[6px] border border-ink-600 bg-ink-800 p-px text-center text-[8.5px] leading-[11px] font-semibold">
-            <span className="flex-1 rounded-[4px] bg-ink-50 py-[3px] text-ink-900">
-              kg
-            </span>
-            <span className="flex-1 py-[3px] text-ink-300">lb</span>
-          </span>
-          <MockLabel className="min-w-0 flex-1 truncate text-right text-[8.5px] leading-[11px]">
-            {t("tour.mock.train.exerciseOf", {
-              n: WORKOUT.current,
-              total: WORKOUT.exercises,
-            })}
-          </MockLabel>
-        </div>
-      </Rise>
-
       {/* The chip strip scrolls to keep the one in view centred: two equal
           halves around it, each clipping what runs past the edge. */}
-      <Rise order={1} className="mt-1 mb-2">
+      <Rise order={1} className="mb-2">
         <div className="flex items-center" style={{ maskImage: FADE_X }}>
           <span className="flex min-w-0 flex-1 basis-0 justify-end gap-1.5 overflow-hidden pr-1.5">
             <SessionChip label={sitUp} state="done" />
@@ -215,7 +282,7 @@ export const TrainScreen = () => {
             label={bench}
             state={logged ? "partial" : "untouched"}
             focused
-            landing={beat === 2}
+            landing={beat === LOGGED}
             instant={instant}
           />
           <span className="flex min-w-0 flex-1 basis-0 gap-1.5 overflow-hidden pl-1.5">
@@ -231,10 +298,23 @@ export const TrainScreen = () => {
       </Rise>
 
       <Rise order={2}>
+        {/* Asked once, first: the warm-up was marked done. */}
+        <div className="mb-2 flex items-center justify-between px-0.5">
+          <span className="text-[8.5px] leading-[11px] text-ink-400">
+            {t("tour.mock.train.warmupDone")}
+          </span>
+          <span className="text-[8.5px] leading-[11px] font-medium text-brand underline">
+            {t("tour.mock.train.change")}
+          </span>
+        </div>
         <WorkoutCard
           live={logged ? 2 : 1}
-          pressing={beat === 1}
-          landing={beat === 2}
+          kg={kg}
+          plates={rowPlates}
+          pressingWeight={beat === OPEN_SHEET}
+          pressingCheck={beat === CHECK}
+          landing={beat === LOGGED}
+          instant={instant}
         />
       </Rise>
     </PhoneChrome>

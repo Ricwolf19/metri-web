@@ -1,11 +1,27 @@
 "use client";
 
 import { PlusIcon, XIcon } from "@/components/icons";
-import { MockCard, MockTap } from "@/components/marketing/tour/mock-ui";
+import {
+  MockCard,
+  MockIconButton,
+  MockTap,
+} from "@/components/marketing/tour/mock-ui";
 import { MockRoll } from "@/components/marketing/tour/MockRoll";
 import { useT } from "@/lib/i18n";
 import type { TranslationKey } from "@/lib/i18n/en";
 import { cn } from "@/lib/utils";
+
+/** The diary's meals, Other included (the app's `MEALS`): each keeps its
+ * series colour from its block here to its slice of the week's split. */
+export const MOCK_MEALS = {
+  breakfast: { key: "tour.mock.nutrition.breakfast", dot: "bg-meal-breakfast" },
+  lunch: { key: "tour.mock.nutrition.lunch", dot: "bg-meal-lunch" },
+  dinner: { key: "tour.mock.nutrition.dinner", dot: "bg-meal-dinner" },
+  snack: { key: "tour.mock.nutrition.snacks", dot: "bg-meal-snack" },
+  other: { key: "tour.mock.nutrition.other", dot: "bg-meal-other" },
+} as const satisfies Record<string, { key: TranslationKey; dot: string }>;
+
+export type MockMeal = keyof typeof MOCK_MEALS;
 
 /** One diary entry as the app stores it: grams, calories and macros (one
  * decimal) frozen at the moment it was logged. */
@@ -22,22 +38,25 @@ export type MockFood = {
 export type MockEntry = { food: MockFood; logged: boolean };
 
 /**
- * The app's `MealBlock`: the meal, its running calories (only once something
- * is logged) and the lime "+", then one row per entry, "Chicken breast,
- * cooked" over "200 g · P 61 · C 0 · F 6", its calories and the ×. An entry
- * logged during the loop grows into place and slides in from the right; the
- * meal's calories roll with it.
+ * The app's `MealBlock`: the meal's dot, its name, its running calories
+ * (only once something is logged) and the lime "+", then one row per entry,
+ * "Chicken breast, cooked" over "200 g · P 61 · C 0 · F 6", its calories and
+ * the ×. An entry logged during the loop grows into place and slides in from
+ * the right; the meal's calories roll with it.
  */
 export const MealCard = ({
-  name,
+  meal,
   entries,
   tap,
+  pop = null,
   instant,
 }: {
-  name: TranslationKey;
+  meal: MockMeal;
   entries: readonly MockEntry[];
   /** The beat a finger presses this meal's "+". */
   tap: boolean;
+  /** Pops the meal's dot in, this many ms late; null holds it still. */
+  pop?: number | null;
   /** The seam: no transitions. */
   instant: boolean;
 }) => {
@@ -46,12 +65,21 @@ export const MealCard = ({
     (sum, e) => sum + (e.logged ? e.food.kcal : 0),
     0,
   );
+  const { key, dot } = MOCK_MEALS[meal];
 
   return (
     <MockCard className="py-2">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center">
+        <span
+          className={cn(
+            "mr-[7px] h-[7px] w-[7px] rounded-full",
+            dot,
+            pop !== null && "animate-check-in",
+          )}
+          style={pop ? { animationDelay: `${pop}ms` } : undefined}
+        />
         <span className="min-w-0 flex-1 truncate pr-2 text-[11px] leading-[14px] font-semibold text-ink-50">
-          {t(name)}
+          {t(key)}
         </span>
         <span className="flex shrink-0 items-center gap-2">
           {kcal > 0 && (
@@ -59,10 +87,10 @@ export const MealCard = ({
               <MockRoll value={kcal} animated={!instant} /> kcal
             </span>
           )}
-          <span className="relative flex h-[22px] w-[22px] items-center justify-center rounded-full border border-brand/30 bg-brand/10 text-brand">
+          <MockIconButton tone="tint" className="relative">
             <PlusIcon size={11} />
             {tap && <MockTap className="-mt-4 -ml-4 h-8 w-8" />}
-          </span>
+          </MockIconButton>
         </span>
       </div>
 

@@ -50,6 +50,18 @@
   /* Secondary "PR" orange (used sparingly for highlights). */
   --color-flame: rgb(var(--flame));
 
+  /* The app's nutrition series (its `nutrition/colors.ts`): a meal, a macro,
+   * water. Each names a series, never a state; drawn on the phone mocks. */
+  --color-meal-breakfast: rgb(var(--meal-breakfast));
+  --color-meal-lunch: rgb(var(--meal-lunch));
+  --color-meal-dinner: rgb(var(--meal-dinner));
+  --color-meal-snack: rgb(var(--meal-snack));
+  --color-meal-other: rgb(var(--meal-other));
+  --color-macro-protein: rgb(var(--macro-protein));
+  --color-macro-carbs: rgb(var(--macro-carbs));
+  --color-macro-fat: rgb(var(--macro-fat));
+  --color-water: rgb(var(--water));
+
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   /* JetBrains Mono carries the "machine" voice: nav, kickers, labels,
    * numbers, badges. Geist Sans carries everything meant to be read. */
@@ -88,6 +100,17 @@
   --brand-contrast: 8 9 13; /* ink-950 — dark text on brand fills */
   --flame: 255 107 53; /* #ff6b35 — PR orange, errors */
   --info: 56 189 248; /* sky-400 — informational, never "active" (the app's own) */
+  /* The app's nutrition series, its exact values and names (`theme/tokens.ts`):
+   * Tailwind stock tones that clear 3:1 on a card, none a state's colour. */
+  --meal-breakfast: 253 186 116; /* orange-300 */
+  --meal-lunch: 125 211 252; /* sky-300 */
+  --meal-dinner: 165 180 252; /* indigo-300 */
+  --meal-snack: 249 168 212; /* pink-300 */
+  --meal-other: 161 161 170; /* zinc-400: the catch-all reads neutral */
+  --macro-protein: 45 212 191; /* teal-400 */
+  --macro-carbs: 251 191 36; /* amber-400 */
+  --macro-fat: 192 132 252; /* purple-400 */
+  --water: 96 165 250; /* blue-400 */
 }
 
 /* The default border colour lives in the base layer, after preflight. As an
@@ -823,26 +846,6 @@ summary {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-/* Home's widget promo asking for attention: its icon lifts in a lime glow
- * and settles back. */
-@keyframes metri-lift {
-  40% {
-    transform: translateY(-2px) scale(1.08);
-    box-shadow:
-      0 0 0 3px rgb(var(--brand) / 0.2),
-      0 0 12px rgb(var(--brand) / 0.35);
-  }
-  to {
-    transform: none;
-    box-shadow: 0 0 0 0 rgb(var(--brand) / 0);
-  }
-}
-/* A light wave across a row of tiles (Home's quick actions). */
-@keyframes metri-nudge {
-  45% {
-    transform: translateY(-2px);
   }
 }
 /* A check mark drawing itself (AppTour's step points): the Iconoir check is

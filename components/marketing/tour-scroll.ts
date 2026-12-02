@@ -4,6 +4,7 @@ import {
   type MotionValue,
   type UseScrollOptions,
   useMotionValue,
+  useMotionValueEvent,
   useScroll,
   useTransform,
 } from "motion/react";
@@ -11,6 +12,8 @@ import {
   type RefObject,
   useCallback,
   useEffect,
+  useRef,
+  useState,
   useSyncExternalStore,
 } from "react";
 
@@ -49,7 +52,7 @@ export const useMediaQuery = (query: string): boolean => {
   );
 };
 
-type TourProgress = {
+export type TourProgress = {
   /** 0 → 1 from the moment the layout enters the viewport to the moment it
    * leaves; the steps run over the middle third. */
   travel: MotionValue<number>;
@@ -163,4 +166,108 @@ export const useTourParallax = ({ travel, pos }: TourProgress, on: boolean) => {
     phone: { y: phoneY, rotateY, rotate, transformPerspective: 1400 },
     glow: { y: glowY },
   };
+};
+
+export type TourParallax = ReturnType<typeof useTourParallax>;
+
+type TourStepOptions = {
+  /** How many steps the tour has. */
+  count: number;
+  /** The phone layout's progress over its scroll track. */
+  narrow: TourProgress;
+  /** The desktop layout's progress over its step cards. */
+  desk: TourProgress;
+  /** `TOUR_WIDE_QUERY` matches: the desktop layout steps. */
+  wide: boolean;
+  /** `TOUR_PIN_QUERY` matches: the phone layout pins and steps by scroll. */
+  pinned: boolean;
+  /** The phone layout's scroll track, which a jump scrolls along. */
+  track: RefObject<HTMLElement | null>;
+  /** The phone layout's tabs: a press on one is a jump, never a take-over. */
+  tabs: RefObject<HTMLElement | null>;
+};
+
+/**
+ * The tour's current step, picked by scroll in whichever layout steps
+ * (`narrow` pinned below `lg`, `desk` from it), and `played`, the step whose
+ * entrance last played: null until a step changes, so the server render and
+ * the first paint carry no entrance at all.
+ *
+ * `jump(index)` is a tab press. Pinned, it scrolls to the middle of that
+ * step's stretch of the track and holds the step meanwhile, so the screens in
+ * between don't flash past; the reader taking the scroll back (or the scroll
+ * settling) ends the hold, a press on another tab never does. Unpinned, the
+ * tab switches the step in place.
+ */
+export const useTourStep = ({
+  count,
+  narrow,
+  desk,
+  wide,
+  pinned,
+  track,
+  tabs,
+}: TourStepOptions) => {
+  const [index, setIndex] = useState(0);
+  const [played, setPlayed] = useState<number | null>(null);
+
+  const current = useRef(0);
+  const goTo = useCallback((next: number) => {
+    if (next === current.current) return;
+    current.current = next;
+    setIndex(next);
+    setPlayed(next);
+  }, []);
+
+  const holding = useRef(false);
+  const endJump = useRef<(() => void) | null>(null);
+
+  useMotionValueEvent(narrow.pos, "change", (pos) => {
+    if (!wide && pinned && !holding.current) goTo(stepAt(pos, count));
+  });
+  useMotionValueEvent(desk.pos, "change", (pos) => {
+    if (wide) goTo(stepAt(pos, count));
+  });
+
+  // A layout that takes over (a resize across `lg`, the OS motion setting)
+  // starts from wherever the page already is.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      if (wide) goTo(stepAt(desk.pos.get(), count));
+      else if (pinned) goTo(stepAt(narrow.pos.get(), count));
+    });
+    return () => cancelAnimationFrame(id);
+  }, [wide, pinned, goTo, desk.pos, narrow.pos, count]);
+
+  useEffect(() => () => endJump.current?.(), []);
+
+  const jump = (next: number) => {
+    const el = track.current;
+    endJump.current?.();
+    goTo(next);
+    if (!pinned || wide || !el) return;
+    // The middle of the step's stretch of scroll. The stepping third of
+    // `narrow` runs from the track's top at the viewport's top to its bottom
+    // at the viewport's bottom.
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const span = el.offsetHeight - document.documentElement.clientHeight;
+    holding.current = true;
+    endJump.current = scrollAndSettle(
+      top + (span * (next + 0.5)) / count,
+      () => {
+        holding.current = false;
+        endJump.current = null;
+        goTo(stepAt(narrow.pos.get(), count));
+      },
+      // A press on another tab is that tab's jump, not a take-over: ending
+      // the hold on its pointerdown would flash the step the scroll is
+      // passing until its click lands. A wheel is a take-over anywhere.
+      (e) =>
+        e.type !== "wheel" &&
+        e.target instanceof Node &&
+        !!tabs.current?.contains(e.target),
+    );
+  };
+
+  return { index, played, jump };
 };

@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { MotionPauseButton } from "@/components/marketing/MotionPauseButton";
+import { MockFigureProvider } from "@/components/marketing/tour/figure";
 import {
   LiveProvider,
   PlayOnce,
@@ -11,6 +12,7 @@ import {
 import { TourScreen } from "@/components/marketing/tour/TourScreen";
 import { DeviceFrame } from "@/components/ui/DeviceFrame";
 import { TOUR_STEPS, type TourStep, type TourStepId } from "@/lib/app-tour";
+import type { Figure } from "@/lib/body/figure";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -101,14 +103,25 @@ const Cycle = () => {
 };
 
 /**
- * The download page's phone: it walks through the app's five tabs on its own,
- * each tab's living mock playing its loop once (`tour/live.tsx`), with a
- * soft crossfade between them. It plays only while on screen, unpaused and without
- * reduced motion; otherwise it rests on Home's still frame. One image to
- * assistive tech, named once for the whole tour.
+ * The download page's phone: it walks through the tour's screens on its own
+ * (the app's four tabs, a workout for Train, then Guides & tools), each
+ * living mock playing its loop once (`tour/live.tsx`), with a soft crossfade
+ * between them. It plays only while on screen, unpaused and without reduced
+ * motion; otherwise it rests on Home's still frame. One image to assistive
+ * tech, named once for the whole tour. `figure` is the body map's path data
+ * for the Metrics mock (`tourFigure`, server-only), handed down rather than
+ * bundled.
  */
-export const LivePhone = ({ className }: { className?: string }) => (
+export const LivePhone = ({
+  figure,
+  className,
+}: {
+  figure: Figure;
+  className?: string;
+}) => (
   <LiveProvider className={cn("flex flex-col items-center", className)}>
-    <Cycle />
+    <MockFigureProvider figure={figure}>
+      <Cycle />
+    </MockFigureProvider>
   </LiveProvider>
 );

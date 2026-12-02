@@ -129,11 +129,14 @@ export const useBeat = (
 
 /*
  * The mocks' motion vocabulary, shared with the tour copy beside them
- * (`AppTour`), so a timing changes in one place.
+ * (`TourStage`, `TourCards`), so a timing changes in one place.
  */
 /** A scroll or slide across the screen (700 ms, the app's ease-out). */
 export const GLIDE =
   "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]";
+/** A bar filling toward its new value, on the same curve. */
+export const GROW =
+  "transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]";
 /** The active tab icon's pop (0.92 → 1, 180 ms); also a press landing. */
 export const TAB_POP = "animate-[metri-tab-pop_180ms_ease-out]";
 /** A card's entrance, the app's `FadeInUp`. */
@@ -160,16 +163,20 @@ export const delayStyle = (ms: number) => ({ animationDelay: `${ms}ms` });
  */
 export const Rise = ({
   order,
+  anchor,
   className,
   children,
 }: {
   order: number;
+  /** Names the card as a place the screen can scroll to (`MockScroll`). */
+  anchor?: string;
   className?: string;
   children: ReactNode;
 }) => {
   const { live } = useContext(LiveContext);
   return (
     <div
+      data-anchor={anchor}
       className={cn(live && CARD_IN, className)}
       style={
         live

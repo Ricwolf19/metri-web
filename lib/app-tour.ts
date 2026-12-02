@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 
 import {
   AppleIcon,
-  CompassIcon,
+  BookIcon,
   DumbbellIcon,
   HomeIcon,
   type IconProps,
@@ -10,12 +10,13 @@ import {
 } from "@/components/icons";
 import type { TranslationKey } from "@/lib/i18n/en";
 
-export type TourStepId = "home" | "train" | "metrics" | "nutrition" | "explore";
+export type TourStepId = "home" | "train" | "metrics" | "nutrition" | "guides";
 
 export type TourStep = {
   id: TourStepId;
   icon: ComponentType<IconProps>;
-  tabKey: TranslationKey;
+  /** The step's short name, on the tour's tabs and step cards. */
+  labelKey: TranslationKey;
   titleKey: TranslationKey;
   bodyKey: TranslationKey;
   pointKeys: [TranslationKey, TranslationKey, TranslationKey];
@@ -23,13 +24,17 @@ export type TourStep = {
   image: string | null;
 };
 
-/** The five tabs of the mobile app, in the app's own order. Mirrors
- * `src/app/(tabs)/_layout.tsx` in the mobile repo. */
+/**
+ * The tour of the mobile app, in the app's own order: its four tabs (mirrors
+ * `src/app/(tabs)/_layout.tsx` in the mobile repo; Train shows the workout it
+ * starts), then Guides & tools, the nested screen behind the book in every
+ * tab's header (`src/app/explore.tsx`), which is no tab.
+ */
 export const TOUR_STEPS: TourStep[] = [
   {
     id: "home",
     icon: HomeIcon,
-    tabKey: "tour.tab.home",
+    labelKey: "tour.tab.home",
     titleKey: "tour.home.title",
     bodyKey: "tour.home.body",
     pointKeys: ["tour.home.p1", "tour.home.p2", "tour.home.p3"],
@@ -38,7 +43,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "train",
     icon: DumbbellIcon,
-    tabKey: "tour.tab.train",
+    labelKey: "tour.tab.train",
     titleKey: "tour.train.title",
     bodyKey: "tour.train.body",
     pointKeys: ["tour.train.p1", "tour.train.p2", "tour.train.p3"],
@@ -47,7 +52,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "metrics",
     icon: TrendingUpIcon,
-    tabKey: "tour.tab.metrics",
+    labelKey: "tour.tab.metrics",
     titleKey: "tour.metrics.title",
     bodyKey: "tour.metrics.body",
     pointKeys: ["tour.metrics.p1", "tour.metrics.p2", "tour.metrics.p3"],
@@ -56,19 +61,19 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "nutrition",
     icon: AppleIcon,
-    tabKey: "tour.tab.nutrition",
+    labelKey: "tour.tab.nutrition",
     titleKey: "tour.nutrition.title",
     bodyKey: "tour.nutrition.body",
     pointKeys: ["tour.nutrition.p1", "tour.nutrition.p2", "tour.nutrition.p3"],
     image: null,
   },
   {
-    id: "explore",
-    icon: CompassIcon,
-    tabKey: "tour.tab.explore",
-    titleKey: "tour.explore.title",
-    bodyKey: "tour.explore.body",
-    pointKeys: ["tour.explore.p1", "tour.explore.p2", "tour.explore.p3"],
+    id: "guides",
+    icon: BookIcon,
+    labelKey: "tour.guides.label",
+    titleKey: "tour.guides.title",
+    bodyKey: "tour.guides.body",
+    pointKeys: ["tour.guides.p1", "tour.guides.p2", "tour.guides.p3"],
     image: null,
   },
 ];

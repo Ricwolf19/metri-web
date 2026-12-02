@@ -19,6 +19,8 @@ import {
   Calculator,
   Camera,
   Check,
+  CheckCircle,
+  ClockRotateRight,
   CloudSync,
   Code,
   Compass,
@@ -44,21 +46,25 @@ import {
   InfoCircle,
   Leaf,
   Link as LinkIcoit,
+  List,
   Lock,
   LogOut,
   Mail,
+  Map as MapGlyph,
   MapPin,
   Medal,
   Menu,
   Minus,
-  Pause,
-  Play,
-  Plus,
-  Printer,
-  ProfileCircle,
+  NavArrowDown,
   NavArrowLeft,
   NavArrowRight,
   OpenNewWindow,
+  Pause,
+  Play,
+  PlaySolid,
+  Plus,
+  Printer,
+  ProfileCircle,
   Refresh,
   Ruler,
   Search,
@@ -71,6 +77,7 @@ import {
   Timer,
   Trash,
   Trophy,
+  Undo,
   WarningTriangle,
   Weight,
   WifiOff,
@@ -173,3 +180,10 @@ export const SwapIcon = sized(DataTransferBoth, "SwapIcon");
 export const SkipIcon = sized(FastArrowRight, "SkipIcon");
 export const ExternalLinkIcon = sized(OpenNewWindow, "ExternalLinkIcon");
 export const DatabaseIcon = sized(Database, "DatabaseIcon");
+export const ChevronDownIcon = sized(NavArrowDown, "ChevronDownIcon");
+export const CheckCircleIcon = sized(CheckCircle, "CheckCircleIcon");
+export const HistoryIcon = sized(ClockRotateRight, "HistoryIcon");
+export const ListIcon = sized(List, "ListIcon");
+export const MapIcon = sized(MapGlyph, "MapIcon");
+export const PlaySolidIcon = sized(PlaySolid, "PlaySolidIcon");
+export const UndoIcon = sized(Undo, "UndoIcon");
