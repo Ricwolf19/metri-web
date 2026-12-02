@@ -119,14 +119,17 @@ const PLATE_COLORS: Record<number, string> = {
   2.5: "#f97316",
   1.25: "#a1a1aa",
 };
-/** lb racks: 45 red, 35 blue, 25 yellow, 10 green, 5 white, 2.5 orange. */
+/** lb racks, coloured as the real colour-coded lb bumpers are: 55 red, 45
+ * blue, 35 yellow, 25 green, 10 white; 5 and 2.5 neutral. The app's
+ * `BarGraphic` holds the same table. */
 const PLATE_COLORS_LB: Record<number, string> = {
-  45: "#ef4444",
-  35: "#3b82f6",
-  25: "#eab308",
-  10: "#22c55e",
-  5: "#e5e7eb",
-  2.5: "#f97316",
+  55: "#ef4444",
+  45: "#3b82f6",
+  35: "#eab308",
+  25: "#22c55e",
+  10: "#e5e7eb",
+  5: "#a1a1aa",
+  2.5: "#a1a1aa",
 };
 const plateColor = (p: number, unit: "kg" | "lb") =>
   (unit === "lb" ? PLATE_COLORS_LB : PLATE_COLORS)[p] ?? "#a1a1aa";
