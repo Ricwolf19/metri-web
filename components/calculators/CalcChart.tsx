@@ -109,7 +109,11 @@ const Ring = ({
   );
 };
 
-/** Standard Olympic kg plate colours, with a neutral fallback. */
+/* Plate colours are data, not theme, so they stay hex beside the tokens: the
+ * colour IS a plate's identity on a real rack. The app's `BarGraphic` paints
+ * the same tables; change both. Anything off the standard is neutral. */
+const PLATE_NEUTRAL = "#a1a1aa";
+/** Standard Olympic kg plate colours (IWF). */
 const PLATE_COLORS: Record<number, string> = {
   25: "#ef4444",
   20: "#3b82f6",
@@ -117,22 +121,21 @@ const PLATE_COLORS: Record<number, string> = {
   10: "#22c55e",
   5: "#e5e7eb",
   2.5: "#f97316",
-  1.25: "#a1a1aa",
+  1.25: PLATE_NEUTRAL,
 };
 /** lb racks, coloured as the real colour-coded lb bumpers are: 55 red, 45
- * blue, 35 yellow, 25 green, 10 white; 5 and 2.5 neutral. The app's
- * `BarGraphic` holds the same table. */
+ * blue, 35 yellow, 25 green, 10 white; 5 and 2.5 neutral. */
 const PLATE_COLORS_LB: Record<number, string> = {
   55: "#ef4444",
   45: "#3b82f6",
   35: "#eab308",
   25: "#22c55e",
   10: "#e5e7eb",
-  5: "#a1a1aa",
-  2.5: "#a1a1aa",
+  5: PLATE_NEUTRAL,
+  2.5: PLATE_NEUTRAL,
 };
 const plateColor = (p: number, unit: "kg" | "lb") =>
-  (unit === "lb" ? PLATE_COLORS_LB : PLATE_COLORS)[p] ?? "#a1a1aa";
+  (unit === "lb" ? PLATE_COLORS_LB : PLATE_COLORS)[p] ?? PLATE_NEUTRAL;
 const plateHeight = (p: number, unit: "kg" | "lb") => {
   const max = unit === "lb" ? 45 : 25;
   return 22 + (Math.min(p, max) / max) * 42;

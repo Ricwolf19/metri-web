@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { KG_PER_LB } from "@/lib/calculations";
+import { PROTEIN_PER_KG_LEAN } from "@/lib/calculations/shared";
 import { createT } from "@/lib/i18n/config";
 
 import { macrosConfig } from "./configs/energy";
@@ -18,14 +20,18 @@ const lean = () => {
 };
 
 describe("the result's note follows the units", () => {
+  // The copy writes the rate out, so hold it to the math: 2.2 g/kg is 1.0 g/lb.
+  const perKg = PROTEIN_PER_KG_LEAN.toFixed(1);
+  const perLb = (PROTEIN_PER_KG_LEAN * KG_PER_LB).toFixed(1);
+
   it.each(["en", "es"] as const)(
     "says the lean basis per kg in metric and per lb in imperial, in %s",
     (locale) => {
       const t = createT(locale);
       const metric = resultNoteKey(lean(), false);
       const imperial = resultNoteKey(lean(), true);
-      expect(metric && t(metric)).toContain("2.2 g/kg");
-      expect(imperial && t(imperial)).toContain("1.0 g/lb");
+      expect(metric && t(metric)).toContain(`${perKg} g/kg`);
+      expect(imperial && t(imperial)).toContain(`${perLb} g/lb`);
     },
   );
 

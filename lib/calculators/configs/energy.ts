@@ -223,19 +223,17 @@ export const macrosConfig: CalcConfig = {
       phase: str(v, "goal") as Goal,
     });
     const m = { protein: t.proteinG, carbs: t.carbsG, fat: t.fatG };
+    const leanNote = !t.carbsExhausted && t.basis === "lean";
     return {
       primaryLabelKey: "calc.calories",
       primaryValue: fmt(cals),
       primaryUnit: "kcal",
       noteKey: t.carbsExhausted
         ? "calc.macrosCarbsExhausted"
-        : t.basis === "lean"
+        : leanNote
           ? "calc.macrosLeanBasis"
           : undefined,
-      imperialNoteKey:
-        !t.carbsExhausted && t.basis === "lean"
-          ? "calc.macrosLeanBasisLb"
-          : undefined,
+      imperialNoteKey: leanNote ? "calc.macrosLeanBasisLb" : undefined,
       rows: [
         { labelKey: "calc.result.protein", value: `${fmt(m.protein)} g` },
         { labelKey: "calc.result.carbs", value: `${fmt(m.carbs)} g` },
