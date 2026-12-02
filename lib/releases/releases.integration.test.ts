@@ -259,14 +259,17 @@ describe("POST /api/releases/notify — store + announce", () => {
     expect(byTo["es@x.dev"].subject).toBe("Ya salió Metri 1.12.0");
 
     const en = byTo["en@x.dev"];
-    // The one button opens the download page: email apps' embedded browsers
+    // The button opens the download page: email apps' embedded browsers
     // silently drop a file download, so the APK itself is never linked here.
-    expect(en.html).toContain("/download");
+    expect(en.html).toContain('href="https://metri.info/download"');
     expect(en.html).not.toContain("/download/apk");
-    // The notes carry no links either: a tap anywhere in the message that
-    // leads to GitHub is "the old download" to a phone user.
+    expect(en.html).not.toContain("/releases/download/");
+    // The notes carry no links either (no commit or compare link); this
+    // one-line changelog is shown whole, so not even the release page.
     expect(en.html).not.toContain("github.com");
+    expect(en.text).toContain("Plate math");
     expect(en.html).not.toContain("__METRI_UNSUBSCRIBE_URL__");
+    expect(en.text).not.toContain("__METRI_UNSUBSCRIBE_URL__");
     expect(en.headers["List-Unsubscribe-Post"]).toBe(
       "List-Unsubscribe=One-Click",
     );

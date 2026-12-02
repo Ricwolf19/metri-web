@@ -1054,17 +1054,29 @@ export const en = {
 
   "account.tier.wip": "Work in progress",
 
-  "releaseEmail.badge": "New release",
-  "releaseEmail.whatsNew": "What changed",
   "releaseEmail.subject": "Metri {version} is out",
-  "releaseEmail.preview": "What's new in Metri {version}",
-  "releaseEmail.heading": "Metri {version} is out",
+  "releaseEmail.otaSubject": "Metri {version} installs itself",
+  "releaseEmail.preview":
+    "A new version of the Android app is ready to download.",
+  "releaseEmail.otaPreview":
+    "Nothing to download: the update installs the next time you open the app.",
+  "releaseEmail.kicker": "New version · {version}",
+  "releaseEmail.otaKicker": "Update · {version}",
+  "releaseEmail.heading": "A new version is ready",
+  "releaseEmail.otaHeading": "An update is on its way",
   "releaseEmail.intro":
-    "A new version of the Metri Android app is ready. Here's what changed:",
-  "releaseEmail.download": "Go to the download page",
+    "Get it from the download page and install it over the app you have.",
+  "releaseEmail.otaIntro":
+    "Metri {version} installs itself the next time you open the app. There's nothing to download.",
+  "releaseEmail.download": "Download Metri {version}",
+  "releaseEmail.whatsNew": "What's new",
+  "releaseEmail.fixed": "Fixed",
+  "releaseEmail.seeAll": "See all {count} changes",
+  "releaseEmail.seeChanges": "See what changed",
+  "releaseEmail.otaNewPhone":
+    "Setting Metri up on another phone? The download page has the app.",
+  "releaseEmail.otaDownload": "Go to the download page",
   "releaseEmail.tagline": "Metri · open-source fitness, built for lifters.",
-  "releaseEmail.footer":
-    "You're getting this because your Metri account has release emails turned on.",
   "releaseEmail.unsubscribe": "Unsubscribe from release emails",
 
   "unsubscribe.metaTitle": "Release emails",

@@ -1071,18 +1071,30 @@ export const es: Record<TranslationKey, string> = {
 
   "account.tier.wip": "En desarrollo",
 
-  "releaseEmail.badge": "Nueva versión",
-  "releaseEmail.whatsNew": "Qué cambió",
   "releaseEmail.subject": "Ya salió Metri {version}",
-  "releaseEmail.preview": "Novedades de Metri {version}",
-  "releaseEmail.heading": "Ya salió Metri {version}",
+  "releaseEmail.otaSubject": "Metri {version} se instala sola",
+  "releaseEmail.preview":
+    "Hay una nueva versión de la app para Android lista para descargar.",
+  "releaseEmail.otaPreview":
+    "Nada que descargar: la actualización se instala la próxima vez que abras la app.",
+  "releaseEmail.kicker": "Nueva versión · {version}",
+  "releaseEmail.otaKicker": "Actualización · {version}",
+  "releaseEmail.heading": "Hay una nueva versión",
+  "releaseEmail.otaHeading": "Viene una actualización",
   "releaseEmail.intro":
-    "Hay una nueva versión de la app de Metri para Android. Esto es lo que cambió:",
-  "releaseEmail.download": "Ir a la página de descarga",
+    "Consíguela en la página de descarga e instálala sobre la app que ya tienes.",
+  "releaseEmail.otaIntro":
+    "Metri {version} se instala sola la próxima vez que abras la app. No hay nada que descargar.",
+  "releaseEmail.download": "Descargar Metri {version}",
+  "releaseEmail.whatsNew": "Novedades",
+  "releaseEmail.fixed": "Correcciones",
+  "releaseEmail.seeAll": "Ver los {count} cambios",
+  "releaseEmail.seeChanges": "Ver qué cambió",
+  "releaseEmail.otaNewPhone":
+    "¿Vas a instalar Metri en otro teléfono? La app está en la página de descarga.",
+  "releaseEmail.otaDownload": "Ir a la página de descarga",
   "releaseEmail.tagline":
     "Metri · fitness de código abierto, hecho para quienes entrenan.",
-  "releaseEmail.footer":
-    "Recibes este correo porque tu cuenta de Metri tiene activados los avisos de nuevas versiones.",
   "releaseEmail.unsubscribe": "Dejar de recibir avisos de versiones",
 
   "unsubscribe.metaTitle": "Avisos de versiones",

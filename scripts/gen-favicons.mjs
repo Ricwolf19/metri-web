@@ -34,3 +34,19 @@ for (const { path, size, square } of targets) {
   await (square ? img.flatten({ background: BG }) : img).png().toFile(path);
   console.log("✓", path, `${size}×${size}`, square ? "(square)" : "(rounded)");
 }
+
+/**
+ * The release email's mark: the glyph alone, cropped to it and baked onto
+ * the email card's colour (`emailTheme.card`) with no transparency, at twice
+ * the 40 × 28 it is drawn at. Gmail drops SVG, and a transparent PNG
+ * showed a white square behind it in Gmail's Android dark mode.
+ */
+const EMAIL_CARD = "#15151a";
+const EMAIL_MARK = "public/brand/email-mark.png";
+await sharp(await readFile("public/brand/metri-mark.svg"), { density: 384 })
+  .trim()
+  .resize({ width: 80, height: 56, fit: "contain", background: EMAIL_CARD })
+  .flatten({ background: EMAIL_CARD })
+  .png()
+  .toFile(EMAIL_MARK);
+console.log("✓", EMAIL_MARK, "(on the email card)");

@@ -1,9 +1,16 @@
 import { render } from "@react-email/components";
 import { createElement } from "react";
 
+import { createT } from "@/lib/i18n/config";
+
 import { MonthlyReportEmail } from "./templates/MonthlyReportEmail";
 import { MonthlyTipsEmail } from "./templates/MonthlyTipsEmail";
-import { ReleaseEmail } from "./templates/ReleaseEmail";
+import {
+  ReleaseEmail,
+  releaseEmailCopy,
+  type ReleaseEmailProps,
+  releaseEmailText,
+} from "./templates/ReleaseEmail";
 import { ResetPasswordEmail } from "./templates/ResetPasswordEmail";
 import { VerifyEmail } from "./templates/VerifyEmail";
 
@@ -30,9 +37,15 @@ export const renderResetPasswordEmail = (props: {
   expiresIn?: string;
 }): Promise<Rendered> => renderEmail(createElement(ResetPasswordEmail, props));
 
-export const renderReleaseEmail = (
-  props: React.ComponentProps<typeof ReleaseEmail>,
-): Promise<Rendered> => renderEmail(createElement(ReleaseEmail, props));
+/** The release email writes its own plain-text part (its tables scrape
+ * badly) and its subject, which follows the release's kind. */
+export const renderReleaseEmail = async (
+  props: ReleaseEmailProps,
+): Promise<Rendered & { subject: string }> => ({
+  html: await render(createElement(ReleaseEmail, props)),
+  text: releaseEmailText(props),
+  subject: releaseEmailCopy(props, createT(props.locale)).subject,
+});
 
 export const renderMonthlyReportEmail = (
   props: React.ComponentProps<typeof MonthlyReportEmail>,

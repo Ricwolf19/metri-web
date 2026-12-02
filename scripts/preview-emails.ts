@@ -2,8 +2,8 @@
  * Render every transactional email (and the monthly PDF) into
  * `./tmp/email-preview/*` for local inspection without starting a dev server.
  *
- * Usage:  bun scripts/preview-emails.ts
- * Output: tmp/email-preview/<name>.html + .txt
+ * Usage:  bun scripts/preview-emails.ts [outDir]
+ * Output: <outDir, default tmp/email-preview>/<name>.html + .txt
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -15,12 +15,13 @@ import {
   renderResetPasswordEmail,
   renderVerifyEmail,
 } from "../lib/emails/render";
+import { NOTES_1_26_0 } from "../lib/releases/fixtures";
 import { demoReportInput } from "../lib/reports/fixtures";
 import { buildMonthlyReport } from "../lib/reports/monthly";
 import { renderMonthlyReportPdf } from "../lib/reports/pdf";
 import { buildTipsEdition } from "../lib/reports/tips";
 
-const OUT_DIR = "tmp/email-preview";
+const OUT_DIR = process.argv[2] ?? "tmp/email-preview";
 
 const DEMO_URL = "https://metri.info/api/auth/verify-email?token=ABCD-1234";
 const PERIOD = "2026-10";
@@ -50,27 +51,26 @@ const cases = [
         expiresIn: "1 hour",
       }),
   },
-  ...(["en", "es"] as const).map((locale) => ({
-    file: `release-${locale}`,
-    run: () =>
-      renderReleaseEmail({
-        locale,
-        version: "1.12.0",
-        notes: [
-          "## [1.12.0](https://github.com/Ricwolf19/metri/compare/metri-v1.11.0...metri-v1.12.0) (2026-09-28)",
-          "",
-          "### Features",
-          "",
-          "* **training:** plate math in the set input ([abc1234](https://github.com/Ricwolf19/metri/commit/abc1234))",
-          "",
-          "### Bug Fixes",
-          "",
-          "* **onboarding:** convert body weight with `lbToKg`",
-        ].join("\n"),
-        downloadPageUrl: "https://metri.info/download",
-        unsubscribeUrl: "https://metri.info/unsubscribe?token=DEMO",
-      }),
-  })),
+  // 1.26.0's real changelog, as an APK release and as an OTA update.
+  ...(["en", "es"] as const).flatMap((locale) =>
+    (["apk", "ota"] as const).map((kind) => ({
+      file: `release-${kind}-${locale}`,
+      run: () =>
+        renderReleaseEmail({
+          locale,
+          version: "1.26.0",
+          kind,
+          notes: NOTES_1_26_0,
+          downloadPageUrl:
+            locale === "es"
+              ? "https://metri.info/es/descargar"
+              : "https://metri.info/download",
+          releaseUrl:
+            "https://github.com/Ricwolf19/metri/releases/tag/metri-v1.26.0",
+          unsubscribeUrl: "https://metri.info/unsubscribe?token=DEMO",
+        }),
+    })),
+  ),
   ...(["en", "es"] as const).map((locale) => ({
     file: `monthly-report-${locale}`,
     run: () =>

@@ -9,7 +9,7 @@ import { db } from "@/lib/db";
 import { user, userProfile } from "@/lib/db/schema";
 import { renderReleaseEmail } from "@/lib/emails/render";
 import { senderAddress } from "@/lib/emails/sender";
-import { createT, type Locale, localeFromTag } from "@/lib/i18n/config";
+import { type Locale, localeFromTag } from "@/lib/i18n/config";
 import { routePath } from "@/lib/i18n/routes";
 import { event } from "@/lib/log/logger";
 import { absoluteUrl } from "@/lib/utils";
@@ -94,21 +94,16 @@ type BatchResult =
   | { ok: true; accepted: number }
   | { ok: false; error: unknown };
 
-const renderFor = async (release: AppRelease, locale: Locale) => {
-  const rendered = await renderReleaseEmail({
+const renderFor = (release: AppRelease, locale: Locale) =>
+  renderReleaseEmail({
     locale,
     version: release.version,
+    kind: release.kind,
     notes: release.notes,
     downloadPageUrl: absoluteUrl(routePath("download", locale)),
+    releaseUrl: release.releaseUrl,
     unsubscribeUrl: UNSUBSCRIBE_PLACEHOLDER,
   });
-  return {
-    ...rendered,
-    subject: createT(locale)("releaseEmail.subject", {
-      version: release.version,
-    }),
-  };
-};
 
 /** One Resend batch call; a 429 waits once and retries before giving up. */
 const sendBatch = async (
