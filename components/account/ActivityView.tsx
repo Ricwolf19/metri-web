@@ -10,9 +10,11 @@ import { SyncedActivity } from "@/components/account/SyncedActivity";
 import { QuizHistory } from "@/components/quiz/QuizHistory";
 import { ArrowLeftIcon, ArrowRightIcon, ScaleIcon } from "@/components/icons";
 import { Container } from "@/components/shared/Container";
+import { SyncPausedNote } from "@/components/shared/SyncPausedNote";
 import { ListSkeleton } from "@/components/skeletons/ListSkeleton";
 import { SkeletonScreen } from "@/components/ui/Skeleton";
 import { PageHero } from "@/components/shared/PageHero";
+import { can } from "@/lib/entitlements";
 import { createT, type Locale } from "@/lib/i18n/config";
 import { routePath } from "@/lib/i18n/routes";
 
@@ -73,6 +75,11 @@ export const ActivityView = ({
           title={t("activity.sync.title")}
           subtitle={t("activity.sync.subtitle")}
         >
+          {/* Premium reads what was synced before the pause; everyone else, the pause. */}
+          <SyncPausedNote
+            label={t(can(plan, "sync") ? "sync.pausedActivity" : "sync.paused")}
+            className="mb-4 text-sm"
+          />
           <SyncedActivity userId={userId} plan={plan} locale={locale} />
           <Link
             href={routePath("body", locale)}

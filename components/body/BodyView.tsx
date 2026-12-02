@@ -8,14 +8,15 @@ import { WeightChart } from "@/components/body/WeightChart";
 import { ArrowLeftIcon, CloudSyncIcon } from "@/components/icons";
 import { Container } from "@/components/shared/Container";
 import { PageHero } from "@/components/shared/PageHero";
+import { SyncPausedNote } from "@/components/shared/SyncPausedNote";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
+import { Badge } from "@/components/ui/badge";
 import { FIGURES } from "@/lib/body/figure";
 import { encodeBodyShare } from "@/lib/body/share";
 import { siteLabelKey } from "@/lib/body/sites";
 import { displayLength, displayWeight, signed } from "@/lib/body/units";
 import { MIN_WEIGH_INS } from "@/lib/body/weekly";
 import { can } from "@/lib/entitlements";
-import { premiumRequestPath } from "@/lib/contact/types";
 import { createT, intlLocale, type Locale } from "@/lib/i18n/config";
 import { routePath } from "@/lib/i18n/routes";
 import type { BodyWindow } from "@/lib/body/windows";
@@ -80,7 +81,8 @@ const Section = ({
  * "Body & training map": the app's Metrics tab, read-only on the web from
  * the premium sync mirror. Weight as weekly averages, the tape, and the
  * muscle map over the sets the app logged, plus a share card and exports.
- * Free accounts see the upsell; a Premium account with nothing synced sees
+ * Free accounts see what Premium would show, marked a work in progress
+ * (nothing to request yet); a Premium account with nothing synced sees
  * where the data comes from. Shared by /account/body and /es/cuenta/cuerpo.
  */
 export const BodyView = async ({
@@ -120,6 +122,10 @@ export const BodyView = async ({
       compact
     >
       {children}
+      <SyncPausedNote
+        label={t(can(plan, "sync") ? "sync.pausedActivity" : "sync.paused")}
+        className="mt-4 text-sm print:hidden"
+      />
       {askMonthlyReport && <MonthlyReportPrompt className="mt-6" />}
     </PageHero>
   );
@@ -148,12 +154,12 @@ export const BodyView = async ({
                   </p>
                 </div>
               </div>
-              <Link
-                href={premiumRequestPath(locale)}
-                className="shrink-0 rounded-field border border-brand/40 px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand/10"
+              <Badge
+                variant="outline"
+                className="shrink-0 self-start px-4 py-2 text-sm sm:self-auto"
               >
-                {t("account.tier.request")}
-              </Link>
+                {t("account.tier.wip")}
+              </Badge>
             </div>
           </div>
         </Container>

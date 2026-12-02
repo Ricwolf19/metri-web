@@ -44,6 +44,7 @@ import {
   type CalcResult,
   type CalcValues,
   fieldInUse,
+  resultNoteKey,
 } from "@/lib/calculators/types";
 import { cn } from "@/lib/utils";
 
@@ -367,11 +368,14 @@ const FieldInputs = ({
 const ResultHeader = ({
   result,
   align,
+  units,
 }: {
   result: NonNullable<CalcResult>;
   align: "center" | "left";
+  units: Units;
 }) => {
   const t = useT();
+  const noteKey = resultNoteKey(result, units === "imperial");
   return (
     <div
       className={cn(
@@ -394,7 +398,7 @@ const ResultHeader = ({
           </span>
         )}
       </p>
-      {result.noteKey && (
+      {noteKey && (
         <span
           className={cn(
             "mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand",
@@ -402,7 +406,7 @@ const ResultHeader = ({
           )}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-          {t(result.noteKey)}
+          {t(noteKey)}
         </span>
       )}
     </div>
@@ -460,10 +464,12 @@ const EmptyResultPanel = ({ compact = false }: { compact?: boolean }) => {
 const ResultPanel = ({
   config,
   values,
+  units,
   compact = false,
 }: {
   config: CalcConfig;
   values: CalcValues;
+  units: Units;
   compact?: boolean;
 }) => {
   const t = useT();
@@ -479,7 +485,7 @@ const ResultPanel = ({
   if (compact) {
     return (
       <div className="flex flex-col rounded-card border border-ink-600 bg-ink-850 p-4">
-        <ResultHeader result={result} align="center" />
+        <ResultHeader result={result} align="center" units={units} />
         {chart && (
           <div className="mt-4 flex items-center justify-center">
             <div className="w-full">
@@ -519,7 +525,7 @@ const ResultPanel = ({
           chart && "md:grid-cols-[minmax(0,15rem)_1fr] md:items-center",
         )}
       >
-        <ResultHeader result={result} align="left" />
+        <ResultHeader result={result} align="left" units={units} />
         {chart && (
           <div className="min-w-0">
             <CalcChart chart={chart} size="lg" />
@@ -619,18 +625,21 @@ const useDebouncedValue = <T,>(value: T, delay: number): T => {
 const ResultAnnouncer = ({
   config,
   values,
+  units,
   prefix,
 }: {
   config: CalcConfig;
   values: CalcValues;
+  units: Units;
   prefix?: string;
 }) => {
   const t = useT();
   const result = useMemo(() => config.compute(values), [config, values]);
+  const noteKey = result && resultNoteKey(result, units === "imperial");
   const text = result
     ? [
         `${t(result.primaryLabelKey)}: ${result.primaryValue}${result.primaryUnit ? ` ${result.primaryUnit}` : ""}`,
-        result.noteKey ? t(result.noteKey) : null,
+        noteKey ? t(noteKey) : null,
       ]
         .filter(Boolean)
         .join(". ")
@@ -869,10 +878,16 @@ export const Calculator = ({ id }: { id: CalcId }) => {
                 units={units}
                 onChange={updateA}
               />
-              <ResultPanel config={config} values={aDebounced} compact />
+              <ResultPanel
+                config={config}
+                values={aDebounced}
+                units={units}
+                compact
+              />
               <ResultAnnouncer
                 config={config}
                 values={aDebounced}
+                units={units}
                 prefix={t("calc.scenarioA")}
               />
             </div>
@@ -888,10 +903,16 @@ export const Calculator = ({ id }: { id: CalcId }) => {
                 units={units}
                 onChange={updateB}
               />
-              <ResultPanel config={config} values={bDebounced} compact />
+              <ResultPanel
+                config={config}
+                values={bDebounced}
+                units={units}
+                compact
+              />
               <ResultAnnouncer
                 config={config}
                 values={bDebounced}
+                units={units}
                 prefix={t("calc.scenarioB")}
               />
             </div>
@@ -902,8 +923,8 @@ export const Calculator = ({ id }: { id: CalcId }) => {
         <div className="space-y-6">
           {/* Result as a full-width band on top. Deliberately not sticky: a
               pinned panel covered the inputs on short viewports. */}
-          <ResultPanel config={config} values={aDebounced} />
-          <ResultAnnouncer config={config} values={aDebounced} />
+          <ResultPanel config={config} values={aDebounced} units={units} />
+          <ResultAnnouncer config={config} values={aDebounced} units={units} />
           <FieldInputs
             config={config}
             values={a}

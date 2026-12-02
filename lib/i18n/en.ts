@@ -447,18 +447,22 @@ export const en = {
   "plans.free.f3": "History and favorites on metri.info",
   "plans.free.f4": "Release emails you can turn off",
   "plans.premium.name": "Premium",
-  "plans.premium.badge": "Open beta",
-  "plans.premium.price": "Free in beta",
-  "plans.premium.tagline": "Cloud sync and backup, on request.",
+  "plans.premium.badge": "Work in progress",
+  "plans.premium.price": "Not yet",
+  "plans.premium.tagline": "Cloud sync and backup, still being built.",
   "plans.premium.f1": "Automatic sync of training, body and food data",
   "plans.premium.f2": "Unlimited devices, always in sync",
   "plans.premium.f3": "Synced activity views on the web",
   "plans.premium.f4": "Future apps included (watch in progress)",
+  // While the sync bridges are paused (lib/sync/paused.ts).
+  "sync.paused": "Sync is temporarily paused for maintenance.",
+  "sync.pausedActivity":
+    "Sync is temporarily paused for maintenance, so this shows what the app synced before the pause.",
   "plans.note":
-    "Premium needs a free account first. During the open beta it is granted on request by email; there is no payment, card or trial. Details in the",
+    "Premium is a work in progress: it is still being built, so there is nothing to request yet. When its first test phase opens, it will be announced and you'll be able to ask to join it with a free account. There is no payment, card or trial. Details in the",
   "plans.noteLink": "Terms.",
   "plans.ctaCreate": "Create a free account",
-  "plans.ctaPremium": "Request Premium access",
+  "plans.premiumWip": "Premium is a work in progress",
 
   "quiz.roadmapCta": "Turn this into a plan: build your roadmap",
   "quiz.title": "Knowledge check",
@@ -588,6 +592,7 @@ export const en = {
   "tools.lbkg.title": "lb ↔ kg Converter",
 
   "calc.weight": "Weight",
+  "calc.bodyWeight": "Body weight",
   "calc.reps": "Reps",
   "calc.height": "Height",
   "calc.age": "Age",
@@ -659,6 +664,8 @@ export const en = {
   "calc.bodyFatOptional": "Body fat (optional)",
   "calc.macrosLeanBasis":
     "Protein is scaled to your lean mass (2.2 g/kg), not your bodyweight.",
+  "calc.macrosLeanBasisLb":
+    "Protein is scaled to your lean mass (1.0 g/lb), not your bodyweight.",
   "calc.macrosCarbsExhausted":
     "Protein and fat alone already use up these calories. Raise calories or lower the targets.",
   "calc.bodyFat": "Body fat",
@@ -880,6 +887,8 @@ export const en = {
   "nearby.nutritionist.query": "registered dietitian near me",
   "nearby.supplements": "Supplement stores",
   "nearby.supplements.query": "supplement store near me",
+  "nearby.sporting-goods": "Sporting goods stores",
+  "nearby.sporting-goods.query": "sporting goods store near me",
   "nearby.note":
     "Opens Google Maps. Metri doesn't see or store your location, and the results are Google's, not our picks.",
   "nearby.newTab": "(opens Google Maps in a new tab)",
@@ -1013,7 +1022,7 @@ export const en = {
   "download.modeFree":
     "Free account: password recovery, profile restore, history and favorites on the web.",
   "download.modePremium":
-    "Premium: automatic cloud sync and backup, free during the beta, on request.",
+    "Premium: automatic cloud sync and backup, a work in progress with nothing to request yet.",
   "download.iosNote":
     "iOS is next. Until then the web app installs on iPhone from Safari's share menu.",
   "download.faqTitle": "Common questions",
@@ -1033,18 +1042,15 @@ export const en = {
   "contact.topicLabel": "Topic",
   "contact.topicFeedback": "Feedback or idea",
   "contact.topicBug": "Bug report",
-  "contact.topicPremium": "Request Premium access",
   "contact.topicPartnership": "Partnership",
   "contact.topicOther": "Something else",
-  "contact.premiumHint":
-    "Premium is free during the open beta. Use the email of your Metri account so sync can be turned on for it.",
   "contact.successTitle": "Message sent",
   "contact.issuesLabel": "Bugs & features",
   "contact.issuesValue": "Open an issue on GitHub",
   "contact.responseNote":
     "Messages land in the maintainer's inbox and usually get a reply within a few days. For bugs, the GitHub tracker keeps everything in the open.",
 
-  "account.tier.request": "Request access",
+  "account.tier.wip": "Work in progress",
 
   "releaseEmail.badge": "New release",
   "releaseEmail.whatsNew": "What changed",
@@ -1106,7 +1112,7 @@ export const en = {
   "account.tier.freeDesc": "Calculators, history and favorites.",
   "account.tier.pro": "Premium",
   "account.tier.proDesc":
-    "Automatic cloud sync of the app's training, body and food data. Free during the beta, on request.",
+    "Automatic cloud sync of the app's training, body and food data. Still a work in progress.",
   "account.historyTitle": "Calculation history",
   "account.historySubtitle": "Your most recent calculations.",
   "account.favoritesTitle": "Favorites",
@@ -1197,7 +1203,7 @@ export const en = {
     "A read-only view of what the Metri app has synced to your account.",
   "activity.sync.upsellTitle": "Premium sync shows your training here",
   "activity.sync.upsellBody":
-    "With Premium, the app backs up your weigh-ins, sessions, food diary and nutrition phase to your account and this page shows them. Free during the open beta, on request.",
+    "With Premium, the app backs up your weigh-ins, sessions, food diary and nutrition phase to your account and this page shows them. Premium is a work in progress, so there is nothing to request yet; its first test phase will be announced when it opens.",
   "activity.sync.empty":
     "Nothing synced yet. Sign in to the app with this account and your data will show up here after the first sync.",
   "activity.sync.weight": "Body weight",

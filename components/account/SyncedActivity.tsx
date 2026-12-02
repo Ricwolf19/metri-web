@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import {
   AppleIcon,
   CloudSyncIcon,
@@ -9,6 +7,7 @@ import {
   ScaleIcon,
 } from "@/components/icons";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
+import { Badge } from "@/components/ui/badge";
 import { can } from "@/lib/entitlements";
 import {
   createT,
@@ -17,7 +16,6 @@ import {
   type TFunction,
 } from "@/lib/i18n/config";
 import type { TranslationKey } from "@/lib/i18n/en";
-import { premiumRequestPath } from "@/lib/contact/types";
 import { getSyncedSnapshot, type WeighIn } from "@/lib/sync/views";
 import { cn } from "@/lib/utils";
 
@@ -156,8 +154,8 @@ const WeightTrend = ({
 /**
  * What the app has synced, read-only: weigh-in trend, last sessions, the last
  * week of food and the active nutrition phase. Free accounts see what Premium
- * would show here and a request link; Premium accounts with nothing synced
- * yet see where the data comes from.
+ * would show here, marked a work in progress (nothing to request yet); Premium
+ * accounts with nothing synced yet see where the data comes from.
  */
 export const SyncedActivity = async ({
   userId,
@@ -191,12 +189,12 @@ export const SyncedActivity = async ({
               </p>
             </div>
           </div>
-          <Link
-            href={premiumRequestPath(locale)}
-            className="shrink-0 rounded-field border border-brand/40 px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand/10"
+          <Badge
+            variant="outline"
+            className="shrink-0 self-start px-4 py-2 text-sm sm:self-auto"
           >
-            {t("account.tier.request")}
-          </Link>
+            {t("account.tier.wip")}
+          </Badge>
         </div>
       </div>
     );

@@ -55,11 +55,13 @@ component means teaching app `scripts/sync-docs/convert.ts` first.
 ## Near you
 
 - **`lib/nearby.ts` and `components/shared/NearbyLinks.tsx`**: keyless Google Maps searches
-  (`gym`, `nutritionist`, `supplements`) that open the Maps app on a phone. No API key, no billing,
-  never a location on our side; the results are Google's, not picks of ours.
+  (`gym`, `nutritionist`, `supplements`, `sporting-goods`: the app's places and words) that open
+  the Maps app on a phone. No API key, no billing, never a location on our side; the results are
+  Google's, not picks of ours.
 - **A guide puts `<NearbyLinks place="…" />` at the end of a section the reader acts on in
-  person**: at most one per guide, never in a section with an `<AppCallout>`, the same place in EN
-  and ES (`lib/docs/nearby-links.test.ts`). The roadmap's plan card shows `nearbyFor(answers)`.
+  person**: one per section and a place once per guide (only `training-at-home` has two, the kit's
+  store and the gym), never in a section with an `<AppCallout>`, the same places in EN and ES
+  (`lib/docs/nearby-links.test.ts`). The roadmap's plan card shows `nearbyFor(answers)`.
 - **Each click is `nearby_opened { place, surface }`**, the signal for whether a fuller map is
   worth building.
 - **The app ports it** (app `src/features/nearby/nearby.ts`) and turns the tag into a

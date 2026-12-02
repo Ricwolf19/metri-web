@@ -232,6 +232,10 @@ export const macrosConfig: CalcConfig = {
         : t.basis === "lean"
           ? "calc.macrosLeanBasis"
           : undefined,
+      imperialNoteKey:
+        !t.carbsExhausted && t.basis === "lean"
+          ? "calc.macrosLeanBasisLb"
+          : undefined,
       rows: [
         { labelKey: "calc.result.protein", value: `${fmt(m.protein)} g` },
         { labelKey: "calc.result.carbs", value: `${fmt(m.carbs)} g` },

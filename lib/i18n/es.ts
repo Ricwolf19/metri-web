@@ -459,19 +459,24 @@ export const es: Record<TranslationKey, string> = {
   "plans.free.f3": "Historial y favoritos en metri.info",
   "plans.free.f4": "Avisos de nuevas versiones que puedes apagar",
   "plans.premium.name": "Premium",
-  "plans.premium.badge": "Beta abierta",
-  "plans.premium.price": "Gratis en beta",
+  "plans.premium.badge": "En desarrollo",
+  "plans.premium.price": "Aún no",
   "plans.premium.tagline":
-    "Sync y copia de seguridad en la nube, bajo petición.",
+    "Sync y copia de seguridad en la nube, todavía en construcción.",
   "plans.premium.f1": "Sync automático de entrenamiento, cuerpo y comida",
   "plans.premium.f2": "Dispositivos ilimitados, siempre sincronizados",
   "plans.premium.f3": "Vistas de actividad sincronizada en la web",
   "plans.premium.f4": "Apps futuras incluidas (versión para reloj en progreso)",
+  // Mientras los puentes del sync están en pausa (lib/sync/paused.ts).
+  "sync.paused":
+    "La sincronización está pausada temporalmente por mantenimiento.",
+  "sync.pausedActivity":
+    "La sincronización está pausada temporalmente por mantenimiento, así que aquí ves lo que la app sincronizó antes de la pausa.",
   "plans.note":
-    "Premium requiere primero una cuenta gratuita. Durante la beta abierta se concede bajo petición por correo; no hay pago, tarjeta ni prueba. Detalles en los",
+    "Premium está en desarrollo: todavía se está construyendo, así que aún no hay nada que solicitar. Cuando abra su primera fase de prueba, se anunciará y podrás pedir unirte con una cuenta gratuita. No hay pago, tarjeta ni periodo de prueba. Detalles en los",
   "plans.noteLink": "Términos.",
   "plans.ctaCreate": "Crear una cuenta gratis",
-  "plans.ctaPremium": "Solicitar acceso Premium",
+  "plans.premiumWip": "Premium está en desarrollo",
 
   "quiz.roadmapCta": "Conviértelo en un plan: arma tu ruta",
   "quiz.title": "Test de conocimientos",
@@ -602,6 +607,7 @@ export const es: Record<TranslationKey, string> = {
   "tools.lbkg.title": "Conversor lb ↔ kg",
 
   "calc.weight": "Peso",
+  "calc.bodyWeight": "Peso corporal",
   "calc.reps": "Reps",
   "calc.height": "Altura",
   "calc.age": "Edad",
@@ -673,6 +679,8 @@ export const es: Record<TranslationKey, string> = {
   "calc.bodyFatOptional": "Grasa corporal (opcional)",
   "calc.macrosLeanBasis":
     "La proteína se calcula con tu masa magra (2.2 g/kg), no con tu peso.",
+  "calc.macrosLeanBasisLb":
+    "La proteína se calcula con tu masa magra (1.0 g/lb), no con tu peso.",
   "calc.macrosCarbsExhausted":
     "La proteína y la grasa ya agotan estas calorías. Sube las calorías o baja los objetivos.",
   "calc.bodyFat": "Grasa corporal",
@@ -894,6 +902,8 @@ export const es: Record<TranslationKey, string> = {
   "nearby.nutritionist.query": "nutriólogo cerca de mí",
   "nearby.supplements": "Tiendas de suplementos",
   "nearby.supplements.query": "tienda de suplementos cerca de mí",
+  "nearby.sporting-goods": "Tiendas de deportes",
+  "nearby.sporting-goods.query": "tienda de deportes cerca de mí",
   "nearby.note":
     "Se abre Google Maps. Metri no ve ni guarda tu ubicación, y los resultados son de Google, no recomendaciones nuestras.",
   "nearby.newTab": "(abre Google Maps en una pestaña nueva)",
@@ -1029,7 +1039,7 @@ export const es: Record<TranslationKey, string> = {
   "download.modeFree":
     "Cuenta gratis: recuperación de contraseña, restauración del perfil, historial y favoritos en la web.",
   "download.modePremium":
-    "Premium: sync y copia de seguridad automáticos en la nube, gratis durante la beta, bajo petición.",
+    "Premium: sync y copia de seguridad automáticos en la nube, en desarrollo y aún sin nada que solicitar.",
   "download.iosNote":
     "iOS es lo siguiente. Mientras tanto, la app web se instala en iPhone desde el menú de compartir de Safari.",
   "download.faqTitle": "Preguntas frecuentes",
@@ -1049,18 +1059,15 @@ export const es: Record<TranslationKey, string> = {
   "contact.topicLabel": "Tema",
   "contact.topicFeedback": "Comentario o idea",
   "contact.topicBug": "Reporte de error",
-  "contact.topicPremium": "Solicitar acceso Premium",
   "contact.topicPartnership": "Colaboración",
   "contact.topicOther": "Otra cosa",
-  "contact.premiumHint":
-    "Premium es gratis durante la beta abierta. Usa el correo de tu cuenta de Metri para que el sync se active en ella.",
   "contact.successTitle": "Mensaje enviado",
   "contact.issuesLabel": "Errores y funciones",
   "contact.issuesValue": "Abre un issue en GitHub",
   "contact.responseNote":
     "Los mensajes llegan a la bandeja del mantenedor y suelen responderse en pocos días. Para errores, los issues de GitHub mantienen todo a la vista.",
 
-  "account.tier.request": "Solicitar acceso",
+  "account.tier.wip": "En desarrollo",
 
   "releaseEmail.badge": "Nueva versión",
   "releaseEmail.whatsNew": "Qué cambió",
@@ -1123,7 +1130,7 @@ export const es: Record<TranslationKey, string> = {
   "account.tier.freeDesc": "Calculadoras, historial y favoritos.",
   "account.tier.pro": "Premium",
   "account.tier.proDesc":
-    "Sync automático en la nube de los datos de entrenamiento, cuerpo y comida de la app. Gratis durante la beta, bajo petición.",
+    "Sync automático en la nube de los datos de entrenamiento, cuerpo y comida de la app. Todavía en desarrollo.",
   "account.historyTitle": "Historial de cálculos",
   "account.historySubtitle": "Tus cálculos más recientes.",
   "account.favoritesTitle": "Favoritos",
@@ -1216,7 +1223,7 @@ export const es: Record<TranslationKey, string> = {
     "Una vista de solo lectura de lo que la app de Metri ha sincronizado con tu cuenta.",
   "activity.sync.upsellTitle": "El sync Premium muestra tu entrenamiento aquí",
   "activity.sync.upsellBody":
-    "Con Premium, la app respalda tus pesajes, sesiones, diario de comida y fase de nutrición en tu cuenta y esta página los muestra. Gratis durante la beta abierta, bajo petición.",
+    "Con Premium, la app respalda tus pesajes, sesiones, diario de comida y fase de nutrición en tu cuenta y esta página los muestra. Premium está en desarrollo, así que aún no hay nada que solicitar; su primera fase de prueba se anunciará cuando abra.",
   "activity.sync.empty":
     "Todavía no hay nada sincronizado. Inicia sesión en la app con esta cuenta y tus datos aparecerán aquí tras el primer sync.",
   "activity.sync.weight": "Peso corporal",

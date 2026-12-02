@@ -125,8 +125,18 @@ export type CalcResult = {
   primaryUnit?: string;
   rows?: ResultRow[];
   noteKey?: TranslationKey;
+  /** The note while the inputs read in lb and in, when `noteKey` names a
+   * metric unit (macros' lean basis: 2.2 g/kg is 1.0 g/lb). */
+  imperialNoteKey?: TranslationKey;
   chart?: CalcChart;
 } | null;
+
+/** The result's note in the units the inputs read in (`imperialNoteKey`). */
+export const resultNoteKey = (
+  result: NonNullable<CalcResult>,
+  imperial: boolean,
+): TranslationKey | undefined =>
+  (imperial && result.imperialNoteKey) || result.noteKey;
 
 export type CalcValues = Record<string, number | string>;
 

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { createT, type Locale } from "../lib/i18n/config";
 import { CALC_IDS, ROUTES, type RouteId } from "../lib/i18n/routes";
 
 /**
@@ -115,3 +116,17 @@ test("old shared-result links keep working, out of the index", async ({
     /noindex/,
   );
 });
+
+for (const locale of ["en", "es"] as const satisfies Locale[]) {
+  test(`an older app build's Premium link opens the form on its default topic: ${locale}`, async ({
+    page,
+  }) => {
+    // Premium is no topic any more, but the guides of older app builds still
+    // link `?topic=premium` (`seededTopic`).
+    const response = await page.goto(`${ROUTES.contact[locale]}?topic=premium`);
+    expect(response?.status(), "HTTP status").toBeLessThan(400);
+    await expect(page.locator("#contact-topic")).toContainText(
+      createT(locale)("contact.topicFeedback"),
+    );
+  });
+}

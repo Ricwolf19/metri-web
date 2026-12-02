@@ -87,8 +87,8 @@ Se encuentran en unos pocos contratos. Si cambias un lado, cambia el otro:
   favoritos, tus intentos del test y tu ruta, y llena las calculadoras con tus datos.
 - **Mapa corporal y de entreno (Premium)**: la tendencia de tu peso, tus medidas y un mapa
   muscular, exportables en CSV, Excel o PDF, a partir de lo que sincronizó la app. El sync es una
-  función de Premium que sigue en desarrollo, **en pausa por ahora**; Premium es gratis si lo
-  pides durante la beta.
+  función de Premium que sigue en desarrollo, **en pausa por ahora**; Premium es gratis y aún no
+  acepta solicitudes.
 - **Correos, solo estos**: los de tu cuenta, uno por cada versión de la app (te das de baja con un
   clic) y un correo mensual que activas tú: un reporte con PDF para Premium, consejos para los
   demás.
@@ -200,9 +200,9 @@ la [página de privacidad](https://metri.info/es/privacidad).
 
 ## Contacto
 
-- **[metri.info/es/contacto](https://metri.info/es/contacto)**: preguntas, comentarios,
-  solicitudes de Premium.
-- **Issues de GitHub**: [sitio web](https://github.com/Ricwolf19/metri.info/issues) ·
+- **[metri.info/es/contacto](https://metri.info/es/contacto)**: preguntas, comentarios y
+  eliminación de cuenta (con el correo de tu cuenta; nunca en un issue público).
+- **Issues de GitHub** (errores e ideas): [sitio web](https://github.com/Ricwolf19/metri.info/issues) ·
   [app](https://github.com/Ricwolf19/metri/issues).
 
 ## Licencia

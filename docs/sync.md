@@ -10,6 +10,23 @@ app repo, in `src/features/sync/` and its agent guide:
 > [`Ricwolf19/metri` → `AGENTS.md`, "Sync (Premium)"](https://github.com/Ricwolf19/metri/blob/main/AGENTS.md)
 > (the app's own `docs/sync.md` was removed on 2026-09-28)
 
+> **Paused for maintenance since 2026-12-01** (owner's call: the mirror keeps
+> every user's operations as rows of one table, `sync_row`; the app's SQLite gets
+> reshaped first, and sync comes back with only the essentials, done properly,
+> close to the Play Store launch). One switch, `SYNC_PAUSED` in
+> `lib/sync/paused.ts`, makes both endpoints answer
+> `503 { "error": "sync_paused" }` before the session or the database. The app
+> pauses its own side with its own switch and reads that code as a pause — never
+> a refused session, never a failure to report. Only the bridges are off: the
+> code below is untouched and compiled, the mirror keeps what was synced, the
+> account pages and the monthly report still read it. The tombstone purge cron
+> pauses with it (it answers `{ ok: true, purged: 0, paused: true }`): no device
+> pulls during the pause, so purging past the 90-day window below would lose
+> deletions a device never saw, and resuming would bring those rows back. Flip
+> the switch to resume sync, but keep the purge off for 90 more days: the
+> tombstones aged through the pause unpulled, so a purge on resume day would
+> delete them before any device saw them.
+
 Start with the glossary if terms like *cursor* or *tombstone* are new — the
 rest of the doc uses them freely.
 
@@ -71,6 +88,9 @@ than **90 days** (`purgeTombstones` in `store.ts`). The window is a
 correctness bound, not a tuning knob: a device that never pulled a tombstone
 and stays offline longer than the window will keep the deleted row locally,
 and a later edit there can push it back to life. Live rows are never purged.
+While `SYNC_PAUSED` is true the cron purges nothing, since the window assumes
+devices keep pulling (owner's call, 2026-12-01), and it must stay off for 90
+days after sync resumes, for the same reason.
 
 **Why opaque:** the mobile schema changes far more often than this one. A
 relational mirror would mean a coordinated migration in both repos for every
@@ -153,7 +173,8 @@ Two standing rules follow:
 ## Endpoints
 
 Both are `POST`, both premium-only, both return `401` unauthenticated /
-`403` without the entitlement.
+`403` without the entitlement — and, while `SYNC_PAUSED` holds,
+`503 { "error": "sync_paused" }` to every caller before any of that.
 
 ### `/api/sync/push`
 
@@ -231,19 +252,20 @@ lives**, and old rows are never rewritten server-side.
   indexes, cursor stall guard) are documented in the app's
   [`AGENTS.md`](https://github.com/Ricwolf19/metri/blob/main/AGENTS.md), "Sync (Premium)".
 
-## While the app's sync is paused
+## Before sync resumes
 
-Since 2026-12-01 the app runs no push or pull (`SYNC_PAUSED` in the app's
-`src/features/sync/paused.ts`, its one switch). Premium stays a plan here and
-the endpoints keep serving. Two things must land on this side before the app
-flips the switch back:
+Both sides pause behind their own switch (the pause note at the top of this
+doc; the app's is `SYNC_PAUSED` in `src/features/sync/paused.ts`). Before
+either flips back:
 
 - **`water_logs`**: the app's `tables.ts` already lists it and `SYNC_TABLES`
-  doesn't, so the first push holding a water row would be rejected whole.
-- **The pause response, if this side ever pauses too**: the app reads
-  `503 { "error": "sync_paused" }` as a maintenance pause (quiet, never
-  reported, nobody signed out). No route here sends it today; a bare 503
-  stays an ordinary failure to the app.
+  doesn't, so the first push holding a water row would be rejected whole. Ship
+  it here first (web-first, as every new table).
+- **The pause answer stays `503 { "error": "sync_paused" }`**: the app reads
+  that exact code as a maintenance pause (quiet, never reported, nobody signed
+  out); a bare 503 or any other status reads as an ordinary failure.
+- **The purge stays off for 90 days after** the switch flips (see the note at
+  the top).
 
 ## Related
 

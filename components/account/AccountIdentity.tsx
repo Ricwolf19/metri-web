@@ -1,21 +1,20 @@
-import Link from "next/link";
-
 import {
   CheckIcon,
   CloudSyncIcon,
   LockIcon,
   StarIcon,
 } from "@/components/icons";
+import { SyncPausedNote } from "@/components/shared/SyncPausedNote";
 import type { AccountStats } from "@/lib/account/stats";
 import { can } from "@/lib/entitlements";
 import { createT, type Locale } from "@/lib/i18n/config";
-import { premiumRequestPath } from "@/lib/contact/types";
 import { cn } from "@/lib/utils";
 
 /**
  * Account identity header — avatar/initial, name, email, member-since, the
- * real plan state (Free = current; Premium = cloud sync, granted on request
- * during the beta) and factual activity counts.
+ * real plan state (Free = current; Premium = cloud sync, a work in progress
+ * with nothing to request yet, so a label rather than a link) and factual
+ * activity counts.
  */
 export const AccountIdentity = ({
   name,
@@ -147,18 +146,19 @@ export const AccountIdentity = ({
                 <p className="truncate text-xs text-ink-400">
                   {t("account.tier.proDesc")}
                 </p>
+                <SyncPausedNote
+                  label={t("sync.paused")}
+                  className="mt-1 text-xs"
+                />
               </div>
               {isPremium ? (
                 <span className="shrink-0 font-mono text-[10px] tracking-wide text-brand uppercase">
                   {t("account.tier.current")}
                 </span>
               ) : (
-                <Link
-                  href={premiumRequestPath(locale)}
-                  className="shrink-0 rounded-full border border-ink-600 px-2.5 py-1 font-mono text-[10px] tracking-wide text-ink-300 uppercase transition-colors hover:border-brand/40 hover:text-brand"
-                >
-                  {t("account.tier.request")}
-                </Link>
+                <span className="shrink-0 rounded-full border border-dashed border-ink-600 px-2.5 py-1 font-mono text-[10px] tracking-wide text-ink-400 uppercase">
+                  {t("account.tier.wip")}
+                </span>
               )}
             </div>
           </div>

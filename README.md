@@ -86,7 +86,7 @@ They meet at a few contracts. Change one side, change the other:
   calculations, pinned favorites, quiz attempts and roadmap, and prefills the calculators.
 - **Premium body and training map**: your weight trend, tape and a muscle map, exportable as
   CSV, Excel or PDF, read from what the app synced. Sync is a Premium feature and a work in
-  progress, **paused for now**; Premium is free on request during the beta.
+  progress, **paused for now**; Premium itself is free and not open to requests yet.
 - **Emails, only these**: account emails, one email per app release (one-click opt-out), and an
   opt-in monthly email: a report with a PDF for Premium, tips for everyone else.
 - **Everywhere**: English and Spanish with localized URLs, installable as a PWA, `⌘K` / `Ctrl K` search.
@@ -193,8 +193,9 @@ cookies, and the sync server stores your rows as data it never reads. Details on
 
 ## Contact
 
-- **[metri.info/contact](https://metri.info/contact)**: questions, feedback, Premium requests.
-- **GitHub issues**: [website](https://github.com/Ricwolf19/metri.info/issues) ·
+- **[metri.info/contact](https://metri.info/contact)**: questions, feedback and account deletion
+  (with your account's email; never in a public issue).
+- **GitHub issues** (bugs and ideas): [website](https://github.com/Ricwolf19/metri.info/issues) ·
   [app](https://github.com/Ricwolf19/metri/issues).
 
 ## License

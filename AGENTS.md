@@ -162,6 +162,13 @@ The components, utilities and numbers behind each rule:
 - **Entitlements**: gate with `can(plan, feature)` (`lib/entitlements.ts`), never
   `plan === "premium"`. `subscription` is the billing source of truth; `user.plan` is a
   denormalized cache the client can never write (`input: false`).
+- **Premium is a work in progress** (owner's call, 2026-12-01; the app's Plan screen says the
+  same): nothing to request yet, and its first test phase is announced later. No surface offers a
+  request: the plans section and the account's upsells show a "Work in progress" label, never a
+  link; the contact form has no Premium topic, and an older app build's `?topic=premium` opens it
+  on the default (`seededTopic`, held by its test). An account that has Premium keeps it.
+- **Account deletion and privacy requests go through the contact page only** (owner's call,
+  2026-12-01), with the account's email: GitHub issues are public. Issues stay for bugs and ideas.
 - **`saveCalculation` requires a session**: no anonymous rows in `calculation_log`; aggregate
   usage goes to PostHog, not the DB.
 - **Lists** (admin users, admin calculations, account history) are `listkit` over text SQL with
@@ -205,6 +212,17 @@ two that took production down:
   (one non-interactive transaction).
 - **`serverUpdatedAt` is always `clock_timestamp()`, never `now()` or `defaultNow()`**: in a batch
   `now()` is one value for every row, and the pull's strict `>` cursor then skips rows.
+- **Paused since 2026-12-01** (owner's call; sync comes back rebuilt near the Play Store launch).
+  `SYNC_PAUSED` in `lib/sync/paused.ts` is the one switch: push and pull answer
+  `503 { error: "sync_paused" }` first, before the session or the database. The app reads that
+  exact code as a pause, never a refused session or a failure to report, so never change it to a
+  401/403/500. Only the bridges are off; routes, contract and store stay compiled and tested
+  (`app/api/sync/paused.test.ts`). Surfaces that present the plan carry `SyncPausedNote`, and the
+  Terms follow the flag (`lib/legal/content.test.ts`).
+- **The tombstone purge is off while paused, and for 90 days after** (`/api/cron/purge-sync`; its
+  header says why): no device pulls during the pause, so a purge would drop deletions no device
+  saw and bring those rows back on resume. Before resuming, also ship `water_logs` here
+  ([`docs/sync.md`](docs/sync.md#before-sync-resumes)).
 
 ## Auth & email
 
