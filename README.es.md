@@ -60,7 +60,7 @@ Se encuentran en unos pocos contratos. Si cambias un lado, cambia el otro:
 | ------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Cuentas      | Better Auth en `/api/auth`, perfil en `/api/profile`                      | Inicia sesión contra metri.info                                                       |
 | Sync Premium | `app/api/sync/*`, `SYNC_TABLES` · [`docs/sync.md`](./docs/sync.md)        | [`src/features/sync/tables.ts`][app-sync]                                             |
-| Versiones    | `/api/releases/notify`, `/api/latest-version` · [AGENTS.md][distribution] | [Releases](https://github.com/Ricwolf19/metri/releases) `metri-v<versión>` con el APK |
+| Versiones    | `/api/releases/notify`, `/api/latest-version` · [AGENTS.md][distribution] | [Releases](https://github.com/Ricwolf19/metri/releases) `metri-v<versión>`, un APK o una actualización OTA |
 | Fórmulas     | `lib/calculations` · [AGENTS.md][calc-math]                               | [`src/features/calculators/math`][app-math]                                           |
 | Guías        | `content/docs/{en,es}` (MDX)                                              | Generadas por `scripts/sync-docs.ts`                                                  |
 
