@@ -666,6 +666,8 @@ export const en = {
   "calc.bodyFatOptional": "Body fat (optional)",
   "calc.macrosLeanBasis":
     "Protein is scaled to your lean mass (2.2 g/kg), not your bodyweight.",
+  "calc.macrosLeanBasisLb":
+    "Protein is scaled to your lean mass (1.0 g/lb), not your bodyweight.",
   "calc.macrosCarbsExhausted":
     "Protein and fat alone already use up these calories. Raise calories or lower the targets.",
   "calc.bodyFat": "Body fat",

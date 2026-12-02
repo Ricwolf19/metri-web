@@ -681,6 +681,8 @@ export const es: Record<TranslationKey, string> = {
   "calc.bodyFatOptional": "Grasa corporal (opcional)",
   "calc.macrosLeanBasis":
     "La proteína se calcula con tu masa magra (2.2 g/kg), no con tu peso.",
+  "calc.macrosLeanBasisLb":
+    "La proteína se calcula con tu masa magra (1.0 g/lb), no con tu peso.",
   "calc.macrosCarbsExhausted":
     "La proteína y la grasa ya agotan estas calorías. Sube las calorías o baja los objetivos.",
   "calc.bodyFat": "Grasa corporal",
