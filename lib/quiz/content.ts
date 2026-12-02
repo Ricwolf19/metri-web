@@ -59,15 +59,15 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       es: "¿Cuánta proteína por kg de peso le va bien a la mayoría que entrena?",
     },
     options: [
-      { en: "1.6 g/kg", es: "1,6 g/kg" },
-      { en: "0.3 g/kg", es: "0,3 g/kg" },
+      { en: "1.6 g/kg", es: "1.6 g/kg" },
+      { en: "0.3 g/kg", es: "0.3 g/kg" },
       { en: "6 g/kg", es: "6 g/kg" },
-      { en: "Only on training days", es: "Solo los días de entreno" },
+      { en: "Only on training days", es: "Solo los días de entrenamiento" },
     ],
     answer: 0,
     why: {
       en: "Around 1.6 g/kg a day covers muscle gain for most lifters; more rarely adds anything, and far less leaves recovery short.",
-      es: "Alrededor de 1,6 g/kg al día cubre la ganancia muscular de la mayoría; más rara vez suma algo y mucho menos se queda corto para recuperarse.",
+      es: "Alrededor de 1.6 g/kg al día cubre la ganancia muscular de la mayoría; más rara vez suma algo y mucho menos se queda corto para recuperarse.",
     },
   },
   {
@@ -94,7 +94,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     level: 4,
     prompt: {
       en: '"Energy availability" measures…',
-      es: 'La "disponibilidad de energía" mide…',
+      es: "La «disponibilidad de energía» mide…",
     },
     options: [
       {
@@ -107,7 +107,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       },
       {
         en: "How alert and awake you feel through the training day",
-        es: "Qué tan despierto y alerta te sientes durante el día de entreno",
+        es: "Qué tan despierto y alerta te sientes durante el día de entrenamiento",
       },
       {
         en: "The glycemic index of the meal eaten before training",
@@ -125,7 +125,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     level: 1,
     prompt: {
       en: 'In the gym, a "set" is…',
-      es: 'En el gimnasio, una "serie" es…',
+      es: "En el gimnasio, una «serie» es…",
     },
     options: [
       {
@@ -175,7 +175,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     level: 2,
     prompt: {
       en: '"RIR 2" on a set means…',
-      es: '"RIR 2" en una serie significa…',
+      es: "«RIR 2» en una serie significa…",
     },
     options: [
       { en: "2 reps left in reserve", es: "2 repeticiones de reserva" },
@@ -416,7 +416,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     answer: 0,
     why: {
       en: "DOMS follows loading the body is not used to, especially lowering phases. Lactic acid clears within an hour, so it cannot explain soreness days later.",
-      es: "Las agujetas aparecen tras cargas a las que el cuerpo no está acostumbrado, sobre todo en la fase de bajada. El ácido láctico se elimina en una hora; no explica el dolor días después.",
+      es: "El dolor muscular aparece tras cargas a las que el cuerpo no está acostumbrado, sobre todo en la fase de bajada. El ácido láctico se elimina en una hora; no explica el dolor días después.",
     },
   },
   {
@@ -424,7 +424,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     level: 3,
     prompt: {
       en: '"Training to failure" means…',
-      es: '"Entrenar al fallo" significa…',
+      es: "«Entrenar al fallo» significa…",
     },
     options: [
       {
@@ -518,7 +518,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       },
       {
         en: "Protein only on training days, none on rest days",
-        es: "Proteína solo los días de entreno, nada en descanso",
+        es: "Proteína solo los días de entrenamiento, nada en descanso",
       },
       {
         en: "A shake every hour to keep amino acids topped up",
@@ -777,7 +777,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     answer: 0,
     why: {
       en: "Keeping the waist under half your height is a simple screen for visceral fat and it works for muscular people, where BMI does not.",
-      es: "Mantener la cintura por debajo de la mitad de tu estatura es un cribado sencillo de grasa visceral y funciona en personas musculadas, donde el IMC no.",
+      es: "Mantener la cintura por debajo de la mitad de tu estatura es un tamizaje sencillo de grasa visceral y funciona en personas musculosas, donde el IMC no.",
     },
   },
   {
@@ -816,7 +816,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     level: 1,
     prompt: {
       en: "BMR stands for the calories you burn…",
-      es: "El BMR son las calorías que quemas…",
+      es: "La TMB son las calorías que quemas…",
     },
     options: [
       { en: "At complete rest", es: "En reposo total" },
@@ -863,7 +863,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     level: 3,
     prompt: {
       en: "When is Katch-McArdle a better BMR formula than Mifflin-St Jeor?",
-      es: "¿Cuándo Katch-McArdle es mejor fórmula de BMR que Mifflin-St Jeor?",
+      es: "¿Cuándo Katch-McArdle es mejor fórmula de TMB que Mifflin-St Jeor?",
     },
     options: [
       {
@@ -886,7 +886,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     answer: 0,
     why: {
       en: "Katch-McArdle works from lean mass, so it is more accurate for very lean or very muscular people, but only if the body-fat input is good. Otherwise Mifflin is the safer default.",
-      es: "Katch-McArdle parte de la masa magra, así que es más precisa en personas muy magras o muy musculadas, pero solo si el dato de grasa es bueno. Si no, Mifflin es la opción segura.",
+      es: "Katch-McArdle parte de la masa magra, así que es más precisa en personas muy magras o muy musculosas, pero solo si el dato de grasa es bueno. Si no, Mifflin es la opción segura.",
     },
   },
   {
@@ -948,7 +948,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     answer: 0,
     why: {
       en: "The guide scales water to body weight and activity instead of a fixed number of glasses. Training days, heat and a high-protein diet all push it up.",
-      es: "La guía escala el agua al peso corporal y la actividad en lugar de un número fijo de vasos. Los días de entreno, el calor y una dieta alta en proteína lo suben.",
+      es: "La guía escala el agua al peso corporal y la actividad en lugar de un número fijo de vasos. Los días de entrenamiento, el calor y una dieta alta en proteína lo suben.",
     },
   },
   {
@@ -976,7 +976,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     answer: 0,
     why: {
       en: "Calories set the direction; the macro split sets what the body has to work with. Protein is the target you hold steady, carbs and fat fill the rest.",
-      es: "Las calorías marcan la dirección; el reparto de macros decide con qué trabaja el cuerpo. La proteína es el objetivo fijo; carbohidratos y grasa completan el resto.",
+      es: "Las calorías marcan la dirección; el reparto de macros decide con qué trabaja el cuerpo. La proteína es la meta fija; carbohidratos y grasa completan el resto.",
     },
   },
   {
@@ -1038,7 +1038,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     answer: 0,
     why: {
       en: "Small calorie steps keep training quality and let the next two weeks show whether the move was enough. Protein stays put so the loss is fat, not muscle.",
-      es: "Pasos pequeños de calorías conservan la calidad del entreno y dejan que las dos semanas siguientes muestren si bastó. La proteína se mantiene para que lo que se pierda sea grasa, no músculo.",
+      es: "Pasos pequeños de calorías conservan la calidad del entrenamiento y dejan que las dos semanas siguientes muestren si bastó. La proteína se mantiene para que lo que se pierda sea grasa, no músculo.",
     },
   },
   {
@@ -1107,7 +1107,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     answer: 0,
     why: {
       en: "Tempo counts the phases of one rep: eccentric, pause, concentric. A slower eccentric raises time under tension without adding weight.",
-      es: "El tempo cuenta las fases de una repetición: excéntrica, pausa, concéntrica. Una excéntrica más lenta aumenta el tiempo bajo tensión sin añadir peso.",
+      es: "El tempo cuenta las fases de una repetición: excéntrica, pausa, concéntrica. Una excéntrica más lenta aumenta el tiempo bajo tensión sin agregar peso.",
     },
   },
   {
@@ -1197,7 +1197,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     answer: 0,
     why: {
       en: "A muscular person reads as overweight by BMI. That is why the guide pairs it with waist-to-height or a body-fat estimate before drawing conclusions.",
-      es: "Una persona musculada sale con sobrepeso por IMC. Por eso la guía lo combina con la ratio cintura-altura o una estimación de grasa antes de concluir nada.",
+      es: "Una persona musculosa sale con sobrepeso por IMC. Por eso la guía lo combina con la ratio cintura-altura o una estimación de grasa antes de concluir nada.",
     },
   },
   {
@@ -1313,7 +1313,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       { en: "12 hours", es: "12 horas" },
       {
         en: "Sleep does not affect training",
-        es: "El sueño no afecta al entreno",
+        es: "El sueño no afecta al entrenamiento",
       },
     ],
     answer: 1,
@@ -1388,7 +1388,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     answer: 0,
     why: {
       en: "Fibre is not absorbed as energy; it feeds the gut microbiome, slows the rise of blood sugar and keeps you full. Around 25 to 35 g a day is the usual target.",
-      es: "La fibra no se absorbe como energía; alimenta a la microbiota, frena la subida de azúcar en sangre y sacia. Unos 25 a 35 g al día es el objetivo habitual.",
+      es: "La fibra no se absorbe como energía; alimenta a la microbiota, frena la subida de azúcar en sangre y sacia. Unos 25 a 35 g al día es la meta habitual.",
     },
   },
   {
@@ -1401,7 +1401,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     options: [
       {
         en: "Restore training quality and ease adherence",
-        es: "Recuperar calidad de entreno y facilitar la adherencia",
+        es: "Recuperar calidad de entrenamiento y facilitar la adherencia",
       },
       {
         en: "Reset the metabolism permanently in one day",
@@ -1419,7 +1419,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     answer: 0,
     why: {
       en: "A few days at maintenance refill glycogen, lift mood and training quality and make a long deficit easier to keep. They do not permanently change metabolic rate.",
-      es: "Unos días en mantenimiento rellenan el glucógeno, mejoran el ánimo y la calidad del entreno y hacen más llevadero un déficit largo. No cambian el metabolismo de forma permanente.",
+      es: "Unos días en mantenimiento vuelven a llenar el glucógeno, mejoran el ánimo y la calidad del entrenamiento y hacen más llevadero un déficit largo. No cambian el metabolismo de forma permanente.",
     },
   },
   {
@@ -1450,7 +1450,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     answer: 0,
     why: {
       en: "Body weight follows the calorie balance over days and weeks. Timing can help hunger, sleep and training, but it does not change how much fat is stored at the same intake.",
-      es: "El peso sigue el balance calórico de días y semanas. El horario puede ayudar con el hambre, el sueño y el entreno, pero no cambia cuánta grasa se guarda con la misma ingesta.",
+      es: "El peso sigue el balance calórico de días y semanas. El horario puede ayudar con el hambre, el sueño y el entrenamiento, pero no cambia cuánta grasa se guarda con la misma ingesta.",
     },
   },
   {
@@ -1568,7 +1568,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     answer: 0,
     why: {
       en: "Progress is a percentage of what you already lift: 5 kg on 60 kg is over 8 percent, on 120 kg it is about 4. That is why programs add smaller steps as the lift gets heavier.",
-      es: "El progreso es un porcentaje de lo que ya levantas: 5 kg sobre 60 son más del 8 por ciento, sobre 120 unos 4. Por eso los programas añaden pasos más pequeños cuanto más pesado es el levantamiento.",
+      es: "El progreso es un porcentaje de lo que ya levantas: 5 kg sobre 60 son más del 8 por ciento, sobre 120 unos 4. Por eso los programas agregan pasos más pequeños cuanto más pesado es el levantamiento.",
     },
   },
   {
@@ -1663,7 +1663,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     level: 4,
     prompt: {
       en: "A week into a new cut the weekly average fell 1.5 kg. Most of that is…",
-      es: "A la semana de empezar una definición el promedio bajó 1,5 kg. La mayor parte es…",
+      es: "A la semana de empezar una definición el promedio bajó 1.5 kg. La mayor parte es…",
     },
     options: [
       {
@@ -1707,7 +1707,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       },
       {
         en: "During the first set of the workout",
-        es: "Durante la primera serie del entreno",
+        es: "Durante la primera serie del entrenamiento",
       },
       {
         en: "After a strong coffee at breakfast",
@@ -1748,7 +1748,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     answer: 0,
     why: {
       en: "A kilo of body fat holds about 7,000 kcal, so 500 kcal a day, 3,500 a week, works out near half a kilo. Real weeks vary with water, but the average follows that math.",
-      es: "Un kilo de grasa corporal guarda unas 7.000 kcal, así que 500 al día, 3.500 a la semana, dan cerca de medio kilo. Las semanas reales varían con el agua, pero el promedio sigue esa cuenta.",
+      es: "Un kilo de grasa corporal guarda unas 7,000 kcal, así que 500 al día, 3,500 a la semana, dan cerca de medio kilo. Las semanas reales varían con el agua, pero el promedio sigue esa cuenta.",
     },
   },
   {

@@ -164,7 +164,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
         {
           heading: "Cuentas (opcional)",
           body: [
-            "Si creas una cuenta, almacenamos lo mínimo necesario para ofrecerla: tu correo electrónico, un nombre opcional y los resultados que decidas guardar. La autenticación la gestiona Better Auth. Si inicias sesión con Google o GitHub, recibimos tu perfil básico (correo y nombre) de ese proveedor, nunca tu contraseña.",
+            "Si creas una cuenta, almacenamos lo mínimo necesario para ofrecerla: tu correo electrónico, un nombre opcional y los resultados que decidas guardar. La autenticación la administra Better Auth. Si inicias sesión con Google o GitHub, recibimos tu perfil básico (correo y nombre) de ese proveedor, nunca tu contraseña.",
             "Puedes pedir que eliminemos tu cuenta en cualquier momento, lo que borra tus datos guardados: pídelo desde la página de contacto, con el correo de tu cuenta. Por favor, no lo pidas en un issue de GitHub: los issues son públicos y el tuyo dejaría tu correo a la vista de todos.",
           ],
         },
@@ -269,7 +269,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
         {
           heading: "No es consejo médico",
           body: [
-            "Las calculadoras y guías de Metri tienen fines únicamente educativos e informativos. Son estimaciones basadas en fórmulas publicadas y no sustituyen el consejo profesional médico, nutricional o deportivo. Consulta a un profesional cualificado antes de tomar decisiones sobre tu salud o entrenamiento.",
+            "Las calculadoras y guías de Metri tienen fines únicamente educativos e informativos. Son estimaciones basadas en fórmulas publicadas y no sustituyen el consejo profesional médico, nutricional o deportivo. Consulta a un profesional calificado antes de tomar decisiones sobre tu salud o entrenamiento.",
           ],
         },
         {
@@ -287,7 +287,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
         {
           heading: "Planes y Premium",
           body: [
-            "Metri se puede usar de tres formas y hoy todas son gratuitas. El modo local no necesita cuenta: todas las funciones están disponibles, tus datos viven solo en tu teléfono y puedes exportarlos o importarlos como archivo cuando quieras. Una cuenta gratuita añade recuperación de contraseña, restauración del perfil tras reinstalar y tu historial de cálculos y favoritos en metri.info. Premium añade sincronización automática y copia de seguridad en la nube de tus datos de entrenamiento, cuerpo y comida en dispositivos ilimitados.",
+            "Metri se puede usar de tres formas y hoy todas son gratuitas. El modo local no necesita cuenta: todas las funciones están disponibles, tus datos viven solo en tu teléfono y puedes exportarlos o importarlos como archivo cuando quieras. Una cuenta gratuita agrega recuperación de contraseña, restauración del perfil tras reinstalar y tu historial de cálculos y favoritos en metri.info. Premium agrega sincronización automática y copia de seguridad en la nube de tus datos de entrenamiento, cuerpo y comida en dispositivos ilimitados.",
             "No hay pago, tarjeta ni periodo de prueba para nada de esto. Premium está en desarrollo y todavía no se puede solicitar; cuando abra su primera fase de prueba, estos términos dirán cómo unirte. Una cuenta que ya tiene Premium lo conserva bajo estos términos, y puede retirarse cuando termine la beta o si se hace un mal uso del servicio. Si en el futuro se introducen planes de pago, estos términos se actualizarán antes y nada de lo que ya tengas se cobrará de forma retroactiva.",
             "El sync Premium guarda los datos que envía la app: ejercicios, programas, rutinas, sesiones y series, días de entrenamiento, ajustes por ejercicio, calentamientos propios, pesajes, medidas con cinta, fases de nutrición, diario de comida y alimentos propios. Las fotos de progreso, los recordatorios y tu contraseña nunca salen del dispositivo. Puedes exportar todo desde la app en cualquier momento, y cuando tu cuenta se elimina (pídelo desde la página de contacto) la copia sincronizada desaparece con ella.",
             ...syncPausedTerms.es,
@@ -302,7 +302,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
         {
           heading: "Cambios",
           body: [
-            "Podemos actualizar estos términos a medida que el proyecto evoluciona. Los cambios importantes se reflejarán en la fecha de “última actualización” de arriba. Las dudas pueden plantearse en el repositorio de GitHub o desde la página de contacto.",
+            "Podemos actualizar estos términos a medida que el proyecto evoluciona. Los cambios importantes se reflejarán en la fecha de «última actualización» de arriba. Las dudas pueden plantearse en el repositorio de GitHub o desde la página de contacto.",
           ],
         },
       ],

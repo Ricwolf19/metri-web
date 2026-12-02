@@ -127,7 +127,7 @@ export const es: Record<TranslationKey, string> = {
   "auth.resetSubmit": "Actualizar contraseña",
   "auth.resetSuccess": "Contraseña actualizada. Ya puedes iniciar sesión.",
   "auth.resetInvalidToken":
-    "Este enlace no es válido o ha caducado. Solicita uno nuevo.",
+    "Este enlace no es válido o ya expiró. Solicita uno nuevo.",
   "auth.errorPasswordShort": "La contraseña debe tener al menos 8 caracteres.",
   "auth.errorPasswordMatch": "Las contraseñas no coinciden.",
   "auth.errorPasswordLong":
@@ -140,7 +140,7 @@ export const es: Record<TranslationKey, string> = {
     "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
   "auth.errorNetwork":
     "No se pudo contactar al servidor. Revisa tu conexión e inténtalo de nuevo.",
-  "auth.errorInvalidToken": "Este enlace no es válido o ha caducado.",
+  "auth.errorInvalidToken": "Este enlace no es válido o ya expiró.",
   "auth.signUpCheckEmail":
     "Revisa tu bandeja: te enviamos un enlace de confirmación para terminar de crear tu cuenta.",
   "auth.openInbox": "Abrir Gmail",
@@ -519,7 +519,7 @@ export const es: Record<TranslationKey, string> = {
     "Estima tu masa libre de grasa y cuánto de ti es músculo y órganos.",
   "tour.mock.guides.tool.whtr": "Calculadora de Ratio Cintura-Altura",
   "tour.mock.guides.tool.whtrBody":
-    "Un cribado simple de grasa central: mantén tu cintura por debajo de media altura.",
+    "Un tamizaje simple de grasa central: mantén tu cintura por debajo de media altura.",
   "tour.mock.guides.tool.library": "Ejercicios",
   "tour.mock.guides.tool.libraryBody":
     "Todos los ejercicios de la app: los músculos que trabajan y cómo hacerlos.",
@@ -565,7 +565,7 @@ export const es: Record<TranslationKey, string> = {
   "plans.free.badge": "Recomendado",
   "plans.free.price": "Gratis",
   "plans.free.tagline": "Correo o Google / GitHub, sin tarjeta.",
-  "plans.free.f1": "Contraseña y recuperación gestionadas por el servidor",
+  "plans.free.f1": "Contraseña y recuperación administradas por el servidor",
   "plans.free.f2": "Restaura tu perfil tras reinstalar",
   "plans.free.f3": "Historial y favoritos en metri.info",
   "plans.free.f4": "Avisos de nuevas versiones que puedes apagar",
@@ -694,12 +694,12 @@ export const es: Record<TranslationKey, string> = {
   "tools.example.body":
     "Cada dato recalcula al instante, sin botón de enviar. Los resultados van codificados por color según rangos saludables y se comparten con un toque.",
   "tools.example.p1": "Instantáneo: responde a cada tecla",
-  "tools.example.p2": "Rangos y objetivos codificados por color",
+  "tools.example.p2": "Rangos y metas codificados por color",
   "tools.example.p3": "Comparte o guarda cualquier resultado",
   "tools.example.caption":
-    "Ejemplo: calorías de mantenimiento, con objetivos de definición / mantenimiento / volumen.",
+    "Ejemplo: calorías de mantenimiento, con metas de definición / mantenimiento / volumen.",
   "tools.popularAria": "Calculadora popular",
-  "tools.bmr.title": "BMR y TDEE",
+  "tools.bmr.title": "TMB y TDEE",
   "tools.macros.title": "Reparto de macros",
   "tools.onerm.title": "Calculadora de 1RM",
   "tools.bodyfat.title": "Grasa corporal",
@@ -793,7 +793,7 @@ export const es: Record<TranslationKey, string> = {
   "calc.macrosLeanBasisLb":
     "La proteína se calcula con tu masa magra (1.0 g/lb), no con tu peso.",
   "calc.macrosCarbsExhausted":
-    "La proteína y la grasa ya agotan estas calorías. Sube las calorías o baja los objetivos.",
+    "La proteína y la grasa ya agotan estas calorías. Sube las calorías o baja las metas.",
   "calc.bodyFat": "Grasa corporal",
   "calc.neck": "Cuello",
   "calc.waist": "Cintura",
@@ -833,7 +833,7 @@ export const es: Record<TranslationKey, string> = {
   "calc.formula.katch": "Katch-McArdle",
   "calc.result.oneRm": "1RM estimado",
   "calc.result.tdee": "Mantenimiento (TDEE)",
-  "calc.result.bmr": "BMR",
+  "calc.result.bmr": "TMB",
   "calc.result.cut": "Déficit suave (−500)",
   "calc.result.bulk": "Volumen limpio (+300)",
   "calc.result.protein": "Proteína",
@@ -999,13 +999,13 @@ export const es: Record<TranslationKey, string> = {
   "app.feature.rest":
     "El temporizador de descanso de la app arranca al terminar una serie, te dice cuál sigue y corre en las notificaciones con +30 s y Omitir, así el teléfono puede quedarse bloqueado.",
   "app.feature.plates":
-    "La hoja de carga de la app convierte cada peso de trabajo en lo que hay que cargar (discos en la barra, placas de máquina o mancuernas) sin salir del entreno.",
+    "La hoja de carga de la app convierte cada peso de trabajo en lo que hay que cargar (discos en la barra, placas de máquina o mancuernas) sin salir del entrenamiento.",
   "app.feature.strength":
     "La app estima tu 1RM a partir de las series que registras en cada ejercicio y guarda la tendencia y tus PRs en tu teléfono.",
   "app.feature.volume":
-    "La app convierte las series que registras en volumen semanal por músculo y muestra la fatiga y el último entreno en un mapa corporal, todo en un solo teléfono.",
+    "La app convierte las series que registras en volumen semanal por músculo y muestra la fatiga y el último entrenamiento en un mapa corporal, todo en un solo teléfono.",
   "app.feature.energy":
-    "La pestaña Nutrición de la app guarda tu TMB y tu GET, calculados con tu perfil, junto a la fase cuyas calorías parten de ellos.",
+    "La pestaña Nutrición de la app guarda tu TMB y tu TDEE, calculados con tu perfil, junto a la fase cuyas calorías parten de ellos.",
   "nearby.title": "Cerca de ti",
   "nearby.gym": "Gimnasios",
   "nearby.gym.query": "gimnasios cerca de mí",
@@ -1093,21 +1093,21 @@ export const es: Record<TranslationKey, string> = {
 
   "download.title": "Lleva Metri en tu teléfono",
   "download.subtitle":
-    "Gratis, open source y offline-first. No requiere cuenta; una cuenta gratuita opcional añade extras.",
+    "Gratis, open source y offline-first. No requiere cuenta; una cuenta gratuita opcional agrega extras.",
   "download.ios": "Descargar en el App Store",
   "download.android": "Disponible en Google Play",
   "download.scan": "Escanea para descargar",
   "download.devBadge": "App móvil en desarrollo",
   "download.devTitle": "Una app nativa está en camino",
   "download.devBody":
-    "Metri es gratis y de código abierto en la web: todas las calculadoras y guías, sin cuenta, para siempre. La app nativa de iOS y Android es un extra opcional que funciona por completo sin cuenta (modo local), exportar e importar incluidos; una cuenta gratuita añade la restauración del perfil y tu historial en metri.info, y Premium añade sync automático en la nube.",
+    "Metri es gratis y de código abierto en la web: todas las calculadoras y guías, sin cuenta, para siempre. La app nativa de iOS y Android es un extra opcional que funciona por completo sin cuenta (modo local), exportar e importar incluidos; una cuenta gratuita agrega la restauración del perfil y tu historial en metri.info, y Premium agrega sync automático en la nube.",
   "download.devCtaTools": "Explorar las calculadoras",
   "download.devCtaGithub": "Sigue el avance en GitHub",
 
   "download.betaBadge": "Versión beta · instalación manual",
   "download.betaTitle": "Prueba la beta de Metri",
   "download.betaBody":
-    "La app nativa de Android está disponible como descarga directa mientras preparamos el lanzamiento en tienda. Descarga el APK más reciente abajo; recibe actualizaciones OTA entre versiones. Úsala sin cuenta (modo local: tus datos se quedan en tu teléfono y puedes exportarlos e importarlos cuando quieras) o crea una gratuita (correo o Google / GitHub, sin tarjeta) para restaurar tu perfil y tener tu historial en metri.info. Premium añade sync automático en la nube.",
+    "La app nativa de Android está disponible como descarga directa mientras preparamos el lanzamiento en tienda. Descarga el APK más reciente abajo; recibe actualizaciones OTA entre versiones. Úsala sin cuenta (modo local: tus datos se quedan en tu teléfono y puedes exportarlos e importarlos cuando quieras) o crea una gratuita (correo o Google / GitHub, sin tarjeta) para restaurar tu perfil y tener tu historial en metri.info. Premium agrega sync automático en la nube.",
   "download.androidDownload": "Descargar APK para Android",
   "download.iosBeta": "Beta de iOS · próximamente",
   "download.githubReleases": "Ver todos los releases y changelog",
@@ -1164,7 +1164,7 @@ export const es: Record<TranslationKey, string> = {
     "El APK lo compila un workflow público de GitHub Actions a partir del repositorio de código abierto, y cada versión publica su SHA-256 para que compruebes que el archivo que recibiste es el que se compiló.",
   "download.faq3Q": "¿Necesito una cuenta?",
   "download.faq3A":
-    "No. El modo local tiene todas las funciones. La cuenta solo sirve para recuperación, restauración y el sitio web, y Premium solo añade el sync en la nube.",
+    "No. El modo local tiene todas las funciones. La cuenta solo sirve para recuperación, restauración y el sitio web, y Premium solo agrega el sync en la nube.",
   "download.faq4Q": "¿Puedo pasar a un teléfono nuevo?",
   "download.faq4A":
     "Sí. Exporta tus datos como archivo JSON desde la pantalla Plan e impórtalos en el teléfono nuevo.",
@@ -1322,7 +1322,7 @@ export const es: Record<TranslationKey, string> = {
   "settings.age": "Edad",
   "settings.bodyFat": "Grasa corporal (%)",
   "settings.activityVeryActive": "Muy activo",
-  "settings.bmrFormula": "Fórmula de BMR",
+  "settings.bmrFormula": "Fórmula de TMB",
   "settings.formulaUnset": "Predeterminada de la app (Mifflin-St Jeor)",
   "settings.energySnapshot": "Último cálculo en la app:",
   "settings.prefsTitle": "Preferencias de la app",
@@ -1369,7 +1369,7 @@ export const es: Record<TranslationKey, string> = {
   "activity.sync.noPhase": "No hay una fase de nutrición activa.",
   "activity.sync.since": "Desde",
   "activity.sync.phaseNote":
-    "Las fases, check-ins y ajustes de calorías se gestionan en la app; esta página solo los refleja.",
+    "Las fases, check-ins y ajustes de calorías se administran en la app; esta página solo los refleja.",
 
   "settings.securityTitle": "Contraseña",
   "settings.securityDesc":
@@ -1404,7 +1404,7 @@ export const es: Record<TranslationKey, string> = {
   "settings.connectionsNoPasswordNotice":
     "Aún no tienes contraseña. Crea una en Contraseña para poder iniciar sesión si desconectas un proveedor.",
   "settings.lastMethodNotice":
-    "Es tu única forma de iniciar sesión: añade otro método antes de desconectarlo.",
+    "Es tu única forma de iniciar sesión: agrega otro método antes de desconectarlo.",
   "settings.disconnected": "Desconectado.",
   "settings.connectError":
     "No se pudo conectar esa cuenta. Inténtalo de nuevo.",
@@ -1433,11 +1433,11 @@ export const es: Record<TranslationKey, string> = {
     "No se pudo actualizar esa conexión. Inténtalo de nuevo.",
 
   "body.eyebrow": "Desde la app",
-  "body.title": "Mapa corporal y de entreno",
+  "body.title": "Mapa corporal y de entrenamiento",
   "body.subtitle":
     "Tus pesajes como promedios semanales, la cinta y dónde está cayendo el trabajo, leídos de lo que sincronizó la app.",
-  "body.link": "Mapa corporal y de entreno",
-  "body.linkHint": "Tendencia de peso, sitios de cinta y mapa muscular",
+  "body.link": "Mapa corporal y de entrenamiento",
+  "body.linkHint": "Tendencia de peso, zonas de cinta y mapa muscular",
   "body.back": "Volver a actividad",
   "body.weekAverage": "Promedio semanal",
   "body.vsLastWeek": "Vs semana pasada",
@@ -1450,7 +1450,7 @@ export const es: Record<TranslationKey, string> = {
     "Puntos diarios y la línea del promedio semanal. Un día es agua y comida; la semana es la señal.",
   "body.sectionTape": "Cinta",
   "body.sectionTapeHint":
-    "Última lectura por sitio y cuánto cambió desde la anterior.",
+    "Última lectura por zona y cuánto cambió desde la anterior.",
   "body.sectionMap": "Mapa muscular",
   "body.sectionMapHint":
     "Dónde cayeron las series registradas, por músculo. Elige una región para ver los ejercicios detrás.",
@@ -1466,17 +1466,17 @@ export const es: Record<TranslationKey, string> = {
   "body.pickView": "Qué muestra el mapa",
   "body.pickSide": "Lado del cuerpo",
   "body.legend.untrained": "Sin entrenar",
-  "body.legend.low": "Bajo el objetivo",
-  "body.legend.optimal": "En objetivo",
-  "body.legend.high": "Sobre el objetivo",
+  "body.legend.low": "Bajo la meta",
+  "body.legend.optimal": "En la meta",
+  "body.legend.high": "Sobre la meta",
   "body.legend.fresh": "Recuperado",
   "body.legend.fatigued": "Fatigado",
   "body.legend.recent": "Entrenado hace poco",
   "body.legend.detrained": "Perdiendo terreno",
   "body.chartSummary":
-    "Peso medio semanal, del {from} al {to}. Última lectura {latest} {unit}, {n} lecturas.",
+    "Peso promedio semanal, del {from} al {to}. Última lectura {latest} {unit}, {n} lecturas.",
   "body.balanceHint":
-    "Series duras por semana y músculo, contra un objetivo de {min}–{max}.",
+    "Series duras por semana y músculo, frente a una meta de {min}–{max}.",
   "body.fatigueHint":
     "Es una estimación, no una medición: tus series recientes ponderadas por cuánto te acercaste al fallo, y que baja mientras te recuperas.",
   "body.strengthHint":
@@ -1498,7 +1498,7 @@ export const es: Record<TranslationKey, string> = {
   "body.share": "Compartir mi mapa",
   "body.shareTitle": "Comparte tu mapa corporal",
   "body.shareDesc":
-    "La tarjeta lleva tu promedio semanal, su cambio, tu sitio clave y el balance muscular. Sin nombre ni cuenta.",
+    "La tarjeta lleva tu promedio semanal, su cambio, tu zona clave y el balance muscular. Sin nombre ni cuenta.",
   "body.export": "Exportar",
   "body.exportCsv": "CSV",
   "body.exportXlsx": "Excel",
@@ -1578,7 +1578,7 @@ export const es: Record<TranslationKey, string> = {
     "Tu promedio semanal bajó cerca de {rate}% del peso corporal por semana, más rápido de lo que tu fase suele pedir. Si no era el plan, revisa tus calorías y tu recuperación.",
   "monthlyReport.anomaly.weight_up.title": "El peso está subiendo rápido",
   "monthlyReport.anomaly.weight_up.body":
-    "Tu promedio semanal subió cerca de {rate}% del peso corporal por semana, más rápido de lo que tu fase suele pedir. Si no era el plan, revisa tu objetivo de calorías.",
+    "Tu promedio semanal subió cerca de {rate}% del peso corporal por semana, más rápido de lo que tu fase suele pedir. Si no era el plan, revisa tu meta de calorías.",
   "monthlyReport.anomaly.gap.title": "Un descanso largo entre sesiones",
   "monthlyReport.anomaly.gap.body":
     "Pasaron {days} días sin una sesión en algún momento del mes.",
@@ -1591,7 +1591,7 @@ export const es: Record<TranslationKey, string> = {
     "Hiciste {pct}% más series por semana de lo habitual. Un salto repentino cuesta más recuperarlo, así que vigila tus articulaciones y tu energía.",
   "monthlyReport.anomaly.muscle.title": "{muscle} recibió menos trabajo",
   "monthlyReport.anomaly.muscle.body":
-    "Cerca de {now} series por semana, contra tus {usual} habituales.",
+    "Cerca de {now} series por semana, frente a tus {usual} habituales.",
   "monthlyReport.step.adjust_phase":
     "Compara el ritmo de este mes con tu plan y ajusta tus calorías si hace falta.",
   "monthlyReport.step.plan_days":
@@ -1724,7 +1724,7 @@ export const es: Record<TranslationKey, string> = {
   "roadmap.fact.plan": "Fase, ritmo y bloque",
   "roadmap.intro.start": "Empezar las preguntas",
   "roadmap.intro.step1":
-    "Tu objetivo, grasa corporal, experiencia y hábitos. Con tu sesión iniciada, lo que tu cuenta ya sabe, como tu peso, viene relleno.",
+    "Tu objetivo, grasa corporal, experiencia y hábitos. Con tu sesión iniciada, lo que tu cuenta ya sabe, como tu peso, ya viene lleno.",
   "roadmap.intro.step2.title": "Recibe tu fase",
   "roadmap.intro.step2":
     "Tu grasa corporal marca la dirección y tu experiencia el ritmo. Tras una dieta larga, primero toca un bloque de mantenimiento.",
@@ -1750,7 +1750,7 @@ export const es: Record<TranslationKey, string> = {
   "roadmap.q.next": "Siguiente",
   "roadmap.q.finish": "Ver mi plan",
   "roadmap.q.prefilled":
-    "Rellenado desde tu cuenta. Cámbialo si ya no está al día.",
+    "Lo llenamos desde tu cuenta. Cámbialo si ya no está al día.",
   "roadmap.q.goal": "¿Qué quieres más ahora mismo?",
   "roadmap.q.goal.lose_fat": "Perder grasa",
   "roadmap.q.goal.lose_fat.desc": "Definir y conservar el músculo",
@@ -1916,7 +1916,7 @@ export const es: Record<TranslationKey, string> = {
     "No pudimos guardar ese cambio en tu cuenta. Revisa tu conexión e inténtalo de nuevo.",
   "roadmap.step.measure": "Toma tus medidas de inicio",
   "roadmap.step.measure.body":
-    "Pésate cada mañana durante una semana y usa el promedio, mide tu cintura (y cadera) y toma fotos con la misma luz. Cada decisión posterior se compara contra esto.",
+    "Pésate cada mañana durante una semana y usa el promedio, mide tu cintura (y cadera) y toma fotos con la misma luz. Cada decisión posterior se compara con esto.",
   "roadmap.step.maintenance": "Encuentra tus calorías de mantenimiento",
   "roadmap.step.maintenance.body":
     "Estima tu TDEE y compruébalo con dos semanas comiendo y pesándote: si tu peso se mantiene, esa ingesta es tu mantenimiento.",
