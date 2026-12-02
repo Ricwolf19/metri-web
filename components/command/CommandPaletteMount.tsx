@@ -14,13 +14,29 @@ const CMDK_EVENT = "metri:cmdk";
 let Palette:
   | typeof import("@/components/command/CommandPalette").CommandPalette
   | null = null;
-let loading: Promise<void> | undefined;
+let loading: Promise<boolean> | undefined;
 const listeners = new Set<() => void>();
 const subscribe = (onChange: () => void) => {
   listeners.add(onChange);
   return () => {
     listeners.delete(onChange);
   };
+};
+
+/** Fetches the palette's chunk once: `true` when it is in, `false` when the
+ * fetch failed (the next call tries again). */
+const loadPalette = (): Promise<boolean> => {
+  loading ??= import("@/components/command/CommandPalette")
+    .then((m) => {
+      Palette = m.CommandPalette;
+      for (const onChange of listeners) onChange();
+      return true;
+    })
+    .catch(() => {
+      loading = undefined;
+      return false;
+    });
+  return loading;
 };
 
 /**
@@ -31,14 +47,7 @@ const subscribe = (onChange: () => void) => {
  * next one.
  */
 export const warmCommandPalette = () => {
-  loading ??= import("@/components/command/CommandPalette")
-    .then((m) => {
-      Palette = m.CommandPalette;
-      for (const onChange of listeners) onChange();
-    })
-    .catch(() => {
-      loading = undefined;
-    });
+  void loadPalette();
 };
 
 /** Opens the palette (the header's search buttons); focus goes back to
@@ -75,8 +84,12 @@ export const CommandPaletteMount = ({
   useEffect(() => {
     const show = (from: Element | null) => {
       returnTo.current = from instanceof HTMLElement ? from : null;
-      warmCommandPalette();
       setOpen(true);
+      // A failed fetch drops the request, so a later warm-up never opens the
+      // palette unasked and the next ⌘K opens it rather than "closing" it.
+      void loadPalette().then((ready) => {
+        if (!ready) setOpen(false);
+      });
     };
     const openPalette = (e: Event) =>
       show((e as CustomEvent<HTMLElement | undefined>).detail ?? null);

@@ -185,7 +185,8 @@ export const CommandPalette = ({
             {/* Esc on a keyboard, a cross on a touch screen. */}
             <Dialog.Close
               aria-label={t("nav.close")}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-field text-ink-400 transition-colors hover:bg-ink-800 hover:text-ink-50 focus-visible:ring-2 focus-visible:ring-brand/55 focus-visible:outline-none sm:size-auto sm:p-1"
+              aria-keyshortcuts="Escape"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-field text-ink-400 transition-colors hover:bg-ink-800 hover:text-ink-50 focus-visible:ring-2 focus-visible:ring-brand/55 focus-visible:outline-none sm:pointer-fine:size-auto sm:pointer-fine:p-1"
             >
               <ShortcutKeys keys={["Esc"]} />
               <XIcon size={20} className="hidden touch:block" />

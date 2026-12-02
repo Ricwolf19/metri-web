@@ -5,7 +5,10 @@
  * the accents.
  */
 const normalizeText = (value: string): string =>
-  value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 
 /** The query as `haystackMatches` compares it; "" matches everything. */
 export const searchQuery = (query: string): string =>

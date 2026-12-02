@@ -147,6 +147,9 @@ const RootLayout = async ({ children }: { children: React.ReactNode }) => {
                 docTitles={featuredDocTitles(docsIndex)}
               />
             </Suspense>
+            {/* Fixed in the top-right corner, but right after the header in
+                the DOM, so a keyboard reaches it before the page. */}
+            <SearchCorner />
             {/* `min-h-dvh` keeps short pages (contact, download, auth) at least a
                 full viewport tall so the footer always sits below the fold, not
                 floating up into the first screen. */}
@@ -160,7 +163,6 @@ const RootLayout = async ({ children }: { children: React.ReactNode }) => {
             <Footer />
           </div>
           <CookieConsent />
-          <SearchCorner />
           <CommandPaletteMount docsIndex={docsIndex} />
           <ServiceWorkerRegister />
           <InstallPrompt />

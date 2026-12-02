@@ -193,13 +193,13 @@ export const isAuthPath = (pathname: string): boolean =>
     ROUTES.resetPassword.es,
   ].includes(pathname);
 
-/** Pages that render their own shell — no marketing header/footer (auth, admin). */
+/** The admin area (`/admin` and below; English only). */
 export const isAdminPath = (pathname: string): boolean =>
   pathname === "/admin" || pathname.startsWith("/admin/");
 
-/** Pages that render without the public footer: auth screens and the admin
- * area (the header stays, switching to the admin sections, without the
- * search button or the locale switch). */
+/** Pages that render without the public footer or the search corner: auth
+ * screens (no header either) and the admin area (the header keeps the public
+ * menu, without the search button or the locale switch). */
 export const isChromelessPath = (pathname: string): boolean =>
   isAuthPath(pathname) || isAdminPath(pathname);
 
