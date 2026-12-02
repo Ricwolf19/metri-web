@@ -24,8 +24,8 @@ type Tier = {
 };
 
 /** Mirrors the mobile app's Plan screen (`src/app/plan.tsx`): Local, Free
- * account, Premium. Premium is sync only and is granted by hand during the
- * beta — there is no price, card or trial anywhere in the product. */
+ * account, Premium. Premium is sync only and a work in progress, with nothing
+ * to request yet — there is no price, card or trial anywhere in the product. */
 const TIERS: Tier[] = [
   {
     id: "local",
@@ -180,7 +180,8 @@ const TierCard = ({ tier, compact }: { tier: Tier; compact: boolean }) => {
 
 /**
  * The three ways to use Metri, as the app's own Plan screen states them. Not
- * billing: every tier reads "free" because nothing in the product is paid yet.
+ * billing: nothing in the product is paid, so Local and the free account read
+ * "free" and Premium, still being built, reads "not yet".
  * `compact` fits the save-prompt modal; the full variant is the landing page's
  * plans section.
  */

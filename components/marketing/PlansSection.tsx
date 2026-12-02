@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import {
   ArrowRightIcon,
+  CloudSyncIcon,
   CodeIcon,
   DownloadIcon,
   type IconProps,
@@ -12,6 +13,7 @@ import {
 import { BenefitsPanel } from "@/components/marketing/BenefitsPanel";
 import { Reveal } from "@/components/motion/Reveal";
 import { Section, SectionHeading } from "@/components/shared/Section";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import type { TranslationKey } from "@/lib/i18n/en";
@@ -26,7 +28,8 @@ const OWN: { icon: React.ComponentType<IconProps>; key: TranslationKey }[] = [
 ];
 
 /** Local / Free account / Premium, with the honest footnote: Premium is cloud
- * sync, it is granted on request during the beta, and nothing costs money.
+ * sync, it is a work in progress with nothing to request yet (so beside the
+ * free account's button it gets a label, not a link), and nothing costs money.
  * Closes with the ownership strip (offline, exportable, MIT) and the repo. */
 export const PlansSection = () => {
   const { t, locale } = useI18n();
@@ -62,12 +65,10 @@ export const PlansSection = () => {
             {t("plans.ctaCreate")}
             <ArrowRightIcon size={18} />
           </Link>
-          <Link
-            href={routePath("contact", locale)}
-            className={buttonVariants({ variant: "secondary", size: "lg" })}
-          >
-            {t("plans.ctaPremium")}
-          </Link>
+          <Badge variant="outline" className="px-4 py-2 text-sm">
+            <CloudSyncIcon size={16} className="shrink-0 text-ink-400" />
+            {t("plans.premiumWip")}
+          </Badge>
         </div>
       </Reveal>
 

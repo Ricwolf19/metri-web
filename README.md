@@ -34,7 +34,7 @@ favorites and sync across devices. It's free and open source.
 | --- | --- | --- |
 | Web (this repo) | Optional — calculators and guides are open | Free |
 | [Mobile app](https://github.com/Ricwolf19/metri) | Optional — local mode runs the full app on-device, export/import included | Free |
-| Premium (cloud sync, backup) | Same account, feature-flagged | Free while in beta |
+| Premium (cloud sync, backup) | Same account, feature-flagged | Free; a work in progress, not open to requests yet |
 
 One optional account covers both: the mobile app authenticates against this backend, so you
 can register at **[metri.info/sign-up](https://metri.info/sign-up)**

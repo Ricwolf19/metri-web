@@ -46,7 +46,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
         {
           heading: "Free and open source",
           body: [
-            "Metri is MIT-licensed and developed in the open. There are no ads and nothing to pay. The only account-gated feature is Premium cloud sync, which is free during the open beta. You can read the code, file issues, suggest features or fork it entirely.",
+            "Metri is MIT-licensed and developed in the open. There are no ads and nothing to pay. The only account-gated feature is Premium cloud sync, which is still a work in progress. You can read the code, file issues, suggest features or fork it entirely.",
             "Keeping it open keeps it honest: the formulas behind every result are inspectable, so you can trust what the numbers mean.",
           ],
         },
@@ -79,7 +79,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
         {
           heading: "Gratis y de código abierto",
           body: [
-            "Metri tiene licencia MIT y se desarrolla de forma abierta. No hay anuncios ni nada que pagar. La única función ligada a la cuenta es el sync Premium en la nube, gratuito durante la beta abierta. Puedes leer el código, reportar problemas, sugerir funciones o hacer un fork completo.",
+            "Metri tiene licencia MIT y se desarrolla de forma abierta. No hay anuncios ni nada que pagar. La única función ligada a la cuenta es el sync Premium en la nube, que todavía está en desarrollo. Puedes leer el código, reportar problemas, sugerir funciones o hacer un fork completo.",
             "Mantenerlo abierto lo mantiene honesto: las fórmulas detrás de cada resultado son inspeccionables, así puedes confiar en lo que significan los números.",
           ],
         },
@@ -205,7 +205,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
   terms: {
     en: {
       title: "Terms of Service",
-      lead: "The short version: Metri is free, provided as-is, and is not medical advice. Premium is cloud sync, granted on request during the beta, with nothing to pay. Use your judgment.",
+      lead: "The short version: Metri is free, provided as-is, and is not medical advice. Premium is cloud sync: still a work in progress, not open to requests yet, and with nothing to pay. Use your judgment.",
       updated: "Last updated: December 2026",
       sections: [
         {
@@ -236,7 +236,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
           heading: "Plans and Premium",
           body: [
             "Metri has three ways to use it, and all of them are free today. Local mode needs no account: every feature works, your data lives only on your phone, and you can export or import it as a file at any time. A free account adds password recovery, profile restore after a reinstall, and your calculation history and favorites on metri.info. Premium adds automatic cloud sync and backup of your training, body and food data across unlimited devices.",
-            "There is no payment, no card and no trial for any of this. During the open beta, Premium is granted on request to accounts that ask for it by email or through the contact page, and it can be withdrawn when the beta ends or if the service is misused. If paid plans are introduced later, these terms will be updated first and nothing you already have will be charged retroactively.",
+            "There is no payment, no card and no trial for any of this. Premium is a work in progress and is not open to requests yet; when its first test phase opens, these terms will say how to join it. An account that already has Premium keeps it under these terms, and it can be withdrawn when the beta ends or if the service is misused. If paid plans are introduced later, these terms will be updated first and nothing you already have will be charged retroactively.",
             "Premium sync stores the data the app sends: exercises, programs, routines, workouts and set logs, training days, per-exercise defaults, custom warm-ups, weigh-ins, tape measurements, nutrition phases, food diary and custom foods. Progress photos, reminders and your password never leave the device. You can export everything from the app at any time, and when your account is deleted (ask from the contact page or in an issue on the GitHub repository) the synced copy goes with it.",
             ...syncPausedTerms.en,
           ],
@@ -257,7 +257,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
     },
     es: {
       title: "Términos del Servicio",
-      lead: "La versión corta: Metri es gratis, se ofrece tal cual y no es consejo médico. Premium es el sync en la nube, concedido bajo petición durante la beta y sin nada que pagar. Usa tu criterio.",
+      lead: "La versión corta: Metri es gratis, se ofrece tal cual y no es consejo médico. Premium es el sync en la nube: sigue en desarrollo, todavía no se puede solicitar y no hay nada que pagar. Usa tu criterio.",
       updated: "Última actualización: diciembre de 2026",
       sections: [
         {
@@ -288,7 +288,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
           heading: "Planes y Premium",
           body: [
             "Metri se puede usar de tres formas y hoy todas son gratuitas. El modo local no necesita cuenta: todas las funciones están disponibles, tus datos viven solo en tu teléfono y puedes exportarlos o importarlos como archivo cuando quieras. Una cuenta gratuita añade recuperación de contraseña, restauración del perfil tras reinstalar y tu historial de cálculos y favoritos en metri.info. Premium añade sincronización automática y copia de seguridad en la nube de tus datos de entrenamiento, cuerpo y comida en dispositivos ilimitados.",
-            "No hay pago, tarjeta ni periodo de prueba para nada de esto. Durante la beta abierta, Premium se concede bajo petición a las cuentas que lo solicitan por correo o desde la página de contacto, y puede retirarse cuando termine la beta o si se hace un mal uso del servicio. Si en el futuro se introducen planes de pago, estos términos se actualizarán antes y nada de lo que ya tengas se cobrará de forma retroactiva.",
+            "No hay pago, tarjeta ni periodo de prueba para nada de esto. Premium está en desarrollo y todavía no se puede solicitar; cuando abra su primera fase de prueba, estos términos dirán cómo unirte. Una cuenta que ya tiene Premium lo conserva bajo estos términos, y puede retirarse cuando termine la beta o si se hace un mal uso del servicio. Si en el futuro se introducen planes de pago, estos términos se actualizarán antes y nada de lo que ya tengas se cobrará de forma retroactiva.",
             "El sync Premium guarda los datos que envía la app: ejercicios, programas, rutinas, sesiones y series, días de entrenamiento, ajustes por ejercicio, calentamientos propios, pesajes, medidas con cinta, fases de nutrición, diario de comida y alimentos propios. Las fotos de progreso, los recordatorios y tu contraseña nunca salen del dispositivo. Puedes exportar todo desde la app en cualquier momento, y cuando tu cuenta se elimina (pídelo desde la página de contacto o en un issue del repositorio de GitHub) la copia sincronizada desaparece con ella.",
             ...syncPausedTerms.es,
           ],

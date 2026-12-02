@@ -23,8 +23,8 @@ import { sendContactMessage } from "@/lib/contact/send";
 import {
   CONTACT_TOPICS,
   type ContactTopic,
-  isContactTopic,
   MESSAGE_MAX,
+  seededTopic,
 } from "@/lib/contact/types";
 import { useI18n } from "@/lib/i18n";
 import type { TranslationKey } from "@/lib/i18n/en";
@@ -41,7 +41,6 @@ const FIELD_NAMES = ["name", "email", "message"] as const;
 const TOPIC_KEY: Record<ContactTopic, TranslationKey> = {
   feedback: "contact.topicFeedback",
   bug: "contact.topicBug",
-  premium: "contact.topicPremium",
   partnership: "contact.topicPartnership",
   other: "contact.topicOther",
 };
@@ -61,15 +60,16 @@ const describedBy = (...ids: (string | false | undefined)[]) =>
   ids.filter(Boolean).join(" ") || undefined;
 
 /**
- * Contact form. `?topic=` preselects the subject (the plans section links
- * here with `premium`, the app with `bug`). The reCAPTCHA v3 script loads on
- * first submit through the shared loader, so the page itself never pays for it.
+ * Contact form. `?topic=` preselects the subject; one the form doesn't offer,
+ * like the retired `premium` that older app builds' guides still link, opens
+ * on the default (`seededTopic`). The reCAPTCHA v3 script loads on first
+ * submit through the shared loader, so the page itself never pays for it.
  */
 export const ContactForm = () => {
   const { t, locale } = useI18n();
   const { toast } = useToast();
   const searchParams = useSearchParams();
-  const seeded = searchParams.get("topic");
+  const seeded = seededTopic(searchParams.get("topic"));
 
   // The server validates (and localises) every rule, so the form has none of
   // its own: its field errors come back through `setError`.
@@ -85,10 +85,10 @@ export const ContactForm = () => {
       name: "",
       email: "",
       message: "",
-      topic: isContactTopic(seeded) ? seeded : "feedback",
+      topic: seeded,
     },
   });
-  const [topic, message] = useWatch({ control, name: ["topic", "message"] });
+  const message = useWatch({ control, name: "message" });
   const [sent, setSent] = useState(false);
   const formError = errors.root?.server?.message ?? null;
 
@@ -200,9 +200,6 @@ export const ContactForm = () => {
               <SelectTrigger
                 id="contact-topic"
                 aria-label={t("contact.topicLabel")}
-                aria-describedby={describedBy(
-                  topic === "premium" && "contact-premium-hint",
-                )}
                 onBlur={field.onBlur}
               >
                 <SelectValue />
@@ -217,14 +214,6 @@ export const ContactForm = () => {
             </Select>
           )}
         />
-        {topic === "premium" && (
-          <p
-            id="contact-premium-hint"
-            className="animate-rise text-xs leading-relaxed text-ink-400"
-          >
-            {t("contact.premiumHint")}
-          </p>
-        )}
       </div>
 
       <div className="space-y-1.5">

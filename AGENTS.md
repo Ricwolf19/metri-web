@@ -313,12 +313,18 @@ Read `docs/sync.md` before touching `app/api/sync/*` or `lib/sync/*`. Load-beari
   `503 { error: "sync_paused" }` first, before the session or the database — the app reads that
   code as a pause, never a refused session or a failure to report, so never change it to a
   401/403/500. Only the bridges are off; the routes, contract and store stay compiled and
-  tested (`app/api/sync/paused.test.ts` runs them with the switch off). The plan stays on offer:
+  tested (`app/api/sync/paused.test.ts` runs them with the switch off). The plan is still shown:
   the surfaces that present it (the plans card, the download page's modes, the account's plan
   row, the synced activity and body pages) carry `SyncPausedNote`, and the Terms a paragraph
   that follows the flag (`lib/legal/content.test.ts`). Copy that names Premium sync in passing
   (the download FAQ, empty states, the monthly tips email, three guides) does not follow it yet.
   Flip it to resume.
+- **Premium is a work in progress** (owner's call, 2026-12-01, the app's Plan screen says the
+  same): nothing to request yet, and its first test phase will be announced and requestable
+  later. No surface offers a request: the plans section and the account's upsells show a
+  "Work in progress" label, never a link; the contact form has no Premium topic, and an older
+  app build's `?topic=premium` link opens it on the default (`seededTopic`, held by its test).
+  The Terms say how to join once the test phase opens; an account that has Premium keeps it.
 
 - `userId` always comes from the session, never the payload (cross-tenant guard).
 - `plan` is re-read from the DB per call (30s in-memory cache in `guard.ts`;
