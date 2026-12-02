@@ -88,9 +88,29 @@ const snap = (value: number, step: number) => {
   return Number((Math.round(value / step) * step).toFixed(decimals));
 };
 
+/** Whether a field takes `fact` as it is: inside its range, or one of its options. */
+const fitsField = (field: CalcConfig["fields"][number], fact: unknown) =>
+  field.kind === "select"
+    ? field.options.some((o) => o.value === fact)
+    : typeof fact === "number" &&
+      Number.isFinite(fact) &&
+      (field.min === undefined || fact >= field.min) &&
+      (field.max === undefined || fact <= field.max);
+
+/**
+ * Fields that seed together or not at all. A phase's end weight only means
+ * something at its own pace: when the deficit field refuses that pace (a bulk
+ * slower than its minimum), the end weight must not land beside the field's
+ * default pace and quote a made-up surplus. Mirrored in the app's `prefill.ts`.
+ */
+const SEED_TOGETHER: Partial<Record<CalcId, readonly (readonly string[])[]>> = {
+  deficit: [["goal", "rate"]],
+};
+
 /** Seed `values` (metric base units) from the user's facts. A fact only lands
  * when the field would accept it — inside its range, or one of its options —
- * so a prefill never opens a calculator on an error. */
+ * so a prefill never opens a calculator on an error; and the fields of a
+ * `SEED_TOGETHER` group land only when every one of them does. */
 export const applyFactsToValues = (
   config: CalcConfig,
   values: CalcValues,
@@ -99,20 +119,33 @@ export const applyFactsToValues = (
   const map = PREFILL[config.id];
   if (!map) return { values, changed: false };
 
+  const factFor = (name: string) => {
+    const key = map[name];
+    return key ? facts[key] : null;
+  };
+  const accepts = (name: string) => {
+    const field = config.fields.find((f) => f.name === name);
+    const fact = factFor(name);
+    return (
+      field !== undefined &&
+      fact !== null &&
+      fact !== undefined &&
+      fitsField(field, fact)
+    );
+  };
+  const held = new Set(
+    (SEED_TOGETHER[config.id] ?? [])
+      .filter((group) => !group.every(accepts))
+      .flat(),
+  );
+
   const next = { ...values };
   let changed = false;
   for (const field of config.fields) {
-    const key = map[field.name];
-    const fact = key ? facts[key] : null;
+    if (held.has(field.name)) continue;
+    const fact = factFor(field.name);
     if (fact === null || fact === undefined) continue;
-    const fits =
-      field.kind === "select"
-        ? field.options.some((o) => o.value === fact)
-        : typeof fact === "number" &&
-          Number.isFinite(fact) &&
-          (field.min === undefined || fact >= field.min) &&
-          (field.max === undefined || fact <= field.max);
-    if (!fits || next[field.name] === fact) continue;
+    if (!fitsField(field, fact) || next[field.name] === fact) continue;
     next[field.name] =
       typeof fact === "number" && field.kind === "number" && field.step
         ? snap(fact, field.step)

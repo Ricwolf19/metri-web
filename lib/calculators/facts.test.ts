@@ -142,6 +142,26 @@ describe("buildCalcFacts", () => {
     });
   });
 
+  // A slow bulk (an advanced lifter's 0.07 kg a week) is under the deficit
+  // field's minimum: its end weight must not land beside the default 0.5 pace.
+  it("seeds neither a goal nor a rate from a bulk slower than the field allows", () => {
+    const facts = buildCalcFacts({
+      profile: PROFILE,
+      logs: {
+        ...NO_LOGS,
+        weightKg: 80,
+        goal: { ...CUT, phase: "bulk", startWeightKg: 80, rateKgPerWeek: 0.07 },
+      },
+      saved: [],
+      now: NOW,
+    });
+    const start = defaults("deficit");
+    const { values } = applyFactsToValues(CALCULATORS.deficit, start, facts);
+    expect(values.goal).toBe(start.goal);
+    expect(values.rate).toBe(start.rate);
+    expect(values.current).toBe(80);
+  });
+
   it("seeds the deficit calculator with a bulk's surplus", () => {
     const facts = buildCalcFacts({
       profile: PROFILE,

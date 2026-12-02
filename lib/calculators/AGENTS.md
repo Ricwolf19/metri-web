@@ -34,9 +34,14 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md). UI pieces live in `compone
   An active cut OR bulk seeds the deficit calculator with its planned end weight (start + rate ×
   weeks) and its weekly rate, which that calculator reads as a deficit or a surplus; a maintain or
   recomp phase leaves both to the last saved deficit run. The app led with the bulk (2026-12-02)
-  and this side mirrors it: change one, change both. The one deliberate difference: the app reads
-  weight and body fat from the profile first (there the profile takes "Save to my profile" and is
-  never older than the logs), where this side puts a synced reading first.
+  and this side mirrors it: change one, change both. The goal weight and the rate seed TOGETHER or
+  not at all (`SEED_TOGETHER` in `prefill.ts`, the app's too): a bulk slower than the rate field's
+  minimum (an advanced lifter's 0.07 kg a week) would otherwise land its end weight beside the
+  default 0.5 and quote a made-up surplus. Two deliberate differences: the app reads weight and body
+  fat from the profile first (there the profile takes "Save to my profile" and is never older than
+  the logs), where this side puts a synced reading first; and this side snaps a seeded number to
+  the field's step (its slider lives on that grid, so a 0.25 kg rate opens on 0.3) where the app
+  keeps the fact as it is (its field takes any value in range).
 - It is read on load (`loadPrefillFacts` → `GET /api/me/calc-facts`, a page-load read: root,
   Data and accounts), only on a fresh visit, and an edit made before it lands wins.
 
