@@ -148,7 +148,7 @@ export const en = {
   "hero.kicker": "Open source · Offline-first app · Free web tools and guides",
   "hero.title": "Track. Progress. Evolve.",
   "hero.subtitle":
-    "A free, offline-first Android app for your programs, sets, food and body check-ins, plus 17 web calculators and evidence-based guides. With Premium, your training syncs to the web.",
+    "A free, offline-first Android app for your programs, sets, food and body check-ins, plus 17 web calculators and evidence-based guides. Premium cloud sync is a work in progress.",
   "hero.ctaDownload": "Download App",
   "hero.ctaTools": "Try the Calculators",
 
@@ -1037,7 +1037,7 @@ export const en = {
     "No. Local mode has every feature. An account is only for recovery, restore and the website, and Premium only adds cloud sync.",
   "download.faq4Q": "Can I move to a new phone?",
   "download.faq4A":
-    "Yes. Export your data as a JSON file from the Plan screen and import it on the new phone. Premium syncs it automatically.",
+    "Yes. Export your data as a JSON file from the Plan screen and import it on the new phone.",
 
   "contact.topicLabel": "Topic",
   "contact.topicFeedback": "Feedback or idea",
@@ -1205,7 +1205,7 @@ export const en = {
   "activity.sync.upsellBody":
     "With Premium, the app backs up your weigh-ins, sessions, food diary and nutrition phase to your account and this page shows them. Premium is a work in progress, so there is nothing to request yet; its first test phase will be announced when it opens.",
   "activity.sync.empty":
-    "Nothing synced yet. Sign in to the app with this account and your data will show up here after the first sync.",
+    "Nothing synced yet. What the app syncs to this account shows up here.",
   "activity.sync.weight": "Body weight",
   "activity.sync.noWeighIns": "No weigh-ins synced yet.",
   "activity.sync.weekOverWeek": "7-day avg vs previous",
@@ -1335,12 +1335,12 @@ export const en = {
   "body.muscleDetail": "Muscle detail",
   "body.topExercises": "Exercises behind it",
   "body.noTape":
-    "No tape readings synced yet. The weekly check-in in the app fills this in.",
+    "No tape readings synced yet. The tape check-ins the app syncs fill this in.",
   "body.noWeight": "No weigh-ins in this period.",
   "body.noSets": "No completed sessions in this period.",
   "body.needMore": "{n} more weigh-ins this week for a solid average.",
   "body.empty":
-    "Nothing synced yet. Log a weigh-in, a check-in or a session in the app and it shows up here.",
+    "Nothing synced yet. The weigh-ins, check-ins and sessions the app syncs show up here.",
   "body.share": "Share my map",
   "body.shareTitle": "Share your body map",
   "body.shareDesc":
@@ -1515,7 +1515,7 @@ export const en = {
   "monthlyTips.openCalculator": "Open it",
   "monthlyTips.newsLabel": "What's new in Metri",
   "monthlyTips.news":
-    "The Android app is at version {version}: free and offline-first, for your programs, sets, food and body check-ins. With Premium sync, what you log there becomes a full monthly report.",
+    "The Android app is at version {version}: free and offline-first, for your programs, sets, food and body check-ins. Premium sync, which turns what you log there into a full monthly report, is a work in progress.",
   "monthlyTips.newsQuiet":
     "Metri {version} is the latest version of the app. Update it if you haven't yet.",
   "monthlyTips.ctaApp": "Get the Android app",

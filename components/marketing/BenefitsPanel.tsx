@@ -164,7 +164,7 @@ const TierCard = ({ tier, compact }: { tier: Tier; compact: boolean }) => {
           </li>
         ))}
       </ul>
-      {/* The plan stays on offer; its sync is paused (`lib/sync/paused.ts`). */}
+      {/* The plan stays listed; its sync is paused (`lib/sync/paused.ts`). */}
       {tier.id === "premium" && (
         <SyncPausedNote
           label={t("sync.paused")}

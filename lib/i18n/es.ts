@@ -157,7 +157,7 @@ export const es: Record<TranslationKey, string> = {
     "Open source · App offline-first · Herramientas y guías web gratis",
   "hero.title": "Mide. Progresa. Evoluciona.",
   "hero.subtitle":
-    "Una app gratuita y offline-first para Android con tus programas, series, comida y check-ins corporales, más 17 calculadoras web y guías basadas en evidencia. Con Premium, tu entrenamiento se sincroniza con la web.",
+    "Una app gratuita y offline-first para Android con tus programas, series, comida y check-ins corporales, más 17 calculadoras web y guías basadas en evidencia. La sincronización en la nube de Premium está en desarrollo.",
   "hero.ctaDownload": "Descargar app",
   "hero.ctaTools": "Probar las calculadoras",
 
@@ -1054,7 +1054,7 @@ export const es: Record<TranslationKey, string> = {
     "No. El modo local tiene todas las funciones. La cuenta solo sirve para recuperación, restauración y el sitio web, y Premium solo añade el sync en la nube.",
   "download.faq4Q": "¿Puedo pasar a un teléfono nuevo?",
   "download.faq4A":
-    "Sí. Exporta tus datos como archivo JSON desde la pantalla Plan e impórtalos en el teléfono nuevo. Premium los sincroniza automáticamente.",
+    "Sí. Exporta tus datos como archivo JSON desde la pantalla Plan e impórtalos en el teléfono nuevo.",
 
   "contact.topicLabel": "Tema",
   "contact.topicFeedback": "Comentario o idea",
@@ -1225,7 +1225,7 @@ export const es: Record<TranslationKey, string> = {
   "activity.sync.upsellBody":
     "Con Premium, la app respalda tus pesajes, sesiones, diario de comida y fase de nutrición en tu cuenta y esta página los muestra. Premium está en desarrollo, así que aún no hay nada que solicitar; su primera fase de prueba se anunciará cuando abra.",
   "activity.sync.empty":
-    "Todavía no hay nada sincronizado. Inicia sesión en la app con esta cuenta y tus datos aparecerán aquí tras el primer sync.",
+    "Todavía no hay nada sincronizado. Lo que la app sincronice con esta cuenta aparece aquí.",
   "activity.sync.weight": "Peso corporal",
   "activity.sync.noWeighIns": "Aún no hay pesajes sincronizados.",
   "activity.sync.weekOverWeek": "prom. 7 días vs anterior",
@@ -1363,12 +1363,12 @@ export const es: Record<TranslationKey, string> = {
   "body.muscleDetail": "Detalle del músculo",
   "body.topExercises": "Ejercicios detrás",
   "body.noTape":
-    "Aún no hay lecturas de cinta sincronizadas. El check-in semanal de la app llena esto.",
+    "Aún no hay lecturas de cinta sincronizadas. Los check-ins con cinta que sincronice la app llenan esto.",
   "body.noWeight": "No hay pesajes en este periodo.",
   "body.noSets": "No hay sesiones completadas en este periodo.",
   "body.needMore": "Faltan {n} pesajes esta semana para un promedio sólido.",
   "body.empty":
-    "Nada sincronizado todavía. Registra un pesaje, un check-in o una sesión en la app y aparecerá aquí.",
+    "Nada sincronizado todavía. Los pesajes, check-ins y sesiones que sincronice la app aparecen aquí.",
   "body.share": "Compartir mi mapa",
   "body.shareTitle": "Comparte tu mapa corporal",
   "body.shareDesc":
@@ -1547,7 +1547,7 @@ export const es: Record<TranslationKey, string> = {
   "monthlyTips.openCalculator": "Abrirla",
   "monthlyTips.newsLabel": "Novedades en Metri",
   "monthlyTips.news":
-    "La app para Android va en la versión {version}: gratuita y offline-first, con tus programas, series, comida y check-ins corporales. Con la sincronización Premium, lo que registras ahí se convierte en un reporte mensual completo.",
+    "La app para Android va en la versión {version}: gratuita y offline-first, con tus programas, series, comida y check-ins corporales. La sincronización Premium, que convierte lo que registras ahí en un reporte mensual completo, está en desarrollo.",
   "monthlyTips.newsQuiet":
     "Metri {version} es la versión más reciente de la app. Actualízala si aún no lo haces.",
   "monthlyTips.ctaApp": "Obtener la app para Android",
