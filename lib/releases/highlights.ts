@@ -10,7 +10,7 @@
  * can say how many it left out.
  */
 
-export type HighlightGroup = "feature" | "fix";
+type HighlightGroup = "feature" | "fix";
 
 export type Highlight = {
   group: HighlightGroup;

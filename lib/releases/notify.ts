@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, gt, lte } from "drizzle-orm";
+import { and, asc, eq, gt } from "drizzle-orm";
 import { revalidateTag } from "next/cache";
 import { Resend } from "resend";
 
@@ -14,6 +14,7 @@ import { routePath } from "@/lib/i18n/routes";
 import { event } from "@/lib/log/logger";
 import { absoluteUrl } from "@/lib/utils";
 
+import { releaseAudience } from "./audience";
 import {
   type FetchFailure,
   fetchNewestStableTag,
@@ -43,7 +44,7 @@ const RATE_LIMIT_BACKOFF_MS = 1500;
 const UNSUBSCRIBE_PLACEHOLDER = "__METRI_UNSUBSCRIBE_URL__";
 
 /** What a run did about the email, once the release was stored. */
-export type EmailOutcome =
+type EmailOutcome =
   /** It had gone out before this run, which only re-stored the release. */
   | { id: "already_sent" }
   /** The guard (`emailHold`) kept it from going out; nothing was sent. */
@@ -61,13 +62,8 @@ export type NotifyOutcome =
 
 type Recipient = { id: string; email: string; locale: Locale };
 
-/**
- * Verified accounts that kept release emails on and existed when the release
- * was published, ordered by id, after `cursor` (the last id already sent).
- * Freezing the audience at publication and resuming by id is what keeps a
- * retry from re-mailing anyone: a signup or an opt-out between attempts can
- * no longer shift which people land in which batch.
- */
+/** The release's audience (`releaseAudience`) in id order, after `cursor`
+ * (the last id already sent), each in their own language. */
 const readRecipients = async (
   publishedAt: Date,
   cursor: string | null,
@@ -78,9 +74,7 @@ const readRecipients = async (
     .leftJoin(userProfile, eq(userProfile.id, user.id))
     .where(
       and(
-        eq(user.emailVerified, true),
-        eq(user.releaseEmails, true),
-        lte(user.createdAt, publishedAt),
+        releaseAudience(publishedAt),
         cursor ? gt(user.id, cursor) : undefined,
       ),
     )

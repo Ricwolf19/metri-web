@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AdminActor } from "@/lib/admin/actor";
 
-import { syncRelease } from "./actions";
+import { resumeReleaseEmail } from "./actions";
 
 /**
- * "Sync and send" from the admin release board: only an admin gets through,
+ * "Resume email" from the admin release board: only an admin gets through,
  * only a release tag reaches `notifyRelease` (the webhook's own step, which
  * has its integration suite in `lib/releases`), and the action never rejects.
  * The actor, `notifyRelease` and the router refresh are stubbed.
@@ -31,20 +31,18 @@ beforeEach(() => {
   notifyRelease.mockReset();
   notifyRelease.mockResolvedValue({
     ok: true,
-    emailed: 2,
-    complete: true,
-    alreadySent: false,
+    email: { id: "sent", emailed: 2 },
   });
   refresh.mockClear();
   vi.spyOn(console, "info").mockImplementation(() => undefined);
 });
 
-describe("syncRelease — guard", () => {
+describe("resumeReleaseEmail — guard", () => {
   it.each(["unauthenticated", "forbidden"] as const)(
     "refuses a %s caller before reading the tag",
     async (reason) => {
       actor.current = { ok: false, reason };
-      expect(await syncRelease(TAG)).toEqual({ ok: false, reason });
+      expect(await resumeReleaseEmail(TAG)).toEqual({ ok: false, reason });
       expect(notifyRelease).not.toHaveBeenCalled();
       expect(refresh).not.toHaveBeenCalled();
     },
@@ -63,18 +61,19 @@ describe("syncRelease — guard", () => {
     `${TAG}\n`,
     `${TAG}/assets`,
   ])("refuses %j as a tag", async (tag) => {
-    expect(await syncRelease(tag)).toEqual({ ok: false, reason: "bad_tag" });
+    expect(await resumeReleaseEmail(tag)).toEqual({
+      ok: false,
+      reason: "bad_tag",
+    });
     expect(notifyRelease).not.toHaveBeenCalled();
   });
 });
 
-describe("syncRelease — run", () => {
+describe("resumeReleaseEmail — run", () => {
   it("runs the webhook's step for exactly that tag and refreshes the board", async () => {
-    expect(await syncRelease(TAG)).toEqual({
+    expect(await resumeReleaseEmail(TAG)).toEqual({
       ok: true,
-      emailed: 2,
-      complete: true,
-      alreadySent: false,
+      email: { id: "sent", emailed: 2 },
     });
     expect(notifyRelease).toHaveBeenCalledTimes(1);
     expect(notifyRelease).toHaveBeenCalledWith(TAG);
@@ -83,7 +82,7 @@ describe("syncRelease — run", () => {
 
   it("accepts a pre-release tag shape and leaves the refusal to notifyRelease", async () => {
     notifyRelease.mockResolvedValueOnce({ ok: false, reason: "not_found" });
-    expect(await syncRelease("metri-v1.26.0-beta.1")).toEqual({
+    expect(await resumeReleaseEmail("metri-v1.26.0-beta.1")).toEqual({
       ok: false,
       reason: "not_found",
     });
@@ -93,7 +92,10 @@ describe("syncRelease — run", () => {
   it("answers failed instead of rejecting when the step throws", async () => {
     vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
     notifyRelease.mockRejectedValueOnce(new Error("db down"));
-    expect(await syncRelease(TAG)).toEqual({ ok: false, reason: "failed" });
+    expect(await resumeReleaseEmail(TAG)).toEqual({
+      ok: false,
+      reason: "failed",
+    });
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 });

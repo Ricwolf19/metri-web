@@ -1,9 +1,5 @@
-import type {
-  AppRelease,
-  GithubReleaseStatus,
-  ManifestCheck,
-  ReleaseFiles,
-} from "./types";
+import { type EmailedRelease, type EmailHold, emailHold } from "./guard";
+import type { GithubReleaseStatus } from "./types";
 
 /**
  * Where each mobile app release stands, in plain words, for the admin's
@@ -11,10 +7,12 @@ import type {
  * `app_release` and what the site serves; everything said about them is
  * decided here.
  *
- * The pipeline it describes: CI attaches three files to the GitHub release,
- * then the webhook (or the board's "Sync and send", the same `notifyRelease`)
- * checks `release.json`, stores the release and emails it once, resuming by
- * `notify_cursor` and stamping `notified_at` when everyone has it.
+ * The pipeline it describes: CI attaches the files to the GitHub release
+ * (an APK release three, an OTA release `release.json` alone), then calls
+ * the webhook, which checks `release.json`, stores the release and emails it
+ * once while the guard allows (`emailHold`), resuming by `notify_cursor` and
+ * stamping `notified_at` when everyone has it. "Resume email" runs that same
+ * step when the webhook call failed or the send stopped midway.
  */
 
 /** How many releases the board lists, newest first. */
@@ -24,6 +22,9 @@ export const BOARD_RELEASES = 5;
 export type StoredRelease = {
   notifiedAt: string | null;
   notifyCursor: string | null;
+  /** A run that stopped midway: accounts up to the cursor, of the whole
+   * audience. Null unless a run started and didn't finish. */
+  progress: { sent: number; total: number } | null;
 };
 
 /** The row; null when the release isn't stored, `"unknown"` when the
@@ -32,27 +33,11 @@ export type StoredState = StoredRelease | null | "unknown";
 
 export type EmailState =
   | { id: "unknown" }
-  | { id: "not_started" }
-  /** Some batches went out (`notify_cursor`), the run hasn't finished. */
-  | { id: "in_progress" }
-  | { id: "sent"; at: string };
-
-export const emailState = (stored: StoredState): EmailState => {
-  if (stored === "unknown") return { id: "unknown" };
-  if (stored?.notifiedAt) return { id: "sent", at: stored.notifiedAt };
-  if (stored?.notifyCursor) return { id: "in_progress" };
-  return { id: "not_started" };
-};
-
-export type ReleaseFacts = {
-  prerelease: boolean;
-  files: ReleaseFiles;
-  manifest: ManifestCheck;
-  stored: StoredState;
-  /** A newer stable release has all its files: one still missing its own
-   * was passed over (or predates the files), not waiting. */
-  superseded: boolean;
-};
+  /** Nothing went out; `hold` is why a run wouldn't send it now. */
+  | { id: "not_sent"; hold: EmailHold | null }
+  /** A run stopped midway; `hold` is why resuming wouldn't send now. */
+  | { id: "partial"; sent: number; total: number; hold: EmailHold | null }
+  | { id: "done"; at: string };
 
 export type ReleaseTone = "quiet" | "attention" | "error" | "done";
 
@@ -64,9 +49,10 @@ export type ReleaseStateId =
   | "invalid"
   | "unreadable"
   | "db_unknown"
-  | "not_synced"
-  | "sending"
-  | "not_sent";
+  | "held"
+  | "partial"
+  | "not_stored"
+  | "ready";
 
 export type ReleaseState = {
   id: ReleaseStateId;
@@ -74,45 +60,66 @@ export type ReleaseState = {
   tone: ReleaseTone;
 };
 
-/** In the order the release lists them: `metri-<v>.apk`, `.apk.sha256`,
- * `release.json`. */
-const FILE_NAMES: Record<keyof ReleaseFiles, string> = {
-  apk: "the APK",
-  checksum: "the checksum",
-  manifest: "release.json",
+/** The guard's reason, in words. */
+export const holdText = (hold: EmailHold): string => {
+  switch (hold.id) {
+    case "github_unavailable":
+      return "GitHub didn't say which release is the newest";
+    case "not_newest":
+      return `${hold.newest} is newer: only the newest release is emailed`;
+    case "not_greater":
+      return `${hold.emailed} was already emailed, and this version isn't above it`;
+  }
 };
 
-const listFormat = new Intl.ListFormat("en", { type: "conjunction" });
+export const emailState = (
+  stored: StoredState,
+  hold: EmailHold | null,
+): EmailState => {
+  if (stored === "unknown") return { id: "unknown" };
+  if (stored?.notifiedAt) return { id: "done", at: stored.notifiedAt };
+  if (stored?.notifyCursor)
+    return {
+      id: "partial",
+      sent: stored.progress?.sent ?? 0,
+      total: stored.progress?.total ?? 0,
+      hold,
+    };
+  return { id: "not_sent", hold };
+};
 
-export const hasAllFiles = (files: ReleaseFiles): boolean =>
-  files.apk && files.checksum && files.manifest;
-
-const missingFiles = (files: ReleaseFiles): string[] =>
-  (Object.keys(FILE_NAMES) as (keyof ReleaseFiles)[])
-    .filter((file) => !files[file])
-    .map((file) => FILE_NAMES[file]);
+export type ReleaseFacts = Pick<
+  GithubReleaseStatus,
+  "prerelease" | "files" | "manifest"
+> & {
+  stored: StoredState;
+  email: EmailState;
+  /** A newer stable release has its `release.json`: one still without its
+   * own was passed over (or predates the files), not waiting. */
+  superseded: boolean;
+};
 
 /**
- * One plain-language state per release. A sent announcement is "Done" before
- * anything else (nothing is left to do, whatever GitHub shows today); then
- * the pipeline in order: a pre-release is never announced, the files come
- * first, then `release.json`'s check, then whether it's stored and how far
- * its email got.
+ * One plain-language state per release. An email that went out is "Emailed"
+ * before anything else (nothing is left to do, whatever GitHub shows
+ * today); then the pipeline in order: a pre-release is never announced,
+ * `release.json` comes first (attached last by CI), then its check, then
+ * the guard, then how far its email got and whether it's stored.
  */
 export const releaseState = (facts: ReleaseFacts): ReleaseState => {
-  const email = emailState(facts.stored);
-  if (email.id === "sent") return { id: "done", label: "Done", tone: "done" };
+  const { email } = facts;
+  if (email.id === "done")
+    return { id: "done", label: "Emailed", tone: "done" };
   if (facts.prerelease)
     return {
       id: "prerelease",
-      label: "Pre-release, not announced",
+      label: "Pre-release, never emailed",
       tone: "quiet",
     };
-  const missing = missingFiles(facts.files);
-  if (missing.length > 0)
+  if (!facts.files.manifest)
     return facts.superseded
       ? { id: "superseded", label: "Superseded", tone: "quiet" }
-      : { id: "waiting", label: `Waiting for ${missing[0]}`, tone: "quiet" };
+      : { id: "waiting", label: "Waiting for release.json", tone: "quiet" };
   if (facts.manifest === "invalid")
     return {
       id: "invalid",
@@ -125,46 +132,43 @@ export const releaseState = (facts: ReleaseFacts): ReleaseState => {
       label: "Couldn't read release.json",
       tone: "attention",
     };
-  if (facts.stored === "unknown")
+  if (email.id === "unknown")
     return {
       id: "db_unknown",
-      label: "Files attached, sync state unknown",
+      label: "Stored state unknown",
+      tone: "attention",
+    };
+  if (email.hold)
+    return email.hold.id === "github_unavailable"
+      ? { id: "held", label: "Email undecided", tone: "attention" }
+      : { id: "held", label: "Not emailed, by design", tone: "quiet" };
+  if (email.id === "partial")
+    return {
+      id: "partial",
+      label: "Email stopped midway",
       tone: "attention",
     };
   if (facts.stored === null)
-    return {
-      id: "not_synced",
-      label: "Files attached, not synced",
-      tone: "attention",
-    };
-  if (email.id === "in_progress")
-    return {
-      id: "sending",
-      label: "Synced, emails in progress",
-      tone: "attention",
-    };
-  return {
-    id: "not_sent",
-    label: "Synced, emails not sent",
-    tone: "attention",
-  };
+    return { id: "not_stored", label: "Not stored", tone: "attention" };
+  return { id: "ready", label: "Stored, not emailed", tone: "attention" };
 };
 
 /**
- * Why "Sync and send" can't run for a release now, or null when it can. Only
- * what the sync would refuse anyway (it re-checks everything itself): a
- * pre-release, a missing file, a `release.json` that fails the check. One
- * GitHub couldn't serve stays allowed, since the sync reads it again.
+ * Why "Resume email" can't run for a release now, or null when it can. Only
+ * what the run would refuse or skip anyway (it re-checks everything itself):
+ * an email already done, a pre-release, no `release.json`, one that fails
+ * the check, the guard. A release GitHub or the database couldn't answer for
+ * stays allowed, since the run reads both again.
  */
-export const syncBlocker = (
-  facts: Pick<ReleaseFacts, "prerelease" | "files" | "manifest">,
-): string | null => {
-  if (facts.prerelease) return "Pre-releases are never announced.";
-  const missing = missingFiles(facts.files);
-  if (missing.length > 0)
-    return `Needs ${listFormat.format(missing)} on GitHub first.`;
+export const resumeBlocker = (facts: ReleaseFacts): string | null => {
+  const { email } = facts;
+  if (email.id === "done") return "Everyone has it.";
+  if (facts.prerelease) return "Pre-releases are never emailed.";
+  if (!facts.files.manifest) return "Needs release.json on GitHub first.";
   if (facts.manifest === "invalid")
-    return "release.json doesn't match its release, so the sync would refuse it.";
+    return "release.json doesn't match its release, so the run would refuse it.";
+  const hold = email.id === "unknown" ? null : email.hold;
+  if (hold && hold.id !== "github_unavailable") return `${holdText(hold)}.`;
   return null;
 };
 
@@ -172,78 +176,53 @@ export type BoardRelease = GithubReleaseStatus & {
   stored: StoredState;
   email: EmailState;
   state: ReleaseState;
-  /** `syncBlocker`'s reason, or null when the button runs. */
+  /** It is what `/api/latest-version` and the download page serve. */
+  served: boolean;
+  /** `resumeBlocker`'s reason, or null when the button runs. */
   blocked: string | null;
 };
 
 /**
  * Each release with its state. `releases` come newest first (as
- * `fetchRecentReleases` returns them), which is what "superseded" reads;
- * `stored` is null when the database didn't answer.
+ * `fetchRecentReleases` returns them), which is what "superseded" reads.
+ * `stored` and `emailed` are null when the database didn't answer;
+ * `newestTag` is GitHub's newest stable release, for the guard.
  */
-export const describeReleases = (
-  releases: GithubReleaseStatus[],
-  stored: Map<string, StoredRelease> | null,
-): BoardRelease[] =>
+export const describeReleases = ({
+  releases,
+  newestTag,
+  stored,
+  emailed,
+  servedTag,
+}: {
+  releases: GithubReleaseStatus[];
+  newestTag: string | null;
+  stored: Map<string, StoredRelease> | null;
+  emailed: EmailedRelease[] | null;
+  servedTag: string | null;
+}): BoardRelease[] =>
   releases.map((release, i) => {
     const row: StoredState = stored
       ? (stored.get(release.tag) ?? null)
       : "unknown";
+    const hold = emailHold({ release, newestTag, emailed: emailed ?? [] });
+    const email = emailState(row, hold);
     const facts: ReleaseFacts = {
       prerelease: release.prerelease,
       files: release.files,
       manifest: release.manifest,
       stored: row,
+      email,
       superseded: releases
         .slice(0, i)
-        .some((newer) => !newer.prerelease && hasAllFiles(newer.files)),
+        .some((newer) => !newer.prerelease && newer.files.manifest),
     };
     return {
       ...release,
       stored: row,
-      email: emailState(row),
+      email,
       state: releaseState(facts),
-      blocked: syncBlocker(facts),
+      served: release.tag === servedTag,
+      blocked: resumeBlocker(facts),
     };
   });
-
-export type ServedRelease = Pick<AppRelease, "tag" | "version" | "publishedAt">;
-
-export type SiteStatus =
-  /** GitHub didn't answer: nothing to compare with. */
-  | { id: "unknown" }
-  /** None of the listed stable releases is ready to sync. */
-  | { id: "no_complete" }
-  /** `latest` is ready on GitHub and newer than what the site serves. */
-  | { id: "behind"; latest: string }
-  /** Serving the newest ready release; `waiting` names a newer one that
-   * isn't ready yet. */
-  | { id: "current"; waiting: string | null };
-
-/**
- * What the site serves against GitHub. "Ready" means stable, all three files
- * attached, and a `release.json` that doesn't fail the check (one GitHub
- * couldn't serve still counts: the sync reads it again). `releases` come
- * newest first.
- */
-export const siteStatus = (
-  served: ServedRelease | null,
-  releases: GithubReleaseStatus[] | null,
-): SiteStatus => {
-  if (!releases) return { id: "unknown" };
-  const stable = releases.filter((r) => !r.prerelease);
-  const latest = stable.find(
-    (r) => hasAllFiles(r.files) && r.manifest !== "invalid",
-  );
-  if (!latest) return { id: "no_complete" };
-  const behind =
-    !served ||
-    (latest.tag !== served.tag &&
-      Date.parse(latest.publishedAt) > Date.parse(served.publishedAt));
-  if (behind) return { id: "behind", latest: latest.version };
-  const newest = stable[0];
-  return {
-    id: "current",
-    waiting: newest && newest.tag !== latest.tag ? newest.version : null,
-  };
-};

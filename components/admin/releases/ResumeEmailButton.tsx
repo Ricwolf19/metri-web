@@ -2,8 +2,8 @@
 
 import { useId, useState, useTransition } from "react";
 
-import { syncRelease } from "@/app/admin/releases/actions";
-import { RefreshIcon } from "@/components/icons";
+import { resumeReleaseEmail } from "@/app/admin/releases/actions";
+import { MailIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,32 +13,33 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import {
-  type SyncReleaseResult,
-  syncOutcomeToast,
-} from "@/lib/releases/sync-outcome";
+  type ResumeEmailResult,
+  resumeOutcomeToast,
+} from "@/lib/releases/resume-outcome";
+
+const POINTS = [
+  "Only accounts that haven't received this release's email get it: verified, with release emails on, and signed up before it was published.",
+  "If an earlier run stopped partway, this picks up after the last batch that went out, so nobody gets it twice.",
+  "It sends only while this is GitHub's newest release and its version is above every one already emailed.",
+];
 
 /**
- * "Sync and send" for one release, behind a confirmation: it emails people.
- * The server re-checks everything (admin, tag, files, release.json); the
+ * "Resume email" for one release, behind a confirmation: it emails people.
+ * The server re-checks everything (admin, tag, release.json, the guard); the
  * client only reads as unavailable, with its reason, where a run would be
- * refused anyway. The outcome is a toast, and the action refreshes the
- * board in the same response.
+ * refused or held anyway. The outcome is a toast, and the action refreshes
+ * the board in the same response.
  */
-export const SyncReleaseButton = ({
+export const ResumeEmailButton = ({
   tag,
   version,
   blocked,
-  sent,
-  newerServed,
 }: {
   tag: string;
   version: string;
-  /** Why a run would be refused now (`syncBlocker`); null = enabled. */
+  /** Why a run would be refused or held now (`resumeBlocker`); null =
+   * enabled. */
   blocked: string | null;
-  /** Its email already went out: a run only stores the release again. */
-  sent: boolean;
-  /** A newer version the site already serves, if any. */
-  newerServed: string | null;
 }) => {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
@@ -47,36 +48,27 @@ export const SyncReleaseButton = ({
 
   const confirm = () => {
     startTransition(async () => {
-      const result: SyncReleaseResult = await syncRelease(tag).catch(
+      const result: ResumeEmailResult = await resumeReleaseEmail(tag).catch(
         () => ({ ok: false, reason: "failed" }) as const,
       );
       setOpen(false);
-      toast(syncOutcomeToast(version, result));
+      toast(resumeOutcomeToast(version, result));
     });
   };
-
-  const points = sent
-    ? [
-        "Its email already went out, so nobody is emailed again: this only stores the release from GitHub once more.",
-      ]
-    : [
-        "Emails go only to accounts that haven't received this release's email: verified, with release emails on, and signed up before it was published.",
-        "If an earlier run stopped partway, this resumes after the last batch that went out, so nobody gets it twice.",
-      ];
 
   return (
     <div className="flex min-w-0 shrink-0 flex-col items-stretch gap-1.5 sm:items-end">
       <Button
         type="button"
         size="sm"
-        variant={blocked || sent ? "outline" : "brand"}
+        variant={blocked ? "outline" : "brand"}
         disabled={Boolean(blocked)}
         loading={pending}
         aria-describedby={blocked ? reasonId : undefined}
         onClick={() => setOpen(true)}
       >
-        <RefreshIcon size={16} />
-        Sync and send
+        <MailIcon size={16} />
+        Resume email
         <span className="sr-only"> {version}</span>
       </Button>
       {blocked ? (
@@ -97,34 +89,23 @@ export const SyncReleaseButton = ({
         <DialogContent className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
             <DialogTitle>
-              Sync and send <span className="font-mono">{version}</span>?
+              Resume <span className="font-mono">{version}</span>&apos;s email?
             </DialogTitle>
             <DialogDescription>
               This runs the release webhook&apos;s own step for{" "}
               <span className="font-mono break-all">{tag}</span>: it reads the
               release from GitHub again, checks release.json, stores the release
-              (the site serves the newest one stored) and sends its announcement
-              email.
+              and sends its email to whoever hasn&apos;t got it yet.
             </DialogDescription>
           </div>
 
           <ul className="space-y-1.5 text-sm text-ink-300">
-            {points.map((point) => (
+            {POINTS.map((point) => (
               <li key={point} className="flex items-start gap-2">
                 <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-brand" />
                 {point}
               </li>
             ))}
-            {newerServed && !sent ? (
-              <li className="flex items-start gap-2 text-flame">
-                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-flame" />
-                <span>
-                  The site already serves{" "}
-                  <span className="font-mono">{newerServed}</span>, so this
-                  email announces an older version.
-                </span>
-              </li>
-            ) : null}
           </ul>
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -144,7 +125,7 @@ export const SyncReleaseButton = ({
               loading={pending}
               onClick={confirm}
             >
-              {sent ? "Sync again" : "Sync and send"}
+              Resume email
             </Button>
           </div>
         </DialogContent>

@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { appRelease } from "@/lib/db/schema";
 import { event } from "@/lib/log/logger";
 
+import { countEmailProgress } from "./audience";
 import { fetchLatestFromGithub } from "./github";
 import type { EmailedRelease } from "./guard";
 import type { StoredRelease } from "./state";
@@ -110,7 +111,9 @@ export const saveNotifyCursor = async (
 /**
  * How far each of `releaseTags` got, read live for the admin board (never
  * cached, unlike `getLatestRelease`): a tag missing from the map isn't
- * stored. Throws when the database doesn't answer; the caller says so.
+ * stored. A run that stopped midway carries its progress, counted over the
+ * same audience the send reads. Throws when the database doesn't answer;
+ * the caller says so.
  */
 export const readStoredReleases = async (
   releaseTags: string[],
@@ -119,20 +122,28 @@ export const readStoredReleases = async (
   const rows = await db
     .select({
       tag: appRelease.tag,
+      publishedAt: appRelease.publishedAt,
       notifiedAt: appRelease.notifiedAt,
       notifyCursor: appRelease.notifyCursor,
     })
     .from(appRelease)
     .where(inArray(appRelease.tag, releaseTags));
-  return new Map(
-    rows.map((r) => [
-      r.tag,
-      {
-        notifiedAt: r.notifiedAt?.toISOString() ?? null,
-        notifyCursor: r.notifyCursor,
-      },
-    ]),
+  const stored = await Promise.all(
+    rows.map(
+      async (r): Promise<[string, StoredRelease]> => [
+        r.tag,
+        {
+          notifiedAt: r.notifiedAt?.toISOString() ?? null,
+          notifyCursor: r.notifyCursor,
+          progress:
+            r.notifyCursor && !r.notifiedAt
+              ? await countEmailProgress(r.publishedAt, r.notifyCursor)
+              : null,
+        },
+      ],
+    ),
   );
+  return new Map(stored);
 };
 
 /** Every stored release whose email went out or started (a cursor saved):

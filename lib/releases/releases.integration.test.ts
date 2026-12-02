@@ -654,7 +654,7 @@ describe("readReleaseBoard (/admin/releases)", () => {
     tag: string,
     published: string,
     files: File[],
-    prerelease = false,
+    over: { prerelease?: boolean; manifest?: Record<string, unknown> } = {},
   ) => {
     const version = tag.slice(7);
     const names: Record<File, string> = {
@@ -664,111 +664,191 @@ describe("readReleaseBoard (/admin/releases)", () => {
     };
     const release = {
       ...ghRelease(tag, published),
-      prerelease,
+      prerelease: over.prerelease ?? false,
       assets: files.map((f) => ({
         name: names[f],
         browser_download_url: `${DOWNLOAD}/${tag}/${names[f]}`,
       })),
     };
     routes[`${API}/releases/tags/${tag}`] = release;
-    routes[`${DOWNLOAD}/${tag}/release.json`] = manifest(tag);
+    routes[`${DOWNLOAD}/${tag}/release.json`] = manifest(tag, over.manifest);
     return release;
   };
   const ALL: File[] = ["apk", "sha256", "json"];
+  /** 1.27.0 as an OTA update riding on 1.26.0's APK. */
+  const OTA_MANIFEST = {
+    apk: "metri-1.26.0.apk",
+    kind: "ota",
+    apkTag: "metri-v1.26.0",
+  };
 
-  it("shows the 1.25.0 incident: nothing attached, the site still on 1.24.0", async () => {
+  it("reads kinds, files, storage and email for the newest five", async () => {
+    const v126 = listed("metri-v1.26.0", "2026-12-02T03:34:44Z", ALL);
     const list = [
-      listed("metri-v1.26.0-beta.1", "2026-11-30T12:00:00Z", ALL, true),
-      listed("metri-v1.25.0", "2026-11-28T12:00:00Z", []),
-      listed("metri-v1.24.0", "2026-11-20T12:00:00Z", ALL),
-      listed("metri-v1.23.0", "2026-11-10T12:00:00Z", ALL),
-      listed("metri-v1.22.0", "2026-11-01T12:00:00Z", ["apk", "json"]),
-      listed("metri-v1.21.0", "2026-10-20T12:00:00Z", ALL),
+      listed("metri-v1.28.0-beta.1", "2026-12-06T12:00:00Z", ALL, {
+        prerelease: true,
+      }),
+      listed("metri-v1.27.0", "2026-12-04T12:00:00Z", ["json"], {
+        manifest: OTA_MANIFEST,
+      }),
+      v126,
+      listed("metri-v1.25.0", "2026-12-01T21:10:24Z", []),
+      // Its manifest names an APK that isn't the version's.
+      listed("metri-v1.24.0", "2026-11-30T04:44:43Z", ALL, {
+        manifest: { apk: "metri-1.23.0.apk" },
+      }),
+      listed("metri-v1.23.0", "2026-11-24T23:00:40Z", ALL),
     ];
+    // 1.26.0 went out while it was the newest release, then 1.27.0.
+    routes[LIST] = [v126];
+    await notifyRelease("metri-v1.26.0");
     // Not a release tag of this app: left out, never counted in the five.
     routes[LIST] = [
-      { ...ghRelease("other-v9.0.0", "2026-12-01T00:00:00Z"), assets: [] },
+      { ...ghRelease("other-v9.0.0", "2026-12-07T00:00:00Z"), assets: [] },
       ...list,
     ];
-    // 1.23.0's manifest names an APK that isn't the version's.
-    routes[`${DOWNLOAD}/metri-v1.23.0/release.json`] = manifest(
-      "metri-v1.23.0",
-      { apk: "metri-1.22.0.apk" },
-    );
-    // 1.24.0 went out while it was the newest release.
-    const full = routes[LIST];
-    routes[LIST] = [list[2]];
-    await notifyRelease("metri-v1.24.0");
-    routes[LIST] = full;
+    expect(await notifyRelease("metri-v1.27.0")).toEqual({
+      ok: true,
+      email: { id: "sent", emailed: 2 },
+    });
     fetchMock.mockClear();
 
     const board = await readReleaseBoard();
-    expect(board.served?.version).toBe("1.24.0");
-    expect(board.site).toEqual({ id: "current", waiting: "1.25.0" });
+    expect(board.served).toMatchObject({ version: "1.27.0", kind: "ota" });
     expect(board.dbAnswered).toBe(true);
     expect(
       board.releases?.map((r) => [
         r.version,
+        r.declared?.kind ?? null,
         r.state.id,
         r.manifest,
         r.email.id,
+        r.served,
       ]),
     ).toEqual([
-      ["1.26.0-beta.1", "prerelease", "valid", "not_started"],
-      ["1.25.0", "waiting", "unchecked", "not_started"],
-      ["1.24.0", "done", "valid", "sent"],
-      ["1.23.0", "invalid", "invalid", "not_started"],
-      ["1.22.0", "superseded", "unchecked", "not_started"],
+      ["1.28.0-beta.1", "apk", "prerelease", "valid", "not_sent", false],
+      ["1.27.0", "ota", "done", "valid", "done", true],
+      ["1.26.0", "apk", "done", "valid", "done", false],
+      ["1.25.0", null, "superseded", "unchecked", "not_sent", false],
+      // A release.json that fails its parse declares nothing.
+      ["1.24.0", null, "invalid", "invalid", "not_sent", false],
     ]);
-    expect(board.releases?.[1].files).toEqual({
-      apk: false,
-      checksum: false,
-      manifest: false,
+    expect(board.releases?.[1]).toMatchObject({
+      files: { apk: false, checksum: false, manifest: true },
+      declared: {
+        kind: "ota",
+        apkTag: "metri-v1.26.0",
+        runtimeVersion: "fp-123",
+      },
     });
-    expect(board.releases?.[1].blocked).toBe(
-      "Needs the APK, the checksum, and release.json on GitHub first.",
+    expect(board.releases?.[3].blocked).toBe(
+      "Needs release.json on GitHub first.",
     );
-    // Live: the list and each complete release's manifest, never cached,
-    // and no manifest download for a release still missing files.
+    // Live: the list, then each attached release.json (1.26.0's twice: its
+    // own, and as the APK 1.27.0 rides on, found in the list, not fetched).
     const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
     expect(calls.map(([url]) => url).sort()).toEqual(
       [
         LIST,
-        `${DOWNLOAD}/metri-v1.26.0-beta.1/release.json`,
+        `${DOWNLOAD}/metri-v1.28.0-beta.1/release.json`,
+        `${DOWNLOAD}/metri-v1.27.0/release.json`,
+        `${DOWNLOAD}/metri-v1.26.0/release.json`,
+        `${DOWNLOAD}/metri-v1.26.0/release.json`,
         `${DOWNLOAD}/metri-v1.24.0/release.json`,
-        `${DOWNLOAD}/metri-v1.23.0/release.json`,
       ].sort(),
     );
     for (const [, init] of calls)
       expect(init).toMatchObject({ cache: "no-store" });
   });
 
-  it("turns behind once the files land, and done after Sync and send", async () => {
-    const v124 = listed("metri-v1.24.0", "2026-11-20T12:00:00Z", ALL);
-    routes[LIST] = [v124];
-    await notifyRelease("metri-v1.24.0");
-    routes[LIST] = [listed("metri-v1.25.0", "2026-11-28T12:00:00Z", ALL), v124];
+  it("offers Resume email when the webhook never landed, and reads done after", async () => {
+    const v126 = listed("metri-v1.26.0", "2026-12-02T03:34:44Z", ALL);
+    routes[LIST] = [v126];
+    await notifyRelease("metri-v1.26.0");
+    routes[LIST] = [
+      listed("metri-v1.27.0", "2026-12-04T12:00:00Z", ["json"], {
+        manifest: OTA_MANIFEST,
+      }),
+      v126,
+    ];
 
     const before = await readReleaseBoard();
-    expect(before.site).toEqual({ id: "behind", latest: "1.25.0" });
-    expect(before.releases?.[0].state.id).toBe("not_synced");
-    expect(before.releases?.[0].blocked).toBeNull();
+    expect(before.served?.version).toBe("1.26.0");
+    expect(before.releases?.[0]).toMatchObject({
+      state: { id: "not_stored" },
+      email: { id: "not_sent", hold: null },
+      blocked: null,
+    });
+    // 1.26.0 is done, and now older than the newest: nothing to resume.
+    expect(before.releases?.[1].blocked).toBe("Everyone has it.");
 
-    // 1.24.0 already mailed everyone; 1.25.0 still has to.
-    expect(await notifyRelease("metri-v1.25.0")).toEqual({
+    expect(await notifyRelease("metri-v1.27.0")).toEqual({
       ok: true,
       email: { id: "sent", emailed: 2 },
     });
     const after = await readReleaseBoard();
-    expect(after.served?.version).toBe("1.25.0");
-    expect(after.site).toEqual({ id: "current", waiting: null });
+    expect(after.served?.version).toBe("1.27.0");
     expect(after.releases?.[0].state.id).toBe("done");
+  });
+
+  it("counts how far a stopped send got, over the same audience", async () => {
+    await db.execute(sql`
+      insert into "user" (id, email, email_verified, created_at)
+      select 'v' || lpad(i::text, 3, '0'), 'v' || i || '@x.dev', true, '2026-01-01'
+      from generate_series(1, 150) as i
+    `);
+    routes[LIST] = [listed(TAG, "2026-09-28T12:00:00Z", ALL)];
+    batchSend
+      .mockResolvedValueOnce({
+        data: { data: Array(100).fill({}) },
+        error: null,
+      })
+      .mockResolvedValueOnce({
+        data: null,
+        error: { message: "boom", name: "internal_server_error" },
+      });
+    vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
+    await notifyRelease(TAG);
+
+    const board = await readReleaseBoard();
+    expect(board.releases?.[0]).toMatchObject({
+      state: { id: "partial" },
+      email: { id: "partial", sent: 100, total: 152, hold: null },
+      blocked: null,
+    });
   });
 
   it("degrades per source: GitHub down is null, not an empty list", async () => {
     const board = await readReleaseBoard();
     expect(board.releases).toBeNull();
-    expect(board.site).toEqual({ id: "unknown" });
+  });
+});
+
+describe("GITHUB_TOKEN", () => {
+  it("authenticates API calls when set, never an asset download", async () => {
+    vi.stubEnv("GITHUB_TOKEN", "ghp_test");
+    publishRelease(TAG, "2026-09-28T12:00:00Z");
+    await notifyRelease(TAG);
+    vi.stubEnv("GITHUB_TOKEN", "");
+
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    const auth = (init: RequestInit) =>
+      (init.headers as Record<string, string> | undefined)?.Authorization;
+    const api = calls.filter(([url]) => url.startsWith(API));
+    expect(api.length).toBeGreaterThan(0);
+    for (const [, init] of api) expect(auth(init)).toBe("Bearer ghp_test");
+    for (const [url, init] of calls.filter(([u]) => u.startsWith(DOWNLOAD)))
+      expect(auth(init), url).toBeUndefined();
+  });
+
+  it("reads GitHub without one when unset", async () => {
+    publishRelease(TAG, "2026-09-28T12:00:00Z");
+    await notifyRelease(TAG);
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    for (const [, init] of calls)
+      expect(
+        (init.headers as Record<string, string> | undefined)?.Authorization,
+      ).toBeUndefined();
   });
 });
 

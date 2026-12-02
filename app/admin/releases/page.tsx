@@ -5,7 +5,7 @@ import { ReleaseBoard } from "@/components/admin/releases/ReleaseBoard";
 import { PageHeader } from "@/components/admin/ui";
 import { readReleaseBoard } from "@/lib/releases/board";
 
-// "Sync and send" runs the release webhook's whole step as this page's server
+// "Resume email" runs the release webhook's whole step as this page's server
 // action: a GitHub read, then the announcement in 100-message batches paced
 // 600 ms apart. Same budget as the webhook route.
 export const maxDuration = 60;

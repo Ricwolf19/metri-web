@@ -44,7 +44,7 @@ in Vercel for production. `NEXT_PUBLIC_*` values are inlined at build time.
 | Core            | `NEXT_PUBLIC_APP_URL`, `DATABASE_URL` (Neon, pooled), `BETTER_AUTH_SECRET`                                                      | No accounts, history or favorites                  |
 | Social sign-in  | `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID` + `GITHUB_CLIENT_SECRET`, `BETTER_AUTH_TRUSTED_ORIGINS`         | Email and password only                            |
 | Email (Resend)  | `RESEND_API_KEY`, `AUTH_FROM_EMAIL`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`                                                   | Links are logged to the console in dev             |
-| App releases    | `RELEASE_WEBHOOK_SECRET` (same value in the app repo's secrets)                                                                 | `/api/releases/notify` answers 503                 |
+| App releases    | `RELEASE_WEBHOOK_SECRET` (same value in the app repo's secrets), `GITHUB_TOKEN` (optional, server-only)                         | `/api/releases/notify` answers 503; GitHub reads share 60 calls an hour per IP |
 | Crons           | `CRON_SECRET`                                                                                                                   | The cron routes refuse every call                  |
 | Bot protection  | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY`                                                                        | reCAPTCHA is skipped                               |
 | Analytics       | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_GA_ID`                                                                                  | No PostHog or GA4                                  |

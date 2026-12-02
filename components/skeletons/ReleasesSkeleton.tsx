@@ -10,8 +10,7 @@ import { BOARD_RELEASES } from "@/lib/releases/state";
  * surrounding `SkeletonScreen` says what is loading.
  */
 
-/** What the site serves: the version and its badge, the published line,
- * the sentence. */
+/** What the site serves: the version and its kind, the published line. */
 export const ServedSkeleton = () => (
   <div
     aria-hidden
@@ -21,19 +20,16 @@ export const ServedSkeleton = () => (
       <span className="flex h-9 items-center">
         <Skeleton className="h-7 w-24" />
       </span>
-      <Skeleton className="h-[1.625rem] w-24 rounded-full" />
+      <Skeleton className="h-[1.625rem] w-12 rounded-full" />
     </div>
     <span className="mt-1 flex h-5 items-center">
-      <Skeleton className="h-3 w-56 max-w-full" />
-    </span>
-    <span className="mt-3 flex h-5 items-center">
-      <Skeleton className="h-3 w-96 max-w-full" />
+      <Skeleton className="h-3 w-80 max-w-full" />
     </span>
   </div>
 );
 
-/** One release: version, state badge and published line beside the
- * button, then its four facts. */
+/** One release: version, kind and state badges, the published line and the
+ * links beside the button, then its three facts. */
 const ReleaseItemSkeleton = () => (
   <li className="min-w-0 rounded-card border border-ink-600 bg-ink-800 p-5">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -42,16 +38,20 @@ const ReleaseItemSkeleton = () => (
           <span className="flex h-7 items-center">
             <Skeleton className="h-5 w-16" />
           </span>
-          <Skeleton className="h-[1.625rem] w-40 rounded-full" />
+          <Skeleton className="h-[1.625rem] w-12 rounded-full" />
+          <Skeleton className="h-[1.625rem] w-32 rounded-full" />
         </div>
         <span className="mt-1 flex h-5 items-center">
-          <Skeleton className="h-3 w-52 max-w-full" />
+          <Skeleton className="h-3 w-64 max-w-full" />
+        </span>
+        <span className="mt-1 flex h-5 items-center">
+          <Skeleton className="h-3 w-80 max-w-full" />
         </span>
       </div>
       <Skeleton className="h-9 w-full shrink-0 rounded-field sm:w-36" />
     </div>
-    <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 border-t border-ink-700 pt-4 sm:grid-cols-2 xl:grid-cols-4">
-      {Array.from({ length: 4 }, (_, i) => (
+    <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 border-t border-ink-700 pt-4 sm:grid-cols-3">
+      {Array.from({ length: 3 }, (_, i) => (
         <div key={i}>
           <span className="flex h-4 items-center">
             <Skeleton className="h-2.5 w-16" />

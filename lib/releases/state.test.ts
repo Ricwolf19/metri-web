@@ -2,31 +2,41 @@ import { describe, expect, it } from "vitest";
 
 import {
   describeReleases,
+  type EmailState,
   emailState,
   type ReleaseFacts,
   releaseState,
-  siteStatus,
+  resumeBlocker,
   type StoredRelease,
-  syncBlocker,
 } from "./state";
 import type { GithubReleaseStatus, ReleaseFiles } from "./types";
 
-// The admin release board's words for where a release stands. The 1.25.0
-// incident is the case to get right: CI died before attaching anything, so
-// the site kept serving 1.24.0 and nobody was emailed.
+// The admin release board's words for where a release stands. The cases to
+// get right: the 1.25.0 incident (CI died before attaching anything), an OTA
+// release (release.json alone, its APK an earlier release's), and the email
+// guard (an older release attached late is never emailed).
 
 const ALL: ReleaseFiles = { apk: true, checksum: true, manifest: true };
 const NONE: ReleaseFiles = { apk: false, checksum: false, manifest: false };
-const SENT: StoredRelease = {
+const JSON_ONLY: ReleaseFiles = { ...NONE, manifest: true };
+const DONE: StoredRelease = {
   notifiedAt: "2026-11-20T10:00:00.000Z",
   notifyCursor: "u9",
+  progress: null,
 };
+const STORED: StoredRelease = {
+  notifiedAt: null,
+  notifyCursor: null,
+  progress: null,
+};
+const NOT_SENT: EmailState = { id: "not_sent", hold: null };
 
 const facts = (over: Partial<ReleaseFacts> = {}): ReleaseFacts => ({
   prerelease: false,
   files: ALL,
   manifest: "valid",
-  stored: null,
+  stored: STORED,
+  email: NOT_SENT,
   superseded: false,
   ...over,
 });
@@ -43,21 +53,32 @@ const gh = (
   releaseUrl: `https://github.com/o/r/releases/tag/metri-v${version}`,
   files: ALL,
   manifest: "valid",
-  declared: null,
+  declared: { kind: "apk", apkTag: `metri-v${version}`, runtimeVersion: "fp" },
   ...over,
 });
 
 describe("releaseState", () => {
   it.each([
     [
-      "nothing is attached yet",
-      facts({ files: NONE, manifest: "unchecked" }),
-      "waiting",
-      "Waiting for the APK",
+      "its email went out, whatever GitHub shows now",
+      facts({
+        files: NONE,
+        manifest: "unchecked",
+        email: { id: "done", at: DONE.notifiedAt! },
+      }),
+      "done",
+      "Emailed",
+      "done",
+    ],
+    [
+      "it is a pre-release",
+      facts({ prerelease: true }),
+      "prerelease",
+      "Pre-release, never emailed",
       "quiet",
     ],
     [
-      "only release.json is missing",
+      "release.json isn't attached yet",
       facts({ files: { ...ALL, manifest: false }, manifest: "unchecked" }),
       "waiting",
       "Waiting for release.json",
@@ -85,217 +106,233 @@ describe("releaseState", () => {
       "attention",
     ],
     [
-      "the files are attached and it isn't stored",
-      facts(),
-      "not_synced",
-      "Files attached, not synced",
-      "attention",
-    ],
-    [
       "the database didn't answer",
-      facts({ stored: "unknown" }),
+      facts({ stored: "unknown", email: { id: "unknown" } }),
       "db_unknown",
-      "Files attached, sync state unknown",
+      "Stored state unknown",
       "attention",
     ],
     [
-      "it is stored and no batch went out",
-      facts({ stored: { notifiedAt: null, notifyCursor: null } }),
-      "not_sent",
-      "Synced, emails not sent",
-      "attention",
-    ],
-    [
-      "some batches went out and the run didn't finish",
-      facts({ stored: { notifiedAt: null, notifyCursor: "u3" } }),
-      "sending",
-      "Synced, emails in progress",
-      "attention",
-    ],
-    [
-      "the announcement finished",
-      facts({ stored: SENT }),
-      "done",
-      "Done",
-      "done",
-    ],
-    [
-      "it is a pre-release",
-      facts({ prerelease: true }),
-      "prerelease",
-      "Pre-release, not announced",
+      "a newer release is the one emailed",
+      facts({
+        email: {
+          id: "not_sent",
+          hold: { id: "not_newest", newest: "1.27.0" },
+        },
+      }),
+      "held",
+      "Not emailed, by design",
       "quiet",
     ],
-  ] as const)("%s", (_, input, id, label, tone) => {
+    [
+      "GitHub didn't say which release is the newest",
+      facts({ email: { id: "not_sent", hold: { id: "github_unavailable" } } }),
+      "held",
+      "Email undecided",
+      "attention",
+    ],
+    [
+      "a send stopped midway",
+      facts({ email: { id: "partial", sent: 100, total: 300, hold: null } }),
+      "partial",
+      "Email stopped midway",
+      "attention",
+    ],
+    [
+      "its files are there but the webhook never stored it",
+      facts({ stored: null }),
+      "not_stored",
+      "Not stored",
+      "attention",
+    ],
+    [
+      "it is stored and nothing went out",
+      facts(),
+      "ready",
+      "Stored, not emailed",
+      "attention",
+    ],
+    [
+      "an OTA release carries release.json alone",
+      facts({ files: JSON_ONLY }),
+      "ready",
+      "Stored, not emailed",
+      "attention",
+    ],
+  ])("when %s", (_label, input, id, label, tone) => {
     expect(releaseState(input)).toEqual({ id, label, tone });
-  });
-
-  it("calls a sent release done whatever GitHub shows today", () => {
-    for (const later of [
-      facts({ stored: SENT, files: NONE, manifest: "unchecked" }),
-      facts({ stored: SENT, manifest: "invalid" }),
-      facts({ stored: SENT, manifest: "unreadable" }),
-    ])
-      expect(releaseState(later).id).toBe("done");
-  });
-
-  it("puts missing files before the manifest and the database", () => {
-    expect(
-      releaseState(
-        facts({ files: NONE, manifest: "unchecked", stored: "unknown" }),
-      ).id,
-    ).toBe("waiting");
-  });
-});
-
-describe("syncBlocker", () => {
-  it("lets a release with all its files run, even if release.json couldn't be read", () => {
-    expect(syncBlocker(facts())).toBeNull();
-    expect(syncBlocker(facts({ manifest: "unreadable" }))).toBeNull();
-  });
-
-  it("names every missing file", () => {
-    expect(
-      syncBlocker(
-        facts({ files: { ...NONE, manifest: true }, manifest: "unchecked" }),
-      ),
-    ).toBe("Needs the APK and the checksum on GitHub first.");
-    expect(syncBlocker(facts({ files: NONE, manifest: "unchecked" }))).toBe(
-      "Needs the APK, the checksum, and release.json on GitHub first.",
-    );
-  });
-
-  it("refuses what the sync would refuse: pre-releases and a failing release.json", () => {
-    expect(syncBlocker(facts({ prerelease: true }))).toBe(
-      "Pre-releases are never announced.",
-    );
-    expect(syncBlocker(facts({ manifest: "invalid" }))).toMatch(
-      /doesn't match its release/,
-    );
   });
 });
 
 describe("emailState", () => {
-  it("reads not started, in progress and sent off the row", () => {
-    expect(emailState(null)).toEqual({ id: "not_started" });
-    expect(emailState({ notifiedAt: null, notifyCursor: null })).toEqual({
-      id: "not_started",
+  it("reads not sent, partial and done off the row", () => {
+    expect(emailState(null, null)).toEqual(NOT_SENT);
+    expect(emailState(STORED, { id: "github_unavailable" })).toEqual({
+      id: "not_sent",
+      hold: { id: "github_unavailable" },
     });
-    expect(emailState({ notifiedAt: null, notifyCursor: "u3" })).toEqual({
-      id: "in_progress",
-    });
-    expect(emailState(SENT)).toEqual({ id: "sent", at: SENT.notifiedAt });
-    expect(emailState("unknown")).toEqual({ id: "unknown" });
+    expect(
+      emailState(
+        {
+          notifiedAt: null,
+          notifyCursor: "u3",
+          progress: { sent: 100, total: 250 },
+        },
+        null,
+      ),
+    ).toEqual({ id: "partial", sent: 100, total: 250, hold: null });
+    expect(emailState(DONE, null)).toEqual({ id: "done", at: DONE.notifiedAt });
+    expect(emailState("unknown", null)).toEqual({ id: "unknown" });
+  });
+});
+
+describe("resumeBlocker", () => {
+  it("lets a release run while its email is due or unknown", () => {
+    expect(resumeBlocker(facts())).toBeNull();
+    expect(resumeBlocker(facts({ stored: null }))).toBeNull();
+    expect(
+      resumeBlocker(
+        facts({ email: { id: "partial", sent: 1, total: 2, hold: null } }),
+      ),
+    ).toBeNull();
+    expect(resumeBlocker(facts({ manifest: "unreadable" }))).toBeNull();
+    expect(
+      resumeBlocker(facts({ stored: "unknown", email: { id: "unknown" } })),
+    ).toBeNull();
+    expect(
+      resumeBlocker(
+        facts({
+          email: { id: "not_sent", hold: { id: "github_unavailable" } },
+        }),
+      ),
+    ).toBeNull();
+  });
+
+  it("says why it wouldn't send, in words", () => {
+    expect(
+      resumeBlocker(facts({ email: { id: "done", at: DONE.notifiedAt! } })),
+    ).toBe("Everyone has it.");
+    expect(resumeBlocker(facts({ prerelease: true }))).toBe(
+      "Pre-releases are never emailed.",
+    );
+    expect(resumeBlocker(facts({ files: NONE, manifest: "unchecked" }))).toBe(
+      "Needs release.json on GitHub first.",
+    );
+    expect(resumeBlocker(facts({ manifest: "invalid" }))).toMatch(
+      /doesn't match its release/,
+    );
+    expect(
+      resumeBlocker(
+        facts({
+          email: {
+            id: "not_sent",
+            hold: { id: "not_newest", newest: "1.27.0" },
+          },
+        }),
+      ),
+    ).toBe("1.27.0 is newer: only the newest release is emailed.");
+    expect(
+      resumeBlocker(
+        facts({
+          email: {
+            id: "partial",
+            sent: 1,
+            total: 2,
+            hold: { id: "not_greater", emailed: "1.27.0" },
+          },
+        }),
+      ),
+    ).toBe("1.27.0 was already emailed, and this version isn't above it.");
   });
 });
 
 describe("describeReleases", () => {
-  const list = [
-    gh("1.25.0", "2026-11-28T12:00:00Z", {
+  const releases = [
+    gh("1.28.0-beta.1", "2026-12-06T12:00:00Z", { prerelease: true }),
+    gh("1.27.0", "2026-12-04T12:00:00Z", {
+      files: JSON_ONLY,
+      declared: {
+        kind: "ota",
+        apkTag: "metri-v1.26.0",
+        runtimeVersion: "fp-126",
+      },
+    }),
+    gh("1.26.0", "2026-12-02T03:34:44Z"),
+    gh("1.25.0", "2026-12-01T21:10:24Z", {
       files: NONE,
       manifest: "unchecked",
+      declared: null,
     }),
-    gh("1.24.0", "2026-11-20T12:00:00Z"),
-    gh("1.23.0", "2026-11-10T12:00:00Z", {
-      files: { ...ALL, manifest: false },
-      manifest: "unchecked",
-    }),
+    gh("1.24.0", "2026-11-30T04:44:43Z"),
+  ];
+  const stored = new Map<string, StoredRelease>([
+    ["metri-v1.27.0", STORED],
+    ["metri-v1.26.0", DONE],
+    [
+      "metri-v1.24.0",
+      {
+        notifiedAt: null,
+        notifyCursor: "u5",
+        progress: { sent: 100, total: 300 },
+      },
+    ],
+  ]);
+  const emailed = [
+    { tag: "metri-v1.26.0", version: "1.26.0" },
+    { tag: "metri-v1.24.0", version: "1.24.0" },
   ];
 
-  it("waits for the newest, finishes the served one, passes over an older one without files", () => {
-    const rows = describeReleases(list, new Map([["metri-v1.24.0", SENT]]));
+  it("reads the OTA release as ready, the late older one as held, the gap as superseded", () => {
+    const rows = describeReleases({
+      releases,
+      newestTag: "metri-v1.27.0",
+      stored,
+      emailed,
+      servedTag: "metri-v1.27.0",
+    });
     expect(
-      rows.map((r) => [r.version, r.state.id, r.blocked !== null]),
+      rows.map((r) => [r.version, r.state.id, r.email.id, r.served]),
     ).toEqual([
-      ["1.25.0", "waiting", true],
-      ["1.24.0", "done", false],
-      ["1.23.0", "superseded", true],
+      ["1.28.0-beta.1", "prerelease", "not_sent", false],
+      ["1.27.0", "ready", "not_sent", true],
+      ["1.26.0", "done", "done", false],
+      ["1.25.0", "superseded", "not_sent", false],
+      ["1.24.0", "held", "partial", false],
     ]);
-    expect(rows[1].stored).toEqual(SENT);
-    expect(rows[1].email).toEqual({ id: "sent", at: SENT.notifiedAt });
-    expect(rows[0].stored).toBeNull();
+    expect(rows[1].blocked).toBeNull();
+    expect(rows[4].email).toEqual({
+      id: "partial",
+      sent: 100,
+      total: 300,
+      hold: { id: "not_newest", newest: "1.27.0" },
+    });
+    expect(rows[4].blocked).toBe(
+      "1.27.0 is newer: only the newest release is emailed.",
+    );
+    expect(rows[3].stored).toBeNull();
   });
 
   it("never lets a pre-release supersede a stable release", () => {
-    const rows = describeReleases(
-      [
-        gh("1.26.0-beta.1", "2026-11-30T12:00:00Z", { prerelease: true }),
-        gh("1.25.0", "2026-11-28T12:00:00Z", {
-          files: NONE,
-          manifest: "unchecked",
-        }),
-      ],
-      new Map(),
-    );
+    const rows = describeReleases({
+      releases: [releases[0], releases[3]],
+      newestTag: "metri-v1.25.0",
+      stored: new Map(),
+      emailed: [],
+      servedTag: null,
+    });
     expect(rows.map((r) => r.state.id)).toEqual(["prerelease", "waiting"]);
   });
 
-  it("says unknown, not 'not synced', when the database didn't answer", () => {
-    const rows = describeReleases([gh("1.24.0", "2026-11-20T12:00:00Z")], null);
+  it("says unknown, not 'not stored', when the database didn't answer", () => {
+    const rows = describeReleases({
+      releases: [releases[2]],
+      newestTag: "metri-v1.26.0",
+      stored: null,
+      emailed: null,
+      servedTag: null,
+    });
     expect(rows[0].stored).toBe("unknown");
     expect(rows[0].email).toEqual({ id: "unknown" });
     expect(rows[0].state.id).toBe("db_unknown");
-  });
-});
-
-describe("siteStatus", () => {
-  const served = {
-    tag: "metri-v1.24.0",
-    version: "1.24.0",
-    publishedAt: "2026-11-20T12:00:00.000Z",
-  };
-  const waiting = gh("1.25.0", "2026-11-28T12:00:00Z", {
-    files: NONE,
-    manifest: "unchecked",
-  });
-  const current = gh("1.24.0", "2026-11-20T12:00:00Z");
-
-  it("is current while the newer release still waits for its files (1.25.0)", () => {
-    expect(siteStatus(served, [waiting, current])).toEqual({
-      id: "current",
-      waiting: "1.25.0",
-    });
-  });
-
-  it("is behind once the newer release has its files", () => {
-    const ready = gh("1.25.0", "2026-11-28T12:00:00Z");
-    expect(siteStatus(served, [ready, current])).toEqual({
-      id: "behind",
-      latest: "1.25.0",
-    });
-    expect(siteStatus(null, [ready])).toEqual({
-      id: "behind",
-      latest: "1.25.0",
-    });
-  });
-
-  it("counts a release.json GitHub couldn't serve, never one that fails", () => {
-    expect(
-      siteStatus(served, [
-        gh("1.25.0", "2026-11-28T12:00:00Z", { manifest: "unreadable" }),
-        current,
-      ]).id,
-    ).toBe("behind");
-    expect(
-      siteStatus(served, [
-        gh("1.25.0", "2026-11-28T12:00:00Z", { manifest: "invalid" }),
-        current,
-      ]),
-    ).toEqual({ id: "current", waiting: "1.25.0" });
-  });
-
-  it("ignores pre-releases", () => {
-    expect(
-      siteStatus(served, [
-        gh("1.26.0-beta.1", "2026-11-30T12:00:00Z", { prerelease: true }),
-        current,
-      ]),
-    ).toEqual({ id: "current", waiting: null });
-  });
-
-  it("says when there is nothing to compare", () => {
-    expect(siteStatus(served, null)).toEqual({ id: "unknown" });
-    expect(siteStatus(served, [waiting])).toEqual({ id: "no_complete" });
-    expect(siteStatus(served, [])).toEqual({ id: "no_complete" });
   });
 });

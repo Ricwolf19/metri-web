@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { SyncReleaseButton } from "@/components/admin/releases/SyncReleaseButton";
+import { ResumeEmailButton } from "@/components/admin/releases/ResumeEmailButton";
 import { Await, Placeholder } from "@/components/admin/ui";
 import { CheckIcon, ExternalLinkIcon, XIcon } from "@/components/icons";
 import {
@@ -15,26 +15,40 @@ import {
 } from "@/lib/analytics/range";
 import type { ReleaseBoard as Board } from "@/lib/releases/board";
 import {
+  apkFileName,
+  apkVersionOf,
+  type ReleaseKind,
+  versionOfTag,
+} from "@/lib/releases/contract";
+import {
   BOARD_RELEASES,
   type BoardRelease,
   type EmailState,
+  holdText,
   type ReleaseTone,
-  type SiteStatus,
   type StoredState,
 } from "@/lib/releases/state";
 import type {
   AppRelease,
-  ManifestCheck,
+  DeclaredRelease,
   ReleaseFiles,
 } from "@/lib/releases/types";
+import { mobileAppRepo } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /**
- * `/admin/releases`: what the site serves, then the newest releases on
- * GitHub with one plain state each and a "Sync and send" button. Section
- * titles are static and render at once; only the bodies wait on `board`
- * (one live read, `readReleaseBoard`), each in its own Suspense.
+ * `/admin/releases`: a read-only status board. What the site serves, then
+ * the newest releases on GitHub, each with its kind, files, whether it's
+ * stored and served, how far its email got, and one action, "Resume email".
+ * Section titles are static and render at once; only the bodies wait on
+ * `board` (one live read, `readReleaseBoard`), each in its own Suspense.
  */
+
+/** The app repo's release workflows: `release.yml` builds or publishes a
+ * release and notifies the site; `release-finish.yml` (run by hand with a
+ * tag) re-attaches its files and notifies again. */
+const RELEASE_RUNS = `${mobileAppRepo}/actions/workflows/release.yml`;
+const FINISH_RUNS = `${mobileAppRepo}/actions/workflows/release-finish.yml`;
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
@@ -45,6 +59,8 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 const When = ({ iso }: { iso: string }) => (
   <time dateTime={iso}>{dateFormat.format(new Date(iso))}</time>
 );
+
+const count = (n: number) => n.toLocaleString("en-US");
 
 const TONE: Record<ReleaseTone, string> = {
   quiet: "border-ink-600 text-ink-300",
@@ -68,7 +84,15 @@ const ToneBadge = ({
   </Badge>
 );
 
-const GithubLink = ({ href, label }: { href: string; label: string }) => (
+const KIND: Record<ReleaseKind, string> = { apk: "APK", ota: "OTA" };
+
+const KindBadge = ({ kind }: { kind: ReleaseKind }) => (
+  <Badge variant="outline" className="border-ink-500/50 font-mono text-ink-200">
+    {KIND[kind]}
+  </Badge>
+);
+
+const ExternalLink = ({ href, label }: { href: string; label: string }) => (
   <a
     href={href}
     target="_blank"
@@ -78,6 +102,13 @@ const GithubLink = ({ href, label }: { href: string; label: string }) => (
     {label}
     <ExternalLinkIcon size={12} />
   </a>
+);
+
+/** A fingerprint is a long hash: its first characters tell runtimes apart. */
+const Runtime = ({ value }: { value: string }) => (
+  <code title={value} className="font-mono text-ink-200">
+    {value.slice(0, 8)}
+  </code>
 );
 
 const Panel = ({ children }: { children: React.ReactNode }) => (
@@ -104,50 +135,34 @@ const Section = ({
 
 // ── What the site serves ────────────────────────────────────────────────
 
-const SITE: Record<SiteStatus["id"], { label: string; tone: ReleaseTone }> = {
-  unknown: { label: "Can't compare", tone: "quiet" },
-  no_complete: { label: "No release ready", tone: "quiet" },
-  behind: { label: "Behind", tone: "attention" },
-  current: { label: "Up to date", tone: "done" },
-};
-
-const siteSentence = (site: SiteStatus, served: AppRelease | null): string => {
-  switch (site.id) {
-    case "unknown":
-      return "GitHub didn't answer, so this can't be compared with its releases. Reload in a minute.";
-    case "no_complete":
-      return `None of the newest ${BOARD_RELEASES} releases on GitHub has all its files and a release.json that passes.`;
-    case "behind":
-      return `${site.latest} has all its files on GitHub, but the site ${served ? `still serves ${served.version}` : "serves no release"}. Sync and send it below.`;
-    case "current":
-      return `The newest release on GitHub with all its files.${site.waiting ? ` ${site.waiting} is newer but isn't ready to sync yet.` : ""}`;
-  }
-};
-
-const Served = ({ board }: { board: Board }) => {
-  const { served, site } = board;
-  return (
-    <Panel>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="font-mono text-3xl font-bold text-ink-50">
-          {served?.version ?? "None"}
-        </p>
-        <ToneBadge tone={SITE[site.id].tone}>{SITE[site.id].label}</ToneBadge>
-      </div>
-      <p className="mt-1 text-sm text-ink-400">
-        {served ? (
-          <>
-            Published <When iso={served.publishedAt} /> ·{" "}
-            <GithubLink href={served.releaseUrl} label={served.tag} />
-          </>
-        ) : (
-          "No release known: the download page links GitHub's releases list."
-        )}
+const Served = ({ served }: { served: AppRelease | null }) => (
+  <Panel>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p className="font-mono text-3xl font-bold text-ink-50">
+        {served?.version ?? "None"}
       </p>
-      <p className="mt-3 text-sm text-ink-300">{siteSentence(site, served)}</p>
-    </Panel>
-  );
-};
+      {served ? <KindBadge kind={served.kind} /> : null}
+    </div>
+    <p className="mt-1 text-sm text-ink-400">
+      {served ? (
+        <>
+          Published <When iso={served.publishedAt} /> · runtime{" "}
+          <Runtime value={served.runtimeVersion} /> ·{" "}
+          <ExternalLink href={served.releaseUrl} label={served.tag} />
+        </>
+      ) : (
+        "No release known: the download page links GitHub's releases list."
+      )}
+    </p>
+    {served?.kind === "ota" ? (
+      <p className="mt-3 text-sm text-ink-300">
+        The download page hands out{" "}
+        <span className="font-mono">{apkFileName(apkVersionOf(served))}</span>,
+        which takes this update on first launch.
+      </p>
+    ) : null}
+  </Panel>
+);
 
 // ── Releases on GitHub ──────────────────────────────────────────────────
 
@@ -157,54 +172,76 @@ const FILES: { key: keyof ReleaseFiles; label: string }[] = [
   { key: "manifest", label: "release.json" },
 ];
 
-const Files = ({ files }: { files: ReleaseFiles }) => (
-  <ul className="flex flex-wrap gap-x-3 gap-y-1">
-    {FILES.map(({ key, label }) => (
-      <li
-        key={key}
-        className={cn(
-          "inline-flex h-5 items-center gap-1 font-mono text-xs",
-          files[key] ? "text-ink-200" : "text-ink-500",
-        )}
-      >
-        {files[key] ? (
-          <CheckIcon size={14} className="text-brand" />
-        ) : (
-          <XIcon size={14} />
-        )}
-        {label}
-        <span className="sr-only">{files[key] ? "attached" : "missing"}</span>
-      </li>
-    ))}
-  </ul>
+const FileFlag = ({ present, label }: { present: boolean; label: string }) => (
+  <li
+    className={cn(
+      "inline-flex h-5 items-center gap-1 font-mono text-xs",
+      present ? "text-ink-200" : "text-ink-500",
+    )}
+  >
+    {present ? (
+      <CheckIcon size={14} className="text-brand" />
+    ) : (
+      <XIcon size={14} />
+    )}
+    {label}
+    <span className="sr-only">{present ? "attached" : "missing"}</span>
+  </li>
 );
 
-const MANIFEST: Record<ManifestCheck, string> = {
-  valid: "Passes the webhook's check",
-  invalid: "Fails the webhook's check",
-  unreadable: "Couldn't be read from GitHub",
-  unchecked: "Checked once all three files are attached",
+/** An OTA release carries release.json alone; its APK is an earlier
+ * release's, named and linked here. */
+const Files = ({
+  files,
+  declared,
+}: {
+  files: ReleaseFiles;
+  declared: DeclaredRelease | null;
+}) => {
+  if (declared?.kind === "ota") {
+    const apkVersion = versionOfTag(declared.apkTag) ?? declared.apkTag;
+    return (
+      <>
+        <ul className="flex flex-wrap gap-x-3 gap-y-1">
+          <FileFlag present={files.manifest} label="release.json" />
+        </ul>
+        <p className="mt-1 text-xs text-ink-400">
+          APK from{" "}
+          <ExternalLink
+            href={`${mobileAppRepo}/releases/tag/${declared.apkTag}`}
+            label={apkVersion}
+          />
+        </p>
+      </>
+    );
+  }
+  return (
+    <ul className="flex flex-wrap gap-x-3 gap-y-1">
+      {FILES.map(({ key, label }) => (
+        <FileFlag key={key} present={files[key]} label={label} />
+      ))}
+    </ul>
+  );
 };
 
-const storedText = (stored: StoredState) =>
-  stored === "unknown"
-    ? "Unknown: the database didn't answer"
-    : stored
-      ? "Yes, in app_release"
-      : "No";
+const storedText = (stored: StoredState, served: boolean) => {
+  if (stored === "unknown") return "Unknown: the database didn't answer";
+  if (!stored) return "No";
+  return served ? "Yes, and /api/latest-version serves it" : "Yes";
+};
 
 const Email = ({ email }: { email: EmailState }) => {
   switch (email.id) {
     case "unknown":
       return "Unknown";
-    case "not_started":
-      return "Not started";
-    case "in_progress":
-      return "In progress: some batches went out";
-    case "sent":
+    case "not_sent":
+      return email.hold ? `Not sent: ${holdText(email.hold)}` : "Not sent";
+    case "partial":
+      return `Sent ${count(email.sent)} of ${count(email.total)}${email.hold ? `, held: ${holdText(email.hold)}` : ""}`;
+    case "done":
       return (
         <>
-          Sent <When iso={email.at} />
+          Done at <When iso={email.at} />
         </>
       );
   }
@@ -225,22 +262,7 @@ const Fact = ({
   </div>
 );
 
-/** The version the site serves when it is newer than `release`: its email
- * would announce an older version. */
-const newerServed = (release: BoardRelease, served: AppRelease | null) =>
-  served &&
-  served.tag !== release.tag &&
-  Date.parse(served.publishedAt) > Date.parse(release.publishedAt)
-    ? served.version
-    : null;
-
-const ReleaseItem = ({
-  release,
-  served,
-}: {
-  release: BoardRelease;
-  served: AppRelease | null;
-}) => (
+const ReleaseItem = ({ release }: { release: BoardRelease }) => (
   <li className="min-w-0 rounded-card border border-ink-600 bg-ink-800 p-5">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
@@ -248,27 +270,37 @@ const ReleaseItem = ({
           <h3 className="font-mono text-lg font-semibold text-ink-50">
             {release.version}
           </h3>
+          {release.declared ? <KindBadge kind={release.declared.kind} /> : null}
           <ToneBadge tone={release.state.tone}>{release.state.label}</ToneBadge>
         </div>
         <p className="mt-1 text-sm text-ink-400">
-          Published <When iso={release.publishedAt} /> ·{" "}
-          <GithubLink href={release.releaseUrl} label="GitHub" />
+          Published <When iso={release.publishedAt} />
+          {release.declared ? (
+            <>
+              {" "}
+              · runtime <Runtime value={release.declared.runtimeVersion} />
+            </>
+          ) : null}
+        </p>
+        <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+          <ExternalLink href={release.releaseUrl} label="GitHub release" />
+          <ExternalLink href={RELEASE_RUNS} label="Release runs" />
+          <ExternalLink href={FINISH_RUNS} label="Release finish runs" />
         </p>
       </div>
-      <SyncReleaseButton
-        tag={release.tag}
-        version={release.version}
-        blocked={release.blocked}
-        sent={release.email.id === "sent"}
-        newerServed={newerServed(release, served)}
-      />
+      {release.email.id === "done" ? null : (
+        <ResumeEmailButton
+          tag={release.tag}
+          version={release.version}
+          blocked={release.blocked}
+        />
+      )}
     </div>
-    <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 border-t border-ink-700 pt-4 sm:grid-cols-2 xl:grid-cols-4">
+    <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 border-t border-ink-700 pt-4 sm:grid-cols-3">
       <Fact term="Files">
-        <Files files={release.files} />
+        <Files files={release.files} declared={release.declared} />
       </Fact>
-      <Fact term="release.json">{MANIFEST[release.manifest]}</Fact>
-      <Fact term="Stored">{storedText(release.stored)}</Fact>
+      <Fact term="Stored">{storedText(release.stored, release.served)}</Fact>
       <Fact term="Email">
         <Email email={release.email} />
       </Fact>
@@ -281,8 +313,8 @@ const ReleaseList = ({ board }: { board: Board }) => {
     return (
       <Panel>
         <Placeholder>
-          GitHub didn&apos;t answer (it may be rate limiting this server).
-          Reload in a minute.
+          GitHub didn&apos;t answer (it may be rate limiting this server;
+          GITHUB_TOKEN lifts the limit). Reload in a minute.
         </Placeholder>
       </Panel>
     );
@@ -305,11 +337,7 @@ const ReleaseList = ({ board }: { board: Board }) => {
       )}
       <ul className="space-y-3">
         {board.releases.map((release) => (
-          <ReleaseItem
-            key={release.tag}
-            release={release}
-            served={board.served}
-          />
+          <ReleaseItem key={release.tag} release={release} />
         ))}
       </ul>
     </div>
@@ -320,15 +348,15 @@ export const ReleaseBoard = ({ board }: { board: Promise<Board> }) => (
   <div className="space-y-10">
     <Section
       title="What the site serves"
-      description="The version the download page and /api/latest-version hand out now, against GitHub's newest release with all its files."
+      description="The release the download page and /api/latest-version hand out now: the newest one stored."
     >
       <Suspense fallback={<ServedSkeleton />}>
-        <Await data={board}>{(b) => <Served board={b} />}</Await>
+        <Await data={board}>{(b) => <Served served={b.served} />}</Await>
       </Suspense>
     </Section>
     <Section
       title="Releases on GitHub"
-      description={`The newest ${BOARD_RELEASES} metri-v releases, read live from GitHub and app_release on every visit. Times are ${ANALYTICS_ZONE_LABEL} time.`}
+      description={`The newest ${BOARD_RELEASES} metri-v releases, read live from GitHub and app_release on every visit. Only the newest stable release is emailed, once, and only when its version went up. Times are ${ANALYTICS_ZONE_LABEL} time.`}
     >
       <Suspense
         fallback={

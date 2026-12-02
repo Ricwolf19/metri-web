@@ -81,7 +81,7 @@ export const ADMIN_PAGES = {
     kicker: "App · GitHub",
     title: "Releases",
     description:
-      "Where each mobile app release stands, read live: its files on GitHub, the check on release.json, whether it's stored and whether its email went out. Sync and send runs the release webhook's own step.",
+      "Where each mobile app release stands, read live: APK or OTA, its files on GitHub, whether it's stored and served, and how far its email got. Resume email finishes a send the webhook didn't.",
   },
 } as const satisfies Record<string, AdminPage>;
 

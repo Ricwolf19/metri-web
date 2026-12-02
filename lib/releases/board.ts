@@ -3,30 +3,31 @@ import "server-only";
 import { event } from "@/lib/log/logger";
 
 import { fetchRecentReleases } from "./github";
+import { BOARD_RELEASES, type BoardRelease, describeReleases } from "./state";
 import {
-  BOARD_RELEASES,
-  type BoardRelease,
-  describeReleases,
-  type SiteStatus,
-  siteStatus,
-} from "./state";
-import { getLatestRelease, readStoredReleases } from "./store";
+  getLatestRelease,
+  readEmailedReleases,
+  readStoredReleases,
+} from "./store";
 import type { AppRelease } from "./types";
 
 export type ReleaseBoard = {
   /** What visitors get now: `getLatestRelease`, the cached read behind the
    * download page and `/api/latest-version`. */
   served: AppRelease | null;
-  site: SiteStatus;
   /** Newest first; null when GitHub didn't answer. */
   releases: BoardRelease[] | null;
   /** False when `app_release` couldn't be read (stored and email unknown). */
   dbAnswered: boolean;
 };
 
-const readStored = async (tags: string[]) => {
+const readDb = async (tags: string[]) => {
   try {
-    return await readStoredReleases(tags);
+    const [stored, emailed] = await Promise.all([
+      readStoredReleases(tags),
+      readEmailedReleases(),
+    ]);
+    return { stored, emailed };
   } catch (error) {
     event.warn("release.board-db-failed", { error });
     return null;
@@ -44,11 +45,18 @@ export const readReleaseBoard = async (): Promise<ReleaseBoard> => {
     getLatestRelease(),
     fetchRecentReleases(BOARD_RELEASES),
   ]);
-  const stored = github ? await readStored(github.map((r) => r.tag)) : null;
+  const db = github ? await readDb(github.releases.map((r) => r.tag)) : null;
   return {
     served,
-    site: siteStatus(served, github),
-    releases: github ? describeReleases(github, stored) : null,
-    dbAnswered: !github || stored !== null,
+    releases: github
+      ? describeReleases({
+          releases: github.releases,
+          newestTag: github.newestTag,
+          stored: db?.stored ?? null,
+          emailed: db?.emailed ?? null,
+          servedTag: served?.tag ?? null,
+        })
+      : null,
+    dbAnswered: !github || db !== null,
   };
 };

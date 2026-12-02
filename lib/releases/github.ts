@@ -109,13 +109,22 @@ const toAppRelease = (
   };
 };
 
-// Public repo, so no token: a release costs a handful of unauthenticated calls
-// (well under GitHub's 60/hour per IP), and the fallback read is cached for hours.
-const apiHeaders = (): Record<string, string> => ({
-  Accept: "application/vnd.github+json",
-  "X-GitHub-Api-Version": "2022-11-28",
-  "User-Agent": "metri.info",
-});
+/**
+ * Public repo, so a token is optional: without one every API call shares
+ * GitHub's 60 an hour per IP, which the admin board (a list read on every
+ * visit) can run through. `GITHUB_TOKEN` (server-only, any token that can
+ * read public repos) lifts that to 5,000. Sent to `api.github.com` only,
+ * never with an asset download, whose redirect leaves GitHub.
+ */
+const apiHeaders = (): Record<string, string> => {
+  const token = process.env.GITHUB_TOKEN?.trim();
+  return {
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "metri.info",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+};
 
 type Json = { status: "ok"; body: unknown } | { status: FetchFailure };
 
@@ -315,8 +324,7 @@ export const fetchNewestStableTag = async (): Promise<string | null> => {
   return releases ? newestStableTag(releases.map(toListed)) : null;
 };
 
-/** The webhook's own check on a release whose files are attached, as the
- * admin board reports it. */
+/** The webhook's own check on a release, as the admin board reports it. */
 const checkManifest = async (
   release: GithubRelease,
   find: FindRelease,
@@ -340,7 +348,6 @@ const checkRelease = async (
     checksum: hasAsset(release, `metri-${version}.apk.sha256`),
     manifest: hasAsset(release, MANIFEST),
   };
-  const complete = files.apk && files.checksum && files.manifest;
   return {
     tag: release.tag_name,
     version,
@@ -348,22 +355,31 @@ const checkRelease = async (
     prerelease: release.prerelease,
     releaseUrl: `${mobileAppRepo}/releases/tag/${release.tag_name}`,
     files,
-    ...(complete
+    // CI attaches release.json last (an APK release) or alone (an OTA one),
+    // so once it is there the release is as complete as it gets.
+    ...(files.manifest
       ? await checkManifest(release, find)
       : { manifest: "unchecked", declared: null }),
   };
 };
 
+export type RecentReleases = {
+  /** Newest first. */
+  releases: GithubReleaseStatus[];
+  /** `newestStableTag` of the same list: the release the guard emails. */
+  newestTag: string | null;
+};
+
 /**
  * The newest `limit` `metri-v*` releases as GitHub has them now, newest
- * first: which of the three files each carries and, once all three are
- * attached, whether `release.json` passes the webhook's check. Never cached
+ * first: which files each carries and, once `release.json` is attached,
+ * whether it passes the webhook's check and what it declares. Never cached
  * (the admin board reads it to see what CI has attached so far). Drafts are
  * left out, pre-releases kept and flagged. Null when GitHub didn't answer.
  */
 export const fetchRecentReleases = async (
   limit: number,
-): Promise<GithubReleaseStatus[] | null> => {
+): Promise<RecentReleases | null> => {
   const releases = await listReleases(LIST_PAGE, { cache: "no-store" });
   if (!releases) return null;
   const recent = releases
@@ -378,7 +394,10 @@ export const fetchRecentReleases = async (
     )
     .slice(0, limit);
   const find = findIn(releases);
-  return Promise.all(
-    recent.map((r) => checkRelease(r.release, r.version, find)),
-  );
+  return {
+    releases: await Promise.all(
+      recent.map((r) => checkRelease(r.release, r.version, find)),
+    ),
+    newestTag: newestStableTag(releases.map(toListed)),
+  };
 };
