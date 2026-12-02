@@ -111,9 +111,11 @@ App `src/features/docs/docs.test.ts` and `app-links.test.ts` hold:
   `training-at-home`, `when-to-test-rm`, `reading-your-numbers` and each calculator's guide):
   never rename one.
 - **`app-guide`'s headings name the app's four tabs**, and "(X tab)" anywhere names only those
-  tabs. No guide sends anyone to the avatar for settings: they sit behind the gear.
+  tabs. A tab's header row is the title, the inbox's bell, the book and the gear (the app,
+  2026-12-02: the avatar and the beta flask left it), so no guide sends anyone to an avatar:
+  settings, Search, Sync and the Beta program sit behind the gear.
 - **While the app's `SYNC_PAUSED` is on**, `app-faq` and `metri-app` say Premium sync is "paused
-  for now" and never read out the ring's colours.
+  for now" and never read out the sync line's colours (no line shows while it is paused).
 
 After changing a guide, the glossary, the citations or those labels, run `bun scripts/sync-docs.ts`
 in the app repo when you work in both; otherwise the app picks the change up on its next run.
