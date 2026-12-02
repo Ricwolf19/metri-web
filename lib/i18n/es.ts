@@ -477,17 +477,36 @@ export const es: Record<TranslationKey, string> = {
 
   "quiz.roadmapCta": "Conviértelo en un plan: arma tu ruta",
   "quiz.title": "Test de conocimientos",
-  "quiz.eyebrow": "Gratis · 32 preguntas · unos 15 minutos",
+  "quiz.eyebrow": "Gratis · {n} preguntas · unos {min} minutos",
   "quiz.seoDescription":
-    "Un diagnóstico gratuito de nutrición, entrenamiento, composición corporal y fundamentos: 32 preguntas, cuatro niveles por área y un mapa de qué estudiar después.",
-  "quiz.introTitle": "Comprueba lo que sabes",
-  "quiz.introBody":
-    "Treinta y dos preguntas, ocho por área, de básico a pro y en orden mezclado. Cada nivel pregunta dos veces, así que un acierto de suerte no cuenta. Cada respuesta viene explicada y al final ves todas las que fallaste.",
+    "Un diagnóstico gratuito de nutrición, entrenamiento, composición corporal y fundamentos: {n} preguntas, {levels} niveles por área y un mapa de qué estudiar después.",
+  "quiz.intro.kicker": "Diagnóstico gratuito",
+  "quiz.fact.areas": "áreas",
+  "quiz.fact.explained": "Cada respuesta explicada",
+  "quiz.intro.step1":
+    "{perArea} por área, de básico a pro y en orden mezclado. Cada nivel se pregunta {perLevel} veces con preguntas distintas, así que un acierto de suerte no cuenta.",
+  "quiz.intro.step2.title": "Lee el porqué tras cada respuesta",
+  "quiz.intro.step2":
+    "Cada respuesta viene explicada y nada avanza hasta que pulses Siguiente. «No lo sé» también es una respuesta: va a tu lista de repaso.",
+  "quiz.intro.step3.title": "Recibe tu mapa",
+  "quiz.intro.step3":
+    "Tu nivel en cada área, cada pregunta que fallaste con su explicación y las guías que conviene leer después.",
+  "quiz.intro.getTitle": "Un mapa de lo que sabes",
+  "quiz.intro.getBody":
+    "Tu nivel en cada una de las {n} áreas, de básico a pro.",
+  "quiz.intro.levels": "{n} niveles por área",
+  "quiz.intro.getMisses":
+    "Cada fallo en una lista, con su explicación y dónde leer más",
+  "quiz.intro.getGuides":
+    "Guías para leer después: recomendadas, nunca bloqueadas",
+  "quiz.intro.keptBrowser": "Tu último resultado se queda en este navegador.",
+  "quiz.intro.keptAccount":
+    "Con tu sesión iniciada, cada intento también se guarda en tu página de actividad.",
+  "quiz.intro.roadmapLink": "¿Prefieres un plan? Arma tu ruta",
   "quiz.honest":
     "Esto es un diagnóstico, no un examen que aprobar. Responde lo que de verdad piensas: un acierto de suerte esconde justo el hueco que el mapa debería mostrarte.",
-  "quiz.areaLevels": "{n} preguntas · de básico a pro",
-  "quiz.lengthNote": "{n} preguntas · cada respuesta explicada",
-  "quiz.start": "Empezar",
+  "quiz.intro.perArea": "{n} preguntas",
+  "quiz.start": "Empezar el test",
   "quiz.retake": "Hacerlo de nuevo",
   "quiz.resultTitle": "Tu mapa de conocimientos",
   "quiz.resultBody":
@@ -529,8 +548,6 @@ export const es: Record<TranslationKey, string> = {
   "quiz.saved": "Guardado en tu actividad",
   "quiz.saveFailed":
     "No se pudo guardar este intento. Tu resultado se conserva en este dispositivo.",
-  "quiz.keepHint":
-    "Los resultados se quedan en este dispositivo. Inicia sesión o crea una cuenta gratis para guardar tu historial en tu página de actividad.",
   "quiz.keptLocally": "Guardado en este dispositivo",
   "quiz.historyTitle": "Test de conocimientos",
   "quiz.historySubtitle":
@@ -1561,15 +1578,41 @@ export const es: Record<TranslationKey, string> = {
   "quiz.heroCta": "Hacer el test de conocimientos",
   "roadmap.heroCta": "Arma tu ruta gratis",
   "roadmap.title": "Tu ruta fitness",
-  "roadmap.eyebrow": "Gratis · 10 preguntas · 3 minutos",
+  "roadmap.eyebrow": "Gratis · {n} preguntas · {min} minutos",
   "roadmap.seoDescription":
-    "¿Definición, volumen o recomposición? Responde diez preguntas y obtén un plan paso a paso: tu fase, a qué ritmo ir, qué hacer esta semana y qué sigue después.",
-  "roadmap.intro.title": "Empieza desde donde estás",
-  "roadmap.intro.body":
-    "Diez preguntas rápidas. Tu grasa corporal marca la dirección, tu experiencia marca el ritmo y tus hábitos deciden qué corregir primero. Cada paso enlaza la guía o la calculadora que hace el trabajo.",
-  "roadmap.intro.start": "Empezar",
-  "roadmap.intro.guest":
-    "Tu resultado se queda solo en este navegador hasta que inicies sesión y lo guardes.",
+    "¿Definición, volumen o recomposición? Responde {n} preguntas y obtén un plan paso a paso: tu fase, a qué ritmo ir, qué hacer esta semana y qué sigue después.",
+  "intro.about": "unos",
+  "intro.how": "Cómo funciona",
+  "intro.get": "Qué obtienes",
+  "intro.kept": "Dónde queda tu resultado",
+  "intro.answer": "Responde {n} preguntas",
+  "intro.fact.questions": "preguntas",
+  "intro.fact.minutes": "minutos",
+  "roadmap.intro.kicker": "Plan paso a paso gratuito",
+  "roadmap.fact.stages": "etapas",
+  "roadmap.fact.plan": "Fase, ritmo y bloque",
+  "roadmap.intro.start": "Empezar las preguntas",
+  "roadmap.intro.step1":
+    "Tu objetivo, grasa corporal, experiencia y hábitos. Con tu sesión iniciada, lo que tu cuenta ya sabe, como tu peso, viene relleno.",
+  "roadmap.intro.step2.title": "Recibe tu fase",
+  "roadmap.intro.step2":
+    "Tu grasa corporal marca la dirección y tu experiencia el ritmo. Tras una dieta larga, primero toca un bloque de mantenimiento.",
+  "roadmap.intro.step3.title": "Síguela paso a paso",
+  "roadmap.intro.step3":
+    "Los pasos enlazan las guías y calculadoras que hacen el trabajo. Tú marcas cada uno al terminarlo, y puedes repetir el test cuando quieras.",
+  "roadmap.intro.getTitle": "Un plan hecho con tus respuestas",
+  "roadmap.intro.phases": "Tu fase: una de {n}",
+  "roadmap.intro.block": "Bloque de {weeks} semanas",
+  "roadmap.intro.pace":
+    "A qué ritmo perder o ganar, en kg o % de tu peso por semana. La recomposición y el mantenimiento conservan tu peso.",
+  "roadmap.intro.steps": "Tus pasos, en orden",
+  "roadmap.intro.more": "Y otros si tus respuestas los piden",
+  "roadmap.intro.keptGuest":
+    "Sin cuenta, tu resultado se queda solo en este navegador hasta que inicies sesión y lo guardes.",
+  "roadmap.intro.keptAccount":
+    "Con tu sesión iniciada, espera en la página hasta que lo guardes; entonces queda en tu cuenta, en cualquier dispositivo.",
+  "roadmap.intro.quizLink":
+    "¿No sabes cuánto sabes? Haz el test de conocimientos",
   "roadmap.q.progress": "Pregunta {n} de {total}",
   "roadmap.q.required": "Elige una opción para continuar.",
   "roadmap.q.back": "Atrás",

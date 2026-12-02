@@ -10,13 +10,15 @@ export type QuizSearchParams = Promise<
 >;
 
 /** The per-visitor half of the quiz page: reads the session (so the public
- * hero above stays static behind a Suspense boundary), finds the account's
- * latest saved attempt, decodes a shared result from `?r=`, and mounts the
- * flow. */
+ * hero and intro stay static behind a Suspense boundary), finds the
+ * account's latest saved attempt, decodes a shared result from `?r=`, and
+ * mounts the flow with the server-rendered `intro`. */
 export const QuizSession = async ({
   searchParams,
+  intro,
 }: {
   searchParams: QuizSearchParams;
+  intro: React.ReactNode;
 }) => {
   const [session, params] = await Promise.all([getSession(), searchParams]);
   const r = params.r;
@@ -37,6 +39,7 @@ export const QuizSession = async ({
   return (
     <MotionProvider>
       <QuizFlow
+        intro={intro}
         initial={initial}
         shared={shared}
         canSave={canSave}

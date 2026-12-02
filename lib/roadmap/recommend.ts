@@ -8,7 +8,10 @@ import { type Answers, bodyFatOf, type Sex } from "./diagnostic";
  * (`adaptive-thermogenesis`). Pure, so every branch is tested.
  */
 
-export type Phase = "cut" | "bulk" | "recomp" | "maintain";
+/** Every phase a plan can land on, from losing to gaining (the order the
+ * roadmap's intro lists them in). */
+export const PHASES = ["cut", "recomp", "maintain", "bulk"] as const;
+export type Phase = (typeof PHASES)[number];
 
 /** What happens before the phase itself. `foundations`: four weeks of
  * training at maintenance (a surplus without training is mostly fat);
@@ -98,7 +101,12 @@ const cutTarget = (sex: Sex, band: Band): number =>
 
 /** One block, weeks. A cut stops at twelve for a maintenance break, which is
  * how adaptive thermogenesis and diet fatigue are kept in check. */
-const BLOCK_WEEKS = { cut: 12, bulk: 16, recomp: 12, maintain: 8 } as const;
+export const BLOCK_WEEKS: Readonly<Record<Phase, number>> = {
+  cut: 12,
+  bulk: 16,
+  recomp: 12,
+  maintain: 8,
+};
 const DIET_BREAK_WEEKS = 2;
 
 /** ~7,700 kcal per kg of bodyweight change, spread over a week. */

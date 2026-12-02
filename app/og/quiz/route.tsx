@@ -20,6 +20,7 @@ import {
   QUIZ_MAX_LEVEL,
 } from "@/lib/quiz/areas";
 import { decodeScores } from "@/lib/quiz/scores";
+import { sectionCopy } from "@/lib/seo/pages";
 
 const SIZE = 360;
 const PAD = 24;
@@ -149,7 +150,7 @@ export const GET = (req: Request) => {
 
       <OgFooter
         url={ogUrl(routePath("quiz", locale))}
-        note={t("quiz.eyebrow")}
+        note={sectionCopy("quiz", locale).eyebrow}
       />
     </OgFrame>,
     {

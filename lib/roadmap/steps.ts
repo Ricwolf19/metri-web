@@ -2,7 +2,7 @@ import type { AppFeature } from "@/lib/app-features";
 import type { RouteId } from "@/lib/i18n/routes";
 
 import type { Answers } from "./diagnostic";
-import { leadWeeks, type Phase, type Plan } from "./recommend";
+import { leadWeeks, type Phase, PHASES, type Plan } from "./recommend";
 
 /**
  * The roadmap: what to do, in order, for the plan the diagnostic produced.
@@ -160,6 +160,22 @@ const STEPS: StepDef[] = [
   { id: "reassess", stage: "finish", links: () => [] },
 ];
 
+/** The roadmap's shape before anyone answers, as its intro previews it: per
+ * stage, in order, the steps every plan has and whether the answers can add
+ * more (sleep, food tracking, a lead-in, a clean surplus…). */
+export const STAGE_OUTLINE: readonly {
+  stage: Stage;
+  always: StepId[];
+  more: boolean;
+}[] = STAGES.map((stage) => {
+  const inStage = STEPS.filter((s) => s.stage === stage);
+  return {
+    stage,
+    always: inStage.filter((s) => !s.include).map((s) => s.id),
+    more: inStage.some((s) => s.include),
+  };
+});
+
 type StepStatus = "done" | "current" | "todo";
 
 export type RoadmapStep = {
@@ -251,7 +267,7 @@ export const schedule = (
 export const ROADMAP_DOCS: readonly string[] = [
   ...new Set([
     ...STEPS.flatMap((s) =>
-      (["cut", "bulk", "recomp", "maintain"] as const).flatMap((phase) =>
+      PHASES.flatMap((phase) =>
         s.links(phase).flatMap((l) => ("doc" in l ? [l.doc] : [])),
       ),
     ),

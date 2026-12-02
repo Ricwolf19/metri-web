@@ -1,5 +1,5 @@
 import { type Answers, parseAnswers } from "./diagnostic";
-import type { Phase } from "./recommend";
+import { type Phase, PHASES } from "./recommend";
 import { STEP_IDS, type StepId } from "./steps";
 
 /**
@@ -26,8 +26,6 @@ export type RoadmapState = {
 
 /** Past plans kept; older ones fall off. */
 const HISTORY_LIMIT = 12;
-
-const PHASES: readonly Phase[] = ["cut", "bulk", "recomp", "maintain"];
 
 const isIso = (v: unknown): v is string =>
   typeof v === "string" && v.length <= 40 && !Number.isNaN(Date.parse(v));

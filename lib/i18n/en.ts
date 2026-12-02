@@ -464,17 +464,35 @@ export const en = {
 
   "quiz.roadmapCta": "Turn this into a plan: build your roadmap",
   "quiz.title": "Knowledge check",
-  "quiz.eyebrow": "Free · 32 questions · about 15 minutes",
+  "quiz.eyebrow": "Free · {n} questions · about {min} minutes",
   "quiz.seoDescription":
-    "A free diagnostic across nutrition, training, body composition and the fundamentals: 32 questions, four levels per area, and a map of what to study next.",
-  "quiz.introTitle": "Check what you know",
-  "quiz.introBody":
-    "Thirty-two questions, eight per area, from basic to pro in mixed order. Each level asks two, so a lucky guess does not count. Every answer is explained, and you see every one you missed at the end.",
+    "A free diagnostic across nutrition, training, body composition and the fundamentals: {n} questions, {levels} levels per area, and a map of what to study next.",
+  "quiz.intro.kicker": "Free diagnostic",
+  "quiz.fact.areas": "areas",
+  "quiz.fact.explained": "Every answer explained",
+  "quiz.intro.step1":
+    "{perArea} per area, from basic to pro, in mixed order. Each level is asked {perLevel} times with different questions, so a lucky guess doesn't count.",
+  "quiz.intro.step2.title": "Read why after each answer",
+  "quiz.intro.step2":
+    "Every answer is explained, and nothing moves on until you press Next. “I don't know” is an answer too: it goes on your review list.",
+  "quiz.intro.step3.title": "Get your map",
+  "quiz.intro.step3":
+    "Your level in each area, every question you missed with its explanation, and the guides to read next.",
+  "quiz.intro.getTitle": "A map of what you know",
+  "quiz.intro.getBody":
+    "Your level in each of the {n} areas, from basic to pro.",
+  "quiz.intro.levels": "{n} levels per area",
+  "quiz.intro.getMisses":
+    "Every miss listed, with its explanation and where to read more",
+  "quiz.intro.getGuides": "Guides to read next: recommended, never locked",
+  "quiz.intro.keptBrowser": "Your last result stays in this browser.",
+  "quiz.intro.keptAccount":
+    "Signed in, every attempt is also kept on your activity page.",
+  "quiz.intro.roadmapLink": "Rather have a plan? Build your roadmap",
   "quiz.honest":
     "This is a diagnostic, not an exam to pass. Answer what you actually think: a lucky guess hides exactly the gap the map is meant to show you.",
-  "quiz.areaLevels": "{n} questions · basic to pro",
-  "quiz.lengthNote": "{n} questions · every answer explained",
-  "quiz.start": "Start",
+  "quiz.intro.perArea": "{n} questions",
+  "quiz.start": "Start the check",
   "quiz.retake": "Take it again",
   "quiz.resultTitle": "Your knowledge map",
   "quiz.resultBody":
@@ -516,8 +534,6 @@ export const en = {
   "quiz.saved": "Saved to your activity",
   "quiz.saveFailed":
     "Couldn't save this attempt. Your result is kept on this device.",
-  "quiz.keepHint":
-    "Results stay on this device. Sign in or create a free account to keep your history on your activity page.",
   "quiz.keptLocally": "Kept on this device",
   "quiz.historyTitle": "Knowledge check",
   "quiz.historySubtitle":
@@ -1530,15 +1546,40 @@ export const en = {
   "quiz.heroCta": "Take the knowledge check",
   "roadmap.heroCta": "Get your free roadmap",
   "roadmap.title": "Your fitness roadmap",
-  "roadmap.eyebrow": "Free · 10 questions · 3 minutes",
+  "roadmap.eyebrow": "Free · {n} questions · {min} minutes",
   "roadmap.seoDescription":
-    "Cut, bulk or recomp? Answer ten questions and get a step-by-step plan: your phase, how fast to go, what to do this week and what comes after.",
-  "roadmap.intro.title": "Start from where you are",
-  "roadmap.intro.body":
-    "Ten quick questions. Your body fat sets the direction, your experience sets the pace and your habits decide what to fix first. Every step links the guide or calculator that does the work.",
-  "roadmap.intro.start": "Start",
-  "roadmap.intro.guest":
-    "Your result stays only in this browser until you sign in and keep it.",
+    "Cut, bulk or recomp? Answer {n} questions and get a step-by-step plan: your phase, how fast to go, what to do this week and what comes after.",
+  "intro.about": "about",
+  "intro.how": "How it works",
+  "intro.get": "What you get",
+  "intro.kept": "Where your result lives",
+  "intro.answer": "Answer {n} questions",
+  "intro.fact.questions": "questions",
+  "intro.fact.minutes": "minutes",
+  "roadmap.intro.kicker": "Free step-by-step plan",
+  "roadmap.fact.stages": "stages",
+  "roadmap.fact.plan": "Phase, pace and block",
+  "roadmap.intro.start": "Start the questions",
+  "roadmap.intro.step1":
+    "Your goal, body fat, experience and habits. Signed in, what your account already knows, like your weight, comes filled in.",
+  "roadmap.intro.step2.title": "Get your phase",
+  "roadmap.intro.step2":
+    "Your body fat sets the direction and your experience the pace. A long diet earns a maintenance block first.",
+  "roadmap.intro.step3.title": "Follow it step by step",
+  "roadmap.intro.step3":
+    "Steps link the guides and calculators that do the work. You tick each one when it's done, and you can take the test again any time.",
+  "roadmap.intro.getTitle": "A plan built from your answers",
+  "roadmap.intro.phases": "Your phase: one of {n}",
+  "roadmap.intro.block": "{weeks}-week block",
+  "roadmap.intro.pace":
+    "How fast to lose or gain, in kg or % of your weight a week. Recomposition and maintenance hold your weight.",
+  "roadmap.intro.steps": "Your steps, in order",
+  "roadmap.intro.more": "More if your answers call for them",
+  "roadmap.intro.keptGuest":
+    "Without an account, your result stays only in this browser until you sign in and keep it.",
+  "roadmap.intro.keptAccount":
+    "Signed in, it waits on the page until you keep it, then it's saved to your account for any device.",
+  "roadmap.intro.quizLink": "Not sure what you know? Take the knowledge check",
   "roadmap.q.progress": "Question {n} of {total}",
   "roadmap.q.required": "Pick one to continue.",
   "roadmap.q.back": "Back",

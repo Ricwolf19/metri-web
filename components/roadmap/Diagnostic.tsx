@@ -6,7 +6,6 @@ import { FormProvider, useForm } from "react-hook-form";
 import { ArrowLeftIcon } from "@/components/icons";
 import { BodyFatQuestion } from "@/components/roadmap/BodyFatQuestion";
 import { ChoiceCards } from "@/components/roadmap/ChoiceCards";
-import { DiagnosticIntro } from "@/components/roadmap/DiagnosticIntro";
 import {
   type DiagnosticValues,
   QUESTION_FIELDS,
@@ -26,11 +25,13 @@ import { type Answers, QUESTIONS } from "@/lib/roadmap/diagnostic";
 
 /**
  * The roadmap's intake: ten questions, one per screen, each validated before
- * the next. Signed-in users start with their sex, body fat, weight and phase
- * filled in from their account; a retake starts from the last answers. Back,
- * the progress and Next sit in a `FlowBar` pinned under the header, Back
- * there from the first question (disabled), so neither button moves from one
- * question to the next.
+ * the next. It opens on the first question (the page's intro holds Start, see
+ * `RoadmapIntro`), which takes focus on a fresh start; a retake opens without
+ * moving focus. Signed-in users start with their sex, body fat, weight and
+ * phase filled in from their account; a retake starts from the last answers.
+ * Back, the progress and Next sit in a `FlowBar` pinned under the header,
+ * Back there from the first question (disabled), so neither button moves from
+ * one question to the next.
  */
 export const Diagnostic = ({
   previous,
@@ -46,11 +47,11 @@ export const Diagnostic = ({
   onCancel?: () => void;
 }) => {
   const t = useT();
-  const [started, setStarted] = useState(previous !== null);
   const [index, setIndex] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const moved = useRef(false);
+  // A fresh start came from the intro's Start: its question takes focus.
+  const moved = useRef(previous === null);
   const form = useForm<DiagnosticValues>({
     defaultValues: toFormValues(previous, facts, imperial),
   });
@@ -67,19 +68,7 @@ export const Diagnostic = ({
     if (!moved.current) return;
     rewindFlow(bar.current);
     heading.current?.focus();
-  }, [index, started]);
-
-  if (!started) {
-    return (
-      <DiagnosticIntro
-        guest={facts === null}
-        onStart={() => {
-          moved.current = true;
-          setStarted(true);
-        }}
-      />
-    );
-  }
+  }, [index]);
 
   const question = QUESTIONS[index];
   const last = index === QUESTIONS.length - 1;

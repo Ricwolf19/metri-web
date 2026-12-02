@@ -52,6 +52,16 @@ export const QUESTIONS_PER_CELL = 2;
 export const QUIZ_LENGTH =
   QUIZ_AREAS.length * QUIZ_MAX_LEVEL * QUESTIONS_PER_CELL;
 
+/** About half a minute a question, its explanation read. */
+const SECONDS_PER_QUESTION = 30;
+
+/** What an attempt is quoted at (the hero's facts, the share card's
+ * eyebrow): minutes, rounded to five, since it is an estimate. */
+export const QUIZ_MINUTES = Math.max(
+  5,
+  Math.round((QUIZ_LENGTH * SECONDS_PER_QUESTION) / 60 / 5) * 5,
+);
+
 const zero = (): Record<QuizArea, number> => ({
   nutrition: 0,
   training: 0,

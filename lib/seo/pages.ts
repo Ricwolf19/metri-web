@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 
 import { type Locale, translate } from "@/lib/i18n/config";
 import { metaAlternates, type RouteId, ROUTES } from "@/lib/i18n/routes";
+import { QUIZ_MAX_LEVEL } from "@/lib/quiz/areas";
+import { QUIZ_LENGTH, QUIZ_MINUTES } from "@/lib/quiz/engine";
+import { DIAGNOSTIC_MINUTES, QUESTIONS } from "@/lib/roadmap/diagnostic";
 import { absoluteUrl } from "@/lib/utils";
 
 /** Section pages with their own Open Graph card. */
@@ -71,18 +74,23 @@ export const sectionCopy = (id: SectionId, locale: Locale): SectionCopy => {
       description: translate(locale, "contact.subtitle"),
       eyebrow: translate(locale, "nav.contact"),
     };
-  if (id === "quiz")
+  // The counts come from the flows themselves, so the copy follows them.
+  if (id === "quiz") {
+    const vars = { n: QUIZ_LENGTH, min: QUIZ_MINUTES, levels: QUIZ_MAX_LEVEL };
     return {
       title: translate(locale, "quiz.title"),
-      description: translate(locale, "quiz.seoDescription"),
-      eyebrow: translate(locale, "quiz.eyebrow"),
+      description: translate(locale, "quiz.seoDescription", vars),
+      eyebrow: translate(locale, "quiz.eyebrow", vars),
     };
-  if (id === "roadmap")
+  }
+  if (id === "roadmap") {
+    const vars = { n: QUESTIONS.length, min: DIAGNOSTIC_MINUTES };
     return {
       title: translate(locale, "roadmap.title"),
-      description: translate(locale, "roadmap.seoDescription"),
-      eyebrow: translate(locale, "roadmap.eyebrow"),
+      description: translate(locale, "roadmap.seoDescription", vars),
+      eyebrow: translate(locale, "roadmap.eyebrow", vars),
     };
+  }
   return COPY[id][locale];
 };
 

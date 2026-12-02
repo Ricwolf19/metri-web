@@ -8,8 +8,8 @@ import { RoadmapOverview } from "@/components/roadmap/RoadmapOverview";
 import { RoadmapStatus } from "@/components/roadmap/RoadmapStatus";
 import { PlanSummary } from "@/components/roadmap/PlanSummary";
 import { RoadmapHistory } from "@/components/roadmap/RoadmapHistory";
-import { RoadmapSkeleton } from "@/components/skeletons/RoadmapSkeleton";
 import { RoadmapTimeline } from "@/components/roadmap/RoadmapTimeline";
+import { FlowStart } from "@/components/shared/FlowStart";
 import { StickyColumn } from "@/components/shared/StickyColumn";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
@@ -105,20 +105,28 @@ const summarize = (state: RoadmapState) => {
 };
 
 /**
- * The roadmap page's client half. Every diagnostic result starts as a draft:
- * a visitor's stays in this browser (and says it's temporary), a signed-in
- * one waits on this page for "Keep this plan". Only a kept plan is written to
- * the `roadmap` row, and it is never replaced until the person keeps another
- * result, so the test can be taken as often as they like.
+ * The roadmap page's client half. Until it knows who is here and what they
+ * have, it shows the static `intro` with Start waiting; with no plan, the
+ * same intro with Start on, and Start opens the diagnostic. Every diagnostic
+ * result starts as a draft: a visitor's stays in this browser (and says it's
+ * temporary), a signed-in one waits on this page for "Keep this plan". Only a
+ * kept plan is written to the `roadmap` row, and it is never replaced until
+ * the person keeps another result, so the test can be taken as often as they
+ * like.
  */
 export const RoadmapSession = ({
   docTitles,
+  intro,
 }: {
   docTitles: Record<string, string>;
+  /** The static intro (`RoadmapIntro`), also the page's Suspense fallback. */
+  intro: React.ReactNode;
 }) => {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const { toast } = useToast();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  /** Start was pressed on the intro: the diagnostic is open. */
+  const [started, setStarted] = useState(false);
   const [retaking, setRetaking] = useState(false);
   const [keeping, setKeeping] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -162,7 +170,9 @@ export const RoadmapSession = ({
     return () => controller.abort();
   }, [sessionPending, who, attempt]);
 
-  if (!loaded) return <RoadmapSkeleton locale={locale} />;
+  // The intro's DOM is kept from here to the ready intro below: both are a
+  // `FlowStart` at the top of what this renders.
+  if (!loaded) return <FlowStart>{intro}</FlowStart>;
 
   if (loaded.failed) {
     return (
@@ -214,12 +224,17 @@ export const RoadmapSession = ({
       );
     }
     setRetaking(false);
+    setStarted(false);
     track("roadmap_created", {
       phase: recommend(answers).phase,
       retake: state !== null,
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  if (!state && !started) {
+    return <FlowStart start={() => setStarted(true)}>{intro}</FlowStart>;
+  }
 
   if (!state || !plan || retaking) {
     return (

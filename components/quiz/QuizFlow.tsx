@@ -4,18 +4,11 @@ import Link from "next/link";
 import { AnimatePresence, m } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import {
-  AppleIcon,
-  BookIcon,
-  CheckIcon,
-  DumbbellIcon,
-  type IconProps,
-  RefreshIcon,
-  ScaleIcon,
-  XIcon,
-} from "@/components/icons";
+import { CheckIcon, RefreshIcon, XIcon } from "@/components/icons";
+import { AREA_ICON } from "@/components/quiz/area-icons";
 import { QuizResult } from "@/components/quiz/QuizResult";
 import { FlowBar, rewindFlow } from "@/components/shared/FlowBar";
+import { FlowStart } from "@/components/shared/FlowStart";
 import { ShareResultDialog } from "@/components/shared/ShareResultDialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { StableLabel } from "@/components/ui/StableLabel";
@@ -42,8 +35,6 @@ import {
   levelOutcome,
   maxRemaining,
   optionOrderFor,
-  QUESTIONS_PER_CELL,
-  QUIZ_LENGTH,
   type QuizState,
   startQuiz,
 } from "@/lib/quiz/engine";
@@ -59,13 +50,6 @@ import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const LETTERS = ["A", "B", "C", "D"];
-
-const AREA_ICON: Record<QuizArea, React.ComponentType<IconProps>> = {
-  nutrition: AppleIcon,
-  training: DumbbellIcon,
-  body: ScaleIcon,
-  fundamentals: BookIcon,
-};
 
 type Phase = "intro" | "question" | "result";
 type SaveState = "saved" | "local" | "failed" | null;
@@ -139,22 +123,28 @@ const AreaLadder = ({
 };
 
 /**
- * The knowledge check, start to finish: intro (with a shared map and the
- * reader's last result when they exist), one question at a time with an
- * explanation after every answer, then the map. It never moves on by itself:
- * the reader reads the explanation and presses Next. Anyone can take it; the
- * result always stays in this browser, a signed-in account also keeps it as
- * history. The attempt's progress and the one Next sit in a `FlowBar` pinned
- * under the header: Next is there on every question (disabled until an
- * answer is in), so it never moves however long the explanation grows. Must
- * sit inside a `MotionProvider`.
+ * The knowledge check, start to finish: the intro (the server-rendered
+ * `intro`, under a shared map when there is one) or, for a reader who has
+ * taken it, their last map with Take it again; then one question at a time
+ * with an explanation after every answer, then the map. The intro's Start
+ * waits until this browser's last result has been looked for, so a returning
+ * reader is never offered a fresh start over their map. It never moves on by
+ * itself: the reader reads the explanation and presses Next. Anyone can take
+ * it; the result always stays in this browser, a signed-in account also keeps
+ * it as history. The attempt's progress and the one Next sit in a `FlowBar`
+ * pinned under the header: Next is there on every question (disabled until
+ * an answer is in), so it never moves however long the explanation grows.
+ * Must sit inside a `MotionProvider`.
  */
 export const QuizFlow = ({
+  intro,
   initial,
   shared,
   canSave,
   signedIn,
 }: {
+  /** The static intro (`QuizIntro`), also the page's Suspense fallback. */
+  intro: React.ReactNode;
   /** The account's latest saved attempt, if any. */
   initial: StoredResult | null;
   /** A result decoded from a share link (`?r=`). */
@@ -166,6 +156,9 @@ export const QuizFlow = ({
   const { toast } = useToast();
   const [phase, setPhase] = useState<Phase>("intro");
   const [last, setLast] = useState<StoredResult | null>(initial);
+  /** This browser's last result has been looked for (or the account's was
+   * already here): until then Start waits. */
+  const [checked, setChecked] = useState(initial !== null);
   const [state, setState] = useState<QuizState>(() =>
     startQuiz(QUIZ_QUESTIONS, () => 0),
   );
@@ -189,6 +182,7 @@ export const QuizFlow = ({
     const stored = readLocalResult();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (stored) setLast(stored);
+    setChecked(true);
   }, [initial]);
 
   const question = currentQuestion(state, QUIZ_QUESTIONS);
@@ -288,86 +282,62 @@ export const QuizFlow = ({
 
   if (phase === "intro") {
     return (
-      <div className="mx-auto max-w-5xl space-y-6">
+      <div className="space-y-8">
         {shared && (
-          <div className="rounded-card border border-brand/30 bg-ink-800 p-6 sm:p-8">
+          <div className="mx-auto max-w-5xl rounded-card border border-brand/30 bg-ink-800 p-6 sm:p-8">
             <p className="font-mono text-[11px] font-medium tracking-widest text-brand uppercase">
               {t("quiz.sharedTitle")}
             </p>
-            <p className="mt-2 text-sm text-ink-300">{t("quiz.sharedBody")}</p>
+            <p className="mt-2 text-base text-ink-300 sm:text-sm">
+              {t("quiz.sharedBody")}
+            </p>
             <div className="mt-4">
               <QuizResult locale={locale} scores={shared} compact />
             </div>
           </div>
         )}
-        <div className="grid gap-8 rounded-card border border-ink-600 bg-ink-800 p-6 sm:p-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10 md:p-10">
-          <div className="flex flex-col">
-            <h2 className="text-2xl font-bold tracking-tight text-ink-50 sm:text-3xl">
-              {t("quiz.introTitle")}
-            </h2>
-            <p className="mt-3 text-pretty text-ink-300">
-              {t("quiz.introBody")}
-            </p>
-            <p className="mt-4 rounded-field border border-brand/25 bg-brand/5 px-4 py-3 text-sm leading-relaxed text-ink-200">
-              {t("quiz.honest")}
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3 md:mt-auto md:pt-6">
-              <Button variant="brand" size="lg" onClick={begin}>
-                {last ? t("quiz.retake") : t("quiz.start")}
-              </Button>
-              {!signedIn && (
-                <p className="text-xs text-ink-400">{t("quiz.keepHint")}</p>
-              )}
-            </div>
-          </div>
-          <ol className="grid content-center gap-2.5">
-            {QUIZ_AREAS.map((a) => {
-              const Icon = AREA_ICON[a];
-              return (
-                <li
-                  key={a}
-                  className="flex items-center gap-3 rounded-field border border-ink-600/70 bg-ink-900/40 px-4 py-3"
+        {last ? (
+          // A returning reader gets their map, not the pitch: the hero above
+          // already says what the check is.
+          <section
+            aria-labelledby="quiz-last"
+            className="mx-auto max-w-5xl rounded-card border border-ink-600 bg-ink-800 p-6 sm:p-8"
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <p className="font-mono text-[11px] font-medium tracking-widest text-ink-400 uppercase">
+                  {t("quiz.lastResult")}
+                  {last.at && (
+                    <>
+                      {" · "}
+                      <time dateTime={last.at} suppressHydrationWarning>
+                        {t("quiz.lastTaken", {
+                          date: new Date(last.at).toLocaleDateString(
+                            locale === "es" ? "es-MX" : "en-US",
+                            { dateStyle: "medium" },
+                          ),
+                        })}
+                      </time>
+                    </>
+                  )}
+                </p>
+                <h2
+                  id="quiz-last"
+                  className="mt-1.5 text-2xl font-bold tracking-tight text-ink-50"
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
-                    <Icon size={18} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-ink-50">
-                      {labels[a]}
-                    </span>
-                    <span className="block text-xs text-ink-400">
-                      {t("quiz.areaLevels", {
-                        n: QUIZ_MAX_LEVEL * QUESTIONS_PER_CELL,
-                      })}
-                    </span>
-                  </span>
-                </li>
-              );
-            })}
-            <li className="px-1 pt-1 font-mono text-[11px] tracking-wide text-ink-400 uppercase">
-              {t("quiz.lengthNote", { n: QUIZ_LENGTH })}
-            </li>
-          </ol>
-        </div>
-        {last && (
-          <div className="rounded-card border border-ink-600 bg-ink-800 p-6 sm:p-8">
-            <p className="font-mono text-[11px] font-medium tracking-widest text-ink-400 uppercase">
-              {t("quiz.lastResult")}
-              {last.at && (
-                <>
-                  {" · "}
-                  <time dateTime={last.at} suppressHydrationWarning>
-                    {t("quiz.lastTaken", {
-                      date: new Date(last.at).toLocaleDateString(
-                        locale === "es" ? "es-MX" : "en-US",
-                        { dateStyle: "medium" },
-                      ),
-                    })}
-                  </time>
-                </>
-              )}
-            </p>
-            <div className="mt-4">
+                  {t("quiz.resultTitle")}
+                </h2>
+              </div>
+              <Button
+                variant="brand"
+                onClick={begin}
+                className="w-full sm:w-auto"
+              >
+                <RefreshIcon size={16} />
+                {t("quiz.retake")}
+              </Button>
+            </div>
+            <div className="mt-6">
               <QuizResult
                 locale={locale}
                 scores={last.scores}
@@ -375,7 +345,9 @@ export const QuizFlow = ({
                 compact
               />
             </div>
-          </div>
+          </section>
+        ) : (
+          <FlowStart start={checked ? begin : null}>{intro}</FlowStart>
         )}
       </div>
     );

@@ -79,6 +79,16 @@ export const QUESTIONS = [
 ] as const;
 export type QuestionId = (typeof QUESTIONS)[number];
 
+/** About twenty seconds a question: one tap for most, a number for two. */
+const SECONDS_PER_QUESTION = 20;
+
+/** What the diagnostic is quoted at (the hero's facts, the share card's
+ * eyebrow), in whole minutes. */
+export const DIAGNOSTIC_MINUTES = Math.max(
+  1,
+  Math.round((QUESTIONS.length * SECONDS_PER_QUESTION) / 60),
+);
+
 export const BODY_FAT_RANGE = { min: 3, max: 60 } as const;
 export const WEIGHT_RANGE = { min: 30, max: 300 } as const;
 
