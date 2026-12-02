@@ -45,3 +45,39 @@ describe("the Terms and the sync pause", () => {
     },
   );
 });
+
+/**
+ * Deleting an account is asked for from the contact page only, never in a
+ * GitHub issue: an issue is public, and the request would carry the account's
+ * email for anyone to read.
+ */
+describe("account deletion in the legal pages", () => {
+  const DELETION: Record<"en" | "es", RegExp> = {
+    en: /delet/i,
+    es: /elimin/i,
+  };
+  const CONTACT: Record<"en" | "es", RegExp> = {
+    en: /contact page/,
+    es: /página de contacto/,
+  };
+  const ISSUE_ROUTE: Record<"en" | "es", RegExp> = {
+    en: /open an issue|or in an issue/i,
+    es: /abre un issue|o en un issue/i,
+  };
+
+  it.each(["en", "es"] as const)(
+    "goes through the contact page, never an issue, in %s",
+    async (locale) => {
+      vi.resetModules();
+      const { LEGAL_CONTENT } = await import("./content");
+      const deletion = (["privacy", "terms"] as const)
+        .flatMap((doc) => paragraphs(LEGAL_CONTENT[doc][locale].sections))
+        .filter((p) => DELETION[locale].test(p));
+      expect(deletion.length).toBeGreaterThan(0);
+      for (const p of deletion) {
+        expect(p).toMatch(CONTACT[locale]);
+        expect(p).not.toMatch(ISSUE_ROUTE[locale]);
+      }
+    },
+  );
+});

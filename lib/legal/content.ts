@@ -115,7 +115,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
           heading: "Accounts (optional)",
           body: [
             "If you create an account, we store the minimum needed to provide it: your email address, an optional display name, and the results you choose to save. Authentication is handled by Better Auth. If you sign in with Google or GitHub, we receive your basic profile (email and name) from that provider, never your password.",
-            "You can have your account deleted at any time, which removes your saved data: ask from the contact page or open an issue on the GitHub repository.",
+            "You can have your account deleted at any time, which removes your saved data: ask from the contact page, with the email of your account. Please don't ask in a GitHub issue: issues are public, and yours would show your email to everyone.",
           ],
         },
         {
@@ -139,7 +139,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
         {
           heading: "Your rights and contact",
           body: [
-            "You can access, export or delete your account data. For any privacy request or question, open an issue on the GitHub repository or write to us from the contact page, and we will respond.",
+            "You can access, export or delete your account data. For any privacy request or question, write to us from the contact page, and we will respond.",
           ],
         },
         {
@@ -165,7 +165,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
           heading: "Cuentas (opcional)",
           body: [
             "Si creas una cuenta, almacenamos lo mínimo necesario para ofrecerla: tu correo electrónico, un nombre opcional y los resultados que decidas guardar. La autenticación la gestiona Better Auth. Si inicias sesión con Google o GitHub, recibimos tu perfil básico (correo y nombre) de ese proveedor, nunca tu contraseña.",
-            "Puedes pedir que eliminemos tu cuenta en cualquier momento, lo que borra tus datos guardados: pídelo desde la página de contacto o abre un issue en el repositorio de GitHub.",
+            "Puedes pedir que eliminemos tu cuenta en cualquier momento, lo que borra tus datos guardados: pídelo desde la página de contacto, con el correo de tu cuenta. Por favor, no lo pidas en un issue de GitHub: los issues son públicos y el tuyo dejaría tu correo a la vista de todos.",
           ],
         },
         {
@@ -189,7 +189,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
         {
           heading: "Tus derechos y contacto",
           body: [
-            "Puedes acceder, exportar o eliminar los datos de tu cuenta. Para cualquier solicitud o duda sobre privacidad, abre un issue en el repositorio de GitHub o escríbenos desde la página de contacto y te responderemos.",
+            "Puedes acceder, exportar o eliminar los datos de tu cuenta. Para cualquier solicitud o duda sobre privacidad, escríbenos desde la página de contacto y te responderemos.",
           ],
         },
         {
@@ -237,7 +237,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
           body: [
             "Metri has three ways to use it, and all of them are free today. Local mode needs no account: every feature works, your data lives only on your phone, and you can export or import it as a file at any time. A free account adds password recovery, profile restore after a reinstall, and your calculation history and favorites on metri.info. Premium adds automatic cloud sync and backup of your training, body and food data across unlimited devices.",
             "There is no payment, no card and no trial for any of this. Premium is a work in progress and is not open to requests yet; when its first test phase opens, these terms will say how to join it. An account that already has Premium keeps it under these terms, and it can be withdrawn when the beta ends or if the service is misused. If paid plans are introduced later, these terms will be updated first and nothing you already have will be charged retroactively.",
-            "Premium sync stores the data the app sends: exercises, programs, routines, workouts and set logs, training days, per-exercise defaults, custom warm-ups, weigh-ins, tape measurements, nutrition phases, food diary and custom foods. Progress photos, reminders and your password never leave the device. You can export everything from the app at any time, and when your account is deleted (ask from the contact page or in an issue on the GitHub repository) the synced copy goes with it.",
+            "Premium sync stores the data the app sends: exercises, programs, routines, workouts and set logs, training days, per-exercise defaults, custom warm-ups, weigh-ins, tape measurements, nutrition phases, food diary and custom foods. Progress photos, reminders and your password never leave the device. You can export everything from the app at any time, and when your account is deleted (ask from the contact page) the synced copy goes with it.",
             ...syncPausedTerms.en,
           ],
         },
@@ -289,7 +289,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
           body: [
             "Metri se puede usar de tres formas y hoy todas son gratuitas. El modo local no necesita cuenta: todas las funciones están disponibles, tus datos viven solo en tu teléfono y puedes exportarlos o importarlos como archivo cuando quieras. Una cuenta gratuita añade recuperación de contraseña, restauración del perfil tras reinstalar y tu historial de cálculos y favoritos en metri.info. Premium añade sincronización automática y copia de seguridad en la nube de tus datos de entrenamiento, cuerpo y comida en dispositivos ilimitados.",
             "No hay pago, tarjeta ni periodo de prueba para nada de esto. Premium está en desarrollo y todavía no se puede solicitar; cuando abra su primera fase de prueba, estos términos dirán cómo unirte. Una cuenta que ya tiene Premium lo conserva bajo estos términos, y puede retirarse cuando termine la beta o si se hace un mal uso del servicio. Si en el futuro se introducen planes de pago, estos términos se actualizarán antes y nada de lo que ya tengas se cobrará de forma retroactiva.",
-            "El sync Premium guarda los datos que envía la app: ejercicios, programas, rutinas, sesiones y series, días de entrenamiento, ajustes por ejercicio, calentamientos propios, pesajes, medidas con cinta, fases de nutrición, diario de comida y alimentos propios. Las fotos de progreso, los recordatorios y tu contraseña nunca salen del dispositivo. Puedes exportar todo desde la app en cualquier momento, y cuando tu cuenta se elimina (pídelo desde la página de contacto o en un issue del repositorio de GitHub) la copia sincronizada desaparece con ella.",
+            "El sync Premium guarda los datos que envía la app: ejercicios, programas, rutinas, sesiones y series, días de entrenamiento, ajustes por ejercicio, calentamientos propios, pesajes, medidas con cinta, fases de nutrición, diario de comida y alimentos propios. Las fotos de progreso, los recordatorios y tu contraseña nunca salen del dispositivo. Puedes exportar todo desde la app en cualquier momento, y cuando tu cuenta se elimina (pídelo desde la página de contacto) la copia sincronizada desaparece con ella.",
             ...syncPausedTerms.es,
           ],
         },
