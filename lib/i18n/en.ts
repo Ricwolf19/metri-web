@@ -594,6 +594,7 @@ export const en = {
   "tools.lbkg.title": "lb ↔ kg Converter",
 
   "calc.weight": "Weight",
+  "calc.bodyWeight": "Body weight",
   "calc.reps": "Reps",
   "calc.height": "Height",
   "calc.age": "Age",

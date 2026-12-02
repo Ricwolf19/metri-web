@@ -609,6 +609,7 @@ export const es: Record<TranslationKey, string> = {
   "tools.lbkg.title": "Conversor lb ↔ kg",
 
   "calc.weight": "Peso",
+  "calc.bodyWeight": "Peso corporal",
   "calc.reps": "Reps",
   "calc.height": "Altura",
   "calc.age": "Edad",

@@ -158,7 +158,7 @@ export const wilks: CalcConfig = {
     {
       name: "bodyweight",
       kind: "number",
-      labelKey: "calc.weight",
+      labelKey: "calc.bodyWeight",
       unit: "kg",
       min: 30,
       max: 250,
@@ -192,7 +192,7 @@ export const wilks: CalcConfig = {
           value: `${fmt(num(v, "total"))} kg`,
         },
         {
-          labelKey: "calc.weight",
+          labelKey: "calc.bodyWeight",
           value: `${fmt(num(v, "bodyweight"))} kg`,
         },
       ],
