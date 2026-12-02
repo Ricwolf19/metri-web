@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: {
@@ -14,5 +14,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["**/*.test.ts"],
+    // Agent worktrees (`.claude/worktrees/*`) are whole copies of the repo.
+    exclude: [...configDefaults.exclude, ".claude/**"],
   },
 });

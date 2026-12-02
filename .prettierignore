@@ -8,3 +8,4 @@ content
 *.mdx
 test-results
 playwright-report
+.claude

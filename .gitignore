@@ -46,3 +46,6 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# Claude Code agent worktrees (whole copies of the repo)
+/.claude/worktrees/

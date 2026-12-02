@@ -30,6 +30,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Hand-rolled service worker — plain JS with SW globals, not bundled by Next.
     "public/sw.js",
+    // Agent worktrees (`.claude/worktrees/*`) are whole copies of the repo.
+    ".claude/**",
     // Playwright's output: a failed run copies the minified trace viewer here.
     "playwright-report/**",
     "test-results/**",
