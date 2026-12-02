@@ -11,6 +11,7 @@ import {
 import { Term } from "@/components/docs/Term";
 import { Container } from "@/components/shared/Container";
 import { GlowCard } from "@/components/shared/GlowCard";
+import { ShortcutKeys } from "@/components/ui/ShortcutKeys";
 import { useI18n } from "@/lib/i18n";
 import type { TranslationKey } from "@/lib/i18n/en";
 
@@ -18,6 +19,8 @@ const FEATURES: {
   icon: React.ComponentType<IconProps>;
   titleKey: TranslationKey;
   descKey: TranslationKey;
+  /** Keycaps after the title, for a feature that has a shortcut. */
+  keys?: string[];
 }[] = [
   {
     icon: CalculatorIcon,
@@ -43,6 +46,7 @@ const FEATURES: {
     icon: SearchIcon,
     titleKey: "about.features.cmd.title",
     descKey: "about.features.cmd.desc",
+    keys: ["mod", "K"],
   },
 ];
 
@@ -67,13 +71,14 @@ export const AboutFeatures = () => {
         </div>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map(({ icon: Icon, titleKey, descKey }) => (
+          {FEATURES.map(({ icon: Icon, titleKey, descKey, keys }) => (
             <GlowCard key={titleKey} className="p-5">
               <span className="flex h-10 w-10 items-center justify-center rounded-field border border-brand/30 bg-brand/10 text-brand">
                 <Icon size={20} />
               </span>
-              <h3 className="mt-4 text-base font-semibold text-ink-50">
+              <h3 className="mt-4 flex flex-wrap items-center gap-2 text-base font-semibold text-ink-50">
                 {t(titleKey)}
+                {keys ? <ShortcutKeys keys={keys} /> : null}
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-ink-300">
                 {t(descKey)}

@@ -197,8 +197,9 @@ export const isAuthPath = (pathname: string): boolean =>
 export const isAdminPath = (pathname: string): boolean =>
   pathname === "/admin" || pathname.startsWith("/admin/");
 
-/** Pages that render without the public footer and launcher: auth screens
- * and the admin area (the header stays, switching to the admin sections). */
+/** Pages that render without the public footer: auth screens and the admin
+ * area (the header stays, switching to the admin sections, without the
+ * search button or the locale switch). */
 export const isChromelessPath = (pathname: string): boolean =>
   isAuthPath(pathname) || isAdminPath(pathname);
 

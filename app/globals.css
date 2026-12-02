@@ -175,6 +175,11 @@ body {
   --container-measure: 34rem;
 }
 
+/* A touch-only device (a phone, a tablet with no keyboard or trackpad), so no
+ * key to press: keycaps (`ShortcutKeys`) hide, and the palette's Esc becomes
+ * a cross. */
+@custom-variant touch (@media (hover: none) and (pointer: coarse));
+
 /* Long-form copy (guides, calculator explainers, legal pages): a 1.7 line
  * height (WCAG 1.4.12's floor is 1.5), a long URL or term breaks instead of
  * spilling, and on phones long words hyphenate by `<html lang>`, so a narrow
@@ -457,53 +462,6 @@ summary {
  * legible phone and the copy; anywhere else the same markup is the tabbed
  * layout. `TOUR_PIN_QUERY` in `tour-scroll.ts` is this query: keep them equal. */
 @custom-variant tour-pin (@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 40rem));
-
-/*
- * Neon ring — a brand-green light that travels smoothly around an element's
- * border (the floating command launcher). A conic gradient rotated via an
- * animated @property angle, masked to just the border ring. Degrades to a
- * static ring where @property isn't supported, and freezes under reduced motion.
- */
-@property --metri-neon-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-@keyframes metri-neon-spin {
-  to {
-    --metri-neon-angle: 360deg;
-  }
-}
-.neon-ring {
-  position: relative;
-  isolation: isolate;
-}
-.neon-ring::before {
-  content: "";
-  position: absolute;
-  inset: -1.5px;
-  z-index: -1;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(
-    from var(--metri-neon-angle),
-    transparent 0deg,
-    rgb(var(--brand) / 0.15) 30deg,
-    rgb(var(--brand)) 70deg,
-    rgb(var(--brand) / 0.15) 110deg,
-    transparent 150deg,
-    transparent 360deg
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: metri-neon-spin 4s linear infinite;
-}
 
 /* Cursor-following brand spotlight for interactive cards (see GlowCard). The
  * radial centre tracks `--mx`/`--my` set on mousemove; opacity is toggled by
@@ -935,7 +893,6 @@ summary {
 @media print {
   header,
   footer,
-  [data-launcher],
   .print\:hidden {
     display: none !important;
   }

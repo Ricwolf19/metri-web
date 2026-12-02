@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { SearchButton } from "@/components/command/SearchButton";
 import {
   ArrowLeftIcon,
   BookmarkIcon,
@@ -112,6 +113,8 @@ export const Header = ({
         />
 
         <div className="flex items-center gap-2 md:justify-self-end">
+          {/* Off on /admin like the locale switch; ⌘K still opens it there. */}
+          {!adminArea && <SearchButton />}
           {!adminArea && <LocaleToggle />}
 
           {session ? (

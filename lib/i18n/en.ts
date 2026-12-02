@@ -50,8 +50,6 @@ export const en = {
 
   "cmd.title": "Command menu",
   "cmd.open": "Search",
-  "cmd.hide": "Hide",
-  "cmd.show": "Show search",
   "cmd.hint": "Use the arrow keys to move, Enter to open, Escape to close.",
   "cmd.placeholder": "Search calculators, guides, pages…",
   "cmd.empty": "No results.",
@@ -841,7 +839,7 @@ export const en = {
   "about.features.offline.title": "Installable & offline",
   "about.features.offline.desc":
     "Add Metri to your device and run every calculator without a connection.",
-  "about.features.cmd.title": "Command palette (⌘K)",
+  "about.features.cmd.title": "Command palette",
   "about.features.cmd.desc":
     "Jump to any calculator, guide or page in a keystroke.",
   "about.features.glossaryHint":

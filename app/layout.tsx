@@ -6,8 +6,8 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { ConsentedGA } from "@/components/analytics/ConsentedGA";
-import { CommandLauncher } from "@/components/command/CommandLauncher";
 import { CommandPaletteMount } from "@/components/command/CommandPaletteMount";
+import { SearchCorner } from "@/components/command/SearchCorner";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import type { ToolNames } from "@/components/layout/site-nav";
@@ -160,7 +160,7 @@ const RootLayout = async ({ children }: { children: React.ReactNode }) => {
             <Footer />
           </div>
           <CookieConsent />
-          <CommandLauncher />
+          <SearchCorner />
           <CommandPaletteMount docsIndex={docsIndex} />
           <ServiceWorkerRegister />
           <InstallPrompt />

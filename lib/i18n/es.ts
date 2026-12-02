@@ -53,8 +53,6 @@ export const es: Record<TranslationKey, string> = {
 
   "cmd.title": "Paleta de comandos",
   "cmd.open": "Buscar",
-  "cmd.hide": "Ocultar",
-  "cmd.show": "Mostrar buscador",
   "cmd.hint":
     "Usa las flechas para moverte, Intro para abrir y Esc para cerrar.",
   "cmd.placeholder": "Busca calculadoras, guías, páginas…",
@@ -855,7 +853,7 @@ export const es: Record<TranslationKey, string> = {
   "about.features.offline.title": "Instalable y offline",
   "about.features.offline.desc":
     "Añade Metri a tu dispositivo y usa cada calculadora sin conexión.",
-  "about.features.cmd.title": "Paleta de comandos (⌘K)",
+  "about.features.cmd.title": "Paleta de comandos",
   "about.features.cmd.desc":
     "Salta a cualquier calculadora, guía o página con una tecla.",
   "about.features.glossaryHint":
