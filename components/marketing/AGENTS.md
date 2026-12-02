@@ -35,12 +35,13 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
 page's `LivePhone`.
 
 - **Faithful to the app**: its four tabs in the docked tab bar; each tab's title row with the
-  avatar, flask, book and gear; a nested screen's fixed top bar with no tab bar; each tab's
+  bell, book and gear; a nested screen's fixed top bar with no tab bar; each tab's
   sections in the app's order; its tokens; and its changelog's headline features. Nothing floats
   and nothing hides on scroll (`PhoneChrome`).
 - **Guides & tools is a nested screen** (app `src/app/explore.tsx`), never a tab.
-- **The avatar's sync ring is the app's grey `paused`** while the app's `SYNC_PAUSED` holds (app
-  `src/features/sync/paused.ts`).
+- **No sync line over the tab bar** while the app's `SYNC_PAUSED` holds (app
+  `src/features/sync/paused.ts`): the app draws its line only while a sync runs or after one
+  failed, never while paused.
 - **Labels.** One the app fits to its box (`adjustsFontSizeToFit`) takes `fitFont` in a `FIT_BOX`
   (`mock-ui.tsx`), so the 16rem phone and Spanish never clip it; one the app wraps, wraps.
 - **One persona tells one story on every screen**: `demo.ts` holds numbers only, words are

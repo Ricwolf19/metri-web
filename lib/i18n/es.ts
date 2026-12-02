@@ -385,7 +385,7 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.guides.tools": "Herramientas",
   "tour.mock.guides.faqTitle": "Respuestas rápidas",
   "tour.mock.guides.faqBody":
-    "El anillo de sincronización, los planes, la web y la app, y cómo enviar comentarios.",
+    "El estado de la sincronización, los planes, la web y la app, y cómo enviar comentarios.",
   "tour.mock.guides.quizTitle": "Prueba de conocimientos",
   "tour.mock.guides.quizBody":
     "Descubre tu nivel en nutrición, entrenamiento, composición corporal y fundamentos.",

@@ -248,7 +248,7 @@ const ICON_BUTTON_TONE = {
   neutral: "bg-ink-800 text-ink-300",
   /** The one confirming action. */
   brand: "bg-brand text-brand-contrast",
-  /** Lime-tinted: an add, the beta flask, an exercise's guide. */
+  /** Lime-tinted: an add, an exercise's guide. */
   tint: "border border-brand/30 bg-brand/10 text-brand",
 } as const;
 

@@ -9,10 +9,10 @@ import {
 
 import {
   AppleIcon,
+  BellIcon,
   BookIcon,
   ChevronLeftIcon,
   DumbbellIcon,
-  FlaskIcon,
   GearIcon,
   HomeIcon,
   type IconProps,
@@ -101,10 +101,10 @@ type PhoneChromeProps = {
  * The frame every mocked screen shares, drawn like the Android app since its
  * docked redesign: the status bar, then either
  * - a tab screen: content that starts with the tab's title row (the large
- *   title, the avatar in its sync ring, the beta flask, the book that opens
- *   Guides & tools and the gear menu) and scrolls away with it, over the
- *   docked tab bar (full width, solid, a hairline on top; the active tab's
- *   icon pops into a lime pill), or
+ *   title, the inbox's bell, the book that opens Guides & tools and the gear
+ *   menu) and scrolls away with it, over the docked tab bar (full width,
+ *   solid, a hairline on top; the active tab's icon pops into a lime pill),
+ *   or
  * - a nested screen: its fixed top bar, content pinned under it and the
  *   scrolling content, with no tab bar.
  * Nothing floats and nothing hides on scroll. The app is dark only, so the
@@ -203,20 +203,9 @@ const StatusBar = () => (
   </div>
 );
 
-/** The avatar in its sync ring, the app's only sync signal (Premium alone
- * shows one). Cloud sync is paused in the app (`SYNC_PAUSED`), so the ring
- * is its `paused` state (`SyncRing`): solid ink-500, a neutral grey, never
- * lime's "synced". No photo set, so the avatar is the isotype. */
-const SyncAvatar = () => (
-  <span className="flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink-500">
-    <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-ink-950">
-      <MetriMark className="h-[13px] w-[13px]" />
-    </span>
-  </span>
-);
-
-/** A tab's title row (`TabHeader`): the title on one line, then the avatar,
- * the beta flask, the book and the gear, in that order; the lead under it. */
+/** A tab's title row (`TabHeader`): the title on one line, then the inbox's
+ * bell, the book and the gear, in that order; the lead under it. The bell
+ * shows no badge: the persona has read everything. */
 const TabHeader = ({
   title,
   subtitle,
@@ -230,9 +219,8 @@ const TabHeader = ({
         {title}
       </p>
       <span className="flex shrink-0 items-center gap-[7px]">
-        <SyncAvatar />
-        <MockIconButton tone="tint">
-          <FlaskIcon size={12} />
+        <MockIconButton>
+          <BellIcon size={13} />
         </MockIconButton>
         <MockIconButton>
           <BookIcon size={13} />

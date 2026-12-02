@@ -373,7 +373,7 @@ export const en = {
   "tour.mock.guides.tools": "Tools",
   "tour.mock.guides.faqTitle": "Quick answers",
   "tour.mock.guides.faqBody":
-    "The sync ring, the plans, the web and the app, and how to send feedback.",
+    "The sync status, the plans, the web and the app, and how to send feedback.",
   "tour.mock.guides.quizTitle": "Knowledge check",
   "tour.mock.guides.quizBody":
     "Find your level in nutrition, training, body composition and the fundamentals.",
