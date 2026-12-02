@@ -1131,6 +1131,7 @@ export const es: Record<TranslationKey, string> = {
   "account.title": "Mi cuenta",
   "account.subtitle": "Tu historial de cálculos y favoritos, en un solo lugar.",
   "account.memberSince": "Miembro desde",
+  "account.verified": "Correo verificado",
   "account.activityLink": "Ver mi actividad",
   "account.activityEyebrow": "Mi actividad",
   "account.activityTitle": "Actividad",

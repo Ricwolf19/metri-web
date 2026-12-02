@@ -5,21 +5,23 @@ import {
   StarIcon,
 } from "@/components/icons";
 import { SyncPausedNote } from "@/components/shared/SyncPausedNote";
+import { Avatar } from "@/components/ui/Avatar";
 import type { AccountStats } from "@/lib/account/stats";
 import { can } from "@/lib/entitlements";
 import { createT, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 /**
- * Account identity header — avatar/initial, name, email, member-since, the
- * real plan state (Free = current; Premium = cloud sync, a work in progress
- * with nothing to request yet, so a label rather than a link) and factual
- * activity counts.
+ * Account identity header — avatar (with the verified badge), name, email,
+ * member-since, the real plan state (Free = current; Premium = cloud sync, a
+ * work in progress with nothing to request yet, so a label rather than a
+ * link) and factual activity counts.
  */
 export const AccountIdentity = ({
   name,
   email,
   image,
+  verified = false,
   createdAt,
   stats,
   locale,
@@ -28,6 +30,8 @@ export const AccountIdentity = ({
   name: string;
   email: string;
   image?: string | null;
+  /** The email is verified: the avatar wears the corner badge. */
+  verified?: boolean;
   createdAt?: Date | string | null;
   stats: AccountStats;
   locale: Locale;
@@ -35,7 +39,6 @@ export const AccountIdentity = ({
 }) => {
   const t = createT(locale);
   const isPremium = can(plan, "sync");
-  const initial = (name || email || "?").trim().charAt(0).toUpperCase();
   const since = createdAt
     ? new Date(createdAt).toLocaleDateString(locale, {
         year: "numeric",
@@ -51,18 +54,19 @@ export const AccountIdentity = ({
       />
       <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-4">
-          {image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={image}
-              alt=""
-              className="h-14 w-14 rounded-full border border-ink-600 object-cover"
-            />
-          ) : (
-            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-brand/30 bg-brand/10 text-xl font-semibold text-brand">
-              {initial}
-            </span>
-          )}
+          <Avatar
+            name={name}
+            email={email}
+            image={image}
+            verifiedLabel={verified ? t("account.verified") : null}
+            size="lg"
+            className={
+              image
+                ? "border-ink-600"
+                : "border-brand/30 bg-brand/10 text-brand"
+            }
+            surfaceClassName="bg-ink-850"
+          />
           <div className="min-w-0">
             {/* The page's h1 is the PageHero above; the name heads this card. */}
             <h2 className="truncate text-xl font-bold text-ink-50">{name}</h2>

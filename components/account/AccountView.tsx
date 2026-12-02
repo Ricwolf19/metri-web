@@ -24,6 +24,7 @@ type AccountUser = {
   name: string;
   email: string;
   image?: string | null;
+  emailVerified?: boolean;
   createdAt?: Date | string | null;
   plan?: string | null;
 };
@@ -85,6 +86,7 @@ export const AccountView = ({
           name={user.name}
           email={user.email}
           image={user.image}
+          verified={user.emailVerified}
           createdAt={user.createdAt}
           stats={stats}
           locale={locale}

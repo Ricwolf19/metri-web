@@ -1113,6 +1113,7 @@ export const en = {
   "account.title": "My account",
   "account.subtitle": "Your calculation history and favorites, in one place.",
   "account.memberSince": "Member since",
+  "account.verified": "Verified email",
   "account.activityLink": "View my activity",
   "account.activityEyebrow": "My activity",
   "account.activityTitle": "Activity",

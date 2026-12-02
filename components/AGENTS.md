@@ -46,6 +46,9 @@ and the app phones have [their own guide](marketing/AGENTS.md).
 - **One side navigation**: `components/ui/SideNav.tsx` (docs, account settings, admin; an item's
   `items` are its subsections).
 - **Section pages open with `components/shared/PageHero.tsx`.**
+- **A person's avatar is `components/ui/Avatar.tsx`** (photo, else initial). An email-verified
+  account (`user.emailVerified`, the only "verified" there is) wears its corner check badge, named
+  `account.verified` for screen readers.
 - **The footer stays out of the way.** `main` is at least a screen tall. A flow whose height
   changes step to step (roadmap, quiz, contact) sits in `components/shared/Stage.tsx`, which
   reserves a full screen so a shorter step never pulls the footer into view. A page with little

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { GearIcon, LogOutIcon, ShieldIcon, StarIcon } from "@/components/icons";
+import { Avatar } from "@/components/ui/Avatar";
 import { Spinner } from "@/components/ui/Spinner";
 import {
   DropdownMenu,
@@ -32,10 +33,7 @@ export const UserMenu = ({ className }: { className?: string }) => {
   if (!data) return null;
   const user = data.user;
   const role = (user as { role?: string }).role;
-  const initial = (user.name || user.email || "?")
-    .trim()
-    .charAt(0)
-    .toUpperCase();
+  const verifiedLabel = user.emailVerified ? t("account.verified") : null;
 
   const handleSignOut = (e: Event) => {
     e.preventDefault();
@@ -48,22 +46,21 @@ export const UserMenu = ({ className }: { className?: string }) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={user.name || user.email}
+        aria-label={[user.name || user.email, verifiedLabel]
+          .filter(Boolean)
+          .join(", ")}
         className={cn(
-          "inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink-600 bg-ink-800 text-sm font-semibold text-ink-100 transition-colors hover:bg-ink-700 hover:text-ink-50 focus-visible:ring-2 focus-visible:ring-brand/55 focus-visible:outline-none",
+          "group inline-flex rounded-full focus-visible:ring-2 focus-visible:ring-brand/55 focus-visible:outline-none",
           className,
         )}
       >
-        {user.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={user.image}
-            alt=""
-            className="h-full w-full rounded-full object-cover"
-          />
-        ) : (
-          initial
-        )}
+        <Avatar
+          name={user.name}
+          email={user.email}
+          image={user.image}
+          verifiedLabel={verifiedLabel}
+          className="border-ink-600 bg-ink-800 text-ink-100 transition-colors group-hover:bg-ink-700 group-hover:text-ink-50"
+        />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent>
