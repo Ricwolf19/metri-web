@@ -1,19 +1,20 @@
 /**
- * Minimal markdown → HTML for release-please changelogs in email. Covers what
+ * Minimal markdown → HTML for release-please changelogs (the Download page's
+ * notes; the release email shows `releaseHighlights` instead). Covers what
  * release-please emits — headings, `*`/`-` bullet lists (nesting flattened),
  * paragraphs, `[links](https://…)`, `**bold**` and `` `code` `` — and nothing
- * else. Email clients strip `<style>`, so every element carries its inline
- * style from `styles`.
+ * else. Every element can carry an inline style from `styles`, for surfaces
+ * that strip `<style>`.
  *
  * Safety: the whole source is HTML-escaped BEFORE any markup is added, so raw
  * HTML in the changelog renders as text; links are only produced for http(s)
  * URLs, which the escaping has already made attribute-safe.
  *
  * `links: false` keeps the link text and drops the URL, and removes the
- * trailing `([sha](commit))` reference release-please appends to each bullet.
- * The email uses it: on a phone the compare link in the heading and a commit
- * link per line are the largest tappable things in the message, and every one
- * of them leads to GitHub instead of our download.
+ * trailing `([sha](commit))` reference release-please appends to each bullet:
+ * a compare link and a commit link per line would be the largest tappable
+ * things on a phone, and every one of them leads to GitHub instead of our
+ * download.
  *
  * `versionHeading: false` drops release-please's `## [1.2.0](…) (date)` line,
  * for a surface that already says which version this is.

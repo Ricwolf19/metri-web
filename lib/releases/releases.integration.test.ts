@@ -620,7 +620,7 @@ describe("POST /api/releases/notify — OTA releases", () => {
   });
 });
 
-describe("notifyRelease — what the admin's Sync and send reports", () => {
+describe("notifyRelease — what the admin's Resume email reports", () => {
   it("says whether the send finished and whether it had gone out before", async () => {
     publishRelease(TAG, "2026-09-28T12:00:00Z");
     expect(await notifyRelease(TAG)).toEqual({

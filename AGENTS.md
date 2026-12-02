@@ -78,7 +78,7 @@ The app signs in here and shares these contracts; change both sides together (th
 | Calculator fields, ids | `lib/calculators/configs`, `CALC_IDS`, `CALC_GROUPS`         | `src/features/calculators/configs`, `TOOL_GROUPS`                               |
 | Plate racks            | `PLATE_SETS` in `lib/calculations/strength.ts`               | `src/features/training/plate-math.ts`                                           |
 | Knowledge base         | `content/docs`, glossary, citations, routes, labels          | `scripts/sync-docs.ts` generates the app's copy                                 |
-| Releases               | `POST /api/releases/notify`, `lib/releases`                  | `.github/workflows/release-apk.yml`, `release-finish.yml`                       |
+| Releases, APK or OTA   | `POST /api/releases/notify`, `lib/releases`                  | `.github/workflows/release.yml`, `release-finish.yml` (manual)                  |
 | Update check           | `GET /api/latest-version`                                    | `src/features/release/useAppUpdate.ts`                                          |
 | Profile                | `GET`/`PUT /api/profile`                                     | `src/features/auth/profile-sync.ts`                                             |
 | Sign-in                | Better Auth with `expo()` in `lib/auth/server.ts`            | `src/features/auth/auth-client.ts`                                              |
@@ -245,7 +245,9 @@ two that took production down:
 
 `appDistribution` in `lib/site.ts` drives the Download page (`development` | `beta` | `live`).
 The tagged GitHub release is the only download source, and a phone-facing control never links a
-GitHub asset. Pipeline, webhook, `/admin/releases`, `/download/apk` and the release email:
+GitHub asset. A release is an APK or an OTA update (`release.json`'s `kind` and `apkTag`), and its
+email goes out once, only for the newest release whose version went up. Pipeline, webhook, the
+email guard, `/admin/releases`, `/download/apk` and the release email:
 [`lib/releases/AGENTS.md`](lib/releases/AGENTS.md).
 
 ## Layout
