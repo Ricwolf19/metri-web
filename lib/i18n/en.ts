@@ -977,7 +977,7 @@ export const en = {
   "app.feature.checkin":
     "Pick cut, maintain, recomp or bulk, and the app's check-ins adjust your calories and macros as you go, all on one phone.",
   "app.feature.food":
-    "Log meals from a bilingual food catalogue, foods you add from their label or a quick calorie entry, and the day adds up on your phone.",
+    "Log meals from a bilingual catalogue of over 5,000 foods, a package's barcode, a meal described in words or a quick calorie entry, all offline, and the day adds up on your phone.",
   "app.feature.program":
     "Follow a program in the app: each week shows what's prescribed, and you log weight, reps and RIR against it, set by set, on one phone.",
   "app.feature.rest":

@@ -993,7 +993,7 @@ export const es: Record<TranslationKey, string> = {
   "app.feature.checkin":
     "Elige definición, mantenimiento, recomposición o volumen, y los check-ins de la app ajustan tus calorías y macros sobre la marcha, todo en un solo teléfono.",
   "app.feature.food":
-    "Registra comidas desde un catálogo bilingüe, alimentos que agregas desde su etiqueta o una entrada rápida de calorías, y el día se suma solo en tu teléfono.",
+    "Registra comidas desde un catálogo bilingüe de más de 5,000 alimentos, el código de barras de un paquete, una comida descrita con palabras o una entrada rápida de calorías, todo sin conexión, y el día se suma solo en tu teléfono.",
   "app.feature.program":
     "Sigue un programa en la app: cada semana te muestra lo que toca y ahí registras peso, repeticiones y RIR, serie por serie, en un solo teléfono.",
   "app.feature.rest":
