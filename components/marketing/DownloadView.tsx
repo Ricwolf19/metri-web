@@ -32,6 +32,7 @@ import {
 } from "@/lib/i18n/config";
 import type { TranslationKey } from "@/lib/i18n/en";
 import { routePath } from "@/lib/i18n/routes";
+import { apkFileName, apkVersionOf } from "@/lib/releases/contract";
 import { getLatestRelease } from "@/lib/releases/store";
 import type { AppRelease } from "@/lib/releases/types";
 import { appDistribution, mobileAppReleases, mobileAppRepo } from "@/lib/site";
@@ -118,10 +119,11 @@ const Requirements = ({
 /**
  * Download page body — shared by /download (EN) and /es/descargar (ES).
  * In beta it links the newest release's versioned APK (or the GitHub releases
- * list when none is known — @see AGENTS.md#mobile-app-distribution) and
- * builds the whole page around that release: QR, notes, install steps,
- * checksum, requirements and FAQ. In development it shows the coming-soon
- * state with the same hero.
+ * list when none is known — @see AGENTS.md#mobile-app-distribution); when that
+ * release is an OTA update, the APK is the earlier build it rides on, and a
+ * line says the update installs on first open. It builds the whole page
+ * around that release: QR, notes, install steps, checksum, requirements and
+ * FAQ. In development it shows the coming-soon state with the same hero.
  */
 export const DownloadView = async ({ locale }: { locale: Locale }) => {
   const t = createT(locale);
@@ -184,6 +186,14 @@ export const DownloadView = async ({ locale }: { locale: Locale }) => {
                 <span>
                   {t("download.sizeMb", { size: formatMb(release.sizeBytes) })}
                 </span>
+              </p>
+            )}
+            {release?.kind === "ota" && (
+              <p className="mt-2 max-w-xl text-sm text-ink-300">
+                {t("download.otaNote", {
+                  apkVersion: apkVersionOf(release),
+                  version: release.version,
+                })}
               </p>
             )}
           </>
@@ -295,7 +305,7 @@ export const DownloadView = async ({ locale }: { locale: Locale }) => {
                       {t("download.checksumHint")}
                     </p>
                     <pre className="mt-3 overflow-x-auto rounded-field border border-ink-600/70 bg-ink-900 px-3 py-2 font-mono text-[11px] text-ink-400">
-                      {`sha256sum metri-${release.version}.apk`}
+                      {`sha256sum ${apkFileName(apkVersionOf(release))}`}
                     </pre>
                   </>
                 ) : null}

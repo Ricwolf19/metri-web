@@ -24,6 +24,9 @@ const toRelease = (row: Row): AppRelease => ({
   notes: row.notes,
   publishedAt: row.publishedAt.toISOString(),
   releaseUrl: row.releaseUrl,
+  // A row stored before `kind` existed is an APK release of its own APK.
+  kind: row.kind === "ota" ? "ota" : "apk",
+  apkTag: row.apkTag ?? row.tag,
 });
 
 const readNewestStored = async (): Promise<AppRelease | null> => {
@@ -76,6 +79,8 @@ export const upsertRelease = async (
     notes: release.notes,
     releaseUrl: release.releaseUrl,
     publishedAt: new Date(release.publishedAt),
+    kind: release.kind,
+    apkTag: release.apkTag,
   };
   const [row] = await db
     .insert(appRelease)

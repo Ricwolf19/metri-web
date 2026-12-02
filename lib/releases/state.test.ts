@@ -43,6 +43,7 @@ const gh = (
   releaseUrl: `https://github.com/o/r/releases/tag/metri-v${version}`,
   files: ALL,
   manifest: "valid",
+  declared: null,
   ...over,
 });
 

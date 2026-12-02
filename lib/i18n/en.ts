@@ -987,6 +987,8 @@ export const en = {
   "download.disclaimer":
     "Metri isn’t on the App Store or Google Play yet. This is an early beta you install at your own risk. Your browser and phone will likely warn you about installing an app from outside the store; that’s normal for sideloaded apps and doesn’t mean it’s unsafe. The app is under active development, so features may change or break between builds.",
 
+  "download.otaNote":
+    "The download is the {apkVersion} build: version {version} installs itself the first time you open it.",
   "download.releaseTitle": "Latest release",
   "download.version": "Version {version}",
   "download.releasedOn": "Released {date}",

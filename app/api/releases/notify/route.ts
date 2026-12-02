@@ -4,7 +4,7 @@ import * as Sentry from "@sentry/nextjs";
 import { NextResponse } from "next/server";
 
 import { event } from "@/lib/log/logger";
-import { TAG_RE } from "@/lib/releases/github";
+import { TAG_RE } from "@/lib/releases/contract";
 import { notifyRelease } from "@/lib/releases/notify";
 
 // GitHub fetch + a few thousand recipients in 100-message batches paced

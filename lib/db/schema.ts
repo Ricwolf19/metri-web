@@ -187,6 +187,7 @@ export const syncRow = pgTable(
  * release's `release.json` on GitHub (never the webhook body). `notifiedAt` is
  * stamped only after every batch went out — a replay then emails nobody;
  * until then `notifyCursor` lets a replay resume where the last one stopped.
+ * An OTA release links an earlier release's APK (`apkTag`).
  */
 export const appRelease = pgTable("app_release", {
   id: text("id").primaryKey(),
@@ -198,6 +199,10 @@ export const appRelease = pgTable("app_release", {
   sizeBytes: bigint("size_bytes", { mode: "number" }).notNull(),
   notes: text("notes").notNull().default(""), // release-please markdown, verbatim
   releaseUrl: text("release_url").notNull(),
+  // `release.json`'s `kind` ("apk" | "ota") and `apkTag` (the release whose
+  // APK `apkUrl` is; null = this one). Rows from before both are APK releases.
+  kind: text("kind").notNull().default("apk"),
+  apkTag: text("apk_tag"),
   publishedAt: timestamp("published_at", { withTimezone: true }).notNull(),
   notifiedAt: timestamp("notified_at", { withTimezone: true }),
   notifyCursor: text("notify_cursor"), // last user id of an accepted batch

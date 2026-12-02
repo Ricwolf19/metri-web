@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 
 import { event } from "@/lib/log/logger";
+import { apkFileName, apkVersionOf } from "@/lib/releases/contract";
 import { getLatestRelease } from "@/lib/releases/store";
 import type { AppRelease } from "@/lib/releases/types";
 import { mobileAppReleases } from "@/lib/site";
@@ -20,7 +21,9 @@ import { mobileAppReleases } from "@/lib/site";
  * The body is streamed (never buffered), so the function stays small; the
  * versioned upstream URL is immutable, so a resumed download gets the same
  * bytes. `HEAD` answers link scanners and download managers without moving
- * the body. With no release known we fall back to the releases list.
+ * the body. With no release known we fall back to the releases list. When
+ * the newest release is an OTA update, `apkUrl` is the APK it rides on (an
+ * earlier release's), which takes the update on first launch.
  */
 export const maxDuration = 300;
 
@@ -46,7 +49,8 @@ const apkHeaders = (release: AppRelease, upstream: Response) => {
   headers.set("Content-Type", "application/vnd.android.package-archive");
   headers.set(
     "Content-Disposition",
-    `attachment; filename="metri-${release.version}.apk"`,
+    // An OTA release links an earlier build: name the file after that one.
+    `attachment; filename="${apkFileName(apkVersionOf(release))}"`,
   );
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Cache-Control", "no-store");

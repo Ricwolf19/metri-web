@@ -108,6 +108,8 @@ vi.mock("@/lib/db", async () => {
       "size_bytes" bigint not null,
       "notes" text default '' not null,
       "release_url" text not null,
+      "kind" text default 'apk' not null,
+      "apk_tag" text,
       "published_at" timestamptz not null,
       "notified_at" timestamptz,
       "notify_cursor" text,

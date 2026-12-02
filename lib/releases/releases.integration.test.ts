@@ -77,6 +77,8 @@ vi.mock("@/lib/db", async () => {
       "size_bytes" bigint not null,
       "notes" text default '' not null,
       "release_url" text not null,
+      "kind" text default 'apk' not null,
+      "apk_tag" text,
       "published_at" timestamptz not null,
       "notified_at" timestamptz,
       "notify_cursor" text,
@@ -380,6 +382,107 @@ describe("POST /api/releases/notify — store + announce", () => {
   });
 });
 
+describe("POST /api/releases/notify — OTA releases", () => {
+  const OTA = "metri-v1.13.0";
+  /** An OTA release carries release.json only; its APK is 1.12.0's. */
+  const publishOta = (overrides: Record<string, unknown> = {}) => {
+    routes[`${API}/releases/tags/${OTA}`] = {
+      ...ghRelease(OTA, "2026-10-05T12:00:00Z"),
+      assets: [
+        {
+          name: "release.json",
+          browser_download_url: `${DOWNLOAD}/${OTA}/release.json`,
+        },
+      ],
+    };
+    routes[`${DOWNLOAD}/${OTA}/release.json`] = manifest(OTA, {
+      apk: "metri-1.12.0.apk",
+      kind: "ota",
+      apkTag: TAG,
+      ...overrides,
+    });
+  };
+
+  it("stores an OTA release with the download URL of the APK it rides on", async () => {
+    publishRelease(TAG, "2026-09-28T12:00:00Z");
+    publishOta();
+
+    const res = await callNotify({ tag: OTA });
+    expect(res.status).toBe(200);
+    const rows = await db.execute(
+      sql`select version, kind, apk_tag, apk_url, sha256, runtime_version from app_release`,
+    );
+    expect(rows.rows).toEqual([
+      {
+        version: "1.13.0",
+        kind: "ota",
+        apk_tag: TAG,
+        apk_url: `${DOWNLOAD}/${TAG}/metri-1.12.0.apk`,
+        sha256: SHA,
+        runtime_version: "fp-123",
+      },
+    ]);
+
+    const latest = await (await latestVersion()).json();
+    expect(latest).toMatchObject({
+      version: "1.13.0",
+      tag: OTA,
+      kind: "ota",
+      apkTag: TAG,
+      apkUrl: `${DOWNLOAD}/${TAG}/metri-1.12.0.apk`,
+      runtimeVersion: "fp-123",
+    });
+  });
+
+  it.each([
+    [
+      "a tag GitHub doesn't know",
+      { apkTag: "metri-v1.11.0", apk: "metri-1.11.0.apk" },
+    ],
+    ["a tag that isn't a release tag", { apkTag: "apk-beta" }],
+    ["another version's APK", { apk: "metri-1.13.0.apk" }],
+    ["a different build than that release's", { sha256: "b".repeat(64) }],
+    ["another runtime than that release's", { runtimeVersion: "fp-999" }],
+  ])(
+    "refuses an OTA release pointing at %s (422, nothing stored)",
+    async (_label, overrides) => {
+      publishRelease(TAG, "2026-09-28T12:00:00Z");
+      publishOta(overrides);
+      const res = await callNotify({ tag: OTA });
+      expect(res.status).toBe(422);
+      expect(batchSend).not.toHaveBeenCalled();
+      const rows = await db.execute(sql`select 1 from app_release`);
+      expect(rows.rows).toHaveLength(0);
+    },
+  );
+
+  it("refuses an OTA release whose APK release lost its APK", async () => {
+    publishRelease(TAG, "2026-09-28T12:00:00Z");
+    routes[`${API}/releases/tags/${TAG}`] = {
+      ...ghRelease(TAG, "2026-09-28T12:00:00Z"),
+      assets: [
+        {
+          name: "release.json",
+          browser_download_url: `${DOWNLOAD}/${TAG}/release.json`,
+        },
+      ],
+    };
+    publishOta();
+    expect((await callNotify({ tag: OTA })).status).toBe(422);
+  });
+
+  it("refuses an OTA release riding on another OTA release", async () => {
+    publishRelease(TAG, "2026-09-28T12:00:00Z", {
+      apk: "metri-1.11.0.apk",
+      kind: "ota",
+      apkTag: "metri-v1.11.0",
+    });
+    publishRelease("metri-v1.11.0", "2026-09-01T12:00:00Z");
+    publishOta();
+    expect((await callNotify({ tag: OTA })).status).toBe(422);
+  });
+});
+
 describe("notifyRelease — what the admin's Sync and send reports", () => {
   it("says whether the send finished and whether it had gone out before", async () => {
     publishRelease(TAG, "2026-09-28T12:00:00Z");
@@ -580,6 +683,8 @@ describe("GET /api/latest-version", () => {
       publishedAt: "2026-09-28T12:00:00.000Z",
       releaseUrl:
         "https://github.com/Ricwolf19/metri/releases/tag/metri-v1.12.0",
+      kind: "apk",
+      apkTag: "metri-v1.12.0",
     });
   });
 });

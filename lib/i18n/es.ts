@@ -1004,6 +1004,8 @@ export const es: Record<TranslationKey, string> = {
   "download.disclaimer":
     "Metri todavía no está en el App Store ni en Google Play. Esta es una beta temprana que instalas bajo tu propio riesgo. Tu navegador y tu teléfono probablemente te mostrarán advertencias al instalar una app fuera de la tienda; es normal al instalar fuera de la tienda (sideload) y no significa que sea insegura. La app está en desarrollo activo, así que las funciones pueden cambiar o fallar entre versiones.",
 
+  "download.otaNote":
+    "La descarga es la compilación {apkVersion}: la versión {version} se instala sola la primera vez que abras la app.",
   "download.releaseTitle": "Última versión",
   "download.version": "Versión {version}",
   "download.releasedOn": "Publicada el {date}",

@@ -5,7 +5,7 @@ import { refresh } from "next/cache";
 
 import { requireAdminActor } from "@/lib/admin/actor";
 import { event } from "@/lib/log/logger";
-import { TAG_RE } from "@/lib/releases/github";
+import { TAG_RE } from "@/lib/releases/contract";
 import { notifyRelease } from "@/lib/releases/notify";
 import type { SyncReleaseResult } from "@/lib/releases/sync-outcome";
 
