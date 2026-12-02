@@ -1,156 +1,208 @@
 <p align="center">
-  <img src="./public/brand/metri-mark.svg" alt="Metri" width="96" height="96" />
-</p>
-
-<h1 align="center">Metri Web · metri.info</h1>
-
-<p align="center">
-  The open-source web companion to the
-  <a href="https://github.com/Ricwolf19/metri">Metri</a> mobile fitness app.
-  On the web, Metri <em>is</em> the product: a suite of free, no-account fitness
-  calculators plus a bilingual, evidence-based knowledge base — with an optional
-  account for saved history, favorites and sync.<br />
-  Dark-first, bilingual (EN/ES), SEO-first, installable as a PWA.
+  <b>English</b> · <a href="./README.es.md">Español</a>
 </p>
 
 <p align="center">
-  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs" />
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-149eca?logo=react" />
-  <img alt="Tailwind CSS v4" src="https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss&logoColor=white" />
-  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-bef82b?labelColor=18181b" />
+  <a href="https://metri.info"><img src="./public/brand/icon-512.png" alt="Metri" width="88" height="88" /></a>
 </p>
 
-## What is Metri Web?
+<h1 align="center">Metri</h1>
 
-Metri Web is a fully functional fitness toolkit you can use right now — no
-sign-up required. The 17 calculators and the knowledge base are bundled content
-that renders without a database, so the core experience works offline and stays
-fast. Create an optional account only if you want to **save** results, pin
-favorites and sync across devices. It's free and open source.
+<p align="center">
+  <b>Track. Progress. Evolve.</b><br />
+  Free fitness calculators, sourced guides and a plan to start from on the web,<br />
+  and an offline-first Android app for the sets, meals and weigh-ins in between.
+</p>
 
-**Account model at a glance** — nothing here is ever paid:
+<p align="center">
+  <a href="https://metri.info"><img src="https://img.shields.io/website?url=https%3A%2F%2Fmetri.info&label=metri.info&labelColor=18181b&up_color=bef82b&up_message=online" alt="metri.info status" /></a>
+  <a href="https://metri.info/download"><img src="https://img.shields.io/badge/Android-beta%20APK-bef82b?logo=android&logoColor=white&labelColor=18181b" alt="Android beta APK" /></a>
+  <a href="https://github.com/Ricwolf19/metri.info/actions/workflows/ci.yml"><img src="https://github.com/Ricwolf19/metri.info/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&labelColor=18181b" alt="Next.js 16" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-bef82b?labelColor=18181b" alt="License: MIT" /></a>
+</p>
 
-| | Account | Cost |
-| --- | --- | --- |
-| Web (this repo) | Optional — calculators and guides are open | Free |
-| [Mobile app](https://github.com/Ricwolf19/metri) | Optional — local mode runs the full app on-device, export/import included | Free |
-| Premium (cloud sync, backup) | Same account, feature-flagged | Free while in beta |
+<p align="center">
+  <a href="https://metri.info">Website</a> ·
+  <a href="https://metri.info/download"><b>Download the app</b></a> ·
+  <a href="https://metri.info/tools">Calculators</a> ·
+  <a href="https://metri.info/docs">Guides</a> ·
+  <a href="https://metri.info/quiz">Knowledge check</a> ·
+  <a href="https://metri.info/roadmap">Roadmap</a>
+  <br />
+  <a href="https://github.com/Ricwolf19/metri">Mobile app repo</a> ·
+  <a href="https://metri.info/contact">Contact</a> ·
+  <a href="https://github.com/Ricwolf19/metri.info/issues">Issues</a>
+</p>
 
-One optional account covers both: the mobile app authenticates against this backend, so you
-can register at **[metri.info/sign-up](https://metri.info/sign-up)**
-([español](https://metri.info/es/registrarse)) and sign straight in on your phone — or skip it
-entirely and run the app in local mode; creating the account later keeps everything you logged.
+<p align="center">
+  <a href="https://metri.info"><img src="./docs/screenshots/landing-en.webp" alt="The metri.info home page: Track. Progress. Evolve." width="960" /></a>
+</p>
 
-### Your data
+## What is Metri
 
-The scope is deliberate and it binds this backend too:
+Metri is an open-source fitness toolkit in two halves. **[metri.info](https://metri.info)**
+is for learning and planning: 17 calculators, short sourced guides, a knowledge check and a
+roadmap, all free, with no sign-up and no ads. **The Metri app** is for doing: an offline-first
+Android tracker for your program, every set, your food and your body check-ins. One optional,
+free account works on both.
 
-- **Export and import are never gated.** Any mobile user — account or not, Premium or not — can
-  pull their entire history out as one JSON file and load it back. No feature we ship may put a
-  user's own data behind a sign-up or a payment.
-- **This server never reads your training data.** Sync stores opaque rows: `lib/sync/store.ts`
-  persists `data` as an untouched JSONB blob keyed by `(userId, tableName, rowId)` and never
-  inspects the contents. Progress photos and reminders are never uploaded at all.
-- **We charge for sync and future add-ons, never for access.** Cloud sync today, a watch app and
-  similar later. Nothing that already worked becomes paid, and nothing makes leaving harder.
+## Two repos, one product
+
+| Repo                                                                 | What lives there                                                                                                                                                                               |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **[metri.info](https://github.com/Ricwolf19/metri.info)** (this one) | The website (calculators, guides, glossary, knowledge check, roadmap), the knowledge base the app's guides are generated from, accounts, the Premium sync API, the release feed and its emails |
+| **[metri](https://github.com/Ricwolf19/metri)**                      | The offline-first Android app (Expo, React Native): programs, logging, metrics, food diary and body log on on-device SQLite, export and import, and the release pipeline                       |
+
+They meet at a few contracts. Change one side, change the other:
+
+| Contract        | Here                                                                      | In the app                                                                                      |
+| --------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Accounts        | Better Auth at `/api/auth`, profile at `/api/profile`                     | Signs in against metri.info                                                                     |
+| Premium sync    | `app/api/sync/*`, `SYNC_TABLES` · [`docs/sync.md`](./docs/sync.md)        | [`src/features/sync/tables.ts`][app-sync]                                                       |
+| Releases        | `/api/releases/notify`, `/api/latest-version` · [AGENTS.md][distribution] | [Releases](https://github.com/Ricwolf19/metri/releases) tagged `metri-v<version>`, with the APK |
+| Calculator math | `lib/calculations` · [AGENTS.md][invariants]                              | [`src/features/calculators/math`][app-math]                                                     |
+| Guides          | `content/docs/{en,es}` (MDX)                                              | Generated by `scripts/sync-docs.ts`                                                             |
+
+[distribution]: ./AGENTS.md#mobile-app-distribution
+[invariants]: ./AGENTS.md#invariants
+[app-sync]: https://github.com/Ricwolf19/metri/blob/main/src/features/sync/tables.ts
+[app-math]: https://github.com/Ricwolf19/metri/tree/main/src/features/calculators/math
 
 ## Features
 
-- **17 free calculators** — 1RM, TDEE/BMR, macros, body fat, BMI, FFMI,
-  hydration, barbell plates, ideal weight, calorie deficit, protein, lean body
-  mass, heart-rate zones, waist-to-height, Wilks/DOTS, calories burned and
-  lb↔kg conversion. Each
-  supports metric/imperial units and a side-by-side **compare mode**. Inputs live
-  in the URL, so every result is **shareable** as a link or QR code with a
-  dynamic Open Graph share card. Commonly used ones carry a "Popular" marker.
-- **Bilingual knowledge base** — ~20 MDX guides across 8 categories
-  (getting-started, calculators, nutrition, training, recovery, supplements,
-  progress, glossary) with search and a grouped, compact listing.
-- **Optional accounts** — email + password or Google/GitHub sign-in (with
-  account linking and password reset). Save calculation **history** (explicit
-  save), pin **favorites** for calculators and docs, and manage your profile and
-  settings. Anonymous usage is never stored in the database.
-- **Installable PWA** — works offline, with offline-capable calculators, an
-  offline fallback page and an install prompt.
-- **Bilingual routing** — English at the root, Spanish under `/es` with
-  localized slugs and reciprocal hreflang.
-- **Advanced SEO** — server-first rendering, the Metadata API, JSON-LD,
-  file-based sitemap/robots/manifest and dynamic OG images.
-- **Admin dashboard** — a role-gated `/admin` area: an overview, then one
-  analytics tab per source over a shared date range — behavior and funnels
-  (PostHog), click/scroll heatmaps drawn over the live page (PostHog), traffic
-  (GA4), search and per-URL index coverage (Search Console) and errors (Sentry).
+### On the web
 
-## Tech stack
+- **17 calculators**: TDEE, macros, 1RM, body fat, FFMI, plates, heart-rate zones and more.
+  Metric or imperial, a side-by-side compare mode, and the inputs live in the URL, so every
+  result is a link you can share. Same formulas as the app, so both quote the same number.
+- **Guides and glossary**: short guides in eight sections, each citing its sources and linking
+  the calculator that puts it to work. Highlighted terms open the glossary.
+- **Knowledge check**: 32 questions across nutrition, training, body composition and the
+  fundamentals, two per level, every answer explained, then a map of what to read next.
+- **Roadmap**: ten questions return your phase (cut, maintain, recomp or bulk), your pace and
+  the steps in order, each linking the guide or calculator that does the work.
+- **Optional free account**: email and password, or Google or GitHub. It keeps your saved
+  calculations, pinned favorites, quiz attempts and roadmap, and prefills the calculators.
+- **Premium body and training map**: your weight trend, tape and a muscle map, exportable as
+  CSV, Excel or PDF, read from what the app synced. Sync is a Premium feature and a work in
+  progress, **paused for now**; Premium is free on request during the beta.
+- **Emails, only these**: account emails, one email per app release (one-click opt-out), and an
+  opt-in monthly email: a report with a PDF for Premium, tips for everyone else.
+- **Everywhere**: English and Spanish with localized URLs, installable as a PWA, `⌘K` / `Ctrl K` search.
 
-| Layer                     | Choice                                              |
-| ------------------------- | --------------------------------------------------- |
-| Framework                 | Next.js 16 (App Router, React 19, Server Components) |
-| Language                  | TypeScript (strict)                                 |
-| Styling                   | Tailwind CSS v4 (CSS-first `@theme`)                |
-| Animation                 | `motion` (LazyMotion + `m`, scoped to `MotionProvider` surfaces) + CSS keyframes; `@number-flow/react` for rolling numbers |
-| Icons                     | Iconoir (`@/components/icons` barrel)               |
-| Content                   | MDX (`next-mdx-remote`)                              |
-| Database                  | Drizzle ORM + Neon (Postgres) — _accounts only_     |
-| Auth                      | Better Auth (email + password, Google/GitHub)       |
-| Product analytics         | PostHog · GA4 · Vercel Analytics + Speed Insights   |
-| Package manager / runner  | Bun                                                 |
+### In the app
 
-The **calculators and docs are bundled static content** — they need no database
-and render as static HTML. The DB + auth layer powers accounts, saved history and
-favorites, and activates only when configured.
+<p align="center">
+  <img src="./docs/screenshots/app-tour-en.webp" alt="The app tour on metri.info: the workout screen beside the 'Follow a program, log every set' step" width="960" />
+</p>
 
-## Quick start
+- **Four tabs**: Home (your day), Train (programs, the workout with its rest timer and load
+  sheet, history), Metrics (a muscle map, lift trends, weigh-ins next to the tape) and Nutrition
+  (food and water against your phase, weekly reports).
+- **Offline-first**: the data lives on the phone. Local mode runs every feature with no account,
+  and **export and import need no account**, ever.
+- **Health Connect, read only**: steps, active energy and sleep are read live, never stored.
+- **The same guides and calculators** as metri.info, offline, in English and Spanish.
+
+Details, stack and build instructions: **[Ricwolf19/metri](https://github.com/Ricwolf19/metri)**.
+
+## Download
+
+<a href="https://metri.info/download"><img src="./docs/screenshots/download-en.webp" alt="The download page: Try the Metri beta, with the APK button and the version" width="960" /></a>
+
+- **Android (beta, 8.0 or newer)**: get the APK from **[metri.info/download](https://metri.info/download)**.
+  On a computer, scan the QR code to open it on your phone. Every version is a tagged release on
+  [Ricwolf19/metri](https://github.com/Ricwolf19/metri/releases) with its SHA-256, and the app
+  updates itself between builds.
+- **Local mode**: start without an account. Everything stays on your phone, and you can export
+  it and import it back at any time. Create the account later and the app keeps what you logged.
+- **iOS**: not available yet.
+- **The web**: nothing to install. Open [metri.info](https://metri.info), or install it as an app
+  from your browser.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><a href="https://metri.info/tools/tdee-calculator"><img src="./docs/screenshots/calculator-en.webp" alt="The TDEE calculator with a result and its inputs" /></a><br /><sub>A calculator: result first, inputs in the URL</sub></td>
+    <td width="50%"><a href="https://metri.info/docs/choosing-your-phase"><img src="./docs/screenshots/guide-en.webp" alt="The guide 'Cut, bulk or maintain?'" /></a><br /><sub>A guide, with its sections and sources</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="https://metri.info/quiz"><img src="./docs/screenshots/quiz-en.webp" alt="The knowledge check intro" /></a><br /><sub>The knowledge check</sub></td>
+    <td width="50%"><a href="https://metri.info/roadmap"><img src="./docs/screenshots/roadmap-en.webp" alt="The roadmap intro" /></a><br /><sub>The roadmap</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="./docs/screenshots/command-palette-en.webp" alt="The search palette with 'fat' typed: the Body Fat calculator and two guides" width="50%" /><br /><sub>Search calculators and guides from any page: ⌘K / Ctrl K</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="./docs/screenshots/phone-landing-en.webp" alt="The home page on a phone" width="30%" />
+  &nbsp;
+  <img src="./docs/screenshots/phone-calculator-en.webp" alt="The TDEE calculator on a phone" width="30%" />
+  &nbsp;
+  <img src="./docs/screenshots/phone-roadmap-en.webp" alt="The roadmap on a phone" width="30%" />
+</p>
+
+## For developers
+
+**Stack**: Next.js 16 (App Router, React 19) · TypeScript · Tailwind CSS v4 · MDX ·
+Drizzle + Neon Postgres · Better Auth · Bun · deployed on Vercel.
 
 ```bash
+git clone https://github.com/Ricwolf19/metri.info.git
+cd metri.info
 bun install
-cp .env.example .env   # fill in DEV values (all optional for the static site)
+cp .env.example .env   # optional: calculators and guides need no keys
 bun run dev            # http://localhost:3000
+bun run verify         # format, lint, typecheck, tests, circular deps, build
 ```
 
-The site runs fully without any environment variables; accounts, analytics and
-the contact form activate only when their keys are present.
+The calculators and guides are bundled content, so the site runs with no database. Each layer
+switches on with its keys:
 
-## Key scripts
+| To enable                       | Set                                                        |
+| ------------------------------- | ---------------------------------------------------------- |
+| Accounts, history, favorites    | `DATABASE_URL`, `BETTER_AUTH_SECRET`                       |
+| Google or GitHub sign-in        | `GOOGLE_CLIENT_ID`/`_SECRET`, `GITHUB_CLIENT_ID`/`_SECRET` |
+| Email (auth, contact, releases) | `RESEND_API_KEY`, `AUTH_FROM_EMAIL`                        |
+| Release webhook from the app    | `RELEASE_WEBHOOK_SECRET`                                   |
+| Analytics                       | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_GA_ID`             |
 
-| Script                    | What it does                                         |
-| ------------------------- | ---------------------------------------------------- |
-| `bun run dev`             | Dev server (Turbopack)                               |
-| `bun run build`           | Production build                                     |
-| `bun run verify`          | format + lint + typecheck + tests + circular-deps + build (CI gate) |
-| `bun run test`            | Vitest — unit + PGlite integration suites            |
-| `bun run knip`            | Dead-code / unused-dependency check                  |
-| `bun run db:generate`     | Generate Drizzle migrations from the schema (local)  |
-| `bun run db:migrate`      | Apply pending migrations                             |
-| `bun run db:status`       | Applied vs pending migrations on the live database   |
-| `bun run db:studio`       | Open Drizzle Studio                                  |
-| `bun run admin:bootstrap` | Create the first admin user                          |
-| `bun run gen:favicons`    | Regenerate favicons/PWA icons                        |
+Everything else (scripts, every variable, database, crons, deploy, browser tests) is in
+**[docs/development.md](./docs/development.md)**. Conventions live in [AGENTS.md](./AGENTS.md),
+the sync protocol in [docs/sync.md](./docs/sync.md).
 
-## Environment variables
+**Deploy**: Vercel. Migrations are generated locally (`bun run db:generate`), committed under
+`drizzle/`, and applied by the `vercel-build` script on every deploy.
 
-All configuration is optional — see [`.env.example`](./.env.example) for the full
-list and inline docs. In short: `DATABASE_URL` + `BETTER_AUTH_SECRET` enable
-accounts, OAuth pairs enable social sign-in, `RESEND_API_KEY` powers contact +
-password-reset email, and the `*_POSTHOG_*` / `NEXT_PUBLIC_GA_ID` keys enable
-analytics. `RELEASE_WEBHOOK_SECRET` turns on the mobile release webhook
-(`POST /api/releases/notify`, which stores the release and emails opted-in users
-from `AUTH_FROM_EMAIL`). Copy the file
-to `.env` and fill in only what you need.
+## Contributing
 
-## Documentation
+Bug reports and ideas are welcome: website issues
+[here](https://github.com/Ricwolf19/metri.info/issues), app issues on
+[Ricwolf19/metri](https://github.com/Ricwolf19/metri/issues). For a pull request, read
+[AGENTS.md](./AGENTS.md), use [Conventional Commits](https://www.conventionalcommits.org), and
+make sure `bun run verify` passes.
 
-The sync protocol is documented in [`docs/sync.md`](./docs/sync.md); agent-facing
-conventions in [`AGENTS.md`](./AGENTS.md).
+## Privacy
 
-## Deploying
+No ads and no advertising profiles: PostHog and Google Analytics start only after you accept
+cookies, and the sync server stores your rows as data it never reads. Details on the
+[privacy page](https://metri.info/privacy).
 
-Deploys on **Vercel**. Database migrations apply automatically during the build
-via `scripts/vercel-migrate.mjs` (wired into the `vercel-build` script), so you
-generate migrations locally with `db:generate`, commit them, and the deploy runs
-`db:migrate` for you.
+## Contact
+
+- **[metri.info/contact](https://metri.info/contact)**: questions, feedback, Premium requests.
+- **GitHub issues**: [website](https://github.com/Ricwolf19/metri.info/issues) ·
+  [app](https://github.com/Ricwolf19/metri/issues).
 
 ## License
 
-Released under the [MIT License](./LICENSE) — © 2026 Ricardo Tapia. You're free
-to use, modify and distribute it; just keep the copyright and license notice.
+[MIT](./LICENSE) © 2026 Ricardo Tapia.
+
+---
+
+<p align="center">
+  Designed and created by <a href="https://ricardotapia.dev">ricardotapia.dev</a> · <a href="https://github.com/Ricwolf19">@Ricwolf19</a>
+</p>
