@@ -33,6 +33,10 @@ import {
 } from "@/components/marketing/tour/mock-ui";
 import { MockRoll } from "@/components/marketing/tour/MockRoll";
 import { PhoneChrome } from "@/components/marketing/tour/PhoneChrome";
+import {
+  PullBand,
+  SpotlightSheet,
+} from "@/components/marketing/tour/Spotlight";
 import { useT } from "@/lib/i18n";
 import type { TranslationKey } from "@/lib/i18n/en";
 import { cn } from "@/lib/utils";
@@ -50,9 +54,16 @@ import { cn } from "@/lib/utils";
  * 5. Calendar: the strip glides to this week, today ringed.
  * 6. Photos: the camera blinks its shutter.
  * 7. For you: the carousel moves on to the next guide by itself.
- * 8. Back to the top: the still frame, complete on its own.
+ * 8. Back to the top.
+ * 9. A pull at the top: "Release to search" over the title row.
+ * 10. Let go: the spotlight rises, the last picks and the quick actions over
+ *    its search field.
+ * 11. It goes: the still frame, Home at its top, complete on its own.
  */
-const BEATS = [400, 500, 1000, 700, 900, 900, 700, 1100, 1300];
+const BEATS = [400, 400, 800, 550, 700, 700, 450, 850, 700, 500, 1000, 450];
+
+const PULL = 9;
+const PALETTE = 10;
 
 /** Index of today in `DEMO.strip` (second week, Monday-first). */
 const TODAY = 7 + DEMO.today.weekday;
@@ -134,6 +145,12 @@ export const HomeScreen = () => {
       title={t("tour.tab.home")}
       scroll={scrolled ? { to: "for-you", align: "end" } : null}
       instant={instant}
+      overlay={
+        <>
+          <PullBand shown={beat === PULL} instant={instant} />
+          <SpotlightSheet shown={beat === PALETTE} instant={instant} />
+        </>
+      }
     >
       <Rise order={0}>
         <MockSection
@@ -203,9 +220,7 @@ export const HomeScreen = () => {
                   </span>
                   <MockIconButton tone="tint" className="relative ml-1 h-5 w-5">
                     <PlusIcon size={10} />
-                    {beat === 1 && i === SNACKS && (
-                      <MockTap className="-mt-4 -ml-4 h-8 w-8" />
-                    )}
+                    {beat === 1 && i === SNACKS && <MockTap size="sm" />}
                   </MockIconButton>
                 </div>
               );
@@ -239,6 +254,7 @@ export const HomeScreen = () => {
       <Rise order={2}>
         <MockSection
           label={t("tour.mock.home.calendar")}
+          info
           right={
             <MockSectionAction
               label={t("tour.mock.home.month")}
@@ -298,7 +314,7 @@ export const HomeScreen = () => {
             <span className="block truncate text-[11px] leading-[14px] font-semibold text-ink-50">
               {t("tour.mock.progressPhotos")}
             </span>
-            <span className="mt-0.5 line-clamp-2 block text-[10px] leading-[13px] text-ink-400">
+            <span className="mt-0.5 line-clamp-2 block text-[10px] leading-[13px] text-ink-300">
               {t("tour.mock.home.photosBody")}
             </span>
           </span>
@@ -331,7 +347,7 @@ export const HomeScreen = () => {
                   <span className="mt-2 text-[11px] leading-[14px] font-semibold text-ink-50">
                     {t(guide.title)}
                   </span>
-                  <span className="mt-1 line-clamp-3 text-[10px] leading-[13px] text-ink-400">
+                  <span className="mt-1 line-clamp-3 text-[10px] leading-[13px] text-ink-300">
                     {t(guide.body)}
                   </span>
                   <span className="mt-auto flex items-center gap-0.5 pt-2 text-[10px] font-semibold text-brand">

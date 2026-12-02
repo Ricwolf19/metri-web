@@ -5,7 +5,14 @@ import {
   type ReactNode,
 } from "react";
 
-import type { IconProps } from "@/components/icons";
+import {
+  ChevronUpIcon,
+  HelpIcon,
+  type IconProps,
+  SearchIcon,
+  XIcon,
+} from "@/components/icons";
+import { EASE_OUT } from "@/components/marketing/tour/live";
 import { cn } from "@/lib/utils";
 
 /**
@@ -26,6 +33,10 @@ import { cn } from "@/lib/utils";
  *
  * Type follows the app, not the site: values are Geist bold (the app's
  * `Stat`), mono is kept for its kickers, stat labels and weekday letters.
+ * Ink follows the app's text roles (`typography.ts`): titles and values
+ * ink-50, a sentence to read ink-200, a lead, hint or label ink-300, a
+ * fragment (a unit, a date, a count) ink-400; ink-500 only for what is not
+ * there yet (a future day, a pending set) and a chart's axis.
  * Everything here is static markup; motion comes from the screen's beat
  * (`live.tsx`).
  */
@@ -84,7 +95,8 @@ export const MockCard = ({
   </div>
 );
 
-/** A kicker: mono, uppercase, wide tracking; `brand` for TODAY / IN PROGRESS.
+/** A kicker or a stat's name (`LABEL_TEXT`): mono, uppercase, wide tracking,
+ * ink-300; `brand` for TODAY / IN PROGRESS.
  * A size override in `className` must restate the line height (`cn` drops a
  * `leading-*` that comes before a font size). */
 export const MockLabel = ({
@@ -101,7 +113,7 @@ export const MockLabel = ({
   <p
     className={cn(
       "font-mono text-[8px] leading-[11px] font-medium tracking-wider uppercase",
-      tone === "brand" ? "text-brand" : "text-ink-400",
+      tone === "brand" ? "text-brand" : "text-ink-300",
       className,
     )}
     style={style}
@@ -111,10 +123,15 @@ export const MockLabel = ({
 );
 
 /** One character's advance in em, for `fitFont`: JetBrains Mono's 0.6 plus
- * `tracking-wider`'s 0.05 (exact for a `MockLabel`), and Geist's, a little
- * over what the long labels measure in both languages (an estimate: a short
- * label never needs it). */
-export const ADVANCE = { mono: 0.65, sans: 0.47, sansSemibold: 0.56 } as const;
+ * `tracking-wider`'s 0.05 (exact for a `MockLabel`), Geist's, a little over
+ * what the long labels measure in both languages (an estimate: a short label
+ * never needs it), and a bold tabular digit's (the rest's countdown). */
+export const ADVANCE = {
+  mono: 0.65,
+  sans: 0.47,
+  sansSemibold: 0.56,
+  clock: 0.62,
+} as const;
 
 /** The box `fitFont` measures against (container units): put it on an
  * element as wide as the label, whose width never depends on its text. */
@@ -125,10 +142,16 @@ export const FIT_BOX = "[container-type:inline-size]";
  * the text fits its `FIT_BOX`, smaller where it would clip (a long Spanish
  * label, the download page's 16rem phone). The text's width is its length
  * times `advance` em, so it costs no script and no layout read; keep
- * `truncate` as the fallback.
+ * `truncate` as the fallback. `inset` is what else shares the box (a pill's
+ * padding and glyph), in px.
  */
-export const fitFont = (text: string, size: number, advance: number) =>
-  `min(${size}px, ${(100 / (text.length * advance)).toFixed(2)}cqw)`;
+export const fitFont = (
+  text: string,
+  size: number,
+  advance: number,
+  inset = 0,
+) =>
+  `min(${size}px, calc((100cqw - ${inset}px) / ${(text.length * advance).toFixed(2)}))`;
 
 /** A bar's fill as a CSS width: its share of `target`, never past full. */
 export const fillWidth = (value: number, target: number) =>
@@ -178,29 +201,41 @@ export const MockStat = ({
   </div>
 );
 
+/** The "?" after a section's title (the app's `ManualButton`): a ghost glyph
+ * that opens the section's manual as a half sheet. */
+const MockHelp = () => (
+  <span className="-my-1 flex h-[22px] w-[22px] shrink-0 items-center justify-center text-ink-400">
+    <HelpIcon size={13} />
+  </span>
+);
+
 /** The app's `SectionLabel`: a section's title, bold and at full contrast,
- * with room above it (`className` replaces it, as the app's does), an
- * optional control on its line and the hint stacked below. */
+ * with room above it (`className` replaces it, as the app's does), the "?"
+ * of its manual right after the title (`info`), an optional control at the
+ * line's end and the hint stacked below, in the lead's ink. */
 export const MockSection = ({
   label,
   hint,
+  info = false,
   right,
   className,
 }: {
   label: string;
   hint?: string;
+  info?: boolean;
   right?: ReactNode;
   className?: string;
 }) => (
   <div className={cn("mb-2", className ?? "mt-5")}>
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1">
       <p className="min-w-0 shrink text-[14px] leading-[19px] font-bold text-ink-50">
         {label}
       </p>
-      {right && <span className="ml-auto shrink-0">{right}</span>}
+      {info && <MockHelp />}
+      {right && <span className="ml-auto shrink-0 pl-1">{right}</span>}
     </div>
     {hint && (
-      <p className="mt-0.5 text-[8.5px] leading-[12px] text-ink-400">{hint}</p>
+      <p className="mt-0.5 text-[9.5px] leading-[13px] text-ink-300">{hint}</p>
     )}
   </div>
 );
@@ -277,17 +312,30 @@ export const MockIconButton = ({
   </span>
 );
 
+const TAP_SIZE = {
+  md: "-mt-5 -ml-5 h-10 w-10",
+  /** On a small control: a + disc, a segment, a chip. */
+  sm: "-mt-4 -ml-4 h-8 w-8",
+} as const;
+
 /**
  * A finger's tap, for a beat that presses something: a soft disc that grows
  * and fades once (`metri-tap`), so the viewer sees why the UI moved. Mount it
  * inside a `relative` box only on the beat the press happens; centred unless
  * `className` places it.
  */
-export const MockTap = ({ className }: { className?: string }) => (
+export const MockTap = ({
+  size = "md",
+  className,
+}: {
+  size?: keyof typeof TAP_SIZE;
+  className?: string;
+}) => (
   <span
     aria-hidden
     className={cn(
-      "pointer-events-none absolute top-1/2 left-1/2 -mt-5 -ml-5 h-10 w-10 animate-[metri-tap_600ms_ease-out_both] rounded-full bg-ink-50/25",
+      "pointer-events-none absolute top-1/2 left-1/2 animate-[metri-tap_600ms_ease-out_both] rounded-full bg-ink-50/25",
+      TAP_SIZE[size],
       className,
     )}
   />
@@ -295,8 +343,11 @@ export const MockTap = ({ className }: { className?: string }) => (
 
 /**
  * The app's `SegmentedControl`: a pill group whose chosen option is a light
- * fill with dark text. `sm` is the compact one that shares a line (the
- * session's kg/lb). `tap` draws a finger on one option.
+ * fill with dark text. Every label at one size, never shrunk: the options
+ * share the track equally while each fits its share, and one that doesn't
+ * takes its label's width (Spanish "Mis alimentos"). `sm` is the compact one
+ * that shares a line (the session's kg/lb). `tap` draws a finger on one
+ * option.
  */
 export const MockSegmented = ({
   options,
@@ -326,7 +377,7 @@ export const MockSegmented = ({
       <span
         key={label}
         className={cn(
-          "relative flex min-w-0 flex-1 items-center justify-center rounded-[4px] px-1 font-semibold",
+          "relative flex min-w-max flex-1 items-center justify-center rounded-[4px] px-1.5 font-semibold",
           size === "sm"
             ? "py-[3px] text-[8.5px] leading-[11px]"
             : "py-[7px] text-[10px] leading-[13px]",
@@ -334,14 +385,41 @@ export const MockSegmented = ({
           !instant && "transition-colors duration-200",
         )}
       >
-        <span className="truncate">{label}</span>
-        {tap === i && <MockTap className="-mt-4 -ml-4 h-8 w-8" />}
+        {label}
+        {tap === i && <MockTap size="sm" />}
       </span>
     ))}
   </div>
 );
 
-/** One pill of the app's `ChipRow`: lime while chosen. */
+/** The app's `Input` as a search field: the magnifier, then the short
+ * placeholder, 16 dp type in a 44 dp box. `focused` draws its lime border
+ * (the spotlight's, the keyboard up). */
+export const MockSearchField = ({
+  placeholder,
+  focused = false,
+  className,
+}: {
+  placeholder: string;
+  focused?: boolean;
+  className?: string;
+}) => (
+  <span
+    className={cn(
+      "flex min-h-[32px] items-center rounded-[6px] border bg-ink-900 px-3",
+      focused ? "border-brand/60" : "border-ink-500",
+      className,
+    )}
+  >
+    <SearchIcon size={13} className="mr-2 shrink-0 text-ink-400" />
+    <span className="truncate text-[11px] leading-[14px] text-ink-400">
+      {placeholder}
+    </span>
+  </span>
+);
+
+/** One pill of the app's `ChipRow` (and of a tab's jump row): lime while
+ * chosen. */
 export const MockChip = ({
   label,
   active,
@@ -365,42 +443,11 @@ export const MockChip = ({
   </span>
 );
 
-/**
- * The app's `GridTile` (Guides & tools): icon box on top, a two-line title.
- * Tools get a lime-tinted icon. `pressed` draws the tap: the 0.985 press
- * scale, the ripple's tint and the finger (`MockTap`).
- */
-export const MockTile = ({
-  icon: Icon,
-  title,
-  pressed = false,
-  className,
-}: {
-  icon: ComponentType<IconProps>;
-  title: string;
-  pressed?: boolean;
-  className?: string;
-}) => (
-  <div
-    className={cn(
-      "relative overflow-hidden rounded-[7px] border border-ink-700 p-3 transition-[scale,background-color] duration-[110ms] ease-out",
-      pressed ? "scale-[0.985] bg-ink-800" : "bg-ink-850",
-      className,
-    )}
-  >
-    <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-brand/15 text-brand">
-      <Icon size={14} />
-    </span>
-    <p className="mt-2 line-clamp-2 min-h-[26px] text-[10px] leading-[13px] font-semibold text-ink-50">
-      {title}
-    </p>
-    {pressed && <MockTap />}
-  </div>
-);
-
 const BUTTON_VARIANT = {
   brand: "bg-brand text-brand-contrast",
   secondary: "border border-ink-600/70 bg-ink-800/90 text-ink-50",
+  /** No fill, no border: a quiet way on (copy the day). */
+  ghost: "text-ink-200",
 } as const;
 
 /** The app's `Button`, full width at its `md` height (44 dp). */
@@ -422,4 +469,74 @@ export const MockButton = ({
   >
     {children}
   </span>
+);
+
+const SHEET_EASE = `duration-300 ${EASE_OUT}`;
+
+/**
+ * The app's `Sheet` over the screen: a scrim, then the sheet rising from the
+ * bottom edge (28 dp corners) under its ONE header row, never a grip: the
+ * title on the left when it has one, and in the corner the chevron that
+ * takes a sheet with room to grow to full height (`resizable`) and the X.
+ * A caller that heads its own body (the load sheet) passes no `title`.
+ *
+ * `shown` slides it up; `instant` drops every transition (the loop's seam).
+ * Lay it over the whole screen (`PhoneChrome`'s `overlay`).
+ */
+export const MockSheet = ({
+  shown,
+  instant,
+  title,
+  resizable = false,
+  className,
+  children,
+}: {
+  shown: boolean;
+  instant: boolean;
+  title?: string;
+  resizable?: boolean;
+  /** The sheet's own box: a fixed height for a sheet that holds a list. */
+  className?: string;
+  children: ReactNode;
+}) => (
+  <div
+    className={cn(
+      "absolute inset-0 z-30 flex flex-col justify-end",
+      !shown && "pointer-events-none",
+    )}
+  >
+    <div
+      className={cn(
+        "absolute inset-0 bg-ink-950/60",
+        !instant && cn("transition-opacity", SHEET_EASE),
+        shown ? "opacity-100" : "opacity-0",
+      )}
+    />
+    <div
+      className={cn(
+        "relative flex flex-col overflow-hidden rounded-t-[20px] border-t border-ink-700 bg-ink-900",
+        !instant && cn("transition-transform", SHEET_EASE),
+        shown ? "translate-y-0" : "translate-y-full",
+        className,
+      )}
+    >
+      <div className="flex shrink-0 items-center gap-2 pt-2 pr-2.5 pb-0.5 pl-3.5">
+        <p className="line-clamp-2 min-w-0 flex-1 text-[12.5px] leading-[16px] font-bold text-ink-50">
+          {title}
+        </p>
+        {/* 17.5 dp apart in the app, so a tap never lands on the other. */}
+        <span className="flex shrink-0 items-center gap-3">
+          {resizable && (
+            <MockIconButton>
+              <ChevronUpIcon size={13} />
+            </MockIconButton>
+          )}
+          <MockIconButton>
+            <XIcon size={13} />
+          </MockIconButton>
+        </span>
+      </div>
+      {children}
+    </div>
+  </div>
 );

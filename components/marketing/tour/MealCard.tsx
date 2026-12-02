@@ -1,6 +1,12 @@
 "use client";
 
-import { PlusIcon, XIcon } from "@/components/icons";
+import {
+  ChevronRightIcon,
+  CopyIcon,
+  MoreIcon,
+  PlusIcon,
+} from "@/components/icons";
+import { EASE_OUT } from "@/components/marketing/tour/live";
 import {
   MockCard,
   MockIconButton,
@@ -37,22 +43,32 @@ export type MockFood = {
 /** A meal's entries, each with whether it is in the diary on this beat. */
 export type MockEntry = { food: MockFood; logged: boolean };
 
+/** The same meal the day before, offered while this one is still empty:
+ * how many foods and their calories. */
+export type MockOffer = { foods: number; kcal: number };
+
 /**
  * The app's `MealBlock`: the meal's dot, its name, its running calories
- * (only once something is logged) and the lime "+", then one row per entry,
- * "Chicken breast, cooked" over "200 g · P 61 · C 0 · F 6", its calories and
- * the ×. An entry logged during the loop grows into place and slides in from
- * the right; the meal's calories roll with it.
+ * and its ⋯ (copy to other days, save as a meal; both only once something
+ * is logged) and the lime "+" that opens the food search over the diary,
+ * then one row per entry, "Chicken breast, cooked" over "200 g · P 61 · C 0
+ * · F 6", its calories and the chevron to its detail. An empty meal whose
+ * day before had it offers that in one tap ("Same as yesterday"). An entry
+ * logged during the loop grows into place and slides in from the right;
+ * the meal's calories roll with it.
  */
 export const MealCard = ({
   meal,
   entries,
+  offer = null,
   tap,
   pop = null,
   instant,
 }: {
   meal: MockMeal;
   entries: readonly MockEntry[];
+  /** Yesterday's same meal, shown while this one is empty. */
+  offer?: MockOffer | null;
   /** The beat a finger presses this meal's "+". */
   tap: boolean;
   /** Pops the meal's dot in, this many ms late; null holds it still. */
@@ -83,13 +99,16 @@ export const MealCard = ({
         </span>
         <span className="flex shrink-0 items-center gap-2">
           {kcal > 0 && (
-            <span className="text-[8.5px] text-ink-400">
-              <MockRoll value={kcal} animated={!instant} /> kcal
-            </span>
+            <>
+              <span className="text-[8.5px] text-ink-400">
+                <MockRoll value={kcal} animated={!instant} /> kcal
+              </span>
+              <MoreIcon size={13} className="text-ink-300" />
+            </>
           )}
           <MockIconButton tone="tint" className="relative">
             <PlusIcon size={11} />
-            {tap && <MockTap className="-mt-4 -ml-4 h-8 w-8" />}
+            {tap && <MockTap size="sm" />}
           </MockIconButton>
         </span>
       </div>
@@ -101,7 +120,10 @@ export const MealCard = ({
             "grid",
             logged ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0",
             !instant &&
-              "transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              cn(
+                "transition-[grid-template-rows,opacity] duration-500",
+                EASE_OUT,
+              ),
           )}
         >
           <div className="min-h-0 overflow-hidden">
@@ -109,15 +131,14 @@ export const MealCard = ({
               className={cn(
                 "mt-1.5 flex items-center border-t border-ink-700 pt-1.5",
                 !logged && "translate-x-3",
-                !instant &&
-                  "transition-[translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                !instant && cn("transition-[translate] duration-500", EASE_OUT),
               )}
             >
               <span className="min-w-0 flex-1 pr-1.5">
-                <span className="block truncate text-[10px] leading-[13px] text-ink-100">
+                <span className="block truncate text-[10px] leading-[13px] text-ink-50">
                   {t(food.name)}
                 </span>
-                <span className="block truncate text-[8px] leading-[10px] text-ink-500">
+                <span className="block truncate text-[8px] leading-[10px] text-ink-400">
                   {food.grams} g ·{" "}
                   {t("tour.mock.nutrition.macroLine", {
                     p: Math.round(food.proteinG),
@@ -126,14 +147,31 @@ export const MealCard = ({
                   })}
                 </span>
               </span>
-              <span className="mr-2 text-[10px] font-semibold text-ink-200">
+              <span className="mr-1.5 text-[10px] font-semibold text-ink-50">
                 {food.kcal}
               </span>
-              <XIcon size={10} className="shrink-0 text-ink-400" />
+              <ChevronRightIcon size={11} className="shrink-0 text-ink-400" />
             </div>
           </div>
         </div>
       ))}
+
+      {offer && kcal === 0 && (
+        <div className="mt-1.5 flex items-center border-t border-ink-700 pt-1.5">
+          <CopyIcon size={12} className="shrink-0 text-brand" />
+          <span className="ml-2 min-w-0 flex-1">
+            <span className="block truncate text-[10px] leading-[13px] font-semibold text-ink-50">
+              {t("tour.mock.nutrition.sameAsYesterday")}
+            </span>
+            <span className="block truncate text-[8.5px] leading-[11px] text-ink-400">
+              {t("tour.mock.nutrition.foodsLine", {
+                n: offer.foods,
+                kcal: offer.kcal,
+              })}
+            </span>
+          </span>
+        </div>
+      )}
     </MockCard>
   );
 };

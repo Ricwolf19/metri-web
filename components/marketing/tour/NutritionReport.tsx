@@ -7,7 +7,7 @@ import {
   useDayMonth,
 } from "@/components/marketing/tour/dates";
 import { DEMO } from "@/components/marketing/tour/demo";
-import { GROW } from "@/components/marketing/tour/live";
+import { EASE_OUT, GROW } from "@/components/marketing/tour/live";
 import {
   MOCK_MEALS,
   type MockMeal,
@@ -57,8 +57,7 @@ const LIT = DEMO.today.weekday;
 const y = (kcal: number) => `${(1 - kcal / CHART_MAX) * 100}%`;
 
 /** A bar rising to its value, as `GROW` fills one sideways. */
-const GROW_UP =
-  "transition-[height] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]";
+const GROW_UP = `transition-[height] duration-700 ${EASE_OUT}`;
 
 /**
  * Nutrition's Reports, a calendar week at a time (`NutritionReports`): the
@@ -88,6 +87,7 @@ export const NutritionReport = ({
       <MockSection
         label={t("tour.mock.nutrition.reports")}
         hint={t("tour.mock.nutrition.reportsHint")}
+        info
         right={
           <span className="flex gap-[7px]">
             <MockIconButton>
@@ -99,7 +99,7 @@ export const NutritionReport = ({
           </span>
         }
       />
-      <p className="mb-2 text-[10px] leading-[13px] font-semibold text-ink-200">
+      <p className="mb-2 text-[10px] leading-[13px] font-semibold text-ink-50">
         {t("tour.mock.nutrition.thisWeekRange", { range })}
       </p>
 
@@ -182,7 +182,7 @@ export const NutritionReport = ({
         <p className="text-[11px] leading-[14px] font-semibold text-ink-50">
           {t("tour.mock.nutrition.byMeal")}
         </p>
-        <p className="mt-0.5 text-[8.5px] leading-[11px] text-ink-400">
+        <p className="mt-0.5 text-[8.5px] leading-[11px] text-ink-300">
           {t("tour.mock.nutrition.byMealHint")}
         </p>
         <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-ink-700">

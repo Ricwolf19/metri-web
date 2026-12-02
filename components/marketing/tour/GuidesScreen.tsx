@@ -14,18 +14,19 @@ import {
   type IconProps,
   ListIcon,
   MapIcon,
-  SearchIcon,
 } from "@/components/icons";
 import { Rise, TAB_POP, useBeat } from "@/components/marketing/tour/live";
 import {
   MockCard,
   MockIconBox,
   MockIconButton,
+  MockSearchField,
   MockSection,
   MockSegmented,
-  MockTile,
+  MockTap,
 } from "@/components/marketing/tour/mock-ui";
 import { PhoneChrome } from "@/components/marketing/tour/PhoneChrome";
+import type { CalcId } from "@/lib/calculators/types";
 import { useT } from "@/lib/i18n";
 import type { TranslationKey } from "@/lib/i18n/en";
 import { cn } from "@/lib/utils";
@@ -36,7 +37,7 @@ import { cn } from "@/lib/utils";
  *    roadmap, then the first guides. The seam, so everything snaps here, and
  *    the still frame (paused, off screen, server-rendered): nothing swelled.
  * 1. A tap on Tools; 2. the calculators come in by metri.info's groups,
- *    a row at a time.
+ *    a card a line, each saying what it works out.
  * 3. The list glides on to the Training group, the exercise library first.
  * 4. A tap on the 1RM calculator.
  * 5. A tap on Guides; 6. the guides shelf comes back in.
@@ -52,49 +53,63 @@ const TAP_GUIDES = 5;
 const SETTLED = 7;
 
 type Tool = {
-  key: TranslationKey;
+  /** The tool's id under `tour.mock.guides.tool.*`: its name, and what it
+   * works out under `<id>Body`. */
+  id: ToolId;
   icon: ComponentType<IconProps>;
-  /** The tile beat 4 presses. */
+  /** The card beat 4 presses. */
   pressed?: boolean;
 };
 
+/** A calculator, or the app's exercise library leading Training. */
+type ToolId = CalcId | "library";
+
 /** The calculators in metri.info's three groups and order (the app's
- * `TOOL_GROUPS`), the exercise library leading Training. */
-const GROUPS: { key: TranslationKey; anchor: string; tools: Tool[] }[] = [
+ * `TOOL_GROUPS`), each group named and said in a line, the exercise library
+ * leading Training. */
+const GROUPS: {
+  key: TranslationKey;
+  hint: TranslationKey;
+  anchor: string;
+  tools: Tool[];
+}[] = [
   {
     key: "tour.mock.guides.groupEnergy",
+    hint: "tour.mock.guides.groupEnergyHint",
     anchor: "energy",
     tools: [
-      { key: "tour.mock.guides.tool.tdee", icon: FlameIcon },
-      { key: "tour.mock.guides.tool.macros", icon: FlameIcon },
-      { key: "tour.mock.guides.tool.deficit", icon: FlameIcon },
-      { key: "tour.mock.guides.tool.protein", icon: FlameIcon },
-      { key: "tour.mock.guides.tool.water", icon: ActivityIcon },
-      { key: "tour.mock.guides.tool.calsburned", icon: FlameIcon },
+      { id: "tdee", icon: FlameIcon },
+      { id: "macros", icon: FlameIcon },
+      { id: "deficit", icon: FlameIcon },
+      { id: "protein", icon: FlameIcon },
+      { id: "water", icon: ActivityIcon },
+      { id: "calsburned", icon: FlameIcon },
     ],
   },
   {
     key: "tour.mock.guides.groupBody",
+    hint: "tour.mock.guides.groupBodyHint",
     anchor: "body",
     tools: [
-      { key: "tour.mock.guides.tool.bodyfat", icon: ActivityIcon },
-      { key: "tour.mock.guides.tool.bmi", icon: ActivityIcon },
-      { key: "tour.mock.guides.tool.idealweight", icon: ActivityIcon },
-      { key: "tour.mock.guides.tool.ffmi", icon: ActivityIcon },
-      { key: "tour.mock.guides.tool.leanmass", icon: ActivityIcon },
-      { key: "tour.mock.guides.tool.whtr", icon: ActivityIcon },
+      { id: "bodyfat", icon: ActivityIcon },
+      { id: "bmi", icon: ActivityIcon },
+      { id: "idealweight", icon: ActivityIcon },
+      { id: "ffmi", icon: ActivityIcon },
+      { id: "leanmass", icon: ActivityIcon },
+      { id: "whtr", icon: ActivityIcon },
     ],
   },
   {
     key: "tour.mock.guides.groupTraining",
+    hint: "tour.mock.guides.groupTrainingHint",
     anchor: "training",
     tools: [
-      { key: "tour.mock.guides.tool.library", icon: DumbbellIcon },
-      { key: "tour.mock.guides.tool.onerm", icon: DumbbellIcon, pressed: true },
-      { key: "tour.mock.guides.tool.plates", icon: DumbbellIcon },
-      { key: "tour.mock.guides.tool.wilks", icon: DumbbellIcon },
-      { key: "tour.mock.guides.tool.heartrate", icon: ActivityIcon },
-      { key: "tour.mock.guides.tool.lbkg", icon: DumbbellIcon },
+      { id: "library", icon: DumbbellIcon },
+      { id: "onerm", icon: DumbbellIcon, pressed: true },
+      { id: "plates", icon: DumbbellIcon },
+      { id: "wilks", icon: DumbbellIcon },
+      { id: "heartrate", icon: ActivityIcon },
+      { id: "lbkg", icon: DumbbellIcon },
     ],
   },
 ];
@@ -142,7 +157,7 @@ const WebLink = ({
       <span className="block text-[11px] leading-[14px] font-semibold text-ink-50">
         {title}
       </span>
-      <span className="mt-0.5 line-clamp-2 block text-[10px] leading-[13px] text-ink-400">
+      <span className="mt-0.5 line-clamp-2 block text-[10px] leading-[13px] text-ink-300">
         {body}
       </span>
     </span>
@@ -171,7 +186,7 @@ const GuidesShelf = ({
             <span className="block text-[11px] leading-[14px] font-semibold text-ink-50">
               {t("tour.mock.guides.faqTitle")}
             </span>
-            <span className="mt-0.5 line-clamp-2 block text-[10px] leading-[13px] text-ink-400">
+            <span className="mt-0.5 line-clamp-2 block text-[10px] leading-[13px] text-ink-300">
               {t("tour.mock.guides.faqBody")}
             </span>
           </span>
@@ -201,7 +216,7 @@ const GuidesShelf = ({
             body={t("tour.mock.guides.roadmapBody")}
             instant={instant}
           />
-          <p className="pb-1.5 text-[8.5px] leading-[11px] text-ink-500">
+          <p className="pb-1.5 text-[8.5px] leading-[11px] text-ink-400">
             {t("tour.mock.guides.web")}
           </p>
         </MockCard>
@@ -223,7 +238,7 @@ const GuidesShelf = ({
                 <span className="block text-[12px] leading-[16px] font-semibold text-ink-50">
                   {t(doc.title)}
                 </span>
-                <span className="mt-0.5 block truncate text-[10px] leading-[13px] text-ink-400">
+                <span className="mt-0.5 block truncate text-[10px] leading-[13px] text-ink-300">
                   {t(doc.body)}
                 </span>
               </span>
@@ -248,7 +263,38 @@ const GuidesShelf = ({
   );
 };
 
-/** The Tools shelf: the calculators in metri.info's groups of cards. */
+/** One tool (`ToolCard`), as metri.info's tools index draws it: its glyph
+ * in a square, its name and what it works out, a card a line so both wrap.
+ * `pressed` draws the tap: the ripple's tint, a press and the finger. */
+const ToolCard = ({ tool, pressed }: { tool: Tool; pressed: boolean }) => {
+  const t = useT();
+  const Icon = tool.icon;
+  return (
+    <div
+      className={cn(
+        "relative mb-2 flex items-center gap-2.5 overflow-hidden rounded-[7px] border border-ink-600 p-3 transition-[scale,background-color] duration-[110ms] ease-out",
+        pressed ? "scale-[0.985] bg-ink-700" : "bg-ink-800",
+      )}
+    >
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center self-start rounded-[6px] bg-ink-700 text-brand">
+        <Icon size={14} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] leading-[15px] font-semibold text-ink-50">
+          {t(`tour.mock.guides.tool.${tool.id}`)}
+        </span>
+        <span className="mt-0.5 block text-[10px] leading-[13px] text-ink-300">
+          {t(`tour.mock.guides.tool.${tool.id}Body`)}
+        </span>
+      </span>
+      <ChevronRightIcon size={13} className="shrink-0 text-ink-400" />
+      {pressed && <MockTap />}
+    </div>
+  );
+};
+
+/** The Tools shelf: the calculators in metri.info's groups, each named and
+ * said in a line, a card a tool. */
 const ToolsShelf = ({ pressing }: { pressing: boolean }) => {
   const t = useT();
   return (
@@ -259,19 +305,14 @@ const ToolsShelf = ({ pressing }: { pressing: boolean }) => {
             <MockSection
               className={g === 0 ? "mt-3" : undefined}
               label={t(group.key)}
+              hint={t(group.hint)}
             />
           </Rise>
-          <div className="grid grid-cols-2 gap-2">
-            {group.tools.map((tool, i) => (
-              <Rise key={tool.key} order={g * 4 + 1 + Math.floor(i / 2)}>
-                <MockTile
-                  icon={tool.icon}
-                  title={t(tool.key)}
-                  pressed={pressing && !!tool.pressed}
-                />
-              </Rise>
-            ))}
-          </div>
+          {group.tools.map((tool, i) => (
+            <Rise key={tool.id} order={g * 4 + 1 + Math.min(i, 2)}>
+              <ToolCard tool={tool} pressed={pressing && !!tool.pressed} />
+            </Rise>
+          ))}
         </div>
       ))}
     </>
@@ -300,12 +341,7 @@ export const GuidesScreen = () => {
       }}
       pinned={
         <div className="shrink-0 px-3.5 pt-1">
-          <div className="flex min-h-[32px] items-center rounded-[6px] border border-ink-500 bg-ink-900 px-3">
-            <SearchIcon size={13} className="mr-2 shrink-0 text-ink-400" />
-            <span className="truncate text-[11px] leading-[14px] text-ink-400">
-              {t("tour.mock.guides.search")}
-            </span>
-          </div>
+          <MockSearchField placeholder={t("tour.mock.guides.search")} />
           <MockSegmented
             className="mt-2"
             options={[

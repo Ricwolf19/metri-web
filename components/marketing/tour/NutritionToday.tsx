@@ -1,7 +1,7 @@
 "use client";
 
 import { DEMO } from "@/components/marketing/tour/demo";
-import { GROW } from "@/components/marketing/tour/live";
+import { EASE_OUT, GROW } from "@/components/marketing/tour/live";
 import {
   fillSlots,
   fillWidth,
@@ -107,7 +107,7 @@ export const DayTotalsCard = ({
             className={cn(
               "stroke-brand",
               !instant &&
-                "transition-[stroke-dasharray] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                cn("transition-[stroke-dasharray] duration-700", EASE_OUT),
             )}
           />
         </svg>
@@ -121,7 +121,7 @@ export const DayTotalsCard = ({
         </span>
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-[7px]">
-        <span className="text-[10px] leading-[13px] font-semibold text-ink-100">
+        <span className="text-[10px] leading-[13px] font-semibold text-ink-50">
           {fillSlots(t("tour.mock.nutrition.left"), {
             n: (
               <MockRoll
@@ -139,7 +139,7 @@ export const DayTotalsCard = ({
                 <MockLabel className="text-[7px] leading-[10px]">
                   {t(key)}
                 </MockLabel>
-                <span className="text-[8px] leading-[11px] whitespace-nowrap text-ink-300">
+                <span className="text-[8px] leading-[11px] whitespace-nowrap text-ink-200">
                   <MockRoll value={Math.round(value)} animated={animated} />
                   {` / ${Math.round(target)} g`}
                 </span>
@@ -161,5 +161,46 @@ export const DayTotalsCard = ({
         })}
       </span>
     </MockCard>
+  );
+};
+
+/**
+ * The diary's habit under the day's totals (the app's `FoodStreak`): this
+ * week Monday first, a filled dot on each day food was logged, today's
+ * letter underlined, the days still to come dashed, and the days in a row
+ * said positively. Never red, never "missed".
+ */
+export const FoodStreak = () => {
+  const t = useT();
+  const letters = t("tour.mock.weekdays").split(",");
+  const today = DEMO.today.weekday;
+  return (
+    <div className="mt-2 flex items-center">
+      <span className="flex shrink-0 gap-1">
+        {letters.map((letter, i) => (
+          <span key={i} className="flex w-[12.5px] flex-col items-center">
+            <span
+              className={cn(
+                "text-[8.5px] leading-[11px] text-ink-400",
+                i === today && "font-bold underline",
+              )}
+            >
+              {letter}
+            </span>
+            <span
+              className={cn(
+                "mt-[3px] h-[8.5px] w-[8.5px] rounded-full",
+                i <= today
+                  ? "bg-lime-400"
+                  : "border border-dashed border-ink-600",
+              )}
+            />
+          </span>
+        ))}
+      </span>
+      <span className="ml-2 min-w-0 flex-1 text-[8.5px] leading-[12px] text-ink-300">
+        {t("tour.mock.nutrition.streak", { n: DEMO.food.streakDays })}
+      </span>
+    </div>
   );
 };

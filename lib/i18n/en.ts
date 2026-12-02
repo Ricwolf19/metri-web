@@ -165,7 +165,7 @@ export const en = {
   "tour.tab.nutrition": "Nutrition",
   "tour.home.title": "Your day, at a glance",
   "tour.home.body":
-    "Home is today, in the order a day uses it: the food you've logged against your phase, the training up next, the calendar, your progress photos, and guides picked for the phase you're in.",
+    "Home is today, in the order a day uses it: the food you've logged against your phase, the training up next, the calendar, your progress photos, and guides picked for the phase you're in. Pull down at the top of any tab to search the whole app.",
   "tour.home.p1": "One tap per meal, straight into the food search",
   "tour.home.p2": "The next split with Start, or Continue while one runs",
   "tour.home.p3":
@@ -188,12 +188,12 @@ export const en = {
     "Steps, active energy and sleep read live from Health Connect, never stored",
   "tour.nutrition.title": "Eat for the phase you're in",
   "tour.nutrition.body":
-    "Nutrition opens on today: calories and macros against your phase, your water and five meals, Other included. Reports read the week by its average, and Phase & targets keeps your phase beside the BMR and TDEE it starts from.",
+    "Nutrition opens on today: calories and macros against your phase, your streak, your water and five meals. A meal's + opens the food search over the diary, your favorites first and your saved meals a tap away. Phase & targets keeps your phase beside the BMR and TDEE it starts from, and the reports read the week by its average.",
   "tour.nutrition.p1":
-    "Food diary from a bilingual USDA catalogue, and water against a daily target",
+    "Over 5,000 foods in English and Spanish, a barcode scan or a meal described in words, all offline",
   "tour.nutrition.p2": "Weekly reports: calories by day, by meal and by macro",
   "tour.nutrition.p3":
-    "Cut, maintain, recomp or bulk, with a week-by-week plan",
+    "Cut, maintain, recomp or bulk, started step by step, with a week-by-week plan",
   "tour.guides.label": "Guides & tools",
   "tour.guides.title": "Learn as you go",
   "tour.guides.body":
@@ -213,6 +213,8 @@ export const en = {
   "tour.mock.tdee": "TDEE",
   "tour.mock.kcalDay": "kcal/day",
   "tour.mock.energyMeta": "Moderate · Mifflin–St Jeor",
+  "tour.mock.jump.weekSets": "Sets this week",
+  "tour.mock.jump.foodData": "Your data",
   "tour.mock.home.food": "Food today",
   "tour.mock.home.diary": "Diary",
   "tour.mock.home.mealEmpty": "Nothing yet",
@@ -232,6 +234,21 @@ export const en = {
   "tour.mock.home.guide2Body":
     "Most fat-loss advice that sounds precise is a short-window observation stretched into a rule.",
   "tour.mock.home.readGuide": "Read the guide",
+  "tour.mock.palette.title": "Search",
+  "tour.mock.palette.release": "Release to search",
+  "tour.mock.palette.recent": "Recent",
+  "tour.mock.palette.actions": "Quick actions",
+  "tour.mock.palette.kindAction": "Action",
+  "tour.mock.palette.kindExercise": "Exercise",
+  "tour.mock.palette.kindGuide": "Guide",
+  "tour.mock.palette.train": "Today's training",
+  "tour.mock.palette.food": "Log food",
+  "tour.mock.palette.water": "Log water",
+  "tour.mock.palette.checkin": "Log a check-in",
+  "tour.mock.palette.photo": "Take a progress photo",
+  "tour.mock.palette.hint":
+    "At the top of any tab, pull down and let go to open this.",
+  "tour.mock.palette.placeholder": "Search metri…",
   "tour.mock.metrics.bodyMap": "Body map",
   "tour.mock.metrics.balanceCaption": "Sets against your weekly target",
   "tour.mock.metrics.fatigueCaption": "What is still recovering",
@@ -338,6 +355,57 @@ export const en = {
   "tour.mock.nutrition.thisWeekHint": "Your weekly average against the plan.",
   "tour.mock.nutrition.planned": "Plan",
   "tour.mock.nutrition.onPlan": "On plan. Keep everything the same.",
+  "tour.mock.nutrition.foodData": "Your food data",
+  "tour.mock.nutrition.foodDataHint":
+    "Your diary is yours to move: bring in what you logged somewhere else, keep a copy, or open it in a spreadsheet.",
+  "tour.mock.nutrition.foodDataIn": "Bring your history in",
+  "tour.mock.nutrition.foodDataInBody":
+    "From a spreadsheet, another app, an AI chat or a metri export: your diary, or a file of your own foods and recipes. Entries already in your diary are skipped, so importing the same file twice adds nothing.",
+  "tour.mock.nutrition.foodDataImport": "Import food history (.csv or .json)",
+  "tour.mock.nutrition.foodDataOut": "Take your diary out",
+  "tour.mock.nutrition.exportCsv": "Export CSV",
+  "tour.mock.nutrition.exportJson": "Export JSON",
+  "tour.mock.log.search": "Search for food",
+  "tour.mock.log.history": "History",
+  "tour.mock.log.searchTab": "Search",
+  "tour.mock.log.mine": "My foods",
+  "tour.mock.log.scan": "Scan barcode",
+  "tour.mock.log.describe": "Describe your meal",
+  "tour.mock.log.quick": "Quick add",
+  "tour.mock.log.newFood": "New food",
+  "tour.mock.log.ideas": "Meal ideas",
+  "tour.mock.log.kcalShare": "{n} kcal ({pct}%)",
+  "tour.mock.log.credit":
+    "Food data: USDA FoodData Central (FNDDS 2021–2023 and SR Legacy).",
+  "tour.mock.log.chipFoods": "Foods",
+  "tour.mock.log.chipMeals": "Meals",
+  "tour.mock.log.chipRecipes": "Recipes",
+  "tour.mock.log.mineTag": "Mine",
+  "tour.mock.log.ownBar": "Protein bar",
+  "tour.mock.log.savedBreakfast": "Usual breakfast",
+  "tour.mock.log.savedLunch": "Pasta and chicken",
+  "tour.mock.log.ofTarget": "{pct}% of your target",
+  "tour.mock.nutrition.streak": "Logged food {n} days in a row.",
+  "tour.mock.nutrition.sameAsYesterday": "Same as yesterday",
+  "tour.mock.nutrition.foodsLine": "{n} foods · {kcal} kcal",
+  "tour.mock.nutrition.copyDay": "Copy this day to other days",
+  "tour.mock.nutrition.aiTitle": "Fill it with AI",
+  "tour.mock.nutrition.aiLead":
+    "No file to bring? An AI chat can write one from what you remember, in three steps.",
+  "tour.mock.nutrition.aiStepCopy":
+    "Copy the prompt. It tells the AI exactly what metri can read.",
+  "tour.mock.nutrition.aiCopy": "Copy the AI prompt",
+  "tour.mock.nutrition.aiTell":
+    "Paste it into any AI chat and tell it what you ate and drank. It asks day by day, meal by meal, and estimates the numbers you don't know.",
+  "tour.mock.nutrition.aiImport":
+    "Save its answer as a .csv file and pick it with “{button}” above.",
+  "tour.mock.nutrition.foodsAiTitle": "Your foods and recipes, with AI",
+  "tour.mock.nutrition.foodsAiLead":
+    "A prompt that turns a recipe, or a list of products with their labels, into a file of your own foods and recipes.",
+  "tour.mock.nutrition.foodsAiTell":
+    "Paste it into any AI chat, then paste your recipe, or the products with the numbers on their labels.",
+  "tour.mock.nutrition.foodsAiImport":
+    "Save its answer as a .json file and pick it with “{button}” above.",
   "tour.mock.train.split": "Side B",
   "tour.mock.train.week": "Week {n}",
   "tour.mock.train.sets": "sets",
@@ -356,7 +424,7 @@ export const en = {
   "tour.mock.train.kitBar": "Bar · {kg} kg",
   "tour.mock.train.eachSide": "Each side",
   "tour.mock.train.effort": "Effort",
-  "tour.mock.train.skip": "Skip",
+  "tour.mock.train.restOver": "Rest over",
   "tour.mock.train.ready": "Ready",
   "tour.mock.train.sheetTitle": "Total weight",
   "tour.mock.train.sheetHint":
@@ -384,38 +452,80 @@ export const en = {
   "tour.mock.guides.catStart": "Getting started",
   "tour.mock.guides.doc1Title": "What is metri?",
   "tour.mock.guides.doc1Body":
-    "A quick tour of the open-source fitness toolkit: calculators and a knowledge base.",
+    "metri in one page: free calculators and guides on the web, an offline Android app for logging, and an optional account that ties the two together.",
   "tour.mock.guides.doc2Title": "What metri.info is",
   "tour.mock.guides.doc2Body":
     "The website half of metri: free calculators, the guides, a knowledge check, a roadmap and an optional account.",
   "tour.mock.guides.doc3Title": "The metri app",
   "tour.mock.guides.doc3Body":
     "What the metri app is for, its four tabs and what each one keeps.",
-  "tour.mock.guides.doc4Title": "Using the app: modules & tips",
+  "tour.mock.guides.doc4Title": "Using the app: modules and tips",
   "tour.mock.guides.doc4Body":
-    "Every tab, what it does, and the small habits that make daily use faster.",
+    "A tour of the metri app: Home, Train, Metrics and Nutrition, the inbox, guides and menu at the top of each tab, and the habits that make daily use faster.",
   "tour.mock.guides.read": "Read",
   "tour.mock.guides.groupEnergy": "Energy & nutrition",
   "tour.mock.guides.groupBody": "Body",
   "tour.mock.guides.groupTraining": "Training",
-  "tour.mock.guides.tool.tdee": "TDEE",
-  "tour.mock.guides.tool.macros": "Macro",
-  "tour.mock.guides.tool.deficit": "Calorie Deficit",
-  "tour.mock.guides.tool.protein": "Protein",
-  "tour.mock.guides.tool.water": "Water Intake",
-  "tour.mock.guides.tool.calsburned": "Calories Burned",
-  "tour.mock.guides.tool.bodyfat": "Body Fat",
-  "tour.mock.guides.tool.bmi": "BMI",
-  "tour.mock.guides.tool.idealweight": "Ideal Weight",
-  "tour.mock.guides.tool.ffmi": "FFMI",
-  "tour.mock.guides.tool.leanmass": "Lean Body Mass",
-  "tour.mock.guides.tool.whtr": "Waist-to-Height Ratio",
+  "tour.mock.guides.groupEnergyHint":
+    "Your daily calories, the macros and protein to eat, the water to drink and what a workout burns.",
+  "tour.mock.guides.groupBodyHint":
+    "Where your body stands: body fat, BMI, a healthy weight, muscle for your height and your waist.",
+  "tour.mock.guides.groupTrainingHint":
+    "Your max, the plates to load, strength scores, heart-rate zones and pounds to kilos.",
+  "tour.mock.guides.tool.tdee": "TDEE Calculator",
+  "tour.mock.guides.tool.tdeeBody":
+    "Find your maintenance calories, the foundation of any nutrition plan.",
+  "tour.mock.guides.tool.macros": "Macro Calculator",
+  "tour.mock.guides.tool.macrosBody":
+    "Split your calories into protein, carbs and fat that fit your goal.",
+  "tour.mock.guides.tool.deficit": "Calorie Deficit Calculator",
+  "tour.mock.guides.tool.deficitBody":
+    "Turn a goal weight into a daily deficit and a realistic timeline.",
+  "tour.mock.guides.tool.protein": "Protein Calculator",
+  "tour.mock.guides.tool.proteinBody":
+    "How much protein to eat per day for your bodyweight and goal.",
+  "tour.mock.guides.tool.water": "Water Intake Calculator",
+  "tour.mock.guides.tool.waterBody":
+    "How much water to drink per day, based on your weight and activity.",
+  "tour.mock.guides.tool.calsburned": "Calories Burned Calculator",
+  "tour.mock.guides.tool.calsburnedBody":
+    "How many calories an activity burns for your weight and duration.",
+  "tour.mock.guides.tool.bodyfat": "Body Fat Calculator",
+  "tour.mock.guides.tool.bodyfatBody":
+    "Estimate body-fat percentage with a tape measure: the U.S. Navy method.",
+  "tour.mock.guides.tool.bmi": "BMI Calculator",
+  "tour.mock.guides.tool.bmiBody":
+    "Your body mass index and the healthy-weight range for your height.",
+  "tour.mock.guides.tool.idealweight": "Ideal Weight Calculator",
+  "tour.mock.guides.tool.idealweightBody":
+    "Find a healthy target weight for your height and sex.",
+  "tour.mock.guides.tool.ffmi": "FFMI Calculator",
+  "tour.mock.guides.tool.ffmiBody":
+    "How much muscle you carry for your height, the lean version of BMI.",
+  "tour.mock.guides.tool.leanmass": "Lean Body Mass Calculator",
+  "tour.mock.guides.tool.leanmassBody":
+    "Estimate your fat-free mass and how much of you is muscle and organs.",
+  "tour.mock.guides.tool.whtr": "Waist-to-Height Ratio Calculator",
+  "tour.mock.guides.tool.whtrBody":
+    "A simple central-fat screen: keep your waist under half your height.",
   "tour.mock.guides.tool.library": "Exercises",
-  "tour.mock.guides.tool.onerm": "1RM",
-  "tour.mock.guides.tool.plates": "Plate",
-  "tour.mock.guides.tool.wilks": "Wilks / DOTS",
-  "tour.mock.guides.tool.heartrate": "Heart Rate Zone",
+  "tour.mock.guides.tool.libraryBody":
+    "Every exercise in the app: the muscles it works and how to do it.",
+  "tour.mock.guides.tool.onerm": "1RM Calculator",
+  "tour.mock.guides.tool.onermBody":
+    "Estimate your one-rep max from any set, no max-out attempt needed.",
+  "tour.mock.guides.tool.plates": "Plate Calculator",
+  "tour.mock.guides.tool.platesBody":
+    "Which plates to load on each side of the bar for any target weight.",
+  "tour.mock.guides.tool.wilks": "Wilks / DOTS Calculator",
+  "tour.mock.guides.tool.wilksBody":
+    "Score your total relative to bodyweight to compare strength across weight classes.",
+  "tour.mock.guides.tool.heartrate": "Heart Rate Zone Calculator",
+  "tour.mock.guides.tool.heartrateBody":
+    "Your max heart rate and five training zones in beats per minute.",
   "tour.mock.guides.tool.lbkg": "lb ↔ kg Converter",
+  "tour.mock.guides.tool.lbkgBody":
+    "Convert pounds to kilograms and back: exact, both directions.",
 
   "web.eyebrow": "On the web",
   "web.title": "The app tracks it.",

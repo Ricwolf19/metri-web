@@ -159,11 +159,20 @@ export const DEMO = {
         fiberG: 3.7,
       },
     },
-    /** Water drunk by 18:42, before the glass the Nutrition loop adds. The
+    /** Water drunk by 18:42, and the glass the card adds in one tap. The
      * target is the app's estimate from the week's average weight and a
      * moderate activity level (`hydration`). */
     waterMl: 1500,
     glassMl: 250,
+    /** Days in a row with food logged, today included (`foodStreak`):
+     * every day of this week so far, Monday to today. */
+    streakDays: 23,
+    /** Yesterday's dinner, offered on today's still empty one ("Same as
+     * yesterday"): how many foods and their calories. */
+    yesterdayDinner: { foods: 2, kcal: 612 },
+    /** The persona's own food, made from a package's label (My foods,
+     * Foods): the amount it is logged at and its calories. */
+    ownBar: { grams: 60, kcal: 228 },
   },
 
   /** This week's report, Monday 16 to Sunday 22: two full days before

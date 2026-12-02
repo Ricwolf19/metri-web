@@ -9,6 +9,7 @@ import { createElement, type ComponentType, type SVGProps } from "react";
 
 import {
   Activity,
+  Alarm,
   Apple,
   ArrowLeft,
   ArrowRight,
@@ -18,6 +19,7 @@ import {
   Bookmark,
   Calculator,
   Camera,
+  ChatLines,
   Check,
   CheckCircle,
   ClockRotateRight,
@@ -25,6 +27,7 @@ import {
   Code,
   Compass,
   Copy,
+  Cutlery,
   Database,
   DataTransferBoth,
   Download,
@@ -35,7 +38,6 @@ import {
   FastArrowRight,
   FireFlame,
   Flash,
-  Flask,
   GraphUp,
   Group,
   Gym,
@@ -55,9 +57,11 @@ import {
   Medal,
   Menu,
   Minus,
+  MoreHoriz,
   NavArrowDown,
   NavArrowLeft,
   NavArrowRight,
+  NavArrowUp,
   OpenNewWindow,
   Pause,
   Play,
@@ -67,10 +71,12 @@ import {
   ProfileCircle,
   Refresh,
   Ruler,
+  ScanBarcode,
   Search,
   Settings,
   ShareAndroid,
   Shield,
+  SkipNext,
   SmartphoneDevice,
   Star,
   StarSolid,
@@ -172,7 +178,6 @@ export const TimerIcon = sized(Timer, "TimerIcon");
 export const TrashIcon = sized(Trash, "TrashIcon");
 export const CameraIcon = sized(Camera, "CameraIcon");
 export const ChevronLeftIcon = sized(NavArrowLeft, "ChevronLeftIcon");
-export const FlaskIcon = sized(Flask, "FlaskIcon");
 export const HelpIcon = sized(HelpCircle, "HelpIcon");
 export const MinusIcon = sized(Minus, "MinusIcon");
 export const EditIcon = sized(EditPencil, "EditIcon");
@@ -187,3 +192,10 @@ export const ListIcon = sized(List, "ListIcon");
 export const MapIcon = sized(MapGlyph, "MapIcon");
 export const PlaySolidIcon = sized(PlaySolid, "PlaySolidIcon");
 export const UndoIcon = sized(Undo, "UndoIcon");
+export const ChevronUpIcon = sized(NavArrowUp, "ChevronUpIcon");
+export const ScanBarcodeIcon = sized(ScanBarcode, "ScanBarcodeIcon");
+export const ChatIcon = sized(ChatLines, "ChatIcon");
+export const CutleryIcon = sized(Cutlery, "CutleryIcon");
+export const SkipNextIcon = sized(SkipNext, "SkipNextIcon");
+export const AlarmIcon = sized(Alarm, "AlarmIcon");
+export const MoreIcon = sized(MoreHoriz, "MoreIcon");

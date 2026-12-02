@@ -49,11 +49,13 @@ import { cn } from "@/lib/utils";
  * 1. A tap on the Fatigue card; 2. the figure repaints (today's ab rows the
  *    reddest), its hint and legend with it.
  * 3. A tap on Balance; 4. the figure paints back.
- * 5. The content glides down to this week's sets per muscle; the bars grow
- *    to Wednesday's count against the 10–20 band.
+ * 5. The content glides down to this week's sets per muscle, the jump row
+ *    pinning over it with its chip lit; the bars grow to Wednesday's count
+ *    against the 10–20 band.
  * 6. On to the exercise trends and the body: the gains roll up and the
  *    weekly-average line draws in against the plan.
- * 7. On to Activity & sleep: steps and active energy roll in.
+ * 7. On to Activity & sleep, its chip glides into view: steps and active
+ *    energy roll in.
  * 8. Back to the top: the still frame, complete on its own.
  */
 const BEATS = [500, 400, 1100, 400, 700, 1000, 1100, 900, 1400];
@@ -71,6 +73,18 @@ const SCROLL: Record<number, MockScroll> = {
   [TRENDS]: { to: "trends" },
   [HEALTH]: { to: "health", align: "end" },
 };
+
+/** The jump row's chip lit on each glide: the section being read. */
+const LIT: Record<number, number> = { [WEEK]: 1, [TRENDS]: 2, [HEALTH]: 4 };
+
+/** The jump row's stops, in page order (`METRICS_JUMPS`). */
+const JUMPS: TranslationKey[] = [
+  "tour.mock.metrics.bodyMap",
+  "tour.mock.jump.weekSets",
+  "tour.mock.metrics.trends",
+  "tour.mock.metrics.body",
+  "tour.mock.metrics.health",
+];
 
 const SIGNED: Format = { ...ONE_DECIMAL, signDisplay: "exceptZero" };
 
@@ -153,9 +167,9 @@ const kilo = (n: number) => Math.round(n / 100) / 10;
 const clock = (minutes: number) =>
   `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
 
-/** Metrics tab, in the app's fixed order: the body map with this week's sets
- * per muscle under it, the exercise trends, the body, and Activity & sleep
- * last. */
+/** Metrics tab, in the app's fixed order under its jump row: the body map
+ * with this week's sets per muscle under it, the exercise trends, the body,
+ * and Activity & sleep last, each heading with its manual's "?". */
 export const MetricsScreen = () => {
   const t = useT();
   const beat = useBeat(BEATS);
@@ -173,11 +187,16 @@ export const MetricsScreen = () => {
     <PhoneChrome
       tab="metrics"
       title={t("tour.tab.metrics")}
+      jump={{ items: JUMPS, active: LIT[beat] ?? null }}
       scroll={scroll}
       instant={instant}
     >
       <Rise order={0}>
-        <MockSection className="mt-0" label={t("tour.mock.metrics.bodyMap")} />
+        <MockSection
+          className="mt-0"
+          label={t("tour.mock.metrics.bodyMap")}
+          info
+        />
         <MockCard>
           {/* The views scroll sideways from the card's edge (its `bleed`). */}
           <div className="-mx-3.5 flex gap-1.5 overflow-hidden px-3.5">
@@ -217,7 +236,7 @@ export const MetricsScreen = () => {
           </div>
           {/* Two lines held, so the shorter hint never moves the figure on a
               wide phone. */}
-          <p className="mt-2 line-clamp-3 min-h-[24px] text-[8.5px] leading-[12px] text-ink-400">
+          <p className="mt-2 line-clamp-3 min-h-[24px] text-[8.5px] leading-[12px] text-ink-300">
             {view === "balance"
               ? t("tour.mock.metrics.balanceHint", {
                   min: SET_MIN,
@@ -264,6 +283,7 @@ export const MetricsScreen = () => {
       <Rise order={1} anchor="week">
         <MockSection
           label={t("tour.mock.metrics.weekSets")}
+          info
           hint={t("tour.mock.metrics.weekSetsHint", {
             min: SET_MIN,
             max: SET_MAX,
@@ -351,7 +371,7 @@ export const MetricsScreen = () => {
       </Rise>
 
       <Rise order={2} anchor="trends">
-        <MockSection label={t("tour.mock.metrics.trends")} />
+        <MockSection label={t("tour.mock.metrics.trends")} info />
         <MockCard className="py-1">
           <p className="py-2 text-[10px] leading-[13px] text-ink-200">
             {t("tour.mock.metrics.trendsActive", {
@@ -361,7 +381,7 @@ export const MetricsScreen = () => {
           </p>
           <div className="border-t border-ink-700 py-2">
             <MockLabel>{t("tour.mock.metrics.trendsImproved")}</MockLabel>
-            <p className="mt-0.5 text-[8.5px] leading-[11px] text-ink-500">
+            <p className="mt-0.5 text-[8.5px] leading-[11px] text-ink-300">
               {t("tour.mock.metrics.trendsImprovedHint")}
             </p>
           </div>
@@ -371,7 +391,7 @@ export const MetricsScreen = () => {
               className="flex items-center border-t border-ink-700 py-2"
             >
               <span className="min-w-0 flex-1 pr-1.5">
-                <span className="block truncate text-[10px] leading-[13px] font-medium text-ink-100">
+                <span className="block truncate text-[10px] leading-[13px] font-medium text-ink-50">
                   {t(LIFTS[i])}
                 </span>
                 <span className="mt-0.5 flex flex-wrap gap-x-1.5 text-[8.5px] leading-[11px]">
@@ -403,7 +423,7 @@ export const MetricsScreen = () => {
       </Rise>
 
       <Rise order={3}>
-        <MockSection label={t("tour.mock.metrics.body")} />
+        <MockSection label={t("tour.mock.metrics.body")} info />
         <MockCard>
           <div className="flex gap-1">
             <MockStat
@@ -462,7 +482,7 @@ export const MetricsScreen = () => {
       </Rise>
 
       <Rise order={4} anchor="health">
-        <MockSection label={t("tour.mock.metrics.health")} />
+        <MockSection label={t("tour.mock.metrics.health")} info />
         <MockCard>
           <div className="flex gap-1">
             <MockStat
@@ -503,7 +523,7 @@ export const MetricsScreen = () => {
             })}
           </p>
           <div className="mt-3 border-t border-ink-700 pt-2">
-            <p className="text-[8.5px] leading-[12px] text-ink-500">
+            <p className="text-[8.5px] leading-[12px] text-ink-300">
               {t("tour.mock.metrics.manualNote")}
             </p>
           </div>

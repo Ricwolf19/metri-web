@@ -131,12 +131,14 @@ export const useBeat = (
  * The mocks' motion vocabulary, shared with the tour copy beside them
  * (`TourStage`, `TourCards`), so a timing changes in one place.
  */
-/** A scroll or slide across the screen (700 ms, the app's ease-out). */
-export const GLIDE =
-  "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]";
+/** The app's ease-out, for any transition that settles into place (pair it
+ * with a `transition-*` and a `duration-*`). A keyframe animation spells the
+ * same curve in its own shorthand (`CARD_IN`). */
+export const EASE_OUT = "ease-[cubic-bezier(0.22,1,0.36,1)]";
+/** A scroll or slide across the screen (700 ms, on `EASE_OUT`). */
+export const GLIDE = `transition-transform duration-700 ${EASE_OUT}`;
 /** A bar filling toward its new value, on the same curve. */
-export const GROW =
-  "transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]";
+export const GROW = `transition-[width] duration-700 ${EASE_OUT}`;
 /** The active tab icon's pop (0.92 → 1, 180 ms); also a press landing. */
 export const TAB_POP = "animate-[metri-tab-pop_180ms_ease-out]";
 /** A card's entrance, the app's `FadeInUp`. */

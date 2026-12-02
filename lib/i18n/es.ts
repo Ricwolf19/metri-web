@@ -174,15 +174,15 @@ export const es: Record<TranslationKey, string> = {
   "tour.tab.nutrition": "Nutrición",
   "tour.home.title": "Tu día, de un vistazo",
   "tour.home.body":
-    "Inicio es hoy, en el orden en que lo usas: lo que comiste contra tu fase, el entrenamiento que sigue, el calendario, tus fotos de progreso y guías elegidas para la fase en la que estás.",
+    "Inicio es hoy, en el orden en que lo usas: lo que comiste frente a tu fase, el entrenamiento que sigue, el calendario, tus fotos de progreso y guías elegidas para la fase en la que estás. En la parte superior de cualquier pestaña, desliza hacia abajo para buscar en toda la app.",
   "tour.home.p1": "Un toque por comida, directo al buscador de alimentos",
   "tour.home.p2":
     "El siguiente split con Iniciar, o Continuar si hay uno en curso",
   "tour.home.p3":
-    "Tira de ocho semanas con entrenos, descansos y faltas que se abre en el mes",
+    "Tira de ocho semanas con entrenamientos, descansos y faltas que se abre en el mes",
   "tour.train.title": "Sigue un programa, registra cada serie",
   "tour.train.body":
-    "Empieza un programa listo o arma el tuyo: los splits se desbloquean en orden y uno que faltas pasa a la siguiente sesión. Al entrenar ves un ejercicio a la vez contra tus números de la última vez, con el ± de peso y reps fijo bajo tu pulgar.",
+    "Empieza un programa listo o arma el tuyo: los splits se desbloquean en orden y uno que faltas pasa a la siguiente sesión. Al entrenar ves un ejercicio a la vez frente a tus números de la última vez, con el ± de peso y reps fijo bajo tu pulgar.",
   "tour.train.p1":
     "Toca el peso para cargar la barra disco a disco, o escríbelo exacto",
   "tour.train.p2":
@@ -190,7 +190,7 @@ export const es: Record<TranslationKey, string> = {
   "tour.train.p3": "Planes listos, tus propios splits y semanas de test de RM",
   "tour.metrics.title": "Mira dónde cae el trabajo",
   "tour.metrics.body":
-    "Métricas abre con un mapa corporal de lo que has entrenado y, justo debajo, las series de esta semana por músculo. Luego los levantamientos que mejoran, tu promedio semanal de peso contra el plan, y tu actividad y sueño.",
+    "Métricas abre con un mapa corporal de lo que has entrenado y, justo debajo, las series de esta semana por músculo. Luego los levantamientos que mejoran, tu promedio semanal de peso frente al plan, y tu actividad y sueño.",
   "tour.metrics.p1": "Mapa corporal en tres vistas: balance, fatiga y fuerza",
   "tour.metrics.p2":
     "El peso se juzga por su promedio semanal, con recordatorios para pesarte tres mañanas por semana",
@@ -198,13 +198,13 @@ export const es: Record<TranslationKey, string> = {
     "Pasos, energía activa y sueño leídos al momento de Health Connect, sin guardarlos",
   "tour.nutrition.title": "Come para la fase en la que estás",
   "tour.nutrition.body":
-    "Nutrición abre con hoy: calorías y macros contra tu fase, tu agua y cinco comidas, Otros incluida. Los reportes leen la semana por su promedio, y Fase y metas guarda tu fase junto al TMB y el GET de los que parte.",
+    "Nutrición abre con hoy: calorías y macros frente a tu fase, tu racha, tu agua y cinco comidas. El + de una comida abre el buscador de alimentos sobre el diario, con tus favoritos primero y tus comidas guardadas a un toque. Fase y metas guarda tu fase junto a la TMB y el TDEE de los que parte, y los reportes leen la semana por su promedio.",
   "tour.nutrition.p1":
-    "Diario de comidas con un catálogo USDA bilingüe, y agua contra una meta diaria",
+    "Más de 5,000 alimentos en español e inglés, escaneo de código de barras o una comida descrita con palabras, todo sin conexión",
   "tour.nutrition.p2":
     "Reportes semanales: calorías por día, por comida y por macro",
   "tour.nutrition.p3":
-    "Definir, mantener, recomposición o volumen, con un plan semana a semana",
+    "Definición, mantenimiento, recomp o volumen: arranca la fase paso a paso, con un plan semana a semana",
   "tour.guides.label": "Guías y herramientas",
   "tour.guides.title": "Aprende sobre la marcha",
   "tour.guides.body":
@@ -222,9 +222,11 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.progressPhotos": "Fotos de progreso",
   "tour.mock.energy": "Gasto energético",
   "tour.mock.bmr": "TMB",
-  "tour.mock.tdee": "GET",
+  "tour.mock.tdee": "TDEE",
   "tour.mock.kcalDay": "kcal/día",
   "tour.mock.energyMeta": "Moderado · Mifflin–St Jeor",
+  "tour.mock.jump.weekSets": "Series de la semana",
+  "tour.mock.jump.foodData": "Tus datos",
   "tour.mock.home.food": "Comida de hoy",
   "tour.mock.home.diary": "Diario",
   "tour.mock.home.mealEmpty": "Aún nada",
@@ -244,12 +246,27 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.home.guide2Body":
     "La mayoría de consejos sobre pérdida de grasa que suenan precisos son una observación de ventana corta estirada hasta convertirla en regla.",
   "tour.mock.home.readGuide": "Leer la guía",
+  "tour.mock.palette.title": "Buscar",
+  "tour.mock.palette.release": "Suelta para buscar",
+  "tour.mock.palette.recent": "Recientes",
+  "tour.mock.palette.actions": "Acciones rápidas",
+  "tour.mock.palette.kindAction": "Acción",
+  "tour.mock.palette.kindExercise": "Ejercicio",
+  "tour.mock.palette.kindGuide": "Guía",
+  "tour.mock.palette.train": "Entrenamiento de hoy",
+  "tour.mock.palette.food": "Registrar comida",
+  "tour.mock.palette.water": "Registrar agua",
+  "tour.mock.palette.checkin": "Registrar un check-in",
+  "tour.mock.palette.photo": "Tomar una foto de progreso",
+  "tour.mock.palette.hint":
+    "En la parte superior de cualquier pestaña, desliza hacia abajo y suelta para abrir esto.",
+  "tour.mock.palette.placeholder": "Buscar en metri…",
   "tour.mock.metrics.bodyMap": "Mapa corporal",
-  "tour.mock.metrics.balanceCaption": "Series contra tu objetivo semanal",
+  "tour.mock.metrics.balanceCaption": "Series frente a tu meta semanal",
   "tour.mock.metrics.fatigueCaption": "Lo que aún se recupera",
-  "tour.mock.metrics.strengthCaption": "Último entreno y mejor 1RM",
+  "tour.mock.metrics.strengthCaption": "Último entrenamiento y mejor 1RM",
   "tour.mock.metrics.balanceHint":
-    "Series duras por semana y músculo, contra un objetivo de {min}–{max}.",
+    "Series duras por semana y músculo, frente a una meta de {min}–{max}.",
   "tour.mock.metrics.fatigueHint":
     "Es una estimación, no una medición: tus series recientes ponderadas por cuánto te acercaste al fallo, y que baja mientras te recuperas.",
   "tour.mock.metrics.front": "Frente",
@@ -258,8 +275,8 @@ export const es: Record<TranslationKey, string> = {
     "Toca un músculo en el diagrama para ver su detalle.",
   "tour.mock.metrics.weekSets": "Series por músculo esta semana",
   "tour.mock.metrics.weekSetsHint":
-    "Series efectivas desde el lunes, contra las {min}–{max} por semana que hacen crecer el músculo. Un músculo que solo ayuda cuenta como media serie.",
-  "tour.mock.metrics.weekSetsTarget": "Objetivo {min}–{max}",
+    "Series efectivas desde el lunes, frente a las {min}–{max} por semana que hacen crecer el músculo. Un músculo que solo ayuda cuenta como media serie.",
+  "tour.mock.metrics.weekSetsTarget": "Meta {min}–{max}",
   "tour.mock.metrics.weekSetsTap": "Toca un músculo para ver su detalle.",
   "tour.mock.metrics.trends": "Tendencias por ejercicio",
   "tour.mock.metrics.trendsActive":
@@ -296,7 +313,7 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.metrics.manualNote":
     "El peso y la grasa corporal se quedan en tus check-ins: básculas y relojes los miden distinto, y metri juzga tu semana con sus propios números.",
   "tour.mock.nutrition.subtitle":
-    "Lo que comiste hoy, contra la fase en la que estás.",
+    "Lo que comiste hoy, frente a la fase en la que estás.",
   "tour.mock.nutrition.today": "Hoy",
   "tour.mock.nutrition.ofKcal": "de {n} kcal",
   "tour.mock.nutrition.left": "Quedan {n} kcal",
@@ -340,27 +357,78 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.nutrition.phaseTargets": "Fase y metas",
   "tour.mock.nutrition.phaseHint":
     "Lo que fija tus metas diarias: la fase en la que estás y el gasto del que parte.",
-  "tour.mock.nutrition.cut": "Definir",
+  "tour.mock.nutrition.cut": "Definición",
   "tour.mock.nutrition.weekOf": "Semana {n} de {total}",
   "tour.mock.nutrition.losing": "Perdiendo {n} kg por semana",
   "tour.mock.nutrition.carbsLever":
     "Proteína y grasa se quedan fijas. Cuando las calorías deben moverse, se mueven los carbos.",
   "tour.mock.nutrition.weekPlan": "Plan semana a semana",
   "tour.mock.nutrition.thisWeek": "Esta semana",
-  "tour.mock.nutrition.thisWeekHint": "Tu promedio semanal contra el plan.",
+  "tour.mock.nutrition.thisWeekHint": "Tu promedio semanal frente al plan.",
   "tour.mock.nutrition.planned": "Plan",
-  "tour.mock.nutrition.onPlan": "En plan. Deja todo igual.",
+  "tour.mock.nutrition.onPlan": "Vas según el plan. Deja todo igual.",
+  "tour.mock.nutrition.foodData": "Tus datos de alimentación",
+  "tour.mock.nutrition.foodDataHint":
+    "Tu diario es tuyo y lo puedes mover: trae lo que registraste en otro lado, guarda una copia o ábrelo en una hoja de cálculo.",
+  "tour.mock.nutrition.foodDataIn": "Trae tu historial",
+  "tour.mock.nutrition.foodDataInBody":
+    "Desde una hoja de cálculo, otra app, un chat de IA o una exportación de metri: tu diario, o un archivo con tus propios alimentos y recetas. Lo que ya está en tu diario se omite, así que importar el mismo archivo dos veces no agrega nada.",
+  "tour.mock.nutrition.foodDataImport": "Importar historial (.csv o .json)",
+  "tour.mock.nutrition.foodDataOut": "Saca tu diario",
+  "tour.mock.nutrition.exportCsv": "Exportar CSV",
+  "tour.mock.nutrition.exportJson": "Exportar JSON",
+  "tour.mock.log.search": "Buscar alimento",
+  "tour.mock.log.history": "Historial",
+  "tour.mock.log.searchTab": "Buscar",
+  "tour.mock.log.mine": "Mis alimentos",
+  "tour.mock.log.scan": "Escanear código",
+  "tour.mock.log.describe": "Describe tu comida",
+  "tour.mock.log.quick": "Registro rápido",
+  "tour.mock.log.newFood": "Nuevo alimento",
+  "tour.mock.log.ideas": "Ideas de comidas",
+  "tour.mock.log.kcalShare": "{n} kcal ({pct}%)",
+  "tour.mock.log.credit":
+    "Datos de alimentos: USDA FoodData Central (FNDDS 2021–2023 y SR Legacy). Nombres en español: traducción de metri.",
+  "tour.mock.log.chipFoods": "Alimentos",
+  "tour.mock.log.chipMeals": "Comidas",
+  "tour.mock.log.chipRecipes": "Recetas",
+  "tour.mock.log.mineTag": "Mío",
+  "tour.mock.log.ownBar": "Barra de proteína",
+  "tour.mock.log.savedBreakfast": "Desayuno de siempre",
+  "tour.mock.log.savedLunch": "Pasta con pollo",
+  "tour.mock.log.ofTarget": "{pct}% de tu meta",
+  "tour.mock.nutrition.streak": "Registraste comida {n} días seguidos.",
+  "tour.mock.nutrition.sameAsYesterday": "Igual que ayer",
+  "tour.mock.nutrition.foodsLine": "{n} alimentos · {kcal} kcal",
+  "tour.mock.nutrition.copyDay": "Copiar este día a otros días",
+  "tour.mock.nutrition.aiTitle": "Llénalo con IA",
+  "tour.mock.nutrition.aiLead":
+    "¿No tienes un archivo? Un chat de IA puede escribirlo con lo que recuerdes, en tres pasos.",
+  "tour.mock.nutrition.aiStepCopy":
+    "Copia el prompt. Le dice a la IA exactamente qué puede leer metri.",
+  "tour.mock.nutrition.aiCopy": "Copiar el prompt de IA",
+  "tour.mock.nutrition.aiTell":
+    "Pégalo en cualquier chat de IA y cuéntale qué comiste y bebiste. Te pregunta día por día y comida por comida, y estima los números que no sepas.",
+  "tour.mock.nutrition.aiImport":
+    "Guarda su respuesta como archivo .csv y elígelo con «{button}», más arriba.",
+  "tour.mock.nutrition.foodsAiTitle": "Tus alimentos y recetas, con IA",
+  "tour.mock.nutrition.foodsAiLead":
+    "Un prompt que convierte una receta, o una lista de productos con su etiqueta, en un archivo con tus propios alimentos y recetas.",
+  "tour.mock.nutrition.foodsAiTell":
+    "Pégalo en cualquier chat de IA y luego pega tu receta, o los productos con los números de su etiqueta.",
+  "tour.mock.nutrition.foodsAiImport":
+    "Guarda su respuesta como archivo .json y elígelo con «{button}», más arriba.",
   "tour.mock.train.split": "Cara B",
   "tour.mock.train.week": "Semana {n}",
   "tour.mock.train.sets": "series",
   "tour.mock.train.exerciseOf": "Ejercicio {n} de {total}",
   "tour.mock.train.chips":
     "Abs declinado,Crunch polea,Banca,Banca incl.,Aperturas",
-  "tour.mock.train.add": "Añadir",
+  "tour.mock.train.add": "Agregar",
   "tour.mock.train.warmupDone": "Calentamiento hecho",
   "tour.mock.train.change": "Cambiar",
   "tour.mock.train.exercise": "Press banca",
-  "tour.mock.train.lastTraining": "Último entreno · 16 nov",
+  "tour.mock.train.lastTraining": "La última vez · 16 nov",
   "tour.mock.train.setN": "Serie {n}",
   "tour.mock.train.target": "{reps} reps @ Al fallo",
   "tour.mock.train.reps": "reps",
@@ -368,11 +436,11 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.train.kitBar": "Barra · {kg} kg",
   "tour.mock.train.eachSide": "Cada lado",
   "tour.mock.train.effort": "Esfuerzo",
-  "tour.mock.train.skip": "Omitir",
+  "tour.mock.train.restOver": "Descanso terminado",
   "tour.mock.train.ready": "Listo",
   "tour.mock.train.sheetTitle": "Peso total",
   "tour.mock.train.sheetHint":
-    "Elige cómo se carga el ejercicio; el total va a la serie y el montaje se recuerda para este ejercicio.",
+    "Elige cómo se carga el ejercicio; el total va a la serie y la configuración se recuerda para este ejercicio.",
   "tour.mock.train.exactWeight": "Peso exacto",
   "tour.mock.train.bar": "Barra",
   "tour.mock.train.noBar": "Sin barra",
@@ -396,7 +464,7 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.guides.catStart": "Primeros pasos",
   "tour.mock.guides.doc1Title": "¿Qué es metri?",
   "tour.mock.guides.doc1Body":
-    "Un recorrido rápido por el kit de fitness de código abierto: calculadoras y base de conocimiento.",
+    "metri en una página: calculadoras y guías gratis en la web, una app de Android sin conexión para registrar, y una cuenta opcional que une las dos.",
   "tour.mock.guides.doc2Title": "Qué es metri.info",
   "tour.mock.guides.doc2Body":
     "La mitad web de metri: calculadoras gratis, las guías, un test de conocimientos, una ruta y una cuenta opcional.",
@@ -405,29 +473,72 @@ export const es: Record<TranslationKey, string> = {
     "Para qué sirve la app de metri, sus cuatro pestañas y qué guarda cada una.",
   "tour.mock.guides.doc4Title": "Usar la app: módulos y consejos",
   "tour.mock.guides.doc4Body":
-    "Cada pestaña, qué hace y los pequeños hábitos que agilizan el uso diario.",
+    "Un recorrido por la app de metri: Inicio, Entrenar, Métricas y Nutrición, el buzón, las guías y el menú de cada pestaña, y los hábitos que agilizan el día a día.",
   "tour.mock.guides.read": "Leída",
   "tour.mock.guides.groupEnergy": "Energía y nutrición",
   "tour.mock.guides.groupBody": "Cuerpo",
   "tour.mock.guides.groupTraining": "Entrenamiento",
-  "tour.mock.guides.tool.tdee": "TDEE",
-  "tour.mock.guides.tool.macros": "Macros",
-  "tour.mock.guides.tool.deficit": "Déficit Calórico",
-  "tour.mock.guides.tool.protein": "Proteína",
-  "tour.mock.guides.tool.water": "Agua",
-  "tour.mock.guides.tool.calsburned": "Calorías Quemadas",
-  "tour.mock.guides.tool.bodyfat": "Grasa Corporal",
-  "tour.mock.guides.tool.bmi": "IMC",
-  "tour.mock.guides.tool.idealweight": "Peso Ideal",
-  "tour.mock.guides.tool.ffmi": "FFMI",
-  "tour.mock.guides.tool.leanmass": "Masa Magra",
-  "tour.mock.guides.tool.whtr": "Ratio Cintura-Altura",
+  "tour.mock.guides.groupEnergyHint":
+    "Tus calorías del día, los macros y la proteína que te tocan, el agua que debes tomar y lo que quema un entrenamiento.",
+  "tour.mock.guides.groupBodyHint":
+    "Cómo está tu cuerpo: grasa corporal, IMC, un peso saludable, músculo para tu estatura y tu cintura.",
+  "tour.mock.guides.groupTrainingHint":
+    "Tu máximo, los discos que vas a cargar, puntuaciones de fuerza, zonas de frecuencia cardiaca y libras a kilos.",
+  "tour.mock.guides.tool.tdee": "Calculadora de TDEE",
+  "tour.mock.guides.tool.tdeeBody":
+    "Encuentra tus calorías de mantenimiento, la base de cualquier plan.",
+  "tour.mock.guides.tool.macros": "Calculadora de Macros",
+  "tour.mock.guides.tool.macrosBody":
+    "Reparte tus calorías en proteína, carbohidratos y grasa según tu meta.",
+  "tour.mock.guides.tool.deficit": "Calculadora de Déficit Calórico",
+  "tour.mock.guides.tool.deficitBody":
+    "Convierte un peso objetivo en un déficit diario y un plazo realista.",
+  "tour.mock.guides.tool.protein": "Calculadora de Proteína",
+  "tour.mock.guides.tool.proteinBody":
+    "Cuánta proteína comer al día según tu peso y tu meta.",
+  "tour.mock.guides.tool.water": "Calculadora de Agua",
+  "tour.mock.guides.tool.waterBody":
+    "Cuánta agua beber al día, según tu peso y actividad.",
+  "tour.mock.guides.tool.calsburned": "Calculadora de Calorías Quemadas",
+  "tour.mock.guides.tool.calsburnedBody":
+    "Cuántas calorías quema una actividad según tu peso y duración.",
+  "tour.mock.guides.tool.bodyfat": "Calculadora de Grasa Corporal",
+  "tour.mock.guides.tool.bodyfatBody":
+    "Estima el % de grasa con una cinta métrica: el método de la Marina de EE. UU.",
+  "tour.mock.guides.tool.bmi": "Calculadora de IMC",
+  "tour.mock.guides.tool.bmiBody":
+    "Tu índice de masa corporal y el rango de peso saludable para tu altura.",
+  "tour.mock.guides.tool.idealweight": "Calculadora de Peso Ideal",
+  "tour.mock.guides.tool.idealweightBody":
+    "Encuentra un peso objetivo saludable para tu altura y sexo.",
+  "tour.mock.guides.tool.ffmi": "Calculadora de FFMI",
+  "tour.mock.guides.tool.ffmiBody":
+    "Cuánto músculo llevas para tu altura, la versión magra del IMC.",
+  "tour.mock.guides.tool.leanmass": "Calculadora de Masa Magra",
+  "tour.mock.guides.tool.leanmassBody":
+    "Estima tu masa libre de grasa y cuánto de ti es músculo y órganos.",
+  "tour.mock.guides.tool.whtr": "Calculadora de Ratio Cintura-Altura",
+  "tour.mock.guides.tool.whtrBody":
+    "Un cribado simple de grasa central: mantén tu cintura por debajo de media altura.",
   "tour.mock.guides.tool.library": "Ejercicios",
-  "tour.mock.guides.tool.onerm": "1RM",
-  "tour.mock.guides.tool.plates": "Discos",
+  "tour.mock.guides.tool.libraryBody":
+    "Todos los ejercicios de la app: los músculos que trabajan y cómo hacerlos.",
+  "tour.mock.guides.tool.onerm": "Calculadora de 1RM",
+  "tour.mock.guides.tool.onermBody":
+    "Estima tu repetición máxima desde cualquier serie, sin intentar un máximo real.",
+  "tour.mock.guides.tool.plates": "Calculadora de Discos",
+  "tour.mock.guides.tool.platesBody":
+    "Qué discos cargar en cada lado de la barra para cualquier peso objetivo.",
   "tour.mock.guides.tool.wilks": "Calculadora Wilks / DOTS",
-  "tour.mock.guides.tool.heartrate": "Zonas de Frecuencia Cardíaca",
+  "tour.mock.guides.tool.wilksBody":
+    "Puntúa tu total según tu peso para comparar la fuerza entre categorías.",
+  "tour.mock.guides.tool.heartrate":
+    "Calculadora de Zonas de Frecuencia Cardíaca",
+  "tour.mock.guides.tool.heartrateBody":
+    "Tu frecuencia cardíaca máxima y cinco zonas de entrenamiento en pulsaciones.",
   "tour.mock.guides.tool.lbkg": "Conversor lb ↔ kg",
+  "tour.mock.guides.tool.lbkgBody":
+    "Convierte libras a kilos y al revés: exacto, en ambos sentidos.",
 
   "web.eyebrow": "En la web",
   "web.title": "La app lo registra.",

@@ -35,8 +35,8 @@ import { cn } from "@/lib/utils";
  *    the Bench chip turns amber (partly done) and the rest docks above the
  *    ± bar at 3:00.
  * 8. The countdown ticks to 2:59. The still frame.
- * 9. Time-lapse to 0:01; 10. rest over: Ready fills the countdown's slot,
- *    the "−" dims and Skip goes.
+ * 9. Time-lapse to 0:01; 10. rest over: the clock's zone says "Rest over",
+ *    the "−" dims and Ready takes Skip's place.
  */
 const BEATS = [500, 350, 900, 800, 450, 700, 350, 1000, 700, 600, 1150];
 const STILL = 8;
@@ -300,7 +300,7 @@ export const TrainScreen = () => {
       <Rise order={2}>
         {/* Asked once, first: the warm-up was marked done. */}
         <div className="mb-2 flex items-center justify-between px-0.5">
-          <span className="text-[8.5px] leading-[11px] text-ink-400">
+          <span className="text-[8.5px] leading-[11px] text-ink-300">
             {t("tour.mock.train.warmupDone")}
           </span>
           <span className="text-[8.5px] leading-[11px] font-medium text-brand underline">

@@ -9,7 +9,6 @@ import {
   MockButton,
   MockCard,
   MockIconButton,
-  MockTap,
 } from "@/components/marketing/tour/mock-ui";
 import { MockRoll } from "@/components/marketing/tour/MockRoll";
 import { hydration } from "@/lib/calculations";
@@ -25,16 +24,13 @@ const litres = (ml: number) => Math.round(ml / 10) / 100;
 /**
  * The day's water against its target (`WaterQuickAdd`): what is left, the
  * litres drunk over a blue bar, a glass one tap away, any other amount, the
- * undo, and where the target comes from. `ml` is what is logged on this
- * beat; `tapping` presses the glass.
+ * undo, and where the target comes from. `ml` is what is logged.
  */
 export const WaterCard = ({
   ml,
-  tapping,
   instant,
 }: {
   ml: number;
-  tapping: boolean;
   /** The seam: no transitions. */
   instant: boolean;
 }) => {
@@ -68,21 +64,15 @@ export const WaterCard = ({
         />
       </div>
       <div className="mt-3 flex items-center gap-1.5">
-        <MockButton
-          className={cn(
-            "relative transition-[scale] duration-[110ms] ease-out",
-            tapping && "scale-[0.97]",
-          )}
-        >
+        <MockButton>
           {t("tour.mock.nutrition.waterAdd", { n: DEMO.food.glassMl })}
-          {tapping && <MockTap />}
         </MockButton>
         <MockButton>{t("tour.mock.nutrition.waterOther")}</MockButton>
         <MockIconButton>
           <UndoIcon size={11} />
         </MockIconButton>
       </div>
-      <p className="mt-2 text-[8.5px] leading-[12px] text-ink-400">
+      <p className="mt-2 text-[8.5px] leading-[12px] text-ink-300">
         {t("tour.mock.nutrition.waterHint")}
       </p>
       <p className="mt-0.5 text-[8.5px] leading-[12px] font-medium text-brand underline">

@@ -35,11 +35,22 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
 page's `LivePhone`.
 
 - **Faithful to the app**: its four tabs in the docked tab bar; each tab's title row with the
-  bell, book and gear; a nested screen's fixed top bar with no tab bar; each tab's
-  sections in the app's order; its tokens; and its changelog's headline features. Nothing floats
-  and nothing hides on scroll (`PhoneChrome`).
-- **Guides & tools is a nested screen** (app `src/app/explore.tsx`), never a tab.
-- **No sync line over the tab bar** while the app's `SYNC_PAUSED` holds (app
+  bell, book and gear (the gear opens the menu); a nested screen's fixed top bar with no tab bar;
+  each tab's sections in the app's order; its tokens; and its changelog's headline features.
+  Nothing floats and nothing hides on scroll (`PhoneChrome`).
+- **A tab with a jump row** (Metrics, Nutrition) draws it under the title (`PhoneChrome`'s
+  `jump`): once scrolled it pins under the status bar and lights the section being read, as the
+  app's does. Pinning is not floating.
+- **A section with a manual** carries its "?" after the title (`MockSection`'s `info`).
+- **Sheets are `MockSheet`**: a title, an X and, when the sheet can grow, a chevron; no grip.
+- **The search palette opens from a pull at the top of a tab** (`Spotlight.tsx`, end of Home's
+  loop), never over a nested screen: Guides & tools and a workout have no pull.
+- **Text roles** follow the app's: a title or value `ink-50`, body `ink-200`, a hint or lead
+  `ink-300`, meta `ink-400`. `ink-500` only dims what is not there yet (a future day, a pending
+  set) or labels a chart's axis.
+- **Guides & tools is a nested screen** (app `src/app/explore.tsx`), never a tab. Its tools are a
+  card a line, name and tagline, as metri.info's index.
+- **No sync line on the tab bar's top hairline** while the app's `SYNC_PAUSED` holds (app
   `src/features/sync/paused.ts`): the app draws its line only while a sync runs or after one
   failed, never while paused.
 - **Labels.** One the app fits to its box (`adjustsFontSizeToFit`) takes `fitFont` in a `FIT_BOX`

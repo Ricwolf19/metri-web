@@ -19,6 +19,11 @@ import {
 } from "@/components/icons";
 import { MetriMark } from "@/components/layout/MetriMark";
 import { DEMO } from "@/components/marketing/tour/demo";
+import {
+  JumpRow,
+  type MockJump,
+  PinnedJumpRow,
+} from "@/components/marketing/tour/JumpRow";
 import { GLIDE, TAB_POP } from "@/components/marketing/tour/live";
 import { MockIconButton } from "@/components/marketing/tour/mock-ui";
 import { useT } from "@/lib/i18n";
@@ -76,6 +81,9 @@ type PhoneChromeProps = {
   title?: string;
   /** What the tab is for, under its title row. */
   subtitle?: string;
+  /** The tab's jump row under its title (Metrics, Nutrition): it scrolls
+   * with the title and pins at the top once the screen has scrolled. */
+  jump?: MockJump;
   /** A nested screen instead: its fixed top bar, and no tab bar. */
   bar?: MockBar;
   /** Fixed under the top bar, above the scrolling content (the session strip,
@@ -102,9 +110,11 @@ type PhoneChromeProps = {
  * docked redesign: the status bar, then either
  * - a tab screen: content that starts with the tab's title row (the large
  *   title, the inbox's bell, the book that opens Guides & tools and the gear
- *   menu) and scrolls away with it, over the docked tab bar (full width,
- *   solid, a hairline on top; the active tab's icon pops into a lime pill),
- *   or
+ *   menu) and scrolls away with it, then the tab's jump row where it has one
+ *   (pinned at the top while the screen is scrolled, never hiding), over the
+ *   docked tab bar (full width, solid, a hairline on top that is also sync's
+ *   line, bare while sync is paused; the active tab's icon pops into a lime
+ *   pill), or
  * - a nested screen: its fixed top bar, content pinned under it and the
  *   scrolling content, with no tab bar.
  * Nothing floats and nothing hides on scroll. The app is dark only, so the
@@ -114,6 +124,7 @@ export const PhoneChrome = ({
   tab,
   title,
   subtitle,
+  jump,
   bar,
   pinned,
   dock,
@@ -124,8 +135,11 @@ export const PhoneChrome = ({
 }: PhoneChromeProps) => {
   const viewport = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
+  const pinnedRow = useRef<HTMLDivElement>(null);
   const to = scroll?.to ?? null;
   const align = scroll?.align ?? "top";
+  // Every glide goes well past the title, so a scrolled tab has its row pinned.
+  const rowPinned = !!jump && to !== null;
 
   // The offset is layout, read once the anchor is laid out and again when
   // the content resizes (an entry growing in under the anchor); it never goes
@@ -141,10 +155,12 @@ export const PhoneChrome = ({
       let y = 0;
       if (anchor) {
         const top = offsetWithin(anchor, box);
+        // A pinned jump row covers the top of the screen: land under it.
+        const covered = pinnedRow.current?.offsetHeight ?? 0;
         y =
           align === "end"
             ? top + anchor.offsetHeight - view.clientHeight + SCROLL_MARGIN
-            : top - SCROLL_MARGIN;
+            : top - SCROLL_MARGIN - covered;
         y = Math.min(Math.max(0, y), box.offsetHeight - view.clientHeight);
       }
       box.style.transform = y > 0 ? `translateY(${-y}px)` : "";
@@ -167,8 +183,33 @@ export const PhoneChrome = ({
           className={cn("relative px-3.5 pb-6", !instant && GLIDE)}
         >
           {title && <TabHeader title={title} subtitle={subtitle} />}
+          {jump && (
+            <div className="-mx-3.5 -mt-[5px] mb-[7px]">
+              <JumpRow items={jump.items} instant={instant} />
+            </div>
+          )}
           {children}
         </div>
+        {jump && (
+          // The row pinned at the top once the title has scrolled away, with
+          // a hairline where it cuts the page off, lighting the section read.
+          <div
+            ref={pinnedRow}
+            className={cn(
+              "absolute inset-x-0 top-0 z-10 border-b border-ink-800 bg-ink-900",
+              !instant && "transition-opacity duration-200",
+              rowPinned
+                ? "opacity-100 delay-200"
+                : "pointer-events-none opacity-0 delay-500",
+            )}
+          >
+            <PinnedJumpRow
+              items={jump.items}
+              active={rowPinned ? jump.active : null}
+              instant={instant}
+            />
+          </div>
+        )}
       </div>
       {dock}
       {tab && <TabBar tab={tab} />}
@@ -204,8 +245,8 @@ const StatusBar = () => (
 );
 
 /** A tab's title row (`TabHeader`): the title on one line, then the inbox's
- * bell, the book and the gear, in that order; the lead under it. The bell
- * shows no badge: the persona has read everything. */
+ * bell, the book and the gear that opens the menu, in that order; the lead
+ * under it. The bell shows no badge: the persona has read the inbox. */
 const TabHeader = ({
   title,
   subtitle,
@@ -218,7 +259,8 @@ const TabHeader = ({
       <p className="min-w-0 flex-1 truncate text-[20px] leading-[25px] font-bold text-ink-50">
         {title}
       </p>
-      <span className="flex shrink-0 items-center gap-[7px]">
+      {/* The app sets them 17.5 dp apart. */}
+      <span className="flex shrink-0 items-center gap-3">
         <MockIconButton>
           <BellIcon size={13} />
         </MockIconButton>
@@ -231,7 +273,7 @@ const TabHeader = ({
       </span>
     </div>
     {subtitle && (
-      <p className="mt-1 text-[10px] leading-[14px] text-ink-400">{subtitle}</p>
+      <p className="mt-1 text-[10px] leading-[14px] text-ink-300">{subtitle}</p>
     )}
   </div>
 );

@@ -6,6 +6,7 @@ import {
   FADE_X,
   MockButton,
   MockChip,
+  MockSheet,
   MockTap,
 } from "@/components/marketing/tour/mock-ui";
 import { MockRoll } from "@/components/marketing/tour/MockRoll";
@@ -79,6 +80,8 @@ const SheetLabel = ({ children }: { children: React.ReactNode }) => (
  * on its corner and a − under it), the total with its other-unit line, and
  * Cancel / Apply.
  *
+ * The sheet's header is its X alone: the form titles itself.
+ *
  * `shown` slides it up over a scrim; `plates` is one side's load; `tap` is
  * the plate a finger lands on, `applying` presses Apply; `instant` drops
  * every transition (the loop's seam).
@@ -99,38 +102,13 @@ export const LoadSheet = ({
   const t = useT();
   const total = WORKOUT.barKg + 2 * plates.reduce((sum, p) => sum + p, 0);
   const pounds = Math.round((total / KG_PER_LB) * 10) / 10;
-  // The seam snaps: no transition at all, not even the default one.
-  const ease = "duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]";
-  const fade = !instant && cn("transition-opacity", ease);
-  const slide = !instant && cn("transition-transform", ease);
   return (
-    <div
-      className={cn(
-        "absolute inset-0 z-30 flex flex-col justify-end",
-        !shown && "pointer-events-none",
-      )}
-    >
-      <div
-        className={cn(
-          "absolute inset-0 bg-ink-950/60",
-          fade,
-          shown ? "opacity-100" : "opacity-0",
-        )}
-      />
-      <div
-        className={cn(
-          "relative rounded-t-[20px] border-t border-ink-700 bg-ink-900 px-3.5 pb-5",
-          slide,
-          shown ? "translate-y-0" : "translate-y-full",
-        )}
-      >
-        <div className="flex justify-center py-2">
-          <span className="h-[3px] w-7 rounded-full bg-brand" />
-        </div>
+    <MockSheet shown={shown} instant={instant}>
+      <div className="px-3.5 pb-5">
         <p className="text-[12.5px] leading-[16px] font-bold text-ink-50">
           {t("tour.mock.train.sheetTitle")}
         </p>
-        <p className="mt-0.5 line-clamp-2 text-[9px] leading-[12px] text-ink-400">
+        <p className="mt-0.5 line-clamp-2 text-[9px] leading-[12px] text-ink-300">
           {t("tour.mock.train.sheetHint")}
         </p>
 
@@ -199,14 +177,14 @@ export const LoadSheet = ({
 
         <div className="mt-2 rounded-[6px] bg-ink-800 px-3 py-2">
           <div className="flex items-baseline justify-between">
-            <span className="text-[10px] text-ink-400">
+            <span className="text-[10px] text-ink-300">
               {t("tour.mock.train.total")}
             </span>
             <span className="text-[17px] leading-[22px] font-bold text-ink-50 tabular-nums">
               <MockRoll value={total} animated={!instant} /> kg
             </span>
           </div>
-          <p className="text-right text-[8.5px] leading-[11px] text-ink-500">
+          <p className="text-right text-[8.5px] leading-[11px] text-ink-400">
             = <MockRoll value={pounds} animated={!instant} /> lb
           </p>
         </div>
@@ -225,6 +203,6 @@ export const LoadSheet = ({
           </MockButton>
         </div>
       </div>
-    </div>
+    </MockSheet>
   );
 };
