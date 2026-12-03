@@ -213,6 +213,23 @@ The helpers, the Open Graph pipeline and what `e2e/smoke.spec.ts` checks:
   it (`lib/legacy-domain.ts`). Keep metri.info attached to the project, without a Vercel domain
   redirect: that one would move the API as well.
 
+## The old domain expires on 2027-06-13
+
+metri.info is not renewed (owner's call, 2026-12-03). **Remove it from 2027-05-30**, two weeks
+before: once it lapses anyone can register it, and whatever still trusts or calls it would trust
+or call them.
+
+- **First, check nothing still calls it**: Vercel's logs for the metri.info host. An app build
+  older than the move calls its API, and would send its sign-in to the domain's next owner;
+  every build in use must be on an OTA or APK from 2026-12-03 on.
+- **No account keeps an `@metri.info` email**, or its password resets reach that owner.
+- **Code**: `lib/legacy-domain.ts` and its test, `movedPage` in `proxy.ts` and its tests,
+  `LEGACY_ORIGINS` in `trustedOrigins` (`lib/auth/server.ts`), and the old-domain rules here and
+  in `app/AGENTS.md`. The `/docs/metri-info` redirect in `next.config.ts` stays: it is a path.
+- **Services**: Vercel's domains, the Google OAuth client's metri.info origin and redirect URI,
+  the reCAPTCHA key's domains, the Search Console property, Resend if it still lists the domain,
+  Porkbun's email forwarding.
+
 ## Premium sync
 
 Read [`docs/sync.md`](docs/sync.md) before touching `app/api/sync/*` or `lib/sync/*`: it holds

@@ -4,7 +4,8 @@
  * `API_URL` is fixed at build time), sent emails link to it, and search
  * engines learn the move from its redirects. So its pages move to `siteUrl`
  * (`proxy.ts`), its API and files keep answering where they are, and Better
- * Auth still trusts its origin (`lib/auth/server.ts`).
+ * Auth still trusts its origin (`lib/auth/server.ts`). It expires on 2027-06-13
+ * unrenewed: this module goes before then (AGENTS.md, "The old domain").
  */
 export const LEGACY_HOSTS: ReadonlySet<string> = new Set([
   "metri.info",
