@@ -9,7 +9,7 @@ type Citation = { text: string; url?: string };
 export const DOC_AUTHOR = CALC_AUTHOR;
 
 /** ISO date of the last knowledge-base review. Bump when you revise articles. */
-export const DOC_LAST_REVIEWED = "2026-11-16";
+export const DOC_LAST_REVIEWED = "2026-12-03";
 
 /**
  * Docs whose subject is health/nutrition/recovery (YMYL). These render a

@@ -16,7 +16,7 @@ export const CALC_AUTHOR = {
 
 /** ISO date of the last content review. Bump it whenever you revise calculator
  * copy or formulas — it surfaces as "Last updated" and as `dateModified`. */
-export const CALC_LAST_REVIEWED = "2026-06-16";
+export const CALC_LAST_REVIEWED = "2026-12-03";
 
 /**
  * Calculators whose output touches health, nutrition or body composition (YMYL).
