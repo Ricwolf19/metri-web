@@ -29,6 +29,11 @@ const syncPausedTerms: Record<Locale, string[]> = SYNC_PAUSED
     }
   : { en: [], es: [] };
 
+/** The day the privacy policy and the terms last changed. Their `updated` lines
+ * name its month and year (held by the test), and the sitemap gives both pages
+ * it as `<lastmod>`: move it with any material change to either. */
+export const LEGAL_UPDATED_ON = "2026-12-03";
+
 export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
   about: {
     en: {

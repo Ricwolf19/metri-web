@@ -5,6 +5,7 @@ import { CALC_IDS, ROUTES, type RouteId } from "@/lib/i18n/routes";
 import { getDoc, getDocSlugs } from "@/lib/docs";
 import { DOC_LAST_REVIEWED } from "@/lib/docs/sources";
 import { CALC_LAST_REVIEWED } from "@/lib/calculators/sources";
+import { LEGAL_UPDATED_ON } from "@/lib/legal/content";
 import { absoluteUrl } from "@/lib/utils";
 
 type Entry = MetadataRoute.Sitemap[number];
@@ -17,7 +18,7 @@ const entry = (
   esPath: string,
   priority: number,
   changeFrequency: Entry["changeFrequency"],
-  lastModified: Date,
+  lastModified: Date | null,
 ): Entry[] => {
   const languages = {
     en: absoluteUrl(enPath),
@@ -26,7 +27,7 @@ const entry = (
   };
   return [enPath, esPath].map((path) => ({
     url: absoluteUrl(path),
-    lastModified,
+    ...(lastModified && { lastModified }),
     changeFrequency,
     priority,
     alternates: { languages },
@@ -34,14 +35,47 @@ const entry = (
 };
 
 // Cached at build (cacheComponents' replacement for `force-static`): rendered
-// per request, the sitemap risked cold-start 5xx right when Google fetched it,
-// and a request-time `now` made every <lastmod> claim "modified this second".
+// per request, the sitemap risked cold-start 5xx right when Google fetched it.
 // See AGENTS.md → Invariants.
+//
+// Every <lastmod> is the day that page's content last changed, never the build
+// time: a sitemap whose dates move on every deploy is one Google learns to
+// ignore. A page with no such date (the download page follows releases, the
+// flows and contact have no content date) leaves <lastmod> out.
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   "use cache";
   cacheLife("max");
-  const now = new Date();
 
+  // Calculators carry their last content review.
+  const calcReviewed = new Date(CALC_LAST_REVIEWED);
+  const calcEntries = CALC_IDS.flatMap((id) =>
+    entry(ROUTES[id].en, ROUTES[id].es, 0.9, "monthly", calcReviewed),
+  );
+
+  // Docs carry the article's own `updatedAt` frontmatter when set, else the
+  // last knowledge-base review.
+  const docDates = getDocSlugs("en").map(
+    (slug) =>
+      [
+        slug,
+        new Date(getDoc("en", slug)?.meta.updatedAt ?? DOC_LAST_REVIEWED),
+      ] as const,
+  );
+  const docEntries = docDates.flatMap(([slug, updated]) =>
+    entry(`/docs/${slug}`, `/es/docs/${slug}`, 0.6, "monthly", updated),
+  );
+
+  const legalUpdated = new Date(LEGAL_UPDATED_ON);
+  const latest = (dates: Date[]) =>
+    new Date(Math.max(...dates.map((date) => date.getTime())));
+  const docsUpdated = latest(docDates.map(([, updated]) => updated));
+
+  // An index changes when what it lists does; home shows a bit of everything.
+  const sectionDates: Partial<Record<RouteId, Date>> = {
+    home: latest([calcReviewed, docsUpdated]),
+    tools: calcReviewed,
+    docs: docsUpdated,
+  };
   const sections: RouteId[] = [
     "home",
     "tools",
@@ -51,35 +85,25 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     "roadmap",
   ];
   const staticEntries = sections.flatMap((id) =>
-    entry(ROUTES[id].en, ROUTES[id].es, id === "home" ? 1 : 0.7, "weekly", now),
+    entry(
+      ROUTES[id].en,
+      ROUTES[id].es,
+      id === "home" ? 1 : 0.7,
+      "weekly",
+      sectionDates[id] ?? null,
+    ),
   );
 
   const legal: RouteId[] = ["about", "contact", "privacy", "terms"];
   const legalEntries = legal.flatMap((id) =>
-    entry(ROUTES[id].en, ROUTES[id].es, 0.3, "yearly", now),
+    entry(
+      ROUTES[id].en,
+      ROUTES[id].es,
+      0.3,
+      "yearly",
+      id === "privacy" || id === "terms" ? legalUpdated : null,
+    ),
   );
-
-  // Calculators carry their last content review, not the deploy time: a
-  // sitemap where every <lastmod> equals the build minute is a signal Google
-  // learns to ignore.
-  const calcReviewed = new Date(CALC_LAST_REVIEWED);
-  const calcEntries = CALC_IDS.flatMap((id) =>
-    entry(ROUTES[id].en, ROUTES[id].es, 0.9, "monthly", calcReviewed),
-  );
-
-  // Docs carry a real `<lastmod>`: the article's own `updatedAt` frontmatter when
-  // set, else the last knowledge-base review. Static/tool pages keep `now` (the
-  // build/deploy time — they change together on deploy, so it's honest).
-  const docEntries = getDocSlugs("en").flatMap((slug) => {
-    const updatedAt = getDoc("en", slug)?.meta.updatedAt;
-    return entry(
-      `/docs/${slug}`,
-      `/es/docs/${slug}`,
-      0.6,
-      "monthly",
-      new Date(updatedAt ?? DOC_LAST_REVIEWED),
-    );
-  });
 
   return [...staticEntries, ...calcEntries, ...docEntries, ...legalEntries];
 };

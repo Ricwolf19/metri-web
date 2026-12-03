@@ -9,7 +9,6 @@ const robots = (): MetadataRoute.Robots => ({
     disallow: ["/api/", "/admin"],
   },
   sitemap: absoluteUrl("/sitemap.xml"),
-  host: absoluteUrl(""),
 });
 
 export default robots;

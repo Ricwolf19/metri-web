@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { CALC_IDS, ROUTES } from "@/lib/i18n/routes";
+import { LEGAL_UPDATED_ON } from "@/lib/legal/content";
 import { absoluteUrl } from "@/lib/utils";
 
 import sitemap from "./sitemap";
@@ -38,6 +39,25 @@ describe("sitemap", () => {
     for (const id of CALC_IDS) {
       expect(urls.has(absoluteUrl(ROUTES[id].en))).toBe(true);
       expect(urls.has(absoluteUrl(ROUTES[id].es))).toBe(true);
+    }
+  });
+
+  it("dates pages by their content, never by the build", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2031-01-01T00:00:00Z"));
+    const later = await sitemap();
+    vi.useRealTimers();
+    expect(later.map((e) => [e.url, e.lastModified])).toEqual(
+      entries.map((e) => [e.url, e.lastModified]),
+    );
+  });
+
+  it("dates the privacy policy and the terms by their last change", () => {
+    for (const id of ["privacy", "terms"] as const) {
+      for (const path of [ROUTES[id].en, ROUTES[id].es]) {
+        const page = entries.find((e) => e.url === absoluteUrl(path));
+        expect(page?.lastModified).toEqual(new Date(LEGAL_UPDATED_ON));
+      }
     }
   });
 

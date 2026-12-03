@@ -22,6 +22,11 @@ How a page is routed, described to crawlers and shared. Repo-wide rules live in 
   dynamic OG. SEO and analytics playbooks live in the maintainer's private notes.
 - **`app/sitemap.ts` must stay statically cached** (`"use cache"` + `cacheLife("max")`): a
   per-request sitemap broke Search Console ingestion.
+- **Every `<lastmod>` is the day that page's content changed, never the build time** (a date
+  that moves on every deploy teaches Google to ignore them): calculators `CALC_LAST_REVIEWED`,
+  guides their `updatedAt` or `DOC_LAST_REVIEWED`, privacy and terms `LEGAL_UPDATED_ON`, an
+  index the latest of what it lists; a page with no content date leaves it out. Held by
+  `app/sitemap.test.ts`.
 - **An indexable page's `generateMetadata` never reads `searchParams`.** Dynamic metadata is
   streamed after the HTML to crawlers that run JS, Googlebot included, so the title and canonical
   go missing. Shared quiz results live on `/quiz/result` for that reason (`lib/quiz/metadata.ts`).
