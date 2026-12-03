@@ -204,10 +204,10 @@ export const en = {
   "tour.guides.label": "Guides & tools",
   "tour.guides.title": "Learn as you go",
   "tour.guides.body":
-    "The book in every tab's header opens Guides & tools: metri.info's guides and its 17 calculators in the website's own groups, offline and one search away.",
+    "The book in every tab's header opens Guides & tools: metrifitness.com's guides and its 17 calculators in the website's own groups, offline and one search away.",
   "tour.guides.p1": "17 calculators with the same math as the web",
-  "tour.guides.p2": "metri.info's guides in English and Spanish, offline",
-  "tour.guides.p3": "The knowledge check and your roadmap, on metri.info",
+  "tour.guides.p2": "metrifitness.com's guides in English and Spanish, offline",
+  "tour.guides.p3": "The knowledge check and your roadmap, on metrifitness.com",
   "tour.ctaDownload": "Download for Android",
   "tour.ctaNote": "Free, open source, no account required. iOS is next.",
   "tour.liveAlt":
@@ -453,12 +453,12 @@ export const en = {
   "tour.mock.guides.roadmapTitle": "Your roadmap",
   "tour.mock.guides.roadmapBody":
     "Ten questions for your phase, your pace and the steps to take, in order.",
-  "tour.mock.guides.web": "Opens on metri.info",
+  "tour.mock.guides.web": "Opens on metrifitness.com",
   "tour.mock.guides.catStart": "Getting started",
   "tour.mock.guides.doc1Title": "What is metri?",
   "tour.mock.guides.doc1Body":
     "metri in one page: free calculators and guides on the web, an offline Android app for logging, and an optional account that ties the two together.",
-  "tour.mock.guides.doc2Title": "What metri.info is",
+  "tour.mock.guides.doc2Title": "What metrifitness.com is",
   "tour.mock.guides.doc2Body":
     "The website half of metri: free calculators, the guides, a knowledge check, a roadmap and an optional account.",
   "tour.mock.guides.doc3Title": "The metri app",
@@ -559,7 +559,7 @@ export const en = {
   "plans.free.tagline": "Email or Google / GitHub, no card.",
   "plans.free.f1": "Password and recovery managed by the server",
   "plans.free.f2": "Profile restore after a reinstall",
-  "plans.free.f3": "History and favorites on metri.info",
+  "plans.free.f3": "History and favorites on metrifitness.com",
   "plans.free.f4": "Release emails you can turn off",
   "plans.premium.name": "Premium",
   "plans.premium.badge": "Work in progress",
@@ -1087,14 +1087,14 @@ export const en = {
   "download.devBadge": "Mobile app in development",
   "download.devTitle": "A native app is on the way",
   "download.devBody":
-    "Metri is free and open source on the web: every calculator and guide, no account, forever. The native iOS and Android app is an optional extra that works fully without an account (local mode), export and import included; a free account adds profile restore and your history on metri.info, and Premium adds automatic cloud sync.",
+    "Metri is free and open source on the web: every calculator and guide, no account, forever. The native iOS and Android app is an optional extra that works fully without an account (local mode), export and import included; a free account adds profile restore and your history on metrifitness.com, and Premium adds automatic cloud sync.",
   "download.devCtaTools": "Explore the calculators",
   "download.devCtaGithub": "Follow progress on GitHub",
 
   "download.betaBadge": "Beta build · manual install",
   "download.betaTitle": "Try the Metri beta",
   "download.betaBody":
-    "The native Android app is available as a direct download while we prepare the store release. Grab the latest APK below; it self-updates over the air between builds. Use it with no account at all (local mode: your data stays on your phone, and you can export and import it any time), or create a free one (email or Google / GitHub, no card) for profile restore and your history on metri.info. Premium adds automatic cloud sync.",
+    "The native Android app is available as a direct download while we prepare the store release. Grab the latest APK below; it self-updates over the air between builds. Use it with no account at all (local mode: your data stays on your phone, and you can export and import it any time), or create a free one (email or Google / GitHub, no card) for profile restore and your history on metrifitness.com. Premium adds automatic cloud sync.",
   "download.androidDownload": "Download APK for Android",
   "download.iosBeta": "iOS beta · coming soon",
   "download.githubReleases": "See all releases & changelog",
@@ -1201,11 +1201,11 @@ export const en = {
   "unsubscribe.confirm": "Unsubscribe",
   "unsubscribe.doneTitle": "You're unsubscribed",
   "unsubscribe.doneBody":
-    "You won't get release emails anymore. You can turn them back on any time from Notifications in your account on metri.info, or from your profile in the Metri app.",
+    "You won't get release emails anymore. You can turn them back on any time from Notifications in your account on metrifitness.com, or from your profile in the Metri app.",
   "unsubscribe.invalidTitle": "This link doesn't work",
   "unsubscribe.invalidBody":
     "The unsubscribe link is invalid or incomplete. Open it again from the latest release email.",
-  "unsubscribe.home": "Back to metri.info",
+  "unsubscribe.home": "Back to metrifitness.com",
 
   "favorites.pin": "Add to favorites",
   "favorites.unpin": "Remove from favorites",
@@ -1582,7 +1582,7 @@ export const en = {
   "unsubscribe.monthlyBody":
     "We email you a summary of your month, or tips when there's nothing to report. Confirm below and we'll stop; your account and data stay exactly as they are.",
   "unsubscribe.monthlyDoneBody":
-    "You won't get monthly emails anymore. You can turn them back on any time from Notifications in your account on metri.info.",
+    "You won't get monthly emails anymore. You can turn them back on any time from Notifications in your account on metrifitness.com.",
   "monthlyReport.subject": "Your Metri report for {month}",
   "monthlyReport.kicker": "Monthly report",
   "monthlyReport.footer":
@@ -1680,7 +1680,7 @@ export const en = {
   "monthlyReport.pdf.unreliable":
     "Logged on fewer than half the days, so averages are left out.",
   "monthlyReport.pdf.disclaimer":
-    "metri.info · General information, not medical advice.",
+    "metrifitness.com · General information, not medical advice.",
   "monthlyTips.subject": "Your month in Metri: 3 things to try",
   "monthlyTips.preview":
     "Three ideas to try this month, picked from our guides.",

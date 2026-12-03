@@ -8,7 +8,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 # Metri Web — agent guide
 
-metri.info is the public web companion to the Metri mobile app: open calculators and guides, the
+metrifitness.com is the public web companion to the Metri mobile app: open calculators and guides, the
 knowledge check and the roadmap, optional accounts, and the auth, profile, sync and release APIs
 the app calls. `README.md` has the overview, quick start, env vars and deploy.
 
@@ -69,7 +69,7 @@ bun run admin:bootstrap
 ## Two repos, one product
 
 The app signs in here and shares these contracts; change both sides together (the app's
-`AGENTS.md` describes them from its side). Keep the checkouts side by side: `../metri` from here.
+`AGENTS.md` describes them from its side). Keep the checkouts side by side: `../metri-mobile` from here.
 
 | Contract               | This repo                                                                       | App (`Ricwolf19/metri`)                                                                    |
 | ---------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |

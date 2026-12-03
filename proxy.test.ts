@@ -53,7 +53,7 @@ const visit = (
   { ua = CHROME, lang = "es-MX,es;q=0.9", cookie = "" } = {},
 ) =>
   proxy(
-    new NextRequest(`https://metri.info${path}`, {
+    new NextRequest(`https://metrifitness.com${path}`, {
       headers: {
         "user-agent": ua,
         "accept-language": lang,

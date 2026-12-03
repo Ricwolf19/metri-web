@@ -44,7 +44,7 @@ const silence = () => {
 };
 
 /**
- * Corner offer to install metri.info as an app. Appears only when the browser
+ * Corner offer to install metrifitness.com as an app. Appears only when the browser
  * says the site is installable (`beforeinstallprompt`), never inside the
  * installed app, only after the cookie choice is made (the two share the
  * corner), and not again for six months after "Not now" or the close button.

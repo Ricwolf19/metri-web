@@ -81,7 +81,7 @@ const TABLE = {
 } as const;
 
 /**
- * Gmail turns a bare domain into a blue link mid-sentence ("metri.info's
+ * Gmail turns a bare domain into a blue link mid-sentence ("metrifitness.com's
  * fields"). A zero-width space after the dot breaks the match and shows
  * nothing.
  */

@@ -21,38 +21,41 @@ import {
 
 const page = (id: string) => HEATMAP_PAGES.find((p) => p.id === id)!;
 const matches = (id: string, url: string) =>
-  new RegExp(heatmapUrlPattern(page(id), "metri.info")).test(url);
+  new RegExp(heatmapUrlPattern(page(id), "metrifitness.com")).test(url);
 
 describe("page patterns", () => {
   it("match a page in both languages, with or without a slash or query", () => {
-    expect(matches("home", "https://metri.info/")).toBe(true);
-    expect(matches("home", "https://metri.info")).toBe(true);
-    expect(matches("home", "https://www.metri.info/es?utm=x")).toBe(true);
-    expect(matches("tdee", "https://metri.info/tools/tdee-calculator")).toBe(
-      true,
-    );
+    expect(matches("home", "https://metrifitness.com/")).toBe(true);
+    expect(matches("home", "https://metrifitness.com")).toBe(true);
+    expect(matches("home", "https://www.metrifitness.com/es?utm=x")).toBe(true);
     expect(
-      matches("tdee", "https://metri.info/es/herramientas/calculadora-tdee/#r"),
+      matches("tdee", "https://metrifitness.com/tools/tdee-calculator"),
+    ).toBe(true);
+    expect(
+      matches(
+        "tdee",
+        "https://metrifitness.com/es/herramientas/calculadora-tdee/#r",
+      ),
     ).toBe(true);
   });
 
   it("match nothing else: no deeper path, no other host", () => {
-    expect(matches("home", "https://metri.info/tools")).toBe(false);
-    expect(matches("tools", "https://metri.info/tools/tdee-calculator")).toBe(
-      false,
-    );
-    expect(matches("home", "https://metri.info.evil.com/")).toBe(false);
+    expect(matches("home", "https://metrifitness.com/tools")).toBe(false);
+    expect(
+      matches("tools", "https://metrifitness.com/tools/tdee-calculator"),
+    ).toBe(false);
+    expect(matches("home", "https://metrifitness.com.evil.com/")).toBe(false);
     expect(matches("home", "http://localhost:3000/")).toBe(false);
   });
 
   it("match every guide, not the guides index", () => {
-    expect(matches("guide", "https://metri.info/docs/protein-intake")).toBe(
-      true,
-    );
     expect(
-      matches("guide", "https://metri.info/es/docs/ingesta-proteina"),
+      matches("guide", "https://metrifitness.com/docs/protein-intake"),
     ).toBe(true);
-    expect(matches("guide", "https://metri.info/docs")).toBe(false);
+    expect(
+      matches("guide", "https://metrifitness.com/es/docs/ingesta-proteina"),
+    ).toBe(true);
+    expect(matches("guide", "https://metrifitness.com/docs")).toBe(false);
   });
 });
 

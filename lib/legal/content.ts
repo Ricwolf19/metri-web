@@ -107,7 +107,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
   privacy: {
     en: {
       title: "Privacy Policy",
-      lead: "We collect as little as possible. The calculators work without an account, and the mobile app does too: its local mode keeps everything on your phone and we store nothing at all. Exporting and importing your data works without one. An optional free account (for profile restore, your history on metri.info and Premium sync) stores your email, your name and what you choose to save. We never sell your data, and there is nothing to pay.",
+      lead: "We collect as little as possible. The calculators work without an account, and the mobile app does too: its local mode keeps everything on your phone and we store nothing at all. Exporting and importing your data works without one. An optional free account (for profile restore, your history on metrifitness.com and Premium sync) stores your email, your name and what you choose to save. We never sell your data, and there is nothing to pay.",
       updated: "Last updated: December 2026",
       sections: [
         {
@@ -158,7 +158,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
     },
     es: {
       title: "Política de Privacidad",
-      lead: "Recopilamos lo mínimo posible. Las calculadoras funcionan sin cuenta, y la app móvil también: su modo local mantiene todo en tu teléfono y no guardamos absolutamente nada. Exportar e importar tus datos funciona sin ella. Una cuenta gratuita opcional (para restaurar tu perfil, tu historial en metri.info y el sync Premium) guarda tu correo, tu nombre y lo que decidas guardar. Nunca vendemos tus datos y no hay nada que pagar.",
+      lead: "Recopilamos lo mínimo posible. Las calculadoras funcionan sin cuenta, y la app móvil también: su modo local mantiene todo en tu teléfono y no guardamos absolutamente nada. Exportar e importar tus datos funciona sin ella. Una cuenta gratuita opcional (para restaurar tu perfil, tu historial en metrifitness.com y el sync Premium) guarda tu correo, tu nombre y lo que decidas guardar. Nunca vendemos tus datos y no hay nada que pagar.",
       updated: "Última actualización: diciembre de 2026",
       sections: [
         {
@@ -242,7 +242,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
         {
           heading: "Plans and Premium",
           body: [
-            "Metri has three ways to use it, and all of them are free today. Local mode needs no account: every feature works, your data lives only on your phone, and you can export or import it as a file at any time. A free account adds password recovery, profile restore after a reinstall, and your calculation history and favorites on metri.info. Premium adds automatic cloud sync and backup of your training, body and food data across unlimited devices.",
+            "Metri has three ways to use it, and all of them are free today. Local mode needs no account: every feature works, your data lives only on your phone, and you can export or import it as a file at any time. A free account adds password recovery, profile restore after a reinstall, and your calculation history and favorites on metrifitness.com. Premium adds automatic cloud sync and backup of your training, body and food data across unlimited devices.",
             "There is no payment, no card and no trial for any of this. Premium is a work in progress and is not open to requests yet; when its first test phase opens, these terms will say how to join it. An account that already has Premium keeps it under these terms, and it can be withdrawn when the beta ends or if the service is misused. If paid plans are introduced later, these terms will be updated first and nothing you already have will be charged retroactively.",
             "Premium sync stores the data the app sends: exercises, programs, routines, workouts and set logs, training days, per-exercise defaults, custom warm-ups, weigh-ins, tape measurements, nutrition phases, food diary and custom foods. Progress photos, reminders and your password never leave the device. You can export everything from the app at any time, and when your account is deleted (ask from the contact page) the synced copy goes with it.",
             ...syncPausedTerms.en,
@@ -294,7 +294,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
         {
           heading: "Planes y Premium",
           body: [
-            "Metri se puede usar de tres formas y hoy todas son gratuitas. El modo local no necesita cuenta: todas las funciones están disponibles, tus datos viven solo en tu teléfono y puedes exportarlos o importarlos como archivo cuando quieras. Una cuenta gratuita agrega recuperación de contraseña, restauración del perfil tras reinstalar y tu historial de cálculos y favoritos en metri.info. Premium agrega sincronización automática y copia de seguridad en la nube de tus datos de entrenamiento, cuerpo y comida en dispositivos ilimitados.",
+            "Metri se puede usar de tres formas y hoy todas son gratuitas. El modo local no necesita cuenta: todas las funciones están disponibles, tus datos viven solo en tu teléfono y puedes exportarlos o importarlos como archivo cuando quieras. Una cuenta gratuita agrega recuperación de contraseña, restauración del perfil tras reinstalar y tu historial de cálculos y favoritos en metrifitness.com. Premium agrega sincronización automática y copia de seguridad en la nube de tus datos de entrenamiento, cuerpo y comida en dispositivos ilimitados.",
             "No hay pago, tarjeta ni periodo de prueba para nada de esto. Premium está en desarrollo y todavía no se puede solicitar; cuando abra su primera fase de prueba, estos términos dirán cómo unirte. Una cuenta que ya tiene Premium lo conserva bajo estos términos, y puede retirarse cuando termine la beta o si se hace un mal uso del servicio. Si en el futuro se introducen planes de pago, estos términos se actualizarán antes y nada de lo que ya tengas se cobrará de forma retroactiva.",
             "El sync Premium guarda los datos que envía la app: ejercicios, programas, rutinas, sesiones y series, días de entrenamiento, ajustes por ejercicio, calentamientos propios, pesajes, medidas con cinta, fases de nutrición, diario de comida y alimentos propios. Las fotos de progreso, los recordatorios y tu contraseña nunca salen del dispositivo. Puedes exportar todo desde la app en cualquier momento, y cuando tu cuenta se elimina (pídelo desde la página de contacto) la copia sincronizada desaparece con ella.",
             ...syncPausedTerms.es,

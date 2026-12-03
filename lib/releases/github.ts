@@ -121,7 +121,7 @@ const apiHeaders = (): Record<string, string> => {
   return {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": "metri.info",
+    "User-Agent": "metrifitness.com",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 };
@@ -182,7 +182,7 @@ const readManifest = async (release: GithubRelease): Promise<ManifestRead> => {
     return { ok: false, reason: "invalid" };
   }
   const res = await getJson(expected, {
-    headers: { "User-Agent": "metri.info" },
+    headers: { "User-Agent": "metrifitness.com" },
     cache: "no-store",
   });
   if (res.status !== "ok") return { ok: false, reason: res.status };

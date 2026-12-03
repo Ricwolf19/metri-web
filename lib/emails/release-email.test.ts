@@ -10,8 +10,8 @@ import { renderReleaseEmail } from "./render";
 
 const RELEASE_URL =
   "https://github.com/Ricwolf19/metri/releases/tag/metri-v1.26.0";
-const DOWNLOAD = "https://metri.info/download";
-const UNSUBSCRIBE = "https://metri.info/unsubscribe?token=T";
+const DOWNLOAD = "https://metrifitness.com/download";
+const UNSUBSCRIBE = "https://metrifitness.com/unsubscribe?token=T";
 
 const render = (kind: "apk" | "ota", locale: "en" | "es" = "en") =>
   renderReleaseEmail({
@@ -80,10 +80,12 @@ describe("renderReleaseEmail", () => {
     expect(text).not.toMatch(/calculators:/i);
   });
 
-  it("keeps Gmail from linking a bare metri.info in a change", async () => {
+  it("keeps Gmail from linking a bare metrifitness.com in a change", async () => {
     const { html } = await render("apk");
-    expect(visibleText(html)).toContain("Add metri.​info's lb ↔ kg converter");
-    expect(visibleText(html)).not.toMatch(/metri\.info's/);
+    expect(visibleText(html)).toContain(
+      "Add metrifitness.​com's lb ↔ kg converter",
+    );
+    expect(visibleText(html)).not.toMatch(/metrifitness\.com's/);
   });
 
   it("says an OTA release installs itself, the download page only for a new phone", async () => {
@@ -115,7 +117,7 @@ describe("renderReleaseEmail", () => {
     const { text } = await render("apk");
     expect(text).toContain(`Download Metri 1.26.0: ${DOWNLOAD}`);
     expect(text).toContain(
-      "- Add metri.info's lb ↔ kg converter (Calculators)",
+      "- Add metrifitness.com's lb ↔ kg converter (Calculators)",
     );
     expect(text).toContain(`See all 90 changes: ${RELEASE_URL}`);
     expect(text).toContain(`Unsubscribe from release emails: ${UNSUBSCRIBE}`);

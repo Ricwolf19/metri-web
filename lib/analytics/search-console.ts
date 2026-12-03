@@ -31,8 +31,8 @@ import {
  *
  * Setup: add the GA4 service account (`client_email` in GA4_CREDENTIALS_JSON)
  * as a user on the Search Console property, then set GSC_SITE_URL to the
- * property exactly as Search Console names it (`sc-domain:metri.info` for a
- * domain property, `https://metri.info/` for a URL-prefix one).
+ * property exactly as Search Console names it (`sc-domain:metrifitness.com` for a
+ * domain property, `https://metrifitness.com/` for a URL-prefix one).
  *
  * Cached with `use cache: remote`, not `fetch`'s data cache: the access token
  * rotates hourly and is part of a fetch cache key, which would re-inspect

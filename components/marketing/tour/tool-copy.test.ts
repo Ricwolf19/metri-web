@@ -6,7 +6,7 @@ import { es } from "@/lib/i18n/es";
 import { CALC_IDS } from "@/lib/i18n/routes";
 
 // Guides & tools' Tools shelf names each calculator and says what it works
-// out as metri.info's tools index does: the phone's copy is the calculator's
+// out as metrifitness.com's tools index does: the phone's copy is the calculator's
 // own h1 and tagline, so the two never drift.
 const DICTS = { en, es } as const;
 

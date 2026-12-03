@@ -67,7 +67,7 @@ export const sendContactMessage = async (
       from: process.env.CONTACT_FROM_EMAIL ?? DEFAULT_FROM,
       to: process.env.CONTACT_TO_EMAIL ?? DEFAULT_TO,
       replyTo: email,
-      subject: `[metri.info] [${topic}] ${name}`,
+      subject: `[metrifitness.com] [${topic}] ${name}`,
       text: `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\nLocale: ${locale}\n\n${message}`,
     });
     if (error) {

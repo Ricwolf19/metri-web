@@ -1,4 +1,4 @@
-# Developing metri.info
+# Developing metrifitness.com
 
 The reference behind the README's "For developers". Conventions and invariants live in
 [`AGENTS.md`](../AGENTS.md); the Premium sync protocol in [`sync.md`](./sync.md).

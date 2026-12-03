@@ -26,7 +26,7 @@ export const OG_COLOR = {
   brand: "rgb(190 248 43)",
 } as const;
 
-/** A page's address as the footer prints it: `metri.info/docs/tdee`. */
+/** A page's address as the footer prints it: `metrifitness.com/docs/tdee`. */
 export const ogUrl = (path: string) =>
   `${siteUrl.replace(/^https?:\/\//, "")}${path === "/" ? "" : path}`;
 
@@ -176,7 +176,7 @@ export type OgCard = {
   /** A box on the right with what the page holds: a guide's sections, a
    * calculator's formula (`code`), the numbers behind the site. */
   panel?: { title?: string; items: OgPanelItem[]; code?: boolean };
-  /** Where the page lives, shown in the footer ("metri.info/docs/tdee"). */
+  /** Where the page lives, shown in the footer ("metrifitness.com/docs/tdee"). */
   url: string;
   /** Right side of the footer ("Free · open source"). */
   note: string;

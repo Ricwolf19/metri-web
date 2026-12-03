@@ -7,7 +7,7 @@ const repos = {
   /** The mobile app — the product showcased on the site. Primary GitHub link. */
   app: "https://github.com/Ricwolf19/metri",
   /** This website's own source. */
-  web: "https://github.com/Ricwolf19/metri.info",
+  web: "https://github.com/Ricwolf19/metri-web",
 } as const;
 
 /** Primary "View on GitHub" target across the landing page = the app repo. */

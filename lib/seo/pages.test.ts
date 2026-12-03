@@ -33,7 +33,9 @@ const ROUTED: RouteId[] = ["about", "privacy", "terms", ...CALC_IDS];
 describe("pageTitle", () => {
   it("lets the root template add the brand to a plain title", () => {
     expect(pageTitle("Knowledge Base")).toBe("Knowledge Base");
-    expect(pageTitle("What metri.info is")).toBe("What metri.info is");
+    expect(pageTitle("What metrifitness.com is")).toBe(
+      "What metrifitness.com is",
+    );
   });
 
   it("never repeats the brand when the title already names it", () => {

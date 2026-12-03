@@ -59,7 +59,7 @@ rest of the doc uses them freely.
 ## The shape of it
 
 ```
-  device A                    metri.info                    device B
+  device A                    metrifitness.com                    device B
   ────────                    ──────────                    ────────
   SQLite  ──push(changes)──▶  sync_row (jsonb)  ──pull()──▶  SQLite
           ◀────pull()───────                   ◀──push()───

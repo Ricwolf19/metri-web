@@ -30,7 +30,7 @@ describe("renderReleaseNotes", () => {
         "## [1.12.0](https://github.com/Ricwolf19/metri/compare/a...b) (2026-09-28)",
         "",
         "* **training:** plate math ([abc1234](https://github.com/Ricwolf19/metri/commit/abc1234))",
-        "* see [the guide](https://metri.info/docs/plates) `v2`",
+        "* see [the guide](https://metrifitness.com/docs/plates) `v2`",
       ].join("\n"),
       {},
       { links: false },

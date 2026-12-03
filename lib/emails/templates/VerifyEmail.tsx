@@ -53,14 +53,14 @@ export const VerifyEmail = ({
         account will be created.
       </Text>
       <Link
-        href="https://metri.info"
+        href="https://metrifitness.com"
         style={{
           fontSize: 12,
           color: emailTheme.textSubtle,
           textDecoration: "underline",
         }}
       >
-        metri.info
+        metrifitness.com
       </Link>
     </EmailShell>
   );

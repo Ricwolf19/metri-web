@@ -244,7 +244,7 @@ const trustedOrigins = (() => {
 
 /**
  * Cookie domain for cross-subdomain sessions. Returns `.apex` (e.g.
- * `.metri.info`) so the session cookie flows across the apex↔www 308.
+ * `.metrifitness.com`) so the session cookie flows across the apex↔www 308.
  * Null on localhost / raw IPs where a Domain attr would break dev cookies.
  */
 const cookieDomain = (() => {

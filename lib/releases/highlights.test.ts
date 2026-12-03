@@ -14,7 +14,7 @@ describe("releaseHighlights", () => {
       {
         group: "feature",
         scope: "Calculators",
-        text: "Add metri.info's lb ↔ kg converter",
+        text: "Add metrifitness.com's lb ↔ kg converter",
       },
       {
         group: "feature",
@@ -29,7 +29,7 @@ describe("releaseHighlights", () => {
       {
         group: "feature",
         scope: "Calculators",
-        text: "Match metri.info's fields, hints and notes",
+        text: "Match metrifitness.com's fields, hints and notes",
       },
       {
         group: "feature",

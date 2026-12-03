@@ -45,4 +45,4 @@ jobs:
       - name: Build
         run: bun run build
         env:
-          NEXT_PUBLIC_APP_URL: https://metri.info
+          NEXT_PUBLIC_APP_URL: https://metrifitness.com

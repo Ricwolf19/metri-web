@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://metri.info"><img src="./public/brand/icon-512.png" alt="Metri" width="88" height="88" /></a>
+  <a href="https://metrifitness.com"><img src="./public/brand/icon-512.png" alt="Metri" width="88" height="88" /></a>
 </p>
 
 <h1 align="center">Metri</h1>
@@ -15,33 +15,33 @@
 </p>
 
 <p align="center">
-  <a href="https://metri.info"><img src="https://img.shields.io/website?url=https%3A%2F%2Fmetri.info&label=metri.info&labelColor=18181b&up_color=bef82b&up_message=online" alt="metri.info status" /></a>
-  <a href="https://metri.info/download"><img src="https://img.shields.io/badge/Android-beta%20APK-bef82b?logo=android&logoColor=white&labelColor=18181b" alt="Android beta APK" /></a>
-  <a href="https://github.com/Ricwolf19/metri.info/actions/workflows/ci.yml"><img src="https://github.com/Ricwolf19/metri.info/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://metrifitness.com"><img src="https://img.shields.io/website?url=https%3A%2F%2Fmetrifitness.com&label=metrifitness.com&labelColor=18181b&up_color=bef82b&up_message=online" alt="metrifitness.com status" /></a>
+  <a href="https://metrifitness.com/download"><img src="https://img.shields.io/badge/Android-beta%20APK-bef82b?logo=android&logoColor=white&labelColor=18181b" alt="Android beta APK" /></a>
+  <a href="https://github.com/Ricwolf19/metri-web/actions/workflows/ci.yml"><img src="https://github.com/Ricwolf19/metri-web/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&labelColor=18181b" alt="Next.js 16" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-bef82b?labelColor=18181b" alt="License: MIT" /></a>
 </p>
 
 <p align="center">
-  <a href="https://metri.info">Website</a> ·
-  <a href="https://metri.info/download"><b>Download the app</b></a> ·
-  <a href="https://metri.info/tools">Calculators</a> ·
-  <a href="https://metri.info/docs">Guides</a> ·
-  <a href="https://metri.info/quiz">Knowledge check</a> ·
-  <a href="https://metri.info/roadmap">Roadmap</a>
+  <a href="https://metrifitness.com">Website</a> ·
+  <a href="https://metrifitness.com/download"><b>Download the app</b></a> ·
+  <a href="https://metrifitness.com/tools">Calculators</a> ·
+  <a href="https://metrifitness.com/docs">Guides</a> ·
+  <a href="https://metrifitness.com/quiz">Knowledge check</a> ·
+  <a href="https://metrifitness.com/roadmap">Roadmap</a>
   <br />
   <a href="https://github.com/Ricwolf19/metri">Mobile app repo</a> ·
-  <a href="https://metri.info/contact">Contact</a> ·
-  <a href="https://github.com/Ricwolf19/metri.info/issues">Issues</a>
+  <a href="https://metrifitness.com/contact">Contact</a> ·
+  <a href="https://github.com/Ricwolf19/metri-web/issues">Issues</a>
 </p>
 
 <p align="center">
-  <a href="https://metri.info"><img src="./docs/screenshots/landing-en.webp" alt="The metri.info home page: Track. Progress. Evolve." width="960" /></a>
+  <a href="https://metrifitness.com"><img src="./docs/screenshots/landing-en.webp" alt="The metrifitness.com home page: Track. Progress. Evolve." width="960" /></a>
 </p>
 
 ## What is Metri
 
-Metri is an open-source fitness toolkit in two halves. **[metri.info](https://metri.info)**
+Metri is an open-source fitness toolkit in two halves. **[metrifitness.com](https://metrifitness.com)**
 is for learning and planning: 17 calculators, short sourced guides, a knowledge check and a
 roadmap, all free, with no sign-up and no ads. **The Metri app** is for doing: an offline-first
 Android tracker for your program, every set, your food and your body check-ins. One optional,
@@ -51,14 +51,14 @@ free account works on both.
 
 | Repo                                                                 | What lives there                                                                                                                                                                               |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **[metri.info](https://github.com/Ricwolf19/metri.info)** (this one) | The website (calculators, guides, glossary, knowledge check, roadmap), the knowledge base the app's guides are generated from, accounts, the Premium sync API, the release feed and its emails |
+| **[metrifitness.com](https://github.com/Ricwolf19/metri-web)** (this one) | The website (calculators, guides, glossary, knowledge check, roadmap), the knowledge base the app's guides are generated from, accounts, the Premium sync API, the release feed and its emails |
 | **[metri](https://github.com/Ricwolf19/metri)**                      | The offline-first Android app (Expo, React Native): programs, logging, metrics, food diary and body log on on-device SQLite, export and import, and the release pipeline                       |
 
 They meet at a few contracts. Change one side, change the other:
 
 | Contract        | Here                                                                      | In the app                                                                                      |
 | --------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Accounts        | Better Auth at `/api/auth`, profile at `/api/profile`                     | Signs in against metri.info                                                                     |
+| Accounts        | Better Auth at `/api/auth`, profile at `/api/profile`                     | Signs in against metrifitness.com                                                                     |
 | Premium sync    | `app/api/sync/*`, `SYNC_TABLES` · [`docs/sync.md`](./docs/sync.md)        | [`src/features/sync/tables.ts`][app-sync]                                                       |
 | Releases        | `/api/releases/notify`, `/api/latest-version` · [AGENTS.md][distribution] | [Releases](https://github.com/Ricwolf19/metri/releases) tagged `metri-v<version>`, an APK or an OTA update |
 | Calculator math | `lib/calculations` · [AGENTS.md][calc-math]                               | [`src/features/calculators/math`][app-math]                                                     |
@@ -94,7 +94,7 @@ They meet at a few contracts. Change one side, change the other:
 ### In the app
 
 <p align="center">
-  <img src="./docs/screenshots/app-tour-en.webp" alt="The app tour on metri.info: the workout screen beside the 'Follow a program, log every set' step" width="960" />
+  <img src="./docs/screenshots/app-tour-en.webp" alt="The app tour on metrifitness.com: the workout screen beside the 'Follow a program, log every set' step" width="960" />
 </p>
 
 - **Four tabs**: Home (your day), Train (programs, the workout with its rest timer and load
@@ -103,34 +103,34 @@ They meet at a few contracts. Change one side, change the other:
 - **Offline-first**: the data lives on the phone. Local mode runs every feature with no account,
   and **export and import need no account**, ever.
 - **Health Connect, read only**: steps, active energy and sleep are read live, never stored.
-- **The same guides and calculators** as metri.info, offline, in English and Spanish.
+- **The same guides and calculators** as metrifitness.com, offline, in English and Spanish.
 
 Details, stack and build instructions: **[Ricwolf19/metri](https://github.com/Ricwolf19/metri)**.
 
 ## Download
 
-<a href="https://metri.info/download"><img src="./docs/screenshots/download-en.webp" alt="The download page: Try the Metri beta, with the APK button and the version" width="960" /></a>
+<a href="https://metrifitness.com/download"><img src="./docs/screenshots/download-en.webp" alt="The download page: Try the Metri beta, with the APK button and the version" width="960" /></a>
 
-- **Android (beta, 8.0 or newer)**: get the APK from **[metri.info/download](https://metri.info/download)**.
+- **Android (beta, 8.0 or newer)**: get the APK from **[metrifitness.com/download](https://metrifitness.com/download)**.
   On a computer, scan the QR code to open it on your phone. Every version is a tagged release on
   [Ricwolf19/metri](https://github.com/Ricwolf19/metri/releases) with its SHA-256, and the app
   updates itself between builds.
 - **Local mode**: start without an account. Everything stays on your phone, and you can export
   it and import it back at any time. Create the account later and the app keeps what you logged.
 - **iOS**: not available yet.
-- **The web**: nothing to install. Open [metri.info](https://metri.info), or install it as an app
+- **The web**: nothing to install. Open [metrifitness.com](https://metrifitness.com), or install it as an app
   from your browser.
 
 ## Screenshots
 
 <table>
   <tr>
-    <td width="50%"><a href="https://metri.info/tools/tdee-calculator"><img src="./docs/screenshots/calculator-en.webp" alt="The TDEE calculator with a result and its inputs" /></a><br /><sub>A calculator: result first, inputs in the URL</sub></td>
-    <td width="50%"><a href="https://metri.info/docs/choosing-your-phase"><img src="./docs/screenshots/guide-en.webp" alt="The guide 'Cut, bulk or maintain?'" /></a><br /><sub>A guide, with its sections and sources</sub></td>
+    <td width="50%"><a href="https://metrifitness.com/tools/tdee-calculator"><img src="./docs/screenshots/calculator-en.webp" alt="The TDEE calculator with a result and its inputs" /></a><br /><sub>A calculator: result first, inputs in the URL</sub></td>
+    <td width="50%"><a href="https://metrifitness.com/docs/choosing-your-phase"><img src="./docs/screenshots/guide-en.webp" alt="The guide 'Cut, bulk or maintain?'" /></a><br /><sub>A guide, with its sections and sources</sub></td>
   </tr>
   <tr>
-    <td width="50%"><a href="https://metri.info/quiz"><img src="./docs/screenshots/quiz-en.webp" alt="The knowledge check intro" /></a><br /><sub>The knowledge check</sub></td>
-    <td width="50%"><a href="https://metri.info/roadmap"><img src="./docs/screenshots/roadmap-en.webp" alt="The roadmap intro" /></a><br /><sub>The roadmap</sub></td>
+    <td width="50%"><a href="https://metrifitness.com/quiz"><img src="./docs/screenshots/quiz-en.webp" alt="The knowledge check intro" /></a><br /><sub>The knowledge check</sub></td>
+    <td width="50%"><a href="https://metrifitness.com/roadmap"><img src="./docs/screenshots/roadmap-en.webp" alt="The roadmap intro" /></a><br /><sub>The roadmap</sub></td>
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="./docs/screenshots/command-palette-en.webp" alt="The search palette with 'fat' typed: the Body Fat calculator and two guides" width="50%" /><br /><sub>Search calculators and guides from any page: ⌘K / Ctrl K</sub></td>
@@ -151,8 +151,8 @@ Details, stack and build instructions: **[Ricwolf19/metri](https://github.com/Ri
 Drizzle + Neon Postgres · Better Auth · Bun · deployed on Vercel.
 
 ```bash
-git clone https://github.com/Ricwolf19/metri.info.git
-cd metri.info
+git clone https://github.com/Ricwolf19/metri-web.git
+cd metrifitness.com
 bun install
 cp .env.example .env   # optional: calculators and guides need no keys
 bun run dev            # http://localhost:3000
@@ -180,7 +180,7 @@ the sync protocol in [docs/sync.md](./docs/sync.md).
 ## Contributing
 
 Bug reports and ideas are welcome: website issues
-[here](https://github.com/Ricwolf19/metri.info/issues), app issues on
+[here](https://github.com/Ricwolf19/metri-web/issues), app issues on
 [Ricwolf19/metri](https://github.com/Ricwolf19/metri/issues). For a pull request, read
 [AGENTS.md](./AGENTS.md), use [Conventional Commits](https://www.conventionalcommits.org), and
 make sure `bun run verify` passes.
@@ -189,13 +189,13 @@ make sure `bun run verify` passes.
 
 No ads and no advertising profiles: PostHog and Google Analytics start only after you accept
 cookies, and the sync server stores your rows as data it never reads. Details on the
-[privacy page](https://metri.info/privacy).
+[privacy page](https://metrifitness.com/privacy).
 
 ## Contact
 
-- **[metri.info/contact](https://metri.info/contact)**: questions, feedback and account deletion
+- **[metrifitness.com/contact](https://metrifitness.com/contact)**: questions, feedback and account deletion
   (with your account's email; never in a public issue).
-- **GitHub issues** (bugs and ideas): [website](https://github.com/Ricwolf19/metri.info/issues) ·
+- **GitHub issues** (bugs and ideas): [website](https://github.com/Ricwolf19/metri-web/issues) ·
   [app](https://github.com/Ricwolf19/metri/issues).
 
 ## License

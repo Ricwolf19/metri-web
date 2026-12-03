@@ -12,7 +12,7 @@ const APP = {
 
 /** What a browser adds to any fetch POST, and page script can't remove. */
 const BROWSER = {
-  origin: "https://metri.info",
+  origin: "https://metrifitness.com",
   "sec-fetch-site": "same-origin",
   "sec-fetch-mode": "cors",
   "sec-fetch-dest": "empty",
@@ -33,7 +33,7 @@ describe("isAppClaim", () => {
       isAppClaim(new Headers({ "expo-origin": "exp://192.168.0.2" })),
     ).toBe(false);
     expect(
-      isAppClaim(new Headers({ "expo-origin": "https://metri.info" })),
+      isAppClaim(new Headers({ "expo-origin": "https://metrifitness.com" })),
     ).toBe(false);
   });
 
@@ -45,7 +45,7 @@ describe("isAppClaim", () => {
     );
     // So does a web Origin alone.
     expect(
-      isAppClaim(new Headers({ ...APP, origin: "https://metri.info" })),
+      isAppClaim(new Headers({ ...APP, origin: "https://metrifitness.com" })),
     ).toBe(false);
   });
 });
@@ -56,7 +56,7 @@ describe("signUpRateRule", () => {
     app: { window: 21600, max: 3 },
   });
   const req = (headers: Record<string, string>) =>
-    new Request("https://metri.info/api/auth/sign-up/email", {
+    new Request("https://metrifitness.com/api/auth/sign-up/email", {
       method: "POST",
       headers,
     });

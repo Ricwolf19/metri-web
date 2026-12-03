@@ -68,7 +68,7 @@ page's `LivePhone`.
   `ink-300`, meta `ink-400`. `ink-500` only dims what is not there yet (a future day, a pending
   set) or labels a chart's axis.
 - **Guides & tools is a nested screen** (app `src/app/explore.tsx`), never a tab. Its tools are a
-  card a line, name and tagline, as metri.info's index.
+  card a line, name and tagline, as metrifitness.com's index.
 - **No sync line on the tab bar's top hairline** while the app's `SYNC_PAUSED` holds (app
   `src/features/sync/paused.ts`): the app draws its line only while a sync runs or after one
   failed, never while paused.

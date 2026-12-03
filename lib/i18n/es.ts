@@ -219,10 +219,11 @@ export const es: Record<TranslationKey, string> = {
   "tour.guides.label": "Guías y herramientas",
   "tour.guides.title": "Aprende sobre la marcha",
   "tour.guides.body":
-    "El libro en la cabecera de cada pestaña abre Guías y herramientas: las guías de metri.info y sus 17 calculadoras en los mismos grupos que el sitio, sin conexión y a una búsqueda.",
+    "El libro en la cabecera de cada pestaña abre Guías y herramientas: las guías de metrifitness.com y sus 17 calculadoras en los mismos grupos que el sitio, sin conexión y a una búsqueda.",
   "tour.guides.p1": "17 calculadoras con las mismas fórmulas que la web",
-  "tour.guides.p2": "Las guías de metri.info en español e inglés, sin conexión",
-  "tour.guides.p3": "El test de conocimientos y tu ruta, en metri.info",
+  "tour.guides.p2":
+    "Las guías de metrifitness.com en español e inglés, sin conexión",
+  "tour.guides.p3": "El test de conocimientos y tu ruta, en metrifitness.com",
   "tour.ctaDownload": "Descargar para Android",
   "tour.ctaNote":
     "Gratis, de código abierto y sin cuenta. iOS es lo siguiente.",
@@ -469,12 +470,12 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.guides.roadmapTitle": "Tu ruta",
   "tour.mock.guides.roadmapBody":
     "Diez preguntas para tu fase, tu ritmo y los pasos a seguir, en orden.",
-  "tour.mock.guides.web": "Se abre en metri.info",
+  "tour.mock.guides.web": "Se abre en metrifitness.com",
   "tour.mock.guides.catStart": "Primeros pasos",
   "tour.mock.guides.doc1Title": "¿Qué es metri?",
   "tour.mock.guides.doc1Body":
     "metri en una página: calculadoras y guías gratis en la web, una app de Android sin conexión para registrar, y una cuenta opcional que une las dos.",
-  "tour.mock.guides.doc2Title": "Qué es metri.info",
+  "tour.mock.guides.doc2Title": "Qué es metrifitness.com",
   "tour.mock.guides.doc2Body":
     "La mitad web de metri: calculadoras gratis, las guías, un test de conocimientos, una ruta y una cuenta opcional.",
   "tour.mock.guides.doc3Title": "La app de metri",
@@ -576,7 +577,7 @@ export const es: Record<TranslationKey, string> = {
   "plans.free.tagline": "Correo o Google / GitHub, sin tarjeta.",
   "plans.free.f1": "Contraseña y recuperación administradas por el servidor",
   "plans.free.f2": "Restaura tu perfil tras reinstalar",
-  "plans.free.f3": "Historial y favoritos en metri.info",
+  "plans.free.f3": "Historial y favoritos en metrifitness.com",
   "plans.free.f4": "Avisos de nuevas versiones que puedes apagar",
   "plans.premium.name": "Premium",
   "plans.premium.badge": "En desarrollo",
@@ -1109,14 +1110,14 @@ export const es: Record<TranslationKey, string> = {
   "download.devBadge": "App móvil en desarrollo",
   "download.devTitle": "Una app nativa está en camino",
   "download.devBody":
-    "Metri es gratis y de código abierto en la web: todas las calculadoras y guías, sin cuenta, para siempre. La app nativa de iOS y Android es un extra opcional que funciona por completo sin cuenta (modo local), exportar e importar incluidos; una cuenta gratuita agrega la restauración del perfil y tu historial en metri.info, y Premium agrega sync automático en la nube.",
+    "Metri es gratis y de código abierto en la web: todas las calculadoras y guías, sin cuenta, para siempre. La app nativa de iOS y Android es un extra opcional que funciona por completo sin cuenta (modo local), exportar e importar incluidos; una cuenta gratuita agrega la restauración del perfil y tu historial en metrifitness.com, y Premium agrega sync automático en la nube.",
   "download.devCtaTools": "Explorar las calculadoras",
   "download.devCtaGithub": "Sigue el avance en GitHub",
 
   "download.betaBadge": "Versión beta · instalación manual",
   "download.betaTitle": "Prueba la beta de Metri",
   "download.betaBody":
-    "La app nativa de Android está disponible como descarga directa mientras preparamos el lanzamiento en tienda. Descarga el APK más reciente abajo; recibe actualizaciones OTA entre versiones. Úsala sin cuenta (modo local: tus datos se quedan en tu teléfono y puedes exportarlos e importarlos cuando quieras) o crea una gratuita (correo o Google / GitHub, sin tarjeta) para restaurar tu perfil y tener tu historial en metri.info. Premium agrega sync automático en la nube.",
+    "La app nativa de Android está disponible como descarga directa mientras preparamos el lanzamiento en tienda. Descarga el APK más reciente abajo; recibe actualizaciones OTA entre versiones. Úsala sin cuenta (modo local: tus datos se quedan en tu teléfono y puedes exportarlos e importarlos cuando quieras) o crea una gratuita (correo o Google / GitHub, sin tarjeta) para restaurar tu perfil y tener tu historial en metrifitness.com. Premium agrega sync automático en la nube.",
   "download.androidDownload": "Descargar APK para Android",
   "download.iosBeta": "Beta de iOS · próximamente",
   "download.githubReleases": "Ver todos los releases y changelog",
@@ -1224,11 +1225,11 @@ export const es: Record<TranslationKey, string> = {
   "unsubscribe.confirm": "Cancelar suscripción",
   "unsubscribe.doneTitle": "Suscripción cancelada",
   "unsubscribe.doneBody":
-    "Ya no recibirás avisos de nuevas versiones. Puedes volver a activarlos cuando quieras desde Notificaciones en tu cuenta en metri.info o desde tu perfil en la app de Metri.",
+    "Ya no recibirás avisos de nuevas versiones. Puedes volver a activarlos cuando quieras desde Notificaciones en tu cuenta en metrifitness.com o desde tu perfil en la app de Metri.",
   "unsubscribe.invalidTitle": "Este enlace no funciona",
   "unsubscribe.invalidBody":
     "El enlace para cancelar la suscripción no es válido o está incompleto. Ábrelo de nuevo desde el último correo de versión.",
-  "unsubscribe.home": "Volver a metri.info",
+  "unsubscribe.home": "Volver a metrifitness.com",
 
   "favorites.pin": "Añadir a favoritos",
   "favorites.unpin": "Quitar de favoritos",
@@ -1616,7 +1617,7 @@ export const es: Record<TranslationKey, string> = {
   "unsubscribe.monthlyBody":
     "Te enviamos un resumen de tu mes, o consejos cuando no hay nada que reportar. Confirma abajo y dejaremos de hacerlo; tu cuenta y tus datos quedan exactamente igual.",
   "unsubscribe.monthlyDoneBody":
-    "Ya no recibirás correos mensuales. Puedes volver a activarlos cuando quieras desde Notificaciones en tu cuenta de metri.info.",
+    "Ya no recibirás correos mensuales. Puedes volver a activarlos cuando quieras desde Notificaciones en tu cuenta de metrifitness.com.",
   "monthlyReport.subject": "Tu reporte de Metri de {month}",
   "monthlyReport.kicker": "Reporte mensual",
   "monthlyReport.footer":
@@ -1718,7 +1719,7 @@ export const es: Record<TranslationKey, string> = {
   "monthlyReport.pdf.unreliable":
     "Registrado en menos de la mitad de los días, así que se omiten los promedios.",
   "monthlyReport.pdf.disclaimer":
-    "metri.info · Información general, no es consejo médico.",
+    "metrifitness.com · Información general, no es consejo médico.",
   "monthlyTips.subject": "Tu mes en Metri: 3 cosas para probar",
   "monthlyTips.preview":
     "Tres ideas para probar este mes, tomadas de nuestras guías.",

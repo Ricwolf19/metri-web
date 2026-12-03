@@ -152,7 +152,7 @@ const publishRelease = (
 
 const callNotify = (body: unknown, auth: string | null = `Bearer ${SECRET}`) =>
   notify(
-    new Request("https://metri.info/api/releases/notify", {
+    new Request("https://metrifitness.com/api/releases/notify", {
       method: "POST",
       headers: auth ? { authorization: auth } : {},
       body: JSON.stringify(body),
@@ -261,7 +261,7 @@ describe("POST /api/releases/notify — store + announce", () => {
     const en = byTo["en@x.dev"];
     // The button opens the download page: email apps' embedded browsers
     // silently drop a file download, so the APK itself is never linked here.
-    expect(en.html).toContain('href="https://metri.info/download"');
+    expect(en.html).toContain('href="https://metrifitness.com/download"');
     expect(en.html).not.toContain("/download/apk");
     expect(en.html).not.toContain("/releases/download/");
     // The notes carry no links either (no commit or compare link); this
@@ -906,7 +906,7 @@ describe("POST /api/releases/unsubscribe (one-click)", () => {
   const post = (token: string) =>
     oneClickUnsubscribe(
       new Request(
-        `https://metri.info/api/releases/unsubscribe?token=${token}`,
+        `https://metrifitness.com/api/releases/unsubscribe?token=${token}`,
         {
           method: "POST",
           body: "List-Unsubscribe=One-Click",

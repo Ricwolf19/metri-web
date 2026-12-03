@@ -101,8 +101,8 @@ export const strikingDistance = (rows: readonly SearchRow[]): Opportunity[] =>
  * How a URL Search Console reports reads in a table, against the site's
  * canonical `origin`. On that origin it is its path, query and fragment
  * (`/es/docs/x`, `/#plans`: Google lists a jump-to link as its own URL); on
- * any other host or protocol it keeps the host (`www.metri.info/`,
- * `http://metri.info/`). Never merged: a domain property covers every host
+ * any other host or protocol it keeps the host (`www.metrifitness.com/`,
+ * `http://metrifitness.com/`). Never merged: a domain property covers every host
  * and protocol, and Google reports each as a separate URL with its own
  * clicks and position, so two rows that both printed "/" were two different
  * results, and a www or http one ranking at all is worth seeing (a redirect

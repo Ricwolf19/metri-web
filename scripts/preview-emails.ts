@@ -23,9 +23,10 @@ import { buildTipsEdition } from "../lib/reports/tips";
 
 const OUT_DIR = process.argv[2] ?? "tmp/email-preview";
 
-const DEMO_URL = "https://metri.info/api/auth/verify-email?token=ABCD-1234";
+const DEMO_URL =
+  "https://metrifitness.com/api/auth/verify-email?token=ABCD-1234";
 const PERIOD = "2026-10";
-const GUIDE_URL = "https://metri.info/docs/progressive-overload";
+const GUIDE_URL = "https://metrifitness.com/docs/progressive-overload";
 const report = buildMonthlyReport(demoReportInput(PERIOD));
 
 const cases = [
@@ -37,7 +38,7 @@ const cases = [
     file: "reset-password",
     run: () =>
       renderResetPasswordEmail({
-        url: "https://metri.info/api/auth/reset-password?token=EFGH-5678",
+        url: "https://metrifitness.com/api/auth/reset-password?token=EFGH-5678",
         expiresIn: "1 hour",
       }),
   },
@@ -53,11 +54,11 @@ const cases = [
           notes: NOTES_1_26_0,
           downloadPageUrl:
             locale === "es"
-              ? "https://metri.info/es/descargar"
-              : "https://metri.info/download",
+              ? "https://metrifitness.com/es/descargar"
+              : "https://metrifitness.com/download",
           releaseUrl:
             "https://github.com/Ricwolf19/metri/releases/tag/metri-v1.26.0",
-          unsubscribeUrl: "https://metri.info/unsubscribe?token=DEMO",
+          unsubscribeUrl: "https://metrifitness.com/unsubscribe?token=DEMO",
         }),
     })),
   ),
@@ -69,10 +70,10 @@ const cases = [
         report,
         imperial: false,
         customNames: {},
-        bodyUrl: "https://metri.info/account/body",
+        bodyUrl: "https://metrifitness.com/account/body",
         guideUrl: GUIDE_URL,
         unsubscribeUrl:
-          "https://metri.info/unsubscribe?token=DEMO&list=monthly",
+          "https://metrifitness.com/unsubscribe?token=DEMO&list=monthly",
       }),
   })),
   ...(["en", "es"] as const).flatMap((locale) =>
@@ -90,7 +91,7 @@ const cases = [
             latestVersion: "1.17.0",
           }),
           unsubscribeUrl:
-            "https://metri.info/unsubscribe?token=DEMO&list=monthly",
+            "https://metrifitness.com/unsubscribe?token=DEMO&list=monthly",
         }),
     })),
   ),

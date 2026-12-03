@@ -142,7 +142,7 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-const BASE = "https://metri.info/api/auth";
+const BASE = "https://metrifitness.com/api/auth";
 
 /** Rate counts are keyed by IP and path, and the `rate_limit` table is cleared
  * before each test; one IP per test keeps the memory counts apart too. */
@@ -151,7 +151,7 @@ const nextIp = () => `203.0.113.${++lastIp}`;
 
 /** What the web form sends from a browser. */
 const browser = (token?: string): Record<string, string> => ({
-  origin: "https://metri.info",
+  origin: "https://metrifitness.com",
   "sec-fetch-site": "same-origin",
   "sec-fetch-mode": "cors",
   "sec-fetch-dest": "empty",

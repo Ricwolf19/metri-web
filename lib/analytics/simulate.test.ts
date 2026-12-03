@@ -103,7 +103,7 @@ describe("simulated numbers", () => {
 
   it("index the home pages and never link a made-up issue", () => {
     const now = new Date(`${TODAY}T12:00:00Z`);
-    const [home] = simInspections(["https://metri.info/"], now);
+    const [home] = simInspections(["https://metrifitness.com/"], now);
     expect(home.verdict).toBe("PASS");
     for (const project of ["web", "app"] as const)
       for (const issue of simSentryIssues(project, lastDays(14, TODAY), 10))

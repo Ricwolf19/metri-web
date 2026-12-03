@@ -15,7 +15,7 @@ const urls = new Set(entries.map((e) => e.url));
 describe("sitemap", () => {
   it("emits absolute production URLs only", () => {
     for (const url of urls) {
-      expect(url).toMatch(/^https:\/\/metri\.info(\/|$)/);
+      expect(url).toMatch(/^https:\/\/metrifitness\.com(\/|$)/);
     }
   });
 

@@ -13,10 +13,10 @@ export const isOneOf = <T extends string>(
   typeof value === "string" && (values as readonly string[]).includes(value);
 
 /** Absolute site URL. Used by metadata, sitemap, OG images, canonical links.
- * Tolerates a protocol-less env value (e.g. `www.metri.info`) by prefixing
+ * Tolerates a protocol-less env value (e.g. `www.metrifitness.com`) by prefixing
  * `https://` so `new URL(siteUrl)` in layout/auth never throws at build time. */
 export const siteUrl = (() => {
-  const raw = (process.env.NEXT_PUBLIC_APP_URL || "https://metri.info")
+  const raw = (process.env.NEXT_PUBLIC_APP_URL || "https://metrifitness.com")
     .trim()
     .replace(/\/$/, "");
   return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;

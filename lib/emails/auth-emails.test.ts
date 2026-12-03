@@ -7,9 +7,9 @@ import { renderResetPasswordEmail, renderVerifyEmail } from "./render";
 // name nor any other text from the form: only our copy and the signed link.
 
 const VERIFY_URL =
-  "https://metri.info/api/auth/verify-email?token=abc.def&callbackURL=%2F";
+  "https://metrifitness.com/api/auth/verify-email?token=abc.def&callbackURL=%2F";
 const RESET_URL =
-  "https://metri.info/api/auth/reset-password/tok123?callbackURL=";
+  "https://metrifitness.com/api/auth/reset-password/tok123?callbackURL=";
 
 describe("auth emails", () => {
   it("greet without a name", async () => {

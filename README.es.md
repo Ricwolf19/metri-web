@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://metri.info/es"><img src="./public/brand/icon-512.png" alt="Metri" width="88" height="88" /></a>
+  <a href="https://metrifitness.com/es"><img src="./public/brand/icon-512.png" alt="Metri" width="88" height="88" /></a>
 </p>
 
 <h1 align="center">Metri</h1>
@@ -15,33 +15,33 @@
 </p>
 
 <p align="center">
-  <a href="https://metri.info/es"><img src="https://img.shields.io/website?url=https%3A%2F%2Fmetri.info&label=metri.info&labelColor=18181b&up_color=bef82b&up_message=en%20l%C3%ADnea" alt="Estado de metri.info" /></a>
-  <a href="https://metri.info/es/descargar"><img src="https://img.shields.io/badge/Android-beta%20APK-bef82b?logo=android&logoColor=white&labelColor=18181b" alt="APK beta para Android" /></a>
-  <a href="https://github.com/Ricwolf19/metri.info/actions/workflows/ci.yml"><img src="https://github.com/Ricwolf19/metri.info/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://metrifitness.com/es"><img src="https://img.shields.io/website?url=https%3A%2F%2Fmetrifitness.com&label=metrifitness.com&labelColor=18181b&up_color=bef82b&up_message=en%20l%C3%ADnea" alt="Estado de metrifitness.com" /></a>
+  <a href="https://metrifitness.com/es/descargar"><img src="https://img.shields.io/badge/Android-beta%20APK-bef82b?logo=android&logoColor=white&labelColor=18181b" alt="APK beta para Android" /></a>
+  <a href="https://github.com/Ricwolf19/metri-web/actions/workflows/ci.yml"><img src="https://github.com/Ricwolf19/metri-web/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&labelColor=18181b" alt="Next.js 16" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-bef82b?labelColor=18181b" alt="Licencia: MIT" /></a>
 </p>
 
 <p align="center">
-  <a href="https://metri.info/es">Sitio web</a> ·
-  <a href="https://metri.info/es/descargar"><b>Descargar la app</b></a> ·
-  <a href="https://metri.info/es/herramientas">Calculadoras</a> ·
-  <a href="https://metri.info/es/docs">Guías</a> ·
-  <a href="https://metri.info/es/test">Test de conocimientos</a> ·
-  <a href="https://metri.info/es/ruta">Ruta</a>
+  <a href="https://metrifitness.com/es">Sitio web</a> ·
+  <a href="https://metrifitness.com/es/descargar"><b>Descargar la app</b></a> ·
+  <a href="https://metrifitness.com/es/herramientas">Calculadoras</a> ·
+  <a href="https://metrifitness.com/es/docs">Guías</a> ·
+  <a href="https://metrifitness.com/es/test">Test de conocimientos</a> ·
+  <a href="https://metrifitness.com/es/ruta">Ruta</a>
   <br />
   <a href="https://github.com/Ricwolf19/metri">Repo de la app</a> ·
-  <a href="https://metri.info/es/contacto">Contacto</a> ·
-  <a href="https://github.com/Ricwolf19/metri.info/issues">Issues</a>
+  <a href="https://metrifitness.com/es/contacto">Contacto</a> ·
+  <a href="https://github.com/Ricwolf19/metri-web/issues">Issues</a>
 </p>
 
 <p align="center">
-  <a href="https://metri.info/es"><img src="./docs/screenshots/landing-es.webp" alt="La página de inicio de metri.info: Mide. Progresa. Evoluciona." width="960" /></a>
+  <a href="https://metrifitness.com/es"><img src="./docs/screenshots/landing-es.webp" alt="La página de inicio de metrifitness.com: Mide. Progresa. Evoluciona." width="960" /></a>
 </p>
 
 ## Qué es Metri
 
-Metri es un kit de fitness de código abierto en dos mitades. **[metri.info](https://metri.info/es)**
+Metri es un kit de fitness de código abierto en dos mitades. **[metrifitness.com](https://metrifitness.com/es)**
 es para aprender y planear: 17 calculadoras, guías breves con fuentes, un test de conocimientos y
 una ruta, todo gratis, sin registro y sin publicidad. **La app de Metri** es para hacer: un
 registro offline-first para Android de tu programa, cada serie, tu comida y tus check-ins
@@ -51,14 +51,14 @@ corporales. Una sola cuenta, opcional y gratis, sirve para las dos.
 
 | Repo                                                             | Qué vive ahí                                                                                                                                                                                                         |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **[metri.info](https://github.com/Ricwolf19/metri.info)** (este) | El sitio web (calculadoras, guías, glosario, test de conocimientos, ruta), la base de conocimiento de la que se generan las guías de la app, las cuentas, la API de sync Premium, el feed de versiones y sus correos |
+| **[metrifitness.com](https://github.com/Ricwolf19/metri-web)** (este) | El sitio web (calculadoras, guías, glosario, test de conocimientos, ruta), la base de conocimiento de la que se generan las guías de la app, las cuentas, la API de sync Premium, el feed de versiones y sus correos |
 | **[metri](https://github.com/Ricwolf19/metri)**                  | La app offline-first para Android (Expo, React Native): programas, registro, métricas, diario de comidas y registro corporal en SQLite en el teléfono, exportar e importar, y el pipeline de versiones               |
 
 Se encuentran en unos pocos contratos. Si cambias un lado, cambia el otro:
 
 | Contrato     | Aquí                                                                      | En la app                                                                             |
 | ------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Cuentas      | Better Auth en `/api/auth`, perfil en `/api/profile`                      | Inicia sesión contra metri.info                                                       |
+| Cuentas      | Better Auth en `/api/auth`, perfil en `/api/profile`                      | Inicia sesión contra metrifitness.com                                                       |
 | Sync Premium | `app/api/sync/*`, `SYNC_TABLES` · [`docs/sync.md`](./docs/sync.md)        | [`src/features/sync/tables.ts`][app-sync]                                             |
 | Versiones    | `/api/releases/notify`, `/api/latest-version` · [AGENTS.md][distribution] | [Releases](https://github.com/Ricwolf19/metri/releases) `metri-v<versión>`, un APK o una actualización OTA |
 | Fórmulas     | `lib/calculations` · [AGENTS.md][calc-math]                               | [`src/features/calculators/math`][app-math]                                           |
@@ -98,7 +98,7 @@ Se encuentran en unos pocos contratos. Si cambias un lado, cambia el otro:
 ### En la app
 
 <p align="center">
-  <img src="./docs/screenshots/app-tour-es.webp" alt="El recorrido de la app en metri.info: la pantalla del entrenamiento junto al paso 'Sigue un programa, registra cada serie'" width="960" />
+  <img src="./docs/screenshots/app-tour-es.webp" alt="El recorrido de la app en metrifitness.com: la pantalla del entrenamiento junto al paso 'Sigue un programa, registra cada serie'" width="960" />
 </p>
 
 - **Cuatro pestañas**: Inicio (tu día), Entrenar (programas, el entrenamiento con su temporizador
@@ -109,35 +109,35 @@ Se encuentran en unos pocos contratos. Si cambias un lado, cambia el otro:
   cuenta, y **exportar e importar nunca necesitan cuenta**.
 - **Health Connect, solo lectura**: los pasos, la energía activa y el sueño se leen en vivo y no se
   guardan.
-- **Las mismas guías y calculadoras** que metri.info, sin conexión, en inglés y español.
+- **Las mismas guías y calculadoras** que metrifitness.com, sin conexión, en inglés y español.
 
 Detalles, stack e instrucciones de compilación: **[Ricwolf19/metri](https://github.com/Ricwolf19/metri)**.
 
 ## Descarga
 
-<a href="https://metri.info/es/descargar"><img src="./docs/screenshots/download-es.webp" alt="La página de descarga: Prueba la beta de Metri, con el botón del APK y la versión" width="960" /></a>
+<a href="https://metrifitness.com/es/descargar"><img src="./docs/screenshots/download-es.webp" alt="La página de descarga: Prueba la beta de Metri, con el botón del APK y la versión" width="960" /></a>
 
 - **Android (beta, 8.0 o más reciente)**: descarga el APK desde
-  **[metri.info/es/descargar](https://metri.info/es/descargar)**. En una computadora, escanea el
+  **[metrifitness.com/es/descargar](https://metrifitness.com/es/descargar)**. En una computadora, escanea el
   código QR para abrirlo en tu teléfono. Cada versión es un release en
   [Ricwolf19/metri](https://github.com/Ricwolf19/metri/releases) con su SHA-256, y la app se
   actualiza sola entre versiones.
 - **Modo local**: empieza sin cuenta. Todo se queda en tu teléfono, y puedes exportarlo e
   importarlo cuando quieras. Si creas la cuenta después, la app conserva lo que registraste.
 - **iOS**: todavía no está disponible.
-- **La web**: no hay nada que instalar. Abre [metri.info](https://metri.info/es), o instálala como
+- **La web**: no hay nada que instalar. Abre [metrifitness.com](https://metrifitness.com/es), o instálala como
   app desde tu navegador.
 
 ## Capturas
 
 <table>
   <tr>
-    <td width="50%"><a href="https://metri.info/es/herramientas/calculadora-tdee"><img src="./docs/screenshots/calculator-es.webp" alt="La calculadora de TDEE con un resultado y sus datos" /></a><br /><sub>Una calculadora: primero el resultado, los datos en la URL</sub></td>
-    <td width="50%"><a href="https://metri.info/es/docs/choosing-your-phase"><img src="./docs/screenshots/guide-es.webp" alt="La guía '¿Definir, volumen o mantener?'" /></a><br /><sub>Una guía, con sus secciones y fuentes</sub></td>
+    <td width="50%"><a href="https://metrifitness.com/es/herramientas/calculadora-tdee"><img src="./docs/screenshots/calculator-es.webp" alt="La calculadora de TDEE con un resultado y sus datos" /></a><br /><sub>Una calculadora: primero el resultado, los datos en la URL</sub></td>
+    <td width="50%"><a href="https://metrifitness.com/es/docs/choosing-your-phase"><img src="./docs/screenshots/guide-es.webp" alt="La guía '¿Definir, volumen o mantener?'" /></a><br /><sub>Una guía, con sus secciones y fuentes</sub></td>
   </tr>
   <tr>
-    <td width="50%"><a href="https://metri.info/es/test"><img src="./docs/screenshots/quiz-es.webp" alt="La introducción del test de conocimientos" /></a><br /><sub>El test de conocimientos</sub></td>
-    <td width="50%"><a href="https://metri.info/es/ruta"><img src="./docs/screenshots/roadmap-es.webp" alt="La introducción de la ruta" /></a><br /><sub>La ruta</sub></td>
+    <td width="50%"><a href="https://metrifitness.com/es/test"><img src="./docs/screenshots/quiz-es.webp" alt="La introducción del test de conocimientos" /></a><br /><sub>El test de conocimientos</sub></td>
+    <td width="50%"><a href="https://metrifitness.com/es/ruta"><img src="./docs/screenshots/roadmap-es.webp" alt="La introducción de la ruta" /></a><br /><sub>La ruta</sub></td>
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="./docs/screenshots/command-palette-es.webp" alt="La búsqueda con 'grasa' escrito: la calculadora de grasa corporal y dos guías" width="50%" /><br /><sub>Busca calculadoras y guías desde cualquier página: ⌘K / Ctrl K</sub></td>
@@ -158,8 +158,8 @@ Detalles, stack e instrucciones de compilación: **[Ricwolf19/metri](https://git
 Drizzle + Neon Postgres · Better Auth · Bun · desplegado en Vercel.
 
 ```bash
-git clone https://github.com/Ricwolf19/metri.info.git
-cd metri.info
+git clone https://github.com/Ricwolf19/metri-web.git
+cd metrifitness.com
 bun install
 cp .env.example .env   # opcional: las calculadoras y guías no necesitan claves
 bun run dev            # http://localhost:3000
@@ -187,7 +187,7 @@ está en **[docs/development.md](./docs/development.md)** (en inglés). Las conv
 ## Contribuir
 
 Los reportes de errores y las ideas son bienvenidos: issues del sitio
-[aquí](https://github.com/Ricwolf19/metri.info/issues), issues de la app en
+[aquí](https://github.com/Ricwolf19/metri-web/issues), issues de la app en
 [Ricwolf19/metri](https://github.com/Ricwolf19/metri/issues). Para un pull request, lee
 [AGENTS.md](./AGENTS.md), usa [Conventional Commits](https://www.conventionalcommits.org/es/) y
 asegúrate de que `bun run verify` pase.
@@ -196,13 +196,13 @@ asegúrate de que `bun run verify` pase.
 
 Sin publicidad ni perfiles publicitarios: PostHog y Google Analytics solo arrancan después de que
 aceptas las cookies, y el servidor de sync guarda tus filas como datos que nunca lee. Detalles en
-la [página de privacidad](https://metri.info/es/privacidad).
+la [página de privacidad](https://metrifitness.com/es/privacidad).
 
 ## Contacto
 
-- **[metri.info/es/contacto](https://metri.info/es/contacto)**: preguntas, comentarios y
+- **[metrifitness.com/es/contacto](https://metrifitness.com/es/contacto)**: preguntas, comentarios y
   eliminación de cuenta (con el correo de tu cuenta; nunca en un issue público).
-- **Issues de GitHub** (errores e ideas): [sitio web](https://github.com/Ricwolf19/metri.info/issues) ·
+- **Issues de GitHub** (errores e ideas): [sitio web](https://github.com/Ricwolf19/metri-web/issues) ·
   [app](https://github.com/Ricwolf19/metri/issues).
 
 ## Licencia

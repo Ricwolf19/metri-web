@@ -43,23 +43,31 @@ describe("searchWindow", () => {
 });
 
 describe("pageLabel", () => {
-  const ORIGIN = "https://metri.info";
+  const ORIGIN = "https://metrifitness.com";
 
   it("prints a canonical URL as its path, query and fragment", () => {
-    expect(pageLabel("https://metri.info/es/docs/tdee", ORIGIN)).toBe(
+    expect(pageLabel("https://metrifitness.com/es/docs/tdee", ORIGIN)).toBe(
       "/es/docs/tdee",
     );
-    expect(pageLabel("https://metri.info/?ref=x", ORIGIN)).toBe("/?ref=x");
-    expect(pageLabel("https://metri.info/#plans", ORIGIN)).toBe("/#plans");
+    expect(pageLabel("https://metrifitness.com/?ref=x", ORIGIN)).toBe(
+      "/?ref=x",
+    );
+    expect(pageLabel("https://metrifitness.com/#plans", ORIGIN)).toBe(
+      "/#plans",
+    );
   });
 
   it("keeps another host or protocol, so two homes never both read /", () => {
     const rows = [
-      "https://metri.info/",
-      "https://www.metri.info/",
-      "http://metri.info/",
+      "https://metrifitness.com/",
+      "https://www.metrifitness.com/",
+      "http://metrifitness.com/",
     ].map((url) => pageLabel(url, ORIGIN));
-    expect(rows).toEqual(["/", "www.metri.info/", "http://metri.info/"]);
+    expect(rows).toEqual([
+      "/",
+      "www.metrifitness.com/",
+      "http://metrifitness.com/",
+    ]);
     expect(new Set(rows).size).toBe(rows.length);
   });
 
@@ -79,7 +87,7 @@ describe("parsing", () => {
     const [s] = parseSitemaps({
       sitemap: [
         {
-          path: "https://metri.info/sitemap.xml",
+          path: "https://metrifitness.com/sitemap.xml",
           isPending: false,
           errors: "0",
           warnings: "1",
@@ -93,19 +101,19 @@ describe("parsing", () => {
   });
 
   it("reads an inspection, or nothing without an index status", () => {
-    const i = parseInspection("https://metri.info/tools", {
+    const i = parseInspection("https://metrifitness.com/tools", {
       inspectionResult: {
         indexStatusResult: {
           verdict: "NEUTRAL",
           coverageState: "Discovered - currently not indexed",
-          googleCanonical: "https://metri.info/es/herramientas",
-          userCanonical: "https://metri.info/tools",
+          googleCanonical: "https://metrifitness.com/es/herramientas",
+          userCanonical: "https://metrifitness.com/tools",
         },
       },
     });
     expect(i).toMatchObject({ verdict: "NEUTRAL", lastCrawl: null });
     expect(canonicalMismatch(i!)).toBe(true);
-    expect(parseInspection("https://metri.info/", {})).toBeNull();
+    expect(parseInspection("https://metrifitness.com/", {})).toBeNull();
   });
 });
 
@@ -154,9 +162,9 @@ describe("coverageGroups", () => {
         },
       })!;
     const groups = coverageGroups([
-      at("https://metri.info/a", "Discovered - currently not indexed"),
-      at("https://metri.info/b", "Submitted and indexed", "PASS"),
-      at("https://metri.info/c", "Discovered - currently not indexed"),
+      at("https://metrifitness.com/a", "Discovered - currently not indexed"),
+      at("https://metrifitness.com/b", "Submitted and indexed", "PASS"),
+      at("https://metrifitness.com/c", "Discovered - currently not indexed"),
     ]);
     expect(groups.map((g) => [g.coverage, g.urls.length, g.indexed])).toEqual([
       ["Discovered - currently not indexed", 2, false],

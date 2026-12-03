@@ -46,7 +46,7 @@ const MetriLogoEmail = ({ size = 40 }: { size?: number }) => (
 );
 
 const DEFAULT_FOOTER_NOTE =
-  "You received this email because someone (hopefully you) used this address on metri.info. If it wasn't you, you can safely ignore it.";
+  "You received this email because someone (hopefully you) used this address on metrifitness.com. If it wasn't you, you can safely ignore it.";
 
 const Footer = ({
   tagline,

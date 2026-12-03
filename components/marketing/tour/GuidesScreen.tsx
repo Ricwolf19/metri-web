@@ -37,7 +37,7 @@ import { cn } from "@/lib/utils";
  * 0. The Guides shelf at rest: the quick answers, the knowledge check and the
  *    roadmap, then the first guides. The seam, so everything snaps here, and
  *    the still frame (paused, off screen, server-rendered): nothing swelled.
- * 1. A tap on Tools; 2. the calculators come in by metri.info's groups,
+ * 1. A tap on Tools; 2. the calculators come in by metrifitness.com's groups,
  *    a card a line, each saying what it works out.
  * 3. The list glides on to the Training group, the exercise library first.
  * 4. A tap on the 1RM calculator.
@@ -65,7 +65,7 @@ type Tool = {
 /** A calculator, or the app's exercise library leading Training. */
 type ToolId = CalcId | "library";
 
-/** The calculators in metri.info's three groups and order (the app's
+/** The calculators in metrifitness.com's three groups and order (the app's
  * `TOOL_GROUPS`), each group named and said in a line, the exercise library
  * leading Training. */
 const GROUPS: {
@@ -115,7 +115,7 @@ const GROUPS: {
   },
 ];
 
-/** The first guides under Getting started, as metri.info's docs index lists
+/** The first guides under Getting started, as metrifitness.com's docs index lists
  * them; the first was read to its end. */
 const DOCS: { title: TranslationKey; body: TranslationKey; read?: boolean }[] =
   [
@@ -129,7 +129,7 @@ const DOCS: { title: TranslationKey; body: TranslationKey; read?: boolean }[] =
     { title: "tour.mock.guides.doc4Title", body: "tour.mock.guides.doc4Body" },
   ];
 
-/** One way out to metri.info (the knowledge check card's `WebLink`). */
+/** One way out to metrifitness.com (the knowledge check card's `WebLink`). */
 const WebLink = ({
   icon: Icon,
   title,
@@ -166,7 +166,7 @@ const WebLink = ({
   </div>
 );
 
-/** The Guides shelf: the quick answers, the ways out to metri.info, then
+/** The Guides shelf: the quick answers, the ways out to metrifitness.com, then
  * Getting started's guides as one card, a slice each. */
 const GuidesShelf = ({
   settled,
@@ -265,7 +265,7 @@ const GuidesShelf = ({
   );
 };
 
-/** One tool (`ToolCard`), as metri.info's tools index draws it: its glyph
+/** One tool (`ToolCard`), as metrifitness.com's tools index draws it: its glyph
  * in a square, its name and what it works out, a card a line so both wrap.
  * `pressed` draws the tap: the ripple's tint, a press and the finger. */
 const ToolCard = ({ tool, pressed }: { tool: Tool; pressed: boolean }) => {
@@ -295,7 +295,7 @@ const ToolCard = ({ tool, pressed }: { tool: Tool; pressed: boolean }) => {
   );
 };
 
-/** The Tools shelf: the calculators in metri.info's groups, each named and
+/** The Tools shelf: the calculators in metrifitness.com's groups, each named and
  * said in a line, a card a tool. */
 const ToolsShelf = ({ pressing }: { pressing: boolean }) => {
   const t = useT();

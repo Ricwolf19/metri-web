@@ -4,7 +4,7 @@ import { demoReportInput } from "./fixtures";
 import { buildMonthlyReport } from "./monthly";
 import { renderMonthlyReportPdf } from "./pdf";
 
-const GUIDE = "https://metri.info/docs/progressive-overload";
+const GUIDE = "https://metrifitness.com/docs/progressive-overload";
 
 const render = (
   report: ReturnType<typeof buildMonthlyReport>,
