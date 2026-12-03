@@ -57,7 +57,7 @@ const cases = [
               ? "https://metrifitness.com/es/descargar"
               : "https://metrifitness.com/download",
           releaseUrl:
-            "https://github.com/Ricwolf19/metri/releases/tag/metri-v1.26.0",
+            "https://github.com/Ricwolf19/metri-mobile/releases/tag/metri-v1.26.0",
           unsubscribeUrl: "https://metrifitness.com/unsubscribe?token=DEMO",
         }),
     })),

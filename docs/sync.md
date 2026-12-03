@@ -7,7 +7,7 @@ how pulled rows are applied to SQLite, what the line over the tab bar shows) liv
 app repo, in `src/features/sync/` and its agent guide:
 
 > **Mobile companion:**
-> [`Ricwolf19/metri` → `AGENTS.md`, "Sync (Premium)"](https://github.com/Ricwolf19/metri/blob/main/AGENTS.md)
+> [`Ricwolf19/metri-mobile` → `AGENTS.md`, "Sync (Premium)"](https://github.com/Ricwolf19/metri-mobile/blob/main/AGENTS.md)
 > (the app's own `docs/sync.md` was removed on 2026-09-28)
 
 > **Paused for maintenance since 2026-12-01** (owner's call: the mirror keeps
@@ -252,7 +252,7 @@ lives**, and old rows are never rewritten server-side.
   on both sides.
 - The client-side counterparts (per-row apply isolation, secondary unique
   indexes, cursor stall guard) are documented in the app's
-  [`AGENTS.md`](https://github.com/Ricwolf19/metri/blob/main/AGENTS.md), "Sync (Premium)".
+  [`AGENTS.md`](https://github.com/Ricwolf19/metri-mobile/blob/main/AGENTS.md), "Sync (Premium)".
 
 ## Before sync resumes
 
@@ -275,4 +275,4 @@ either flips back:
 - Entitlements: gate with `can(plan, "sync")` (`lib/entitlements.ts`), never
   `plan === "premium"`.
 - Mobile engine, watermark/cursor storage, UI states: the app's
-  `src/features/sync/` and [`AGENTS.md`](https://github.com/Ricwolf19/metri/blob/main/AGENTS.md), "Sync (Premium)".
+  `src/features/sync/` and [`AGENTS.md`](https://github.com/Ricwolf19/metri-mobile/blob/main/AGENTS.md), "Sync (Premium)".

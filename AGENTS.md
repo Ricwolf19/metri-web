@@ -14,7 +14,7 @@ the app calls. `README.md` has the overview, quick start, env vars and deploy.
 
 This file holds what every change must respect. An area with more detail has its own `AGENTS.md`
 beside its code, with a sibling `CLAUDE.md` (`@AGENTS.md`) so Claude Code loads it there. Paths
-are from this repo's root; a path marked **app** is in the mobile repo, `Ricwolf19/metri`.
+are from this repo's root; a path marked **app** is in the mobile repo, `Ricwolf19/metri-mobile`.
 
 ## Map of guides
 
@@ -71,7 +71,7 @@ bun run admin:bootstrap
 The app signs in here and shares these contracts; change both sides together (the app's
 `AGENTS.md` describes them from its side). Keep the checkouts side by side: `../metri-mobile` from here.
 
-| Contract               | This repo                                                                       | App (`Ricwolf19/metri`)                                                                    |
+| Contract               | This repo                                                                       | App (`Ricwolf19/metri-mobile`)                                                                    |
 | ---------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Sync tables, protocol  | `SYNC_TABLES` in `lib/sync/contract.ts`, `docs/sync.md`                         | `src/features/sync/tables.ts`, `src/features/sync/paused.ts`                               |
 | Calculator math        | `lib/calculations`                                                              | `src/features/calculators/math`                                                            |

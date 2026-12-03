@@ -30,7 +30,7 @@
   <a href="https://metrifitness.com/es/test">Test de conocimientos</a> ·
   <a href="https://metrifitness.com/es/ruta">Ruta</a>
   <br />
-  <a href="https://github.com/Ricwolf19/metri">Repo de la app</a> ·
+  <a href="https://github.com/Ricwolf19/metri-mobile">Repo de la app</a> ·
   <a href="https://metrifitness.com/es/contacto">Contacto</a> ·
   <a href="https://github.com/Ricwolf19/metri-web/issues">Issues</a>
 </p>
@@ -52,7 +52,7 @@ corporales. Una sola cuenta, opcional y gratis, sirve para las dos.
 | Repo                                                             | Qué vive ahí                                                                                                                                                                                                         |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **[metrifitness.com](https://github.com/Ricwolf19/metri-web)** (este) | El sitio web (calculadoras, guías, glosario, test de conocimientos, ruta), la base de conocimiento de la que se generan las guías de la app, las cuentas, la API de sync Premium, el feed de versiones y sus correos |
-| **[metri](https://github.com/Ricwolf19/metri)**                  | La app offline-first para Android (Expo, React Native): programas, registro, métricas, diario de comidas y registro corporal en SQLite en el teléfono, exportar e importar, y el pipeline de versiones               |
+| **[metri](https://github.com/Ricwolf19/metri-mobile)**                  | La app offline-first para Android (Expo, React Native): programas, registro, métricas, diario de comidas y registro corporal en SQLite en el teléfono, exportar e importar, y el pipeline de versiones               |
 
 Se encuentran en unos pocos contratos. Si cambias un lado, cambia el otro:
 
@@ -60,14 +60,14 @@ Se encuentran en unos pocos contratos. Si cambias un lado, cambia el otro:
 | ------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Cuentas      | Better Auth en `/api/auth`, perfil en `/api/profile`                      | Inicia sesión contra metrifitness.com                                                       |
 | Sync Premium | `app/api/sync/*`, `SYNC_TABLES` · [`docs/sync.md`](./docs/sync.md)        | [`src/features/sync/tables.ts`][app-sync]                                             |
-| Versiones    | `/api/releases/notify`, `/api/latest-version` · [AGENTS.md][distribution] | [Releases](https://github.com/Ricwolf19/metri/releases) `metri-v<versión>`, un APK o una actualización OTA |
+| Versiones    | `/api/releases/notify`, `/api/latest-version` · [AGENTS.md][distribution] | [Releases](https://github.com/Ricwolf19/metri-mobile/releases) `metri-v<versión>`, un APK o una actualización OTA |
 | Fórmulas     | `lib/calculations` · [AGENTS.md][calc-math]                               | [`src/features/calculators/math`][app-math]                                           |
 | Guías        | `content/docs/{en,es}` (MDX)                                              | Generadas por `scripts/sync-docs.ts`                                                  |
 
 [distribution]: ./AGENTS.md#mobile-app-distribution
 [calc-math]: ./lib/calculators/AGENTS.md#mirrored-with-the-app
-[app-sync]: https://github.com/Ricwolf19/metri/blob/main/src/features/sync/tables.ts
-[app-math]: https://github.com/Ricwolf19/metri/tree/main/src/features/calculators/math
+[app-sync]: https://github.com/Ricwolf19/metri-mobile/blob/main/src/features/sync/tables.ts
+[app-math]: https://github.com/Ricwolf19/metri-mobile/tree/main/src/features/calculators/math
 
 ## Funciones
 
@@ -111,7 +111,7 @@ Se encuentran en unos pocos contratos. Si cambias un lado, cambia el otro:
   guardan.
 - **Las mismas guías y calculadoras** que metrifitness.com, sin conexión, en inglés y español.
 
-Detalles, stack e instrucciones de compilación: **[Ricwolf19/metri](https://github.com/Ricwolf19/metri)**.
+Detalles, stack e instrucciones de compilación: **[Ricwolf19/metri-mobile](https://github.com/Ricwolf19/metri-mobile)**.
 
 ## Descarga
 
@@ -120,7 +120,7 @@ Detalles, stack e instrucciones de compilación: **[Ricwolf19/metri](https://git
 - **Android (beta, 8.0 o más reciente)**: descarga el APK desde
   **[metrifitness.com/es/descargar](https://metrifitness.com/es/descargar)**. En una computadora, escanea el
   código QR para abrirlo en tu teléfono. Cada versión es un release en
-  [Ricwolf19/metri](https://github.com/Ricwolf19/metri/releases) con su SHA-256, y la app se
+  [Ricwolf19/metri-mobile](https://github.com/Ricwolf19/metri-mobile/releases) con su SHA-256, y la app se
   actualiza sola entre versiones.
 - **Modo local**: empieza sin cuenta. Todo se queda en tu teléfono, y puedes exportarlo e
   importarlo cuando quieras. Si creas la cuenta después, la app conserva lo que registraste.
@@ -188,7 +188,7 @@ está en **[docs/development.md](./docs/development.md)** (en inglés). Las conv
 
 Los reportes de errores y las ideas son bienvenidos: issues del sitio
 [aquí](https://github.com/Ricwolf19/metri-web/issues), issues de la app en
-[Ricwolf19/metri](https://github.com/Ricwolf19/metri/issues). Para un pull request, lee
+[Ricwolf19/metri-mobile](https://github.com/Ricwolf19/metri-mobile/issues). Para un pull request, lee
 [AGENTS.md](./AGENTS.md), usa [Conventional Commits](https://www.conventionalcommits.org/es/) y
 asegúrate de que `bun run verify` pase.
 
@@ -203,7 +203,7 @@ la [página de privacidad](https://metrifitness.com/es/privacidad).
 - **[metrifitness.com/es/contacto](https://metrifitness.com/es/contacto)**: preguntas, comentarios y
   eliminación de cuenta (con el correo de tu cuenta; nunca en un issue público).
 - **Issues de GitHub** (errores e ideas): [sitio web](https://github.com/Ricwolf19/metri-web/issues) ·
-  [app](https://github.com/Ricwolf19/metri/issues).
+  [app](https://github.com/Ricwolf19/metri-mobile/issues).
 
 ## Licencia
 

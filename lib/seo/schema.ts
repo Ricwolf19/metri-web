@@ -7,7 +7,7 @@ export const organizationSchema = () => ({
   name: "Metri",
   url: siteUrl,
   logo: absoluteUrl("/icon.svg"),
-  sameAs: ["https://github.com/Ricwolf19/metri"],
+  sameAs: ["https://github.com/Ricwolf19/metri-mobile"],
 });
 
 /** WebSite schema with a SearchAction (enables a sitelinks search box). */

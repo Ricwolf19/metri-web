@@ -9,7 +9,7 @@ import { renderReleaseEmail } from "./render";
 // plain-text part written out. 1.26.0's real changelog is the input.
 
 const RELEASE_URL =
-  "https://github.com/Ricwolf19/metri/releases/tag/metri-v1.26.0";
+  "https://github.com/Ricwolf19/metri-mobile/releases/tag/metri-v1.26.0";
 const DOWNLOAD = "https://metrifitness.com/download";
 const UNSUBSCRIBE = "https://metrifitness.com/unsubscribe?token=T";
 

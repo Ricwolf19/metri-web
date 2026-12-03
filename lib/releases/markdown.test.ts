@@ -6,30 +6,30 @@ describe("renderReleaseNotes", () => {
   it("renders a release-please changelog: headings, bullets, links, bold", () => {
     const html = renderReleaseNotes(
       [
-        "## [1.12.0](https://github.com/Ricwolf19/metri/compare/a...b) (2026-09-28)",
+        "## [1.12.0](https://github.com/Ricwolf19/metri-mobile/compare/a...b) (2026-09-28)",
         "",
         "",
         "### Features",
         "",
-        "* **training:** plate math ([abc1234](https://github.com/Ricwolf19/metri/commit/abc1234))",
+        "* **training:** plate math ([abc1234](https://github.com/Ricwolf19/metri-mobile/commit/abc1234))",
         "* rest timer `v2`",
       ].join("\n"),
     );
     expect(html).toContain(
-      '<h2><a href="https://github.com/Ricwolf19/metri/compare/a...b">1.12.0</a> (2026-09-28)</h2>',
+      '<h2><a href="https://github.com/Ricwolf19/metri-mobile/compare/a...b">1.12.0</a> (2026-09-28)</h2>',
     );
     expect(html).toContain("<h3>Features</h3>");
     expect(html).toContain(
-      '<ul><li><strong>training:</strong> plate math (<a href="https://github.com/Ricwolf19/metri/commit/abc1234">abc1234</a>)</li><li>rest timer <code>v2</code></li></ul>',
+      '<ul><li><strong>training:</strong> plate math (<a href="https://github.com/Ricwolf19/metri-mobile/commit/abc1234">abc1234</a>)</li><li>rest timer <code>v2</code></li></ul>',
     );
   });
 
   it("drops links and commit references when links are off (email)", () => {
     const html = renderReleaseNotes(
       [
-        "## [1.12.0](https://github.com/Ricwolf19/metri/compare/a...b) (2026-09-28)",
+        "## [1.12.0](https://github.com/Ricwolf19/metri-mobile/compare/a...b) (2026-09-28)",
         "",
-        "* **training:** plate math ([abc1234](https://github.com/Ricwolf19/metri/commit/abc1234))",
+        "* **training:** plate math ([abc1234](https://github.com/Ricwolf19/metri-mobile/commit/abc1234))",
         "* see [the guide](https://metrifitness.com/docs/plates) `v2`",
       ].join("\n"),
       {},

@@ -5,7 +5,7 @@
 
 const repos = {
   /** The mobile app — the product showcased on the site. Primary GitHub link. */
-  app: "https://github.com/Ricwolf19/metri",
+  app: "https://github.com/Ricwolf19/metri-mobile",
   /** This website's own source. */
   web: "https://github.com/Ricwolf19/metri-web",
 } as const;

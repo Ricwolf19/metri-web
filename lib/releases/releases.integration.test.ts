@@ -91,8 +91,8 @@ vi.mock("@/lib/db", async () => {
 const SECRET = "webhook-secret";
 const TAG = "metri-v1.12.0";
 const SHA = "a".repeat(64);
-const API = "https://api.github.com/repos/Ricwolf19/metri";
-const DOWNLOAD = "https://github.com/Ricwolf19/metri/releases/download";
+const API = "https://api.github.com/repos/Ricwolf19/metri-mobile";
+const DOWNLOAD = "https://github.com/Ricwolf19/metri-mobile/releases/download";
 /** GitHub's release list: the board reads it, and so does the email guard
  * (which release is the newest). */
 const LIST = `${API}/releases?per_page=30`;
@@ -895,7 +895,7 @@ describe("GET /api/latest-version", () => {
       notes: "### Features\n\n* **training:** plate math",
       publishedAt: "2026-09-28T12:00:00.000Z",
       releaseUrl:
-        "https://github.com/Ricwolf19/metri/releases/tag/metri-v1.12.0",
+        "https://github.com/Ricwolf19/metri-mobile/releases/tag/metri-v1.12.0",
       kind: "apk",
       apkTag: "metri-v1.12.0",
     });
