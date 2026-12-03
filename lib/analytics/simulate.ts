@@ -1,7 +1,7 @@
 import { CALC_IDS, ROUTES } from "@/lib/i18n/routes";
 import { siteUrl } from "@/lib/utils";
 
-import type { SentryIssue } from "./errors";
+import type { SentryIssue, SentryProject } from "./errors";
 import {
   type HeatFold,
   type HeatPoint,
@@ -773,52 +773,152 @@ export const simInspections = (
 
 // ── Sentry ─────────────────────────────────────────────────────────────────
 
-export const simSentryTotals = () => ({ last24h: 6, last14d: 83 });
+/** An issue's title, where it broke, and its level. */
+type SimIssue = [title: string, culprit: string, level: string];
 
-export const simSentryDaily = (w: Span) => series("sentry.errors", w, 6, 0.7);
+/** Each project's made-up errors: the site's, and the app's, which reports
+ * fewer, and crashes (`fatal`) besides handled errors. */
+const SENTRY_SIM: Record<
+  SentryProject,
+  {
+    /** Seed prefix: the site keeps the one it had before the app joined. */
+    seed: string;
+    /** Errors per day at full growth, and how much a day wanders. */
+    base: number;
+    noise: number;
+    totals: { last24h: number; last14d: number };
+    shortId: string;
+    issues: SimIssue[];
+    labels: Record<string, readonly string[]>;
+  }
+> = {
+  web: {
+    seed: "sentry",
+    base: 6,
+    noise: 0.7,
+    totals: { last24h: 6, last14d: 83 },
+    shortId: "METRI-WEB",
+    issues: [
+      [
+        "TypeError: Cannot read properties of undefined (reading 'map')",
+        "components/body/WeightChart",
+        "error",
+      ],
+      [
+        "ChunkLoadError: Loading chunk 4821 failed.",
+        "app/tools/[calc]",
+        "error",
+      ],
+      [
+        "Error: Hydration failed because the server rendered text didn't match the client.",
+        "app/quiz",
+        "error",
+      ],
+      [
+        "TypeError: NetworkError when attempting to fetch resource.",
+        "lib/sync/client",
+        "warning",
+      ],
+      [
+        "AbortError: The operation was aborted.",
+        "components/analytics/PostHogProvider",
+        "warning",
+      ],
+      [
+        "RangeError: Invalid time value",
+        "components/account/SyncedActivity",
+        "error",
+      ],
+    ],
+    labels: {
+      release: ["e46c128", "d65a896", "ff3233c", "239f2b4"],
+      page: ["/tools/[calc]", "/docs/[slug]", "/", "/account/body", "/quiz"],
+      browser: ["Chrome", "Mobile Safari", "Samsung Internet", "Firefox"],
+      os: ["Android", "iOS", "Windows", "Mac OS X"],
+    },
+  },
+  app: {
+    seed: "sentry.app",
+    base: 3,
+    noise: 0.8,
+    totals: { last24h: 3, last14d: 41 },
+    shortId: "METRI-MOBILE",
+    issues: [
+      [
+        "TypeError: Cannot read property 'weight' of undefined",
+        "src/features/training/plate-math",
+        "error",
+      ],
+      [
+        "Error: Call to function 'NativeDatabase.execAsync' has been rejected.",
+        "src/features/sync/store",
+        "error",
+      ],
+      [
+        "Invariant Violation: Text strings must be rendered within a <Text> component.",
+        "src/features/nutrition/MealRow",
+        "fatal",
+      ],
+      [
+        "Error: Camera is not ready yet. Wait for 'onCameraReady' callback",
+        "src/features/nutrition/BarcodeScanner",
+        "error",
+      ],
+      [
+        "java.lang.OutOfMemoryError: Failed to allocate a 33554448 byte allocation",
+        "com.facebook.react.views.image.ReactImageView",
+        "fatal",
+      ],
+      ["Error: Unable to activate keep awake", "expo-keep-awake", "error"],
+    ],
+    labels: {
+      release: ["1.28.0 (34)", "1.27.2 (33)", "1.27.0 (32)", "1.26.1 (31)"],
+      osVersion: ["Android 14", "Android 15", "Android 13", "Android 12"],
+      device: [
+        "SM-A546E",
+        "Pixel 7",
+        "moto g84 5G",
+        "Redmi Note 12",
+        "SM-S918B",
+      ],
+      level: ["error", "fatal", "warning"],
+    },
+  },
+};
 
-const ISSUES: [string, string, string][] = [
-  [
-    "TypeError: Cannot read properties of undefined (reading 'map')",
-    "components/body/WeightChart",
-    "error",
-  ],
-  ["ChunkLoadError: Loading chunk 4821 failed.", "app/tools/[calc]", "error"],
-  [
-    "Error: Hydration failed because the server rendered text didn't match the client.",
-    "app/quiz",
-    "error",
-  ],
-  [
-    "TypeError: NetworkError when attempting to fetch resource.",
-    "lib/sync/client",
-    "warning",
-  ],
-  [
-    "AbortError: The operation was aborted.",
-    "components/analytics/PostHogProvider",
-    "warning",
-  ],
-  [
-    "RangeError: Invalid time value",
-    "components/account/SyncedActivity",
-    "error",
-  ],
-];
+const sentryErrors = (project: SentryProject, w: Span) => {
+  const sim = SENTRY_SIM[project];
+  return series(`${sim.seed}.errors`, w, sim.base, sim.noise);
+};
 
-export const simSentryIssues = (w: Span, limit: number): SentryIssue[] => {
-  const events = total("sentry.errors", w, 6);
+const sentryVolume = (project: SentryProject, w: Span) =>
+  sentryErrors(project, w).reduce((n, d) => n + d.value, 0);
+
+export const simSentryTotals = (project: SentryProject) => ({
+  ...SENTRY_SIM[project].totals,
+});
+
+export const simSentryDaily = (project: SentryProject, w: Span) =>
+  sentryErrors(project, w);
+
+export const simSentryIssues = (
+  project: SentryProject,
+  w: Span,
+  limit: number,
+): SentryIssue[] => {
+  const sim = SENTRY_SIM[project];
   return ranked(
-    windowSeed("sentry.issues", w),
-    ISSUES.map(([t]) => t),
-    events,
+    windowSeed(`${sim.seed}.issues`, w),
+    sim.issues.map(([t]) => t),
+    sentryVolume(project, w),
   )
     .slice(0, limit)
     .map((r, i) => {
-      const [, culprit, level] = ISSUES.find(([t]) => t === r.label)!;
+      const [, culprit, level] = sim.issues.find(([t]) => t === r.label)!;
       return {
-        id: `sim-${i}`,
-        shortId: `METRI-WEB-${(0x1a + i).toString(16).toUpperCase()}`,
+        id: `sim-${project}-${i}`,
+        project,
+        shortId: `${sim.shortId}-${(0x1a + i).toString(16).toUpperCase()}`,
         title: r.label,
         culprit,
         level,
@@ -832,16 +932,15 @@ export const simSentryIssues = (w: Span, limit: number): SentryIssue[] => {
     });
 };
 
-const SENTRY_LABELS: Record<string, readonly string[]> = {
-  release: ["e46c128", "d65a896", "ff3233c", "239f2b4"],
-  page: ["/tools/[calc]", "/docs/[slug]", "/", "/account/body", "/quiz"],
-  browser: ["Chrome", "Mobile Safari", "Samsung Internet", "Firefox"],
-  os: ["Android", "iOS", "Windows", "Mac OS X"],
-};
-
-export const simSentryBreakdown = (id: string, w: Span) =>
-  ranked(
-    windowSeed(`sentry.${id}`, w),
-    SENTRY_LABELS[id] ?? [],
-    total("sentry.errors", w, 6),
+export const simSentryBreakdown = (
+  project: SentryProject,
+  id: string,
+  w: Span,
+) => {
+  const sim = SENTRY_SIM[project];
+  return ranked(
+    windowSeed(`${sim.seed}.${id}`, w),
+    sim.labels[id] ?? [],
+    sentryVolume(project, w),
   );
+};

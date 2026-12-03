@@ -27,14 +27,14 @@ export const OVERVIEW_EXPLAINERS = {
   },
   "overview.errors": {
     summary:
-      "Error events Sentry accepted from the site in the last 24 hours, browser and server together.",
+      "Error events Sentry accepted in the last 24 hours from the website and the app together, split by project underneath.",
     detail: {
-      what: "How many times something broke on the site in the past day, counting every occurrence. One bug that fired 30 times counts 30.",
-      how: "Sentry's usage stats for this project: error events with the accepted outcome over a rolling 24 hours ending now, not a calendar day. Events Sentry dropped for rate limits, filters or quota are left out, and so is noise the browser discards before sending, like failed network requests and errors thrown by extensions. The number is cached for up to five minutes.",
-      why: "It is the first sign that a deploy broke something. The Errors tab shows which issue it is and on which page.",
-      read: "Zero is normal for a site this size, and the number turns to the warning colour as soon as it is above zero. A spike right after a release points at that release; a steady trickle is usually one old issue worth fixing.",
+      what: "How many times something broke in the past day, on the website (browser and server) and in the mobile app together, counting every occurrence. One bug that fired 30 times counts 30, and the line under the number splits the total into Web and App.",
+      how: "Sentry's usage stats for each of the two projects: error events with the accepted outcome over a rolling 24 hours ending now, not a calendar day, added together. A project that didn't answer reads as a dash in the split and is left out of the sum; events Sentry dropped for rate limits, filters or quota are left out too, and so is noise discarded before sending, like failed network requests, browser-extension errors and an offline phone's lost connections. The number is cached for up to five minutes.",
+      why: "It is the first sign that a deploy or an app release broke something. The split says which side to open, and the Errors tab shows which issue it is.",
+      read: "Zero is normal for a product this size, and the number turns to the warning colour as soon as it is above zero. A spike right after a release points at that release; a steady trickle is usually one old issue worth fixing.",
       example:
-        "If a deploy goes out at 10:00 and the card reads 85 against a usual 0–3, the release broke something, most likely the issue at the top of Top issues.",
+        "If an app update goes out at 10:00 and the card reads 85 with App 82 underneath, against a usual 0–3, the update broke something, most likely the App issue at the top of Top issues.",
     },
   },
   "overview.realtime": {
@@ -158,11 +158,11 @@ export const OVERVIEW_EXPLAINERS = {
   },
   "overview.topIssues": {
     summary:
-      "The five unresolved Sentry issues that happened most in the last 14 days, with their event counts.",
+      "The five unresolved Sentry issues from the website and the app that happened most in the last 14 days, with their event counts.",
     detail: {
-      what: "The five open bugs that fired most often in the last two weeks, each with its error message, where it happened and how many times.",
-      how: "Sentry's issue search for this project, limited to unresolved issues and sorted by how often they occurred over a rolling 14 days ending now. The number on the right is that issue's event count in the period, and each title links to the issue in Sentry. Answers are cached for up to five minutes.",
-      why: "It is the short to-do list: fixing the top issue usually removes most of the error count.",
+      what: "The five open bugs that fired most often in the last two weeks across the website and the app, each with its error message, a Web or App tag, where it happened and how many times.",
+      how: "Sentry's issue search for each project, limited to unresolved issues and sorted by how often they occurred over a rolling 14 days ending now; the two lists are merged and the five with the most events kept. The number on the right is that issue's event count in the period, each title links to the issue in Sentry, and a project that didn't answer is named under the list. Answers are cached for up to five minutes.",
+      why: "It is the short to-do list for the whole product: fixing the top issue usually removes most of the error count.",
       read: "An issue you resolve or archive in Sentry drops off the list, and can come back if it happens again. A large count can be one person repeating the same action, so check its user count in Sentry before treating it as widespread.",
       example:
         "If the top issue has 120 events and the next four have 9 between them, fixing the first removes about 93% of these errors.",

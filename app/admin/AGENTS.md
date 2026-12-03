@@ -39,8 +39,8 @@ lists (`lib/lists`), which the account history shares. Repo-wide rules: [root `A
 `/admin/analytics` is one sidebar subsection per source, all over the same date window: Behavior
 (PostHog, `lib/analytics/behavior.ts`), Heatmaps (PostHog, `heatmaps.ts`, `heatmap-queries.ts`,
 `heat.ts`), Traffic (GA4, `ga.ts`), Search (Search Console, `search.ts`, `search-console.ts`) and
-Errors (Sentry, `errors.ts`, `sentry.ts`), all in `lib/analytics`. Panels live in
-`components/admin/analytics`.
+Errors (Sentry, the website's and the app's projects, `errors.ts`, `sentry.ts`), all in
+`lib/analytics`. Panels live in `components/admin/analytics`.
 
 - **The window** is `lib/analytics/range.ts`: `?range=7d|30d|90d|365d` or `?from=&to=`, inclusive
   days on `ANALYTICS_TIME_ZONE` (the operator's clock). A page awaits `searchParams`, calls
@@ -105,6 +105,21 @@ Errors (Sentry, `errors.ts`, `sentry.ts`), all in `lib/analytics`. Panels live i
 - **GA4** goes through the gRPC SDK, so its reads cache with `use cache` + `cacheTag(metrics.ga)`.
 - **Sentry** counts `outcome=accepted` error events and filters org endpoints by numeric project
   id.
+- **Sentry reads two projects with one token**: the website (`SENTRY_PROJECT`, default
+  `javascript-nextjs`) and the mobile app (`SENTRY_MOBILE_PROJECT`, default `metri-mobile`, the
+  app's `app.json`), in `SENTRY_ORG` (default `metri-ku`). `SENTRY_API_TOKEN` must read both;
+  "configured" still means the token alone. Every reader takes a `SentryProject` (`web` |
+  `app`, `lib/analytics/errors.ts`); the `…All` readers read both at once and return null only
+  when neither answered, so a project the token can't see reads as one that didn't answer and
+  never blanks the other.
+- **The Errors tab shows both at once, no switch in the URL**: each project's 24-hour and 14-day
+  numbers side by side, errors per day with a Both / Web / App tab (`TrendTabs`, client-side),
+  the unresolved issues of both in one list (each row tagged by `ProjectTag`), then one labelled
+  breakdown section per project, since they break along different lines (web: release, route,
+  browser, system; app: version `1.28.0 (34)`, system version, device model, level where
+  `fatal` is a crash). A combined card names a project that didn't answer under its body
+  (`MissingProjects`); a per-project card says so through `SourceCard`'s `unavailable`. The
+  overview's error pulse sums both with a "Web 4 · App 2" hint, and its Top issues merges both.
 
 ## Lists
 

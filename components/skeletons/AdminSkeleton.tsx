@@ -83,6 +83,7 @@ const RangeBarSkeleton = () => (
 
 type Body =
   | "dashboard"
+  | "errors"
   | "overview"
   | "list"
   | "heatmap"
@@ -95,8 +96,10 @@ type Body =
  * live region, since the titles are static and never wait; without it (the
  * page's own Suspense, under its header) only the rest. `range` adds the
  * date range bar's shape. The body follows what's coming: an analytics tab's
- * numbers and cards, the overview, a list's table, the heatmap tab, the
- * search tab or the release board.
+ * numbers and cards, the Errors tab (both projects' numbers, the switchable
+ * trend, the issues table, then breakdowns), the overview, a list's table (the users list has its
+ * own, with avatars and cards), the heatmap tab, the search tab or the
+ * release board.
  */
 export const AdminSkeleton = ({
   label,
@@ -120,6 +123,17 @@ export const AdminSkeleton = ({
           <>
             <StatFrames count={4} />
             <CardFrame shape="trend" />
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <CardFrame shape="bars" />
+              <CardFrame shape="bars" />
+            </div>
+          </>
+        ) : null}
+        {body === "errors" ? (
+          <>
+            <StatFrames count={4} />
+            <CardFrame shape="trend" />
+            <CardFrame shape="table" />
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <CardFrame shape="bars" />
               <CardFrame shape="bars" />

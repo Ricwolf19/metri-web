@@ -63,7 +63,7 @@ export const ADMIN_PAGES = {
     kicker: "Analytics · Sentry",
     title: "Errors",
     description:
-      "What breaks: error volume, the unresolved issues behind it and where they cluster by release, route, browser and system.",
+      "What breaks on the website and in the app: error volume per project, the unresolved issues behind it and where they cluster, by release, route and browser on the web and by version, device and crashes in the app.",
   },
   users: {
     kicker: "People",

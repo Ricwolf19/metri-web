@@ -36,9 +36,7 @@ const AnalyticsErrorsPage = ({ searchParams }: Props) => (
   <>
     <PageHeader {...ADMIN_PAGES.errors} />
     <Suspense
-      fallback={
-        <AdminSkeleton label="Loading Sentry…" range body="dashboard" />
-      }
+      fallback={<AdminSkeleton label="Loading Sentry…" range body="errors" />}
     >
       <Dashboard searchParams={searchParams} />
     </Suspense>

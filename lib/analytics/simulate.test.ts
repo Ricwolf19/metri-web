@@ -13,6 +13,8 @@ import {
   simInspections,
   simScrollDepth,
   simSearchRows,
+  simSentryBreakdown,
+  simSentryDaily,
   simSentryIssues,
   simulating,
 } from "./simulate";
@@ -103,7 +105,33 @@ describe("simulated numbers", () => {
     const now = new Date(`${TODAY}T12:00:00Z`);
     const [home] = simInspections(["https://metri.info/"], now);
     expect(home.verdict).toBe("PASS");
-    for (const issue of simSentryIssues(lastDays(14, TODAY), 10))
-      expect(issue.permalink).toBeNull();
+    for (const project of ["web", "app"] as const)
+      for (const issue of simSentryIssues(project, lastDays(14, TODAY), 10))
+        expect(issue.permalink).toBeNull();
+  });
+
+  it("give the app its own errors, labelled with its project", () => {
+    const span = lastDays(30, TODAY);
+    const issues = simSentryIssues("app", span, 10);
+    expect(issues.length).toBeGreaterThan(0);
+    for (const issue of issues) {
+      expect(issue.project).toBe("app");
+      expect(issue.shortId).toMatch(/^METRI-MOBILE-/);
+    }
+    expect(issues.some((i) => i.level === "fatal")).toBe(true);
+    // Ids stay unique once both projects' issues share one list.
+    const web = simSentryIssues("web", span, 10);
+    const ids = [...web, ...issues].map((i) => i.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    // The breakdowns add up to the app's own daily series.
+    const days = simSentryDaily("app", span).reduce((n, d) => n + d.value, 0);
+    const levels = simSentryBreakdown("app", "level", span);
+    expect(levels.map((r) => r.label)).toContain("fatal");
+    expect(
+      Math.abs(levels.reduce((n, r) => n + r.value, 0) - days),
+    ).toBeLessThanOrEqual(levels.length);
+    expect(simSentryBreakdown("app", "release", span)[0].label).toMatch(
+      /^\d+\.\d+\.\d+ \(\d+\)$/,
+    );
   });
 });

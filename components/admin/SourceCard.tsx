@@ -41,6 +41,7 @@ export const SourceCard = <T,>({
   lead,
   empty = "Nothing in this range yet.",
   isEmpty = isEmptyList,
+  unavailable,
   children,
 }: {
   source: AnalyticsSource;
@@ -58,6 +59,9 @@ export const SourceCard = <T,>({
   lead?: React.ReactNode;
   empty?: string;
   isEmpty?: (data: T) => boolean;
+  /** What a `null` answer says, when the card knows more than "the source
+   * didn't answer" (one Sentry project of two, say). */
+  unavailable?: string;
   children: (data: T) => React.ReactNode;
 }) => {
   const mode = sourceMode(source);
@@ -81,9 +85,13 @@ export const SourceCard = <T,>({
               {(d) =>
                 d === null ? (
                   <Placeholder>
-                    {SOURCES[source].label} didn&apos;t answer. The keys are
-                    set; it may be rate limiting or down, so try again in a
-                    minute.
+                    {unavailable ?? (
+                      <>
+                        {SOURCES[source].label} didn&apos;t answer. The keys are
+                        set; it may be rate limiting or down, so try again in a
+                        minute.
+                      </>
+                    )}
                   </Placeholder>
                 ) : isEmpty(d) ? (
                   <Placeholder>{empty}</Placeholder>

@@ -1,6 +1,11 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import {
+  MissingProjects,
+  NoIssues,
+  ProjectTag,
+} from "@/components/admin/analytics/SentryProject";
 import { AreaLine } from "@/components/admin/charts/AreaLine";
 import { BarList } from "@/components/admin/charts/BarList";
 import { CalendarHeatmap } from "@/components/admin/charts/CalendarHeatmap";
@@ -19,6 +24,7 @@ import {
   getDailyActivity,
 } from "@/lib/analytics/behavior";
 import { type DbMetrics, getDbMetrics } from "@/lib/analytics/db-metrics";
+import { perProject, sumProjects } from "@/lib/analytics/errors";
 import type { ExplainerId } from "@/lib/analytics/explainers";
 import { getGaRealtime } from "@/lib/analytics/ga";
 import {
@@ -28,8 +34,8 @@ import {
   todayIn,
 } from "@/lib/analytics/range";
 import {
-  getSentryErrorTotals,
-  getTopSentryIssues,
+  getSentryErrorTotalsAll,
+  getTopSentryIssuesAll,
 } from "@/lib/analytics/sentry";
 import { SOURCES, sourceMode } from "@/lib/analytics/sources";
 
@@ -92,7 +98,8 @@ export const Overview = () => {
   );
   const db = ready.then(() => getDbMetrics());
   const week = ready.then((t) => getBehaviorSummary(lastDays(7, t)));
-  const sentryTotals = ready.then(() => getSentryErrorTotals());
+  // Both Sentry projects, the website's and the app's.
+  const sentryTotals = ready.then(() => getSentryErrorTotalsAll());
   const realtime = ready.then(() => getGaRealtime());
 
   const phMode = sourceMode("posthog");
@@ -134,7 +141,12 @@ export const Overview = () => {
           <Pulse
             label="Errors · 24 hours"
             info="overview.errors"
-            value={sentryTotals.then((t) => t?.last24h ?? null)}
+            value={sentryTotals.then((t) =>
+              t ? sumProjects(t, (p) => p.last24h) : null,
+            )}
+            hint={sentryTotals.then((t) =>
+              t ? perProject(t, (p) => p.last24h, fmt) : null,
+            )}
             source="sentry"
             mode={sentryMode}
             href="/admin/analytics/sentry"
@@ -278,36 +290,47 @@ export const Overview = () => {
         </SourceCard>
         <SourceCard
           source="sentry"
-          data={ready.then((t) => getTopSentryIssues(lastDays(14, t), t, 5))}
+          data={ready.then((t) => getTopSentryIssuesAll(lastDays(14, t), t, 5))}
           title="Top issues"
-          subtitle="Unresolved · last 14 days · Sentry"
+          subtitle="Unresolved · last 14 days · web and app · Sentry"
           info="overview.topIssues"
           skeleton="issues"
           empty="No unresolved issues. Good."
+          isEmpty={(d) => d.issues.length === 0 && d.missing.length === 0}
         >
-          {(issues) => (
-            <ul className="space-y-2.5">
-              {issues.map((i) => (
-                <li key={i.id} className="flex items-start gap-3">
-                  <span className="min-w-0 flex-1">
-                    <a
-                      href={i.permalink ?? "/admin/analytics/sentry"}
-                      target={i.permalink ? "_blank" : undefined}
-                      rel="noreferrer noopener"
-                      className="block truncate text-xs font-medium text-ink-100 hover:text-brand"
-                    >
-                      {i.title}
-                    </a>
-                    <span className="block truncate font-mono text-[11px] text-ink-500">
-                      {i.culprit}
-                    </span>
-                  </span>
-                  <span className="shrink-0 font-mono text-xs text-flame">
-                    {fmt(i.count)}
-                  </span>
-                </li>
-              ))}
-            </ul>
+          {({ issues, missing }) => (
+            <>
+              {issues.length === 0 ? (
+                <NoIssues missing={missing} when="in the last 14 days" />
+              ) : (
+                <ul className="space-y-2.5">
+                  {issues.map((i) => (
+                    <li key={i.id} className="flex items-start gap-3">
+                      <span className="min-w-0 flex-1">
+                        <a
+                          href={i.permalink ?? "/admin/analytics/sentry"}
+                          target={i.permalink ? "_blank" : undefined}
+                          rel="noreferrer noopener"
+                          className="block truncate text-xs font-medium text-ink-100 hover:text-brand"
+                        >
+                          {i.title}
+                        </a>
+                        <span className="mt-0.5 flex min-w-0 items-center gap-2">
+                          <ProjectTag project={i.project} />
+                          <span className="min-w-0 truncate font-mono text-[11px] text-ink-500">
+                            {i.culprit}
+                          </span>
+                        </span>
+                      </span>
+                      <span className="shrink-0 font-mono text-xs text-flame">
+                        {fmt(i.count)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <MissingProjects missing={missing} />
+            </>
           )}
         </SourceCard>
       </div>

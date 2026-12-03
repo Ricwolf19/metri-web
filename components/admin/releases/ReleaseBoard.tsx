@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
 import { ResumeEmailButton } from "@/components/admin/releases/ResumeEmailButton";
-import { Await, Placeholder } from "@/components/admin/ui";
+import { Await, Panel, Placeholder, Section } from "@/components/admin/ui";
 import { CheckIcon, ExternalLinkIcon, XIcon } from "@/components/icons";
 import {
   ReleaseListSkeleton,
@@ -109,28 +109,6 @@ const Runtime = ({ value }: { value: string }) => (
   <code title={value} className="font-mono text-ink-200">
     {value.slice(0, 8)}
   </code>
-);
-
-const Panel = ({ children }: { children: React.ReactNode }) => (
-  <div className="min-w-0 rounded-card border border-ink-600 bg-ink-800 p-5">
-    {children}
-  </div>
-);
-
-const Section = ({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: string;
-  children: React.ReactNode;
-}) => (
-  <section className="min-w-0">
-    <h2 className="text-base font-semibold text-ink-100">{title}</h2>
-    <p className="mt-1 max-w-2xl text-sm text-ink-400">{description}</p>
-    <div className="mt-4">{children}</div>
-  </section>
 );
 
 // ── What the site serves ────────────────────────────────────────────────

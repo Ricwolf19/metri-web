@@ -70,6 +70,43 @@ export const Card = ({
   </section>
 );
 
+/** A bare card surface with no title row; `min-w-0`, so a wide child
+ * scrolls inside it instead of widening the page. */
+export const Panel = ({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) => (
+  <div
+    className={cn(
+      "min-w-0 rounded-card border border-ink-600 bg-ink-800 p-5",
+      className,
+    )}
+  >
+    {children}
+  </div>
+);
+
+/** A titled group of cards on a page: an h2, a line of description, then
+ * the body (the release board, a user's page, each Sentry project). */
+export const Section = ({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: React.ReactNode;
+  children: React.ReactNode;
+}) => (
+  <section className="min-w-0">
+    <h2 className="text-base font-semibold text-ink-100">{title}</h2>
+    <p className="mt-1 max-w-2xl text-sm text-ink-400">{description}</p>
+    <div className="mt-4">{children}</div>
+  </section>
+);
+
 export const Placeholder = ({ children }: { children: React.ReactNode }) => (
   <p className="text-sm text-ink-400">{children}</p>
 );

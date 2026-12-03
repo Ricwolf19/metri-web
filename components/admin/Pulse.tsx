@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { InfoTitle } from "@/components/admin/InfoTitle";
 import { fmt } from "@/components/admin/ui";
 import { StatValueSkeleton } from "@/components/skeletons/AdminCardSkeleton";
+import { Skeleton } from "@/components/ui/Skeleton";
 import type { ExplainerId } from "@/lib/analytics/explainers";
 import type { SourceMode } from "@/lib/analytics/sources";
 import { cn } from "@/lib/utils";
@@ -38,15 +39,29 @@ const PulseValue = async ({
   );
 };
 
+/** A quiet line under the number, e.g. how it splits ("Web 4 · App 2"). */
+const PulseHint = async ({ hint }: { hint: Promise<string | null> }) => {
+  const text = await hint;
+  return text ? <p className="mt-1 text-xs text-ink-400">{text}</p> : null;
+};
+
+const PulseHintSkeleton = () => (
+  <span aria-hidden className="mt-1 flex h-4 items-center">
+    <Skeleton className="h-2.5 w-28" />
+  </span>
+);
+
 /** One headline number with where it comes from. The label, its ⓘ and the
  * source pill render at once; the number waits in its own grey shape. A
  * source that's `off` says "connect it" instead of a dash (and is never
  * read), so a blank is never mistaken for zero; a simulated one says so on
- * its pill. */
+ * its pill. `hint` adds a quiet line under the number, in its own grey
+ * shape until it lands. */
 export const Pulse = ({
   label,
   info,
   value,
+  hint,
   source,
   mode,
   href,
@@ -55,6 +70,7 @@ export const Pulse = ({
   label: string;
   info: ExplainerId;
   value: Promise<number | null>;
+  hint?: Promise<string | null>;
   source: Source;
   mode: SourceMode;
   href?: string;
@@ -107,5 +123,10 @@ export const Pulse = ({
         ) : null}
       </span>
     </div>
+    {hint && mode !== "off" ? (
+      <Suspense fallback={<PulseHintSkeleton />}>
+        <PulseHint hint={hint} />
+      </Suspense>
+    ) : null}
   </div>
 );

@@ -35,7 +35,7 @@ export const SOURCES = {
     label: "Sentry",
     configured: sentryConfigured,
     setup:
-      "Set SENTRY_API_TOKEN (a user token with event:read, project:read and org:read).",
+      "Set SENTRY_API_TOKEN (a user token with event:read, project:read and org:read that can read both the web and the app project).",
   },
 } as const;
 
