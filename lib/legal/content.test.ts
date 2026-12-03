@@ -81,3 +81,40 @@ describe("account deletion in the legal pages", () => {
     },
   );
 });
+
+describe("the legal pages' last-updated date", () => {
+  it("names LEGAL_UPDATED_ON's month and year in every 'updated' line", async () => {
+    vi.resetModules();
+    const { LEGAL_CONTENT, LEGAL_UPDATED_ON } = await import("./content");
+    const day = new Date(`${LEGAL_UPDATED_ON}T12:00:00Z`);
+    for (const doc of ["privacy", "terms"] as const) {
+      for (const locale of ["en", "es"] as const) {
+        const month = day.toLocaleDateString(locale, {
+          month: "long",
+          timeZone: "UTC",
+        });
+        const updated = LEGAL_CONTENT[doc][locale].updated.toLowerCase();
+        expect(updated).toContain(month.toLowerCase());
+        expect(updated).toContain(String(day.getUTCFullYear()));
+      }
+    }
+  });
+});
+
+describe("the privacy policy and the unconfirmed-account purge", () => {
+  it.each([
+    ["en", /once a month, we remove those at least (\d+) days old/],
+    ["es", /una vez al mes, quitamos las que tienen al menos (\d+) días/],
+  ] as const)(
+    "says in %s when /api/cron/purge-unverified deletes one",
+    async (locale, sentence) => {
+      vi.resetModules();
+      const { LEGAL_CONTENT } = await import("./content");
+      const { UNVERIFIED_GRACE_DAYS } = await import("@/lib/auth/unverified");
+      const said = paragraphs(LEGAL_CONTENT.privacy[locale].sections)
+        .map((paragraph) => sentence.exec(paragraph)?.[1])
+        .find(Boolean);
+      expect(Number(said)).toBe(UNVERIFIED_GRACE_DAYS);
+    },
+  );
+});

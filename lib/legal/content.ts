@@ -107,7 +107,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
   privacy: {
     en: {
       title: "Privacy Policy",
-      lead: "We collect as little as possible. The calculators work without an account, and the mobile app does too: its local mode keeps everything on your phone and we store nothing at all. Exporting and importing your data works without one. An optional free account (for profile restore, your history on metri.info and Premium sync) stores only your email and name. We never sell your data, and there is nothing to pay.",
+      lead: "We collect as little as possible. The calculators work without an account, and the mobile app does too: its local mode keeps everything on your phone and we store nothing at all. Exporting and importing your data works without one. An optional free account (for profile restore, your history on metri.info and Premium sync) stores your email, your name and what you choose to save. We never sell your data, and there is nothing to pay.",
       updated: "Last updated: December 2026",
       sections: [
         {
@@ -119,8 +119,9 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
         {
           heading: "Accounts (optional)",
           body: [
-            "If you create an account, we store the minimum needed to provide it: your email address, an optional display name, and the results you choose to save. Authentication is handled by Better Auth. If you sign in with Google or GitHub, we receive your basic profile (email and name) from that provider, never your password.",
-            "You can have your account deleted at any time, which removes your saved data: ask from the contact page, with the email of your account. Please don't ask in a GitHub issue: issues are public, and yours would show your email to everyone.",
+            "If you create an account, we store the minimum needed to provide it: your email address, an optional display name, and the results you choose to save. Authentication is handled by Better Auth. If you sign in with Google or GitHub, we receive your basic profile (email, name and photo) from that provider, never your password. Each time you sign in, the session also records the IP address and the browser or app it came from; we use them only to keep your account secure and to stop abuse.",
+            "If you upload a profile photo, it is stored with our storage provider, Backblaze, in the United States, at a public link so it can show beside your name, as a Google or GitHub photo does. It is deleted when you remove it in your account settings, or when your account is deleted (ask from the contact page).",
+            "You can have your account deleted at any time, which removes your saved data: ask from the contact page, with the email of your account. Please don't ask in a GitHub issue: issues are public, and yours would show your email to everyone. An account whose email address is never confirmed is deleted automatically: once a month, we remove those at least 7 days old.",
           ],
         },
         {
@@ -157,7 +158,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
     },
     es: {
       title: "Política de Privacidad",
-      lead: "Recopilamos lo mínimo posible. Las calculadoras funcionan sin cuenta, y la app móvil también: su modo local mantiene todo en tu teléfono y no guardamos absolutamente nada. Exportar e importar tus datos funciona sin ella. Una cuenta gratuita opcional (para restaurar tu perfil, tu historial en metri.info y el sync Premium) guarda solo tu correo y tu nombre. Nunca vendemos tus datos y no hay nada que pagar.",
+      lead: "Recopilamos lo mínimo posible. Las calculadoras funcionan sin cuenta, y la app móvil también: su modo local mantiene todo en tu teléfono y no guardamos absolutamente nada. Exportar e importar tus datos funciona sin ella. Una cuenta gratuita opcional (para restaurar tu perfil, tu historial en metri.info y el sync Premium) guarda tu correo, tu nombre y lo que decidas guardar. Nunca vendemos tus datos y no hay nada que pagar.",
       updated: "Última actualización: diciembre de 2026",
       sections: [
         {
@@ -169,8 +170,9 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
         {
           heading: "Cuentas (opcional)",
           body: [
-            "Si creas una cuenta, almacenamos lo mínimo necesario para ofrecerla: tu correo electrónico, un nombre opcional y los resultados que decidas guardar. La autenticación la administra Better Auth. Si inicias sesión con Google o GitHub, recibimos tu perfil básico (correo y nombre) de ese proveedor, nunca tu contraseña.",
-            "Puedes pedir que eliminemos tu cuenta en cualquier momento, lo que borra tus datos guardados: pídelo desde la página de contacto, con el correo de tu cuenta. Por favor, no lo pidas en un issue de GitHub: los issues son públicos y el tuyo dejaría tu correo a la vista de todos.",
+            "Si creas una cuenta, almacenamos lo mínimo necesario para ofrecerla: tu correo electrónico, un nombre opcional y los resultados que decidas guardar. La autenticación la administra Better Auth. Si inicias sesión con Google o GitHub, recibimos tu perfil básico (correo, nombre y foto) de ese proveedor, nunca tu contraseña. Cada vez que inicias sesión, la sesión también registra la dirección IP y el navegador o la app desde donde entraste; solo los usamos para mantener tu cuenta segura y frenar abusos.",
+            "Si subes una foto de perfil, se guarda con nuestro proveedor de almacenamiento, Backblaze, en Estados Unidos, en un enlace público para que pueda mostrarse junto a tu nombre, como una foto de Google o GitHub. Se elimina cuando la quitas en la configuración de tu cuenta o cuando se elimina tu cuenta (pídelo desde la página de contacto).",
+            "Puedes pedir que eliminemos tu cuenta en cualquier momento, lo que borra tus datos guardados: pídelo desde la página de contacto, con el correo de tu cuenta. Por favor, no lo pidas en un issue de GitHub: los issues son públicos y el tuyo dejaría tu correo a la vista de todos. Una cuenta cuyo correo nunca se confirma se elimina automáticamente: una vez al mes, quitamos las que tienen al menos 7 días.",
           ],
         },
         {
