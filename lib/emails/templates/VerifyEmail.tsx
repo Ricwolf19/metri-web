@@ -8,6 +8,7 @@ import {
   EmailShell,
   emailTheme,
 } from "./BaseLayout";
+import { siteUrl } from "@/lib/utils";
 
 /** No name: the email goes to whatever address the sign-up form was given,
  * and the name is whatever text came with it. Greeting by it would let anyone
@@ -53,14 +54,14 @@ export const VerifyEmail = ({
         account will be created.
       </Text>
       <Link
-        href="https://metrifitness.com"
+        href={siteUrl}
         style={{
           fontSize: 12,
           color: emailTheme.textSubtle,
           textDecoration: "underline",
         }}
       >
-        metrifitness.com
+        {new URL(siteUrl).host}
       </Link>
     </EmailShell>
   );
