@@ -14,9 +14,8 @@ import { setAccountPassword } from "@/app/account/settings/actions";
 import { track } from "@/lib/analytics/track";
 import { authClient } from "@/lib/auth/client";
 import { authErrorMessage } from "@/lib/auth/errors";
+import { newPasswordRules, PASSWORD_LENGTH } from "@/lib/auth/password";
 import { useT } from "@/lib/i18n";
-
-const MIN_PASSWORD = 8;
 
 type Status = { tone: "success" | "error"; message: string } | null;
 
@@ -71,10 +70,19 @@ export const SecuritySection = ({
       } else {
         const res = await setAccountPassword(next);
         if (!res.ok) {
-          setStatus({ tone: "error", message: res.error.message });
+          // Mapped, never `res.error.message`: the action's public message
+          // is English on /es too.
+          const rule = res.error.fieldErrors?.newPassword;
+          const message =
+            rule === "short"
+              ? t("settings.errorPasswordShort")
+              : rule === "long"
+                ? t("auth.errorPasswordLong")
+                : t("settings.errorGeneric");
+          setStatus({ tone: "error", message });
           toast({
             title: t("toast.passwordError"),
-            description: res.error.message,
+            description: message,
             variant: "error",
           });
           return;
@@ -137,14 +145,13 @@ export const SecuritySection = ({
             type="password"
             autoComplete="new-password"
             required
+            maxLength={PASSWORD_LENGTH.max}
             hint={t("auth.passwordHint")}
             error={errors.next?.message}
-            {...register("next", {
-              minLength: {
-                value: MIN_PASSWORD,
-                message: t("settings.errorPasswordShort"),
-              },
-            })}
+            {...register(
+              "next",
+              newPasswordRules(t, "settings.errorPasswordShort"),
+            )}
           />
           <AuthInput
             label={t("settings.confirmPassword")}

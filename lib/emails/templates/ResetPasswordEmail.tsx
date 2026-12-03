@@ -9,9 +9,9 @@ import {
   emailTheme,
 } from "./BaseLayout";
 
+/** No name: the account's name was typed by whoever signed the address up,
+ * who may not own it, so it never goes into a mail to that address. */
 type ResetPasswordEmailProps = {
-  /** Display name from the user row (may be missing). */
-  name?: string | null;
   /** Password-reset URL produced by Better Auth. */
   url: string;
   /** How long the link is valid, for the human-readable copy. */
@@ -20,15 +20,13 @@ type ResetPasswordEmailProps = {
 
 /** Email delivering the password-reset link. */
 export const ResetPasswordEmail = ({
-  name,
   url,
   expiresIn = "1 hour",
 }: ResetPasswordEmailProps) => {
-  const greeting = name ? `Hi ${name},` : "Hi,";
   return (
     <EmailShell preview="Reset your Metri password">
       <EmailHeading>Reset your password</EmailHeading>
-      <EmailParagraph>{greeting}</EmailParagraph>
+      <EmailParagraph>Hi,</EmailParagraph>
       <EmailParagraph>
         We received a request to reset the password for your Metri account. Tap
         the button below to choose a new one.

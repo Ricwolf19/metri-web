@@ -9,9 +9,10 @@ import {
   emailTheme,
 } from "./BaseLayout";
 
+/** No name: the email goes to whatever address the sign-up form was given,
+ * and the name is whatever text came with it. Greeting by it would let anyone
+ * put their own words (an ad, an insult) into a mail sent from our domain. */
 type VerifyEmailProps = {
-  /** Display name to greet the user by (may be missing for social signups). */
-  name?: string | null;
   /** Confirmation URL produced by Better Auth (token-signed). */
   url: string;
   /** How long the link is valid, for the human-readable copy. */
@@ -20,15 +21,13 @@ type VerifyEmailProps = {
 
 /** Email confirming a freshly-created Metri account. */
 export const VerifyEmail = ({
-  name,
   url,
   expiresIn = "1 hour",
 }: VerifyEmailProps) => {
-  const greeting = name ? `Hi ${name},` : "Hi,";
   return (
     <EmailShell preview="Confirm your Metri email">
       <EmailHeading>Confirm your email</EmailHeading>
-      <EmailParagraph>{greeting}</EmailParagraph>
+      <EmailParagraph>Hi,</EmailParagraph>
       <EmailParagraph>
         Thanks for creating a Metri account. Tap the button below to confirm
         this email address and finish setting up your account.

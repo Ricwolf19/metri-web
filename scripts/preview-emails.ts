@@ -31,22 +31,12 @@ const report = buildMonthlyReport(demoReportInput(PERIOD));
 const cases = [
   {
     file: "verify-email",
-    run: () =>
-      renderVerifyEmail({
-        name: "Ricardo",
-        url: DEMO_URL,
-        expiresIn: "1 hour",
-      }),
-  },
-  {
-    file: "verify-email-no-name",
     run: () => renderVerifyEmail({ url: DEMO_URL, expiresIn: "1 hour" }),
   },
   {
     file: "reset-password",
     run: () =>
       renderResetPasswordEmail({
-        name: "Ricardo",
         url: "https://metri.info/api/auth/reset-password?token=EFGH-5678",
         expiresIn: "1 hour",
       }),

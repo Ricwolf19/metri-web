@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/Spinner";
 import { track } from "@/lib/analytics/track";
 import { authClient } from "@/lib/auth/client";
+import { authErrorMessage, thrownAuthError } from "@/lib/auth/errors";
 import { useT } from "@/lib/i18n";
 
 const GoogleMark = () => (
@@ -40,10 +41,15 @@ export const SocialButtons = ({ callbackURL }: { callbackURL: string }) => {
     setLoading(provider);
     track("social_auth_started", { provider });
     try {
-      await authClient.signIn.social({ provider, callbackURL });
-    } catch {
+      // On success the client navigates to the provider, so the spinner stays.
+      const res = await authClient.signIn.social({ provider, callbackURL });
+      if (res.error) {
+        setLoading(null);
+        setError(authErrorMessage(t, res.error));
+      }
+    } catch (err) {
       setLoading(null);
-      setError(t("auth.errorGeneric"));
+      setError(thrownAuthError(t, err));
     }
   };
 

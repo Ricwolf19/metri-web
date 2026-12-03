@@ -71,24 +71,25 @@ bun run admin:bootstrap
 The app signs in here and shares these contracts; change both sides together (the app's
 `AGENTS.md` describes them from its side). Keep the checkouts side by side: `../metri` from here.
 
-| Contract               | This repo                                                    | App (`Ricwolf19/metri`)                                                         |
-| ---------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| Sync tables, protocol  | `SYNC_TABLES` in `lib/sync/contract.ts`, `docs/sync.md`      | `src/features/sync/tables.ts`, `src/features/sync/paused.ts`                    |
-| Calculator math        | `lib/calculations`                                           | `src/features/calculators/math`                                                 |
-| Calculator fields, ids | `lib/calculators/configs`, `CALC_IDS`, `CALC_GROUPS`         | `src/features/calculators/configs`, `TOOL_GROUPS`                               |
-| Plate racks            | `PLATE_SETS` in `lib/calculations/strength.ts`               | `src/features/training/plate-math.ts`                                           |
-| Knowledge base         | `content/docs`, glossary, citations, routes, labels          | `scripts/sync-docs.ts` generates the app's copy                                 |
-| Releases, APK or OTA   | `POST /api/releases/notify`, `lib/releases`                  | `.github/workflows/release.yml`, `release-finish.yml` (manual)                  |
-| Update check           | `GET /api/latest-version`                                    | `src/features/release/useAppUpdate.ts`                                          |
-| Profile                | `GET`/`PUT /api/profile`                                     | `src/features/auth/profile-sync.ts`                                             |
-| Sign-in                | Better Auth with `expo()` in `lib/auth/server.ts`            | `src/features/auth/auth-client.ts`                                              |
-| Paths the app opens    | `/download`, `/contact`, `/quiz`, `/roadmap`, their ES paths | `src/features/beta/links.ts` (keep or redirect them)                            |
-| Design tokens          | `app/globals.css`                                            | `src/theme/tokens.ts`                                                           |
-| Entitlements           | `lib/entitlements.ts` (`history` is web-only)                | `src/features/auth/entitlements.ts`                                             |
-| Muscle model, catalog  | `lib/training/{muscles,muscle-load,catalog}.ts`              | `src/features/training/{muscles,muscle-load,exercises.seed}.ts`                 |
-| Body math, map colours | `lib/body/{sites,weekly,map}.ts`                             | `src/features/body/{sites,weekly}.ts`, `src/features/training/muscle-colors.ts` |
-| Near you               | `lib/nearby.ts`                                              | `src/features/nearby/nearby.ts`                                                 |
-| Quiz areas             | `lib/quiz/areas.ts`, a stored format here only               | none: the in-app quiz was removed on 2026-10-20                                 |
+| Contract               | This repo                                                                       | App (`Ricwolf19/metri`)                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Sync tables, protocol  | `SYNC_TABLES` in `lib/sync/contract.ts`, `docs/sync.md`                         | `src/features/sync/tables.ts`, `src/features/sync/paused.ts`                               |
+| Calculator math        | `lib/calculations`                                                              | `src/features/calculators/math`                                                            |
+| Calculator fields, ids | `lib/calculators/configs`, `CALC_IDS`, `CALC_GROUPS`                            | `src/features/calculators/configs`, `TOOL_GROUPS`                                          |
+| Plate racks            | `PLATE_SETS` in `lib/calculations/strength.ts`                                  | `src/features/training/plate-math.ts`                                                      |
+| Knowledge base         | `content/docs`, glossary, citations, routes, labels                             | `scripts/sync-docs.ts` generates the app's copy                                            |
+| Releases, APK or OTA   | `POST /api/releases/notify`, `lib/releases`                                     | `.github/workflows/release.yml`, `release-finish.yml` (manual)                             |
+| Update check           | `GET /api/latest-version`                                                       | `src/features/release/useAppUpdate.ts`                                                     |
+| Profile                | `GET`/`PUT /api/profile`                                                        | `src/features/auth/profile-sync.ts`                                                        |
+| Sign-in                | Better Auth with `expo()` in `lib/auth/server.ts`                               | `src/features/auth/auth-client.ts`                                                         |
+| Sign-up rules          | `lib/auth/display-name.ts`, `PASSWORD_LENGTH` in `lib/auth/password.ts`         | `src/features/auth/display-name.ts`, `src/features/auth/credentials.ts`                    |
+| Paths the app opens    | `/download`, `/contact`, `/quiz`, `/roadmap`, `/reset-password`, their ES paths | `src/features/beta/links.ts`, `src/app/(auth)/forgot-password.tsx` (keep or redirect them) |
+| Design tokens          | `app/globals.css`                                                               | `src/theme/tokens.ts`                                                                      |
+| Entitlements           | `lib/entitlements.ts` (`history` is web-only)                                   | `src/features/auth/entitlements.ts`                                                        |
+| Muscle model, catalog  | `lib/training/{muscles,muscle-load,catalog}.ts`                                 | `src/features/training/{muscles,muscle-load,exercises.seed}.ts`                            |
+| Body math, map colours | `lib/body/{sites,weekly,map}.ts`                                                | `src/features/body/{sites,weekly}.ts`, `src/features/training/muscle-colors.ts`            |
+| Near you               | `lib/nearby.ts`                                                                 | `src/features/nearby/nearby.ts`                                                            |
+| Quiz areas             | `lib/quiz/areas.ts`, a stored format here only                                  | none: the in-app quiz was removed on 2026-10-20                                            |
 
 - **A new synced table deploys here first**: the server rejects a whole push that names an
   unknown table. The app paused sync on 2026-12-01 and already lists `water_logs`, which
@@ -240,9 +241,26 @@ two that took production down:
 - **`AUTH_FROM_EMAIL` is the one sender** for everything an account receives (verification,
   reset, release notices, monthly emails); no per-feature from-address (`lib/emails/sender.ts`).
 - **Rate limits are hardcoded** in `RATE_LIMITS` (`lib/auth/server.ts`): edit and redeploy, don't
-  turn them into env vars. `BETTER_AUTH_RATE_LIMIT_ENABLED=false` is the one env kill-switch.
+  turn them into env vars. `BETTER_AUTH_RATE_LIMIT_ENABLED=false` is the one env kill-switch. The
+  custom rules (sign-up, sign-in, the routes that send email) count in the `rate_limit` table, so
+  they hold across instances; every other route counts per instance in memory, and a failed table
+  query falls back to memory with a log line, never a 500 (`lib/auth/rate-limit.ts`).
+- **Passwords are 8 to 128 characters** (`PASSWORD_LENGTH`, `lib/auth/password.ts`): Better Auth
+  and every web field that sets one read it.
 - **Map new Better Auth error codes** in `authErrorMessage()` (`lib/auth/errors.ts`); never
   surface `res.error.message` raw (it leaks English into the ES locale).
+- **Sign-up is gated in `lib/auth/sign-up-gate.ts`**: reCAPTCHA (action `signup`) for the web; a
+  request claiming the app (`expo-origin`, no fetch metadata) skips it but has its own tight
+  limit, since a header proves nothing. Names follow `lib/auth/display-name.ts` at sign-up and in
+  settings (no links, addresses, markup or invisible characters).
+- **The auth emails never carry the user's name**, or the sign-up form relays spam to whoever's
+  address a bot types.
+- **A provider link never inherits an unproven password** (`lib/auth/ownership.ts`): linking
+  Google or GitHub to an unverified, password-only account drops that password, so pre-registering
+  someone's address can't take their account over. No provider is in `trustedProviders`, so a
+  link also needs Google or GitHub to vouch for the address. A completed reset verifies it.
+- **`/update-user` is off over HTTP** (`disabledPaths`): name and photo change only through the
+  settings actions, which validate them (`auth.api` still works server-side).
 - **Unsubscribe tokens** are HMACs keyed off `BETTER_AUTH_SECRET`, scoped per list (`EmailList`
   in `lib/emails/unsubscribe.ts`): rotating the secret dead-links every old email. A GET never
   unsubscribes (link scanners); only the page's form or the RFC 8058 POST does.

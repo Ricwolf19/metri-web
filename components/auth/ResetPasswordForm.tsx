@@ -9,11 +9,10 @@ import { FormError } from "@/components/auth/FormError";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics/track";
 import { authClient } from "@/lib/auth/client";
-import { authErrorMessage } from "@/lib/auth/errors";
+import { authErrorMessage, thrownAuthError } from "@/lib/auth/errors";
+import { newPasswordRules, PASSWORD_LENGTH } from "@/lib/auth/password";
 import { useI18n } from "@/lib/i18n";
 import { routePath } from "@/lib/i18n/routes";
-
-const MIN_PASSWORD = 8;
 
 /** Sets a new password from a reset link. The `token` arrives as a query param
  * (Better Auth redirects `/reset-password/:token` → `redirectTo?token=…`, or
@@ -67,8 +66,8 @@ export const ResetPasswordForm = () => {
       track("password_reset_completed");
       router.push(`${signIn}?reset=1`);
       router.refresh();
-    } catch {
-      setError("root.server", { message: t("auth.errorGeneric") });
+    } catch (err) {
+      setError("root.server", { message: thrownAuthError(t, err) });
     }
   });
 
@@ -79,14 +78,10 @@ export const ResetPasswordForm = () => {
         type="password"
         autoComplete="new-password"
         required
+        maxLength={PASSWORD_LENGTH.max}
         hint={t("auth.passwordHint")}
         error={errors.password?.message}
-        {...register("password", {
-          minLength: {
-            value: MIN_PASSWORD,
-            message: t("auth.errorPasswordShort"),
-          },
-        })}
+        {...register("password", newPasswordRules(t))}
       />
       <AuthInput
         label={t("auth.confirmPassword")}

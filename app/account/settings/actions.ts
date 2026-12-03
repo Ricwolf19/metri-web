@@ -18,6 +18,8 @@ import {
 } from "@/lib/account/profile-input";
 import { SOCIAL_PROVIDERS, type SocialProvider } from "@/lib/account/providers";
 import { readPictureSources } from "@/lib/account/settings";
+import { checkDisplayName, DISPLAY_NAME_MAX } from "@/lib/auth/display-name";
+import { PASSWORD_LENGTH } from "@/lib/auth/password";
 import { getSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { user, userProfile } from "@/lib/db/schema";
@@ -76,8 +78,16 @@ export const saveProfile = async (
     const sessionUser = await requireSessionUser();
 
     const name = input.name.trim();
-    if (name.length < 1 || name.length > 100) {
+    if (name.length < 1 || name.length > DISPLAY_NAME_MAX) {
       throw new ValidationError({ name: "required" });
+    }
+    // The sign-up rules (no links, addresses, markup), checked only on a new
+    // name so a stored one never blocks saving the rest of the profile.
+    if (
+      name !== sessionUser.name &&
+      !checkDisplayName(name, sessionUser.email).ok
+    ) {
+      throw new ValidationError({ name: "invalid" });
     }
     // The form surfaces an out-of-range number instead of dropping it.
     const outOfRange = profileRangeError(input);
@@ -158,8 +168,11 @@ export const setAccountPassword = async (
 ): Promise<Result<{ method: "set" | "email" }>> =>
   safeAsync(async () => {
     const sessionUser = await requireSessionUser();
-    if (newPassword.length < 8) {
+    if (newPassword.length < PASSWORD_LENGTH.min) {
       throw new ValidationError({ newPassword: "short" });
+    }
+    if (newPassword.length > PASSWORD_LENGTH.max) {
+      throw new ValidationError({ newPassword: "long" });
     }
 
     const reqHeaders = await headers();

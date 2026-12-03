@@ -25,6 +25,7 @@ import type { TranslationKey } from "@/lib/i18n/en";
 import { type ProfileInput, saveProfile } from "@/app/account/settings/actions";
 import { ACTIVITY_LEVELS, BMR_FORMULAS, SEXES } from "@/lib/account/options";
 import type { AccountProfile } from "@/lib/account/settings";
+import { DISPLAY_NAME_MAX } from "@/lib/auth/display-name";
 
 const UNSET = "unset";
 
@@ -255,10 +256,20 @@ export const ProfileSection = ({
       setStatus({ tone: "success", message: t("settings.profileSaved") });
       toast({ title: t("toast.profileSaved"), variant: "success" });
     } else {
-      setStatus({ tone: "error", message: res.error.message });
+      // The action's own message is English; say it in the page's language.
+      const field = ("fieldErrors" in res.error && res.error.fieldErrors) || {};
+      const message =
+        field.name === "invalid"
+          ? t("auth.errorNameInvalid")
+          : field.name === "required" && values.name.trim().length > 0
+            ? t("auth.errorNameLong")
+            : Object.values(field).includes("range")
+              ? t("settings.errorRange")
+              : t("settings.errorGeneric");
+      setStatus({ tone: "error", message });
       toast({
         title: t("toast.profileError"),
-        description: res.error.message,
+        description: message,
         variant: "error",
       });
     }
@@ -301,6 +312,7 @@ export const ProfileSection = ({
               <AuthInput
                 label={t("settings.name")}
                 required
+                maxLength={DISPLAY_NAME_MAX}
                 {...register("name", { required: true })}
               />
               <AuthInput

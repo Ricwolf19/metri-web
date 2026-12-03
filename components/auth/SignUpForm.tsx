@@ -11,6 +11,7 @@ import { GmailIcon, MailIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth/client";
 import { authErrorMessage, thrownAuthError } from "@/lib/auth/errors";
+import { newPasswordRules, PASSWORD_LENGTH } from "@/lib/auth/password";
 import { executeRecaptcha } from "@/lib/captcha/client";
 import { useI18n } from "@/lib/i18n";
 import { routePath } from "@/lib/i18n/routes";
@@ -140,9 +141,10 @@ export const SignUpForm = () => {
           type="password"
           autoComplete="new-password"
           required
-          minLength={8}
+          maxLength={PASSWORD_LENGTH.max}
           hint={t("auth.passwordHint")}
-          {...register("password", { required: true, minLength: 8 })}
+          error={errors.password?.message}
+          {...register("password", newPasswordRules(t))}
         />
         <FormError message={error} />
         <Button type="submit" loading={isSubmitting} className="w-full">

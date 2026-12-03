@@ -3,7 +3,6 @@ import "server-only";
 import { expo } from "@better-auth/expo";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError } from "better-auth/api";
 import { Resend } from "resend";
 import * as Sentry from "@sentry/nextjs";
 
@@ -19,23 +18,51 @@ import { senderAddress } from "@/lib/emails/sender";
 import { event } from "@/lib/log/logger";
 import { siteUrl } from "@/lib/utils";
 
+import { dropUnprovenPassword, verifyAfterReset } from "./ownership";
+import { PASSWORD_LENGTH } from "./password";
+import { createRateLimitStore } from "./rate-limit";
+import {
+  createSignUpGate,
+  isAppClaim,
+  SIGN_UP_PATH,
+  signUpRateRule,
+} from "./sign-up-gate";
+
 /**
  * Hardcoded rate-limit caps — no `.env` plumbing required for a deploy.
  * Edit + commit to bump temporarily (e.g. during prod pen-testing of signup).
  * Values follow Better Auth's `(window in seconds, max requests)` shape.
+ *
+ * Every limit is per IP. The custom rules count in the `rate_limit` table, so
+ * they hold across serverless instances and cold starts; `default` (every
+ * other route, `/get-session` on each page view included) counts per instance
+ * in memory. See `createRateLimitStore`.
  */
 const RATE_LIMITS = {
   signup: { window: 60 * 60, max: 3 }, // 3 signups / hour / IP
+  // A sign-up that claims to be the app skips the captcha (`isAppClaim`), and
+  // any script can make that claim, so it gets a tighter cap. Both rules count
+  // in one per-IP bucket, so they share a window: a longer app window would be
+  // reset by a single (captcha-refused) web request after an hour.
+  signupApp: { window: 60 * 60, max: 1 }, // 1 signup / hour / IP
   signin: { window: 60 * 5, max: 10 }, // 10 signins / 5min / IP
   forgot: { window: 60 * 60, max: 3 }, // 3 forgot-password / hour / IP
+  resendVerify: { window: 60 * 60, max: 3 }, // 3 verification resends / hour / IP
   reset: { window: 60 * 60, max: 5 }, // 5 resets / hour / IP
   verify: { window: 60 * 60, max: 10 }, // 10 verify-email clicks / hour / IP
   default: { window: 60, max: 100 }, // any other auth route
 } as const;
 
-/** Args for the auth-email helpers. */
+/** How long a verification or reset link works. Set on both Better Auth
+ * options (its default is the same hour) so the emails' copy can't drift. */
+const EMAIL_LINK_TTL = { seconds: 60 * 60, label: "1 hour" } as const;
+
+/** Args for the auth-email helpers. Better Auth passes the whole user, but
+ * the emails use only the address: the display name is whatever the sign-up
+ * form was sent, and putting it in a mail to the address makes the form a
+ * spam relay (sign a victim up with an ad as the name). */
 type SendAuthEmailArgs = {
-  user: { email: string; name?: string | null };
+  user: { email: string };
   url: string;
 };
 
@@ -130,16 +157,15 @@ const sendVerificationEmail = async ({
     });
   }
   const rendered = await renderVerifyEmail({
-    name: target.name,
     url,
-    expiresIn: "1 hour",
+    expiresIn: EMAIL_LINK_TTL.label,
   });
   await deliverAuthEmail(
     { user: target, url },
     rendered,
     "Confirm your Metri email",
     senderAddress(),
-    "verification email not sent — refusing to create unverified account",
+    "verification email not sent",
   );
 };
 
@@ -160,9 +186,8 @@ const sendResetPassword = async ({
     });
   }
   const rendered = await renderResetPasswordEmail({
-    name: target.name,
     url,
-    expiresIn: "1 hour",
+    expiresIn: EMAIL_LINK_TTL.label,
   });
   await deliverAuthEmail(
     { user: target, url },
@@ -233,130 +258,171 @@ const cookieDomain = (() => {
 })();
 
 /**
- * Before-hook: reCAPTCHA gate on `/sign-up/email` only — sign-in stays captcha-free
- * so returning users aren't slowed, and friction lands on the surface that's
- * actually being spammed.
- *
- * IMPORTANT: short-circuit by THROWING `APIError`, never by returning a `Response`.
- * Better Auth's hook runner reads `result.response` off the return value; a raw
- * `Response` has no `.response`, so it's silently dropped and the sign-up proceeds —
- * the captcha wouldn't block anything. A thrown `APIError` is caught and converted
- * to a real HTTP error.
+ * Before-hook: reCAPTCHA and the name check on `/sign-up/email` (see
+ * `createSignUpGate`). Sign-in stays captcha-free so returning users aren't
+ * slowed, and friction lands on the surface that's actually being spammed.
  */
-const beforeAuthHook = async (inputContext: {
-  request?: Request;
-}): Promise<void> => {
-  const { request } = inputContext;
-  if (!request) return;
-  const url = new URL(request.url);
-  if (!url.pathname.endsWith("/sign-up/email")) return;
+const beforeAuthHook = createSignUpGate({ verifyCaptcha: verifyRecaptcha });
 
-  // The Expo app cannot execute reCAPTCHA's browser JS, so its sign-ups are
-  // exempt. The `expo-origin` header is what the expo() plugin itself trusts
-  // for origin checks (`metri://`, from Linking.createURL). It is spoofable —
-  // a bot can claim to be the app — so this is deliberately defense-in-depth,
-  // not the only gate: sign-up stays behind RATE_LIMITS either way, and the
-  // captcha still stops the drive-by web-form spam it was added for.
-  const expoOrigin = request.headers.get("expo-origin");
-  if (expoOrigin?.startsWith("metri://")) return;
-
-  const token =
-    request.headers.get("x-recaptcha-token") ??
-    request.headers.get("X-Recaptcha-Token");
-  const result = await verifyRecaptcha(token);
-  if (!result.ok) {
-    throw new APIError("FORBIDDEN", {
-      // `code` is surfaced to the client as `error.code`; SignUpForm matches it.
-      code: "captcha_failed",
-      message: `captcha_failed: ${result.reason}`,
-    });
-  }
+/**
+ * The custom rules, by path. Their counts live in the `rate_limit` table
+ * (`createRateLimitStore`), shared by every instance.
+ */
+const RATE_RULES = {
+  [SIGN_UP_PATH]: signUpRateRule({
+    web: RATE_LIMITS.signup,
+    app: RATE_LIMITS.signupApp,
+  }),
+  "/sign-in/email": RATE_LIMITS.signin,
+  // Better Auth 1.6's forgot-password endpoint (there is no
+  // `/forget-password`): both resend paths carry an email to any address.
+  "/request-password-reset": RATE_LIMITS.forgot,
+  "/send-verification-email": RATE_LIMITS.resendVerify,
+  "/reset-password": RATE_LIMITS.reset,
+  "/verify-email": RATE_LIMITS.verify,
 };
+
+/** The longest window of any rule: how long a shared count is kept. */
+const LONGEST_WINDOW = Math.max(
+  ...Object.values(RATE_LIMITS).map((rule) => rule.window),
+);
 
 /**
  * Better Auth server config (Drizzle/Neon). Builds without env vars; sign-in
  * works once `BETTER_AUTH_SECRET` + `DATABASE_URL` are set. OAuth providers
  * turn on only when their client id/secret pair is present.
+ *
+ * A factory so a test can stand up a second instance on the same database, as
+ * a second serverless instance would be; the app uses the one `auth` below.
+ * Each instance has its own in-memory rate counts.
  */
-export const auth = betterAuth({
-  baseURL: siteUrl,
-  trustedOrigins,
-  // Lets the Metri Expo app authenticate: rewrites the Origin from the
-  // `expo-origin` header and appends the session cookie to native-scheme
-  // (metri://) redirects so the mobile client can store it in SecureStore.
-  plugins: [expo()],
-  secret: process.env.BETTER_AUTH_SECRET,
-  database: drizzleAdapter(db, {
-    provider: "pg",
-    schema: { user, session, account, verification },
-  }),
-  emailAndPassword: {
-    enabled: true,
-    requireEmailVerification: true,
-    sendResetPassword,
-  },
-  emailVerification: {
-    sendVerificationEmail,
-    autoSignInAfterVerification: true,
-  },
-  session: {
-    cookieCache: { enabled: true, maxAge: 5 * 60 },
-  },
-  socialProviders,
-  account: {
-    accountLinking: {
+export const createAuth = () =>
+  betterAuth({
+    baseURL: siteUrl,
+    trustedOrigins,
+    // Lets the Metri Expo app authenticate: rewrites the Origin from the
+    // `expo-origin` header and appends the session cookie to native-scheme
+    // (metri://) redirects so the mobile client can store it in SecureStore.
+    plugins: [expo()],
+    // Off over HTTP only (`auth.api.updateUser` still works): it lets any
+    // signed-in client write its own `name` and `image`, around the name rules
+    // and the server-resolved photo. Neither the site nor the app calls it; the
+    // site's settings use server actions and the app uses /api/profile.
+    disabledPaths: ["/update-user"],
+    secret: process.env.BETTER_AUTH_SECRET,
+    database: drizzleAdapter(db, {
+      provider: "pg",
+      schema: { user, session, account, verification },
+    }),
+    emailAndPassword: {
       enabled: true,
-      trustedProviders: ["google", "github"],
-      // Trusted providers verify the email themselves, so allow linking to a pre-existing unverified local account — otherwise a bootstrap admin (emailVerified=false) hits `account_not_linked` when signing in with the same Google/GitHub email.
-      requireLocalEmailVerified: false,
-      // An email-first account that later signs in with Google/GitHub picks
-      // up the provider's name and avatar; otherwise `user.image` stays null
-      // forever and the header shows initials.
-      updateUserInfoOnLink: true,
+      requireEmailVerification: true,
+      // Better Auth's defaults, set here so the web fields can mirror them.
+      minPasswordLength: PASSWORD_LENGTH.min,
+      maxPasswordLength: PASSWORD_LENGTH.max,
+      sendResetPassword,
+      resetPasswordTokenExpiresIn: EMAIL_LINK_TTL.seconds,
+      // The reset link proved the inbox, so the address counts as verified.
+      onPasswordReset: async ({ user: target }) => {
+        await verifyAfterReset(target);
+      },
     },
-  },
-  // Share the session cookie across apex + www so the canonical 308 between them never drops the session.
-  ...(cookieDomain && {
-    advanced: {
-      crossSubDomainCookies: { enabled: true, domain: cookieDomain },
+    emailVerification: {
+      sendVerificationEmail,
+      autoSignInAfterVerification: true,
+      expiresIn: EMAIL_LINK_TTL.seconds,
     },
-  }),
-  user: {
-    additionalFields: {
-      role: { type: "string", input: false, required: false },
-      // Denormalized entitlement, surfaced on the session for fast client reads.
-      // `input: false` → only the DB/admin can set it, never the client.
-      plan: { type: "string", input: false, required: false },
+    session: {
+      cookieCache: { enabled: true, maxAge: 5 * 60 },
     },
-  },
-  // In-memory in v1 — switch to `storage: "database"` when going multi-region.
-  rateLimit: {
-    enabled: process.env.BETTER_AUTH_RATE_LIMIT_ENABLED !== "false",
-    window: RATE_LIMITS.default.window,
-    max: RATE_LIMITS.default.max,
-    customRules: {
-      "/sign-up/email": RATE_LIMITS.signup,
-      "/sign-in/email": RATE_LIMITS.signin,
-      "/forget-password": RATE_LIMITS.forgot,
-      "/reset-password": RATE_LIMITS.reset,
-      "/verify-email": RATE_LIMITS.verify,
+    socialProviders,
+    account: {
+      accountLinking: {
+        enabled: true,
+        // No `trustedProviders`: a link needs Google or GitHub to vouch for the
+        // address (`emailVerified`), so an account there holding someone's
+        // email unconfirmed can't be linked into theirs. Real accounts on both
+        // have it confirmed.
+        // Link to an unverified local account too: the owner of an address a
+        // squatter signed up first gets in with Google or GitHub instead of
+        // `account_not_linked`, and `dropUnprovenPassword` (below) removes the
+        // squatter's password before the link.
+        requireLocalEmailVerified: false,
+        // A link never overwrites the name or photo someone chose (or chose not
+        // to have); settings offer a linked provider's photo instead.
+        updateUserInfoOnLink: false,
+      },
     },
-  },
-  hooks: {
-    before: beforeAuthHook,
-  },
-  databaseHooks: {
+    // Share the session cookie across apex + www so the canonical 308 between them never drops the session.
+    ...(cookieDomain && {
+      advanced: {
+        crossSubDomainCookies: { enabled: true, domain: cookieDomain },
+      },
+    }),
     user: {
-      create: {
-        // Funnel's final step — fires once per new account. Captured server-side so email + social signups count uniformly; `method` is a best-effort read of the endpoint path (`/callback/<provider>` vs email).
-        after: async (newUser, context) => {
-          const path = (context as { path?: string } | null)?.path ?? "";
-          const method = path.includes("callback")
-            ? (path.split("/").pop() ?? "social")
-            : "email";
-          await captureServer(newUser.id, "signup_completed", { method });
+      additionalFields: {
+        role: { type: "string", input: false, required: false },
+        // Denormalized entitlement, surfaced on the session for fast client reads.
+        // `input: false` → only the DB/admin can set it, never the client.
+        plan: { type: "string", input: false, required: false },
+      },
+    },
+    // `BETTER_AUTH_RATE_LIMIT_ENABLED=false` is the one kill switch.
+    rateLimit: {
+      enabled: process.env.BETTER_AUTH_RATE_LIMIT_ENABLED !== "false",
+      window: RATE_LIMITS.default.window,
+      max: RATE_LIMITS.default.max,
+      customRules: RATE_RULES,
+      customStorage: createRateLimitStore({
+        shared: Object.keys(RATE_RULES),
+        retainSeconds: LONGEST_WINDOW,
+      }),
+    },
+    hooks: {
+      before: beforeAuthHook,
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          // Funnel's final step — fires once per new account. Captured server-side so email + social signups count uniformly; `method` is a best-effort read of the endpoint path (`/callback/<provider>` vs email).
+          after: async (newUser, context) => {
+            const path = (context as { path?: string } | null)?.path ?? "";
+            const method = path.includes("callback")
+              ? (path.split("/").pop() ?? "social")
+              : "email";
+            // For an email sign-up, which client says it sent it: "app" skipped
+            // the captcha on the strength of a header (`isAppClaim`), "web"
+            // passed it.
+            const headers = context?.request?.headers;
+            await captureServer(newUser.id, "signup_completed", {
+              method,
+              ...(method === "email" && {
+                client: headers && isAppClaim(headers) ? "app" : "web",
+              }),
+            });
+          },
+        },
+        // A deletion Better Auth runs itself (its `deleteUser`, off today, or
+        // an admin plugin) takes the uploaded photo too, as the admin delete
+        // and the purges do. Best-effort: `removeAvatar` logs a failure and
+        // never throws. Imported on use, so the S3 SDK loads only here.
+        delete: {
+          after: async (deleted) => {
+            const { removeAvatar } = await import("@/lib/storage/avatar");
+            await removeAvatar(deleted.id);
+          },
+        },
+      },
+      account: {
+        create: {
+          // Google/GitHub linking to an unverified account: drop the password
+          // a squatter may have set before the link verifies the address.
+          before: async (linked) => {
+            await dropUnprovenPassword(linked);
+          },
         },
       },
     },
-  },
-});
+  });
+
+export const auth = createAuth();

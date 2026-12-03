@@ -132,12 +132,23 @@ export const es: Record<TranslationKey, string> = {
   "auth.errorPasswordMatch": "Las contraseñas no coinciden.",
   "auth.errorPasswordLong":
     "La contraseña no puede tener más de 128 caracteres.",
+  "auth.errorNameInvalid":
+    "Escribe solo tu nombre, sin enlaces, correos ni símbolos especiales.",
+  "auth.errorNameLong": "El nombre no puede tener más de 100 caracteres.",
   "auth.errorUserExists":
     "Ya existe una cuenta con ese correo. Prueba iniciar sesión.",
   "auth.errorEmailInvalid": "Escribe un correo electrónico válido.",
   "auth.errorInvalidCredentials": "Correo o contraseña incorrectos.",
   "auth.errorRateLimit":
     "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+  "auth.errorRateLimitMinute":
+    "Demasiados intentos. Inténtalo de nuevo en un minuto.",
+  "auth.errorRateLimitMinutes":
+    "Demasiados intentos. Inténtalo de nuevo en {n} minutos.",
+  "auth.errorRateLimitHour":
+    "Demasiados intentos. Inténtalo de nuevo en una hora.",
+  "auth.errorRateLimitHours":
+    "Demasiados intentos. Inténtalo de nuevo en {n} horas.",
   "auth.errorNetwork":
     "No se pudo contactar al servidor. Revisa tu conexión e inténtalo de nuevo.",
   "auth.errorInvalidToken": "Este enlace no es válido o ya expiró.",
@@ -1280,6 +1291,8 @@ export const es: Record<TranslationKey, string> = {
   "settings.saving": "Guardando…",
   "settings.saved": "Guardado.",
   "settings.errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
+  "settings.errorRange":
+    "Un número está fuera de su rango habitual. Revisa tu edad, peso, estatura y grasa corporal.",
   "settings.required": "Este campo es obligatorio.",
 
   "settings.navProfile": "Perfil",

@@ -124,12 +124,19 @@ export const en = {
   "auth.errorPasswordShort": "Password must be at least 8 characters.",
   "auth.errorPasswordMatch": "Passwords don't match.",
   "auth.errorPasswordLong": "Password must be at most 128 characters.",
+  "auth.errorNameInvalid":
+    "Enter just your name: no links, email addresses or special symbols.",
+  "auth.errorNameLong": "Name must be at most 100 characters.",
   "auth.errorUserExists":
     "An account with this email already exists. Try signing in instead.",
   "auth.errorEmailInvalid": "Please enter a valid email address.",
   "auth.errorInvalidCredentials": "Incorrect email or password.",
   "auth.errorRateLimit":
     "Too many attempts. Please wait a few minutes and try again.",
+  "auth.errorRateLimitMinute": "Too many attempts. Try again in a minute.",
+  "auth.errorRateLimitMinutes": "Too many attempts. Try again in {n} minutes.",
+  "auth.errorRateLimitHour": "Too many attempts. Try again in an hour.",
+  "auth.errorRateLimitHours": "Too many attempts. Try again in {n} hours.",
   "auth.errorNetwork":
     "Couldn't reach the server. Check your connection and try again.",
   "auth.errorInvalidToken": "This link is invalid or has expired.",
@@ -1261,6 +1268,8 @@ export const en = {
   "settings.saving": "Saving…",
   "settings.saved": "Saved.",
   "settings.errorGeneric": "Something went wrong. Please try again.",
+  "settings.errorRange":
+    "A number is outside its usual range. Check your age, weight, height and body fat.",
   "settings.required": "This field is required.",
 
   "settings.navProfile": "Profile",

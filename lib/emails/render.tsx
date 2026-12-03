@@ -25,14 +25,13 @@ const renderEmail = async (template: React.ReactElement): Promise<Rendered> => {
   return { html, text };
 };
 
+/** The account emails take no name: see `VerifyEmail`. */
 export const renderVerifyEmail = (props: {
-  name?: string | null;
   url: string;
   expiresIn?: string;
 }): Promise<Rendered> => renderEmail(createElement(VerifyEmail, props));
 
 export const renderResetPasswordEmail = (props: {
-  name?: string | null;
   url: string;
   expiresIn?: string;
 }): Promise<Rendered> => renderEmail(createElement(ResetPasswordEmail, props));
