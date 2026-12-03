@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/Skeleton";
 
-/** A list page's table while its first page loads (admin users and
+/** A list page's table while its first page loads (admin
  * calculations, the account's saved calculations): the search and filter
  * bar, then rows. */
 export const ListSkeleton = ({ rows = 6 }: { rows?: number }) => (

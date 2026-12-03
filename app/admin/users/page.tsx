@@ -28,7 +28,7 @@ const UsersData = async ({ searchParams }: { searchParams: SearchParams }) => {
 const UsersPage = ({ searchParams }: { searchParams: SearchParams }) => (
   <>
     <PageHeader {...ADMIN_PAGES.users} />
-    <Suspense fallback={<AdminSkeleton label="Loading users…" body="list" />}>
+    <Suspense fallback={<AdminSkeleton label="Loading users…" body="users" />}>
       <UsersData searchParams={searchParams} />
     </Suspense>
   </>

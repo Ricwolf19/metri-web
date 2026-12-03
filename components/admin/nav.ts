@@ -69,7 +69,7 @@ export const ADMIN_PAGES = {
     kicker: "People",
     title: "Users",
     description:
-      "Registered accounts. Search, filter by plan, role, verification or join date, grant or revoke Premium per user, or delete an account permanently (cascades to everything it owns).",
+      "Registered accounts and how real they look: how each signs in, when it joined and was last seen, what it has used, and signals worth a second look (hints, never verdicts). Open one for its sessions, clients and IPs. Grant or revoke Premium per user, or delete an account permanently (cascades to everything it owns).",
   },
   calculations: {
     kicker: "Data",

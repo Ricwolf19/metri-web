@@ -6,7 +6,7 @@ import {
 } from "@/components/admin/DeleteUserButton";
 import { PremiumToggle } from "@/components/admin/PremiumToggle";
 import { useSession } from "@/lib/auth/client";
-import type { AdminUserRow } from "@/lib/lists/users";
+import type { AdminUserRow } from "@/lib/lists/user-facts";
 
 /** The per-row admin controls: plan toggle and hard delete. Self and other
  * admins can't be deleted, and the reason is the button's tooltip. */

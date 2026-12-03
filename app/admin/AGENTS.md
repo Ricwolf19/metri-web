@@ -138,3 +138,33 @@ Admin users, admin calculations and the account history are `listkit` lists:
 - **Brand theme and tones** live in `lib/lists/theme.ts`; `<html class="dark">` is what switches
   listkit to its dark variants.
 - **Never pass Drizzle objects to listkit**: it speaks text SQL with `$n` params through the pool.
+
+## Users
+
+`/admin/users` tells real people from scripts at a glance; `/admin/users/[id]` shows one account
+in full. Read-only apart from the list's existing Premium toggle and delete.
+
+- **One `FROM` for both** (`USERS_FROM`, `lib/lists/users-sql.ts`): `"user" u` with every
+  per-user aggregate as a `LEFT JOIN LATERAL` (sessions, agents, sign-in methods, accounts on
+  the same IPs, activity across the app tables, the sign-up burst), so a page and its count are
+  one statement each, and filters and sorts reach the aggregates (`USER_FIELDS`, `USER_SORT`).
+  The detail page selects the same row plus JSON lists (`lib/lists/user-detail.ts`), so the two
+  never disagree. Only code constants are inlined; request values go through listkit's `$n`.
+- **Never select a secret**: session tokens, `verification.identifier` (it holds the link's
+  token), password hashes and OAuth tokens stay in the database. The PGlite suite checks it.
+- **Signals are hints, never verdicts** (`userSignals`, `lib/lists/user-facts.ts`): each label
+  is neutral and its hint says what innocent thing looks the same. Every signal has a SQL twin
+  (`SIGNAL_SQL`), and the script-agent test is built from the classifier's own `SCRIPT_AGENTS`
+  (`scriptAgentSql`); `lib/lists/users.integration.test.ts` (PGlite, every committed migration)
+  holds each twin to the TS. A new signal or agent rule changes both sides and that test.
+- **The clients** come from `classifyUserAgent` (`lib/lists/user-agent.ts`, pure): okhttp is the
+  Android app, CFNetwork/Darwin the iOS app, a `Mozilla/` agent a browser by name, an HTTP
+  library, headless browser or crawler a script.
+- **What the data can't say**: signing out deletes a session, so "No sign-in yet" also fits
+  someone who signed out everywhere; last seen moves when Better Auth refreshes a session (about
+  daily); verification links are signed JWTs, never stored, so only reset and delete links show.
+- **The detail page checks `requireAdmin` before its read** (see Shell). Its header and section
+  titles are static (`components/admin/users/sections.ts`), shared with its skeleton.
+- **Below `lg` the list is cards** (`UserCard`, listkit's own switch); the table pins the user on
+  the left and the controls on the right while the middle scrolls. The CSV's columns are
+  `USER_EXPORT_FIELDS` (`lib/lists/user-export.ts`), not the table's.

@@ -5,6 +5,7 @@ import {
   type CardBodyShape,
   StatValueSkeleton,
 } from "@/components/skeletons/AdminCardSkeleton";
+import { UsersListSkeleton } from "@/components/skeletons/AdminUsersSkeleton";
 import { ListSkeleton } from "@/components/skeletons/ListSkeleton";
 import { ReleasesPageSkeleton } from "@/components/skeletons/ReleasesSkeleton";
 import { Skeleton, SkeletonScreen } from "@/components/ui/Skeleton";
@@ -86,6 +87,7 @@ type Body =
   | "errors"
   | "overview"
   | "list"
+  | "users"
   | "heatmap"
   | "search"
   | "releases";
@@ -118,6 +120,7 @@ export const AdminSkeleton = ({
       {range ? <RangeBarSkeleton /> : null}
       <div aria-hidden className="space-y-6">
         {body === "list" ? <ListSkeleton /> : null}
+        {body === "users" ? <UsersListSkeleton /> : null}
         {body === "releases" ? <ReleasesPageSkeleton /> : null}
         {body === "dashboard" ? (
           <>
