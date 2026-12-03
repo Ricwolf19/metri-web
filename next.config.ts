@@ -70,11 +70,18 @@ const nextConfig: NextConfig = {
       })),
       // The guide on the website half was `metri-info` while the site lived
       // on metri.info; links already shared, and its card, follow it.
-      ...(["/docs", "/es/docs"] as const).map((docs) => ({
-        source: `${docs}/metri-info/:rest*`,
-        destination: `${docs}/metri-web/:rest*`,
-        permanent: true,
-      })),
+      ...(["/docs", "/es/docs"] as const).flatMap((docs) => [
+        {
+          source: `${docs}/metri-info`,
+          destination: `${docs}/metri-web`,
+          permanent: true,
+        },
+        {
+          source: `${docs}/metri-info/:rest+`,
+          destination: `${docs}/metri-web/:rest+`,
+          permanent: true,
+        },
+      ]),
     ];
   },
   async rewrites() {
