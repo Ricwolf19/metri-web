@@ -8,6 +8,7 @@ import { PictureSection } from "@/components/account/settings/PictureSection";
 import { ProfileSection } from "@/components/account/settings/ProfileSection";
 import { SecuritySection } from "@/components/account/settings/SecuritySection";
 import { SettingsNav } from "@/components/account/settings/SettingsNav";
+import { StickyColumn } from "@/components/shared/StickyColumn";
 import { ArrowRightIcon, ScaleIcon, StarIcon } from "@/components/icons";
 import { Container } from "@/components/shared/Container";
 import { PageHero } from "@/components/shared/PageHero";
@@ -99,8 +100,14 @@ export const AccountView = ({
           plan={user.plan}
         />
 
-        <div className="mt-10 flex flex-col gap-6 lg:flex-row lg:items-start">
-          <SettingsNav />
+        {/* The rail's column stretches to the panels' height, so the
+            StickyColumn inside it has room to stay in view while they scroll. */}
+        <div className="mt-10 flex flex-col gap-6 lg:flex-row">
+          <aside className="min-w-0 shrink-0 lg:w-60">
+            <StickyColumn>
+              <SettingsNav />
+            </StickyColumn>
+          </aside>
           <div className="min-w-0 flex-1 space-y-6">
             <ProfileSection
               id="profile"

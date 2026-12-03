@@ -11,14 +11,14 @@ import { SideNav } from "@/components/ui/SideNav";
 import { useT } from "@/lib/i18n";
 
 /** Settings rail — the shared `SideNav` in anchor mode, so the active item
- * follows the panel in view and the pill glides between sections. */
+ * follows the panel in view and the pill glides between sections. The page
+ * keeps it in view from `lg` up by wrapping it in `StickyColumn`. */
 export const SettingsNav = () => {
   const t = useT();
   return (
     <SideNav
       mode="anchor"
       ariaLabel={t("account.settingsTitle")}
-      className="w-full shrink-0 lg:sticky lg:top-24 lg:w-60 lg:self-start"
       groups={[
         {
           items: [
