@@ -155,14 +155,23 @@ describe("macroTargets — grams per phase", () => {
 
 describe("macroTargets — carbs as the remainder", () => {
   it("spends whatever energy protein and fat left over on carbs", () => {
-    // 2500 - 176*4 - 70*9 = 1166 kcal → 291.5 g → 292 g.
+    // The course's worked example: fat 0.7 × 80 kg lean = 56 g, and
+    // 2500 - 176*4 - 56*9 = 1292 kcal → 323 g.
     const m = macroTargets({
       kcal: 2500,
       weightKg: 100,
       bodyFatPct: 20,
       phase: "cut",
     });
-    expect(m).toMatchObject({ fatG: 70, carbsG: 292, carbsExhausted: false });
+    expect(m).toMatchObject({ fatG: 56, carbsG: 323, carbsExhausted: false });
+  });
+
+  it("never sets fat under 0.5 g per kg of bodyweight, whatever the lean mass", () => {
+    // 100 kg at 40% → 60 kg lean × 0.7 = 42 g, under the 50 g floor.
+    expect(
+      macroTargets({ kcal: 2500, weightKg: 100, bodyFatPct: 40, phase: "cut" })
+        .fatG,
+    ).toBe(50);
   });
 
   it("reconciles the rounded macros back to the calorie target", () => {
@@ -172,7 +181,7 @@ describe("macroTargets — carbs as the remainder", () => {
       bodyFatPct: 15,
       phase: "maintain",
     });
-    expect(m).toMatchObject({ proteinG: 140, fatG: 60, carbsG: 325 });
+    expect(m).toMatchObject({ proteinG: 140, fatG: 51, carbsG: 345 });
     const kcal = m.proteinG * 4 + m.carbsG * 4 + m.fatG * 9;
     expect(Math.abs(kcal - 2400)).toBeLessThanOrEqual(4);
   });

@@ -38,13 +38,17 @@ export const PROTEIN_PER_KG: Record<MacroPhase, number> = {
 };
 export const PROTEIN_PER_KG_LEAN = 2.2;
 
-/** Fat per kg of bodyweight — no phase may drop under the ~0.5 g/kg hormonal floor. */
+/**
+ * Fat per kg of lean mass (bodyweight when body fat is unknown), and the floor
+ * per kg of BODYWEIGHT that hormonal health sets under it.
+ */
 export const FAT_PER_KG: Record<MacroPhase, number> = {
   cut: 0.7,
   maintain: 0.8,
   recomp: 0.8,
   bulk: 0.9,
 };
+export const FAT_FLOOR_PER_KG = 0.5;
 export const round = (n: number, dp = 1) => {
   const f = 10 ** dp;
   return Math.round(n * f) / f;
