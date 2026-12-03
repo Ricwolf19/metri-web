@@ -273,3 +273,16 @@ export const monthlyReport = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.period] })],
 );
+
+/**
+ * Auth rate-limit counters shared by every serverless instance: Better Auth's
+ * `rateLimit` model, field for field, written by `lib/auth/rate-limit.ts`.
+ * `key` is `<ip>|<path>`, `lastRequest` epoch milliseconds. Rows older than the
+ * longest window are pruned as new windows open.
+ */
+export const rateLimit = pgTable("rate_limit", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});
