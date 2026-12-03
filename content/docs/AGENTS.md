@@ -103,7 +103,7 @@ program").
 
 App `src/features/docs/docs.test.ts` and `app-links.test.ts` hold:
 
-- **The app's manual is here**: getting-started reads `welcome`, `metri-info`, `metri-app`,
+- **The app's manual is here**: getting-started reads `welcome`, `metri-web`, `metri-app`,
   `app-guide`, `body-and-nutrition`, `app-faq` in that order (then the app's own
   `app-conventions`), and `records-and-suggestions` and `training-at-home` sit in training. A
   change to what the app does is a change to these guides.
