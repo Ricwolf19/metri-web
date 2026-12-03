@@ -7,6 +7,7 @@ import { ADMIN_PAGES } from "@/components/admin/nav";
 import { PageHeader } from "@/components/admin/ui";
 import { AdminSkeleton } from "@/components/skeletons/AdminSkeleton";
 import { calculationsListConfig } from "@/lib/lists/calculations";
+import { requireAdmin } from "@/lib/auth/admin";
 
 type SearchParams = Promise<SearchParamsLike>;
 
@@ -15,6 +16,8 @@ const CalculationsData = async ({
 }: {
   searchParams: SearchParams;
 }) => {
+  // The layout's gate doesn't run on a client navigation between admin pages.
+  await requireAdmin();
   const { initialData, initialQuery } = await loadInitialList(
     calculationsListConfig,
     await searchParams,

@@ -20,6 +20,12 @@ lists (`lib/lists`), which the account history shares. Repo-wide rules: [root `A
   to, a page entry and a route; never a placeholder.
 - **The shell renders only after `requireAdmin` passes**, inside the layout's Suspense
   (`AdminShellSkeleton` until then), so the layout never blocks prerendering.
+- **Every page checks `requireAdmin` again before it reads anything.** A client navigation
+  between admin pages fetches only the page segment, so the layout's gate doesn't run for it
+  (Next's partial rendering), and a hand-made request can claim the layout is already there. The
+  analytics pages check through `readAnalyticsRequest`, the overview and releases chain it before
+  their reads, the lists and the user page await it first. `app/admin/admin-gate.test.ts` fails
+  for a page that doesn't.
 - **A page's `loading.tsx` sits next to its `page.tsx`.** The overview and Behavior live in route
   groups (`(overview)`, `(behavior)`), so their loaders never stand in for a sibling under the
   wrong title.

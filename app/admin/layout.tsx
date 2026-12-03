@@ -13,8 +13,11 @@ export const metadata: Metadata = {
 const FRAME = "mx-auto w-full max-w-6xl px-6 py-8 lg:py-10";
 
 /**
- * Admin gate. Guards every /admin/* route in one place via requireAdmin() and
- * frames children in the admin shell: the sidebar (`components/admin/nav.ts`)
+ * Admin gate for the shell: requireAdmin() before the sidebar renders. It is
+ * not the only gate: a client navigation between admin pages fetches just the
+ * page segment, so this layout doesn't run for it, and every page checks
+ * requireAdmin() again where it reads data (held by `admin-gate.test.ts`).
+ * It frames children in the admin shell: the sidebar (`components/admin/nav.ts`)
  * beside the page. The site header stays the public one, lean (no locale
  * switch: the admin is English only).
  *

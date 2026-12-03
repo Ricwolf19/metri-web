@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { ADMIN_PAGES } from "@/components/admin/nav";
 import { ReleaseBoard } from "@/components/admin/releases/ReleaseBoard";
 import { PageHeader } from "@/components/admin/ui";
+import { requireAdmin } from "@/lib/auth/admin";
 import { readReleaseBoard } from "@/lib/releases/board";
 
 // "Resume email" runs the release webhook's whole step as this page's server
@@ -16,7 +17,11 @@ export const maxDuration = 60;
  * request is known (nothing here is prerendered or cached).
  */
 const ReleasesPage = () => {
-  const board = connection().then(() => readReleaseBoard());
+  // The admin is checked before the read: the layout's gate doesn't run on a
+  // client navigation between admin pages.
+  const board = connection()
+    .then(() => requireAdmin())
+    .then(() => readReleaseBoard());
   return (
     <>
       <PageHeader {...ADMIN_PAGES.releases} />

@@ -38,6 +38,7 @@ import {
   getTopSentryIssuesAll,
 } from "@/lib/analytics/sentry";
 import { SOURCES, sourceMode } from "@/lib/analytics/sources";
+import { requireAdmin } from "@/lib/auth/admin";
 
 const CALENDAR_DAYS = 84;
 
@@ -92,10 +93,11 @@ const BigNumber = ({ value }: { value: number }) => (
  */
 export const Overview = () => {
   // Every window below runs to today, which is request-time data: no read
-  // starts before the request is known.
-  const ready = connection().then(() =>
-    todayIn(ANALYTICS_TIME_ZONE, new Date()),
-  );
+  // starts before the request is known, nor before the admin is checked (the
+  // layout's gate doesn't run on a client navigation between admin pages).
+  const ready = connection()
+    .then(() => requireAdmin())
+    .then(() => todayIn(ANALYTICS_TIME_ZONE, new Date()));
   const db = ready.then(() => getDbMetrics());
   const week = ready.then((t) => getBehaviorSummary(lastDays(7, t)));
   // Both Sentry projects, the website's and the app's.

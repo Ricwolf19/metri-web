@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/admin/ui";
 import { UsersList } from "@/components/admin/UsersList";
 import { AdminSkeleton } from "@/components/skeletons/AdminSkeleton";
 import { usersListConfig } from "@/lib/lists/users";
+import { requireAdmin } from "@/lib/auth/admin";
 
 type SearchParams = Promise<SearchParamsLike>;
 
@@ -14,6 +15,8 @@ type SearchParams = Promise<SearchParamsLike>;
 // the server (same query the client derives), so the table is in the HTML and
 // the client skips its first fetch.
 const UsersData = async ({ searchParams }: { searchParams: SearchParams }) => {
+  // The layout's gate doesn't run on a client navigation between admin pages.
+  await requireAdmin();
   const { initialData, initialQuery } = await loadInitialList(
     usersListConfig,
     await searchParams,
