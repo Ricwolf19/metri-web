@@ -259,6 +259,10 @@ two that took production down:
   Google or GitHub to an unverified, password-only account drops that password, so pre-registering
   someone's address can't take their account over. No provider is in `trustedProviders`, so a
   link also needs Google or GitHub to vouch for the address. A completed reset verifies it.
+- **An unconfirmed email sign-up nobody used is deleted after 7 days** by the monthly
+  `/api/cron/purge-unverified` (criteria in `lib/auth/unverified.ts`; a new table keyed to a user
+  joins its `OWNED_DATA`, which its test enforces). The privacy policy promises it: change both
+  together.
 - **`/update-user` is off over HTTP** (`disabledPaths`): name and photo change only through the
   settings actions, which validate them (`auth.api` still works server-side).
 - **Unsubscribe tokens** are HMACs keyed off `BETTER_AUTH_SECRET`, scoped per list (`EmailList`

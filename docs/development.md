@@ -107,12 +107,15 @@ Drizzle over Neon Postgres. The schema is `lib/db/schema.ts`.
 
 ## Deploy
 
-Vercel, from `main`. Two crons in [`vercel.json`](../vercel.json), both guarded by `CRON_SECRET`:
+Vercel, from `main`. Three crons in [`vercel.json`](../vercel.json), all guarded by `CRON_SECRET`:
 
 - `/api/cron/purge-sync`, daily: purges sync tombstones older than 90 days. It purges nothing
   while sync is paused and for 90 days after it resumes
   ([`sync.md`](./sync.md#before-sync-resumes)).
 - `/api/cron/monthly-report`, days 2 to 4 of each month: the monthly email.
+- `/api/cron/purge-unverified`, the 1st of each month: deletes up to 500 email sign-ups whose
+  address was never confirmed a week on and that were never used (`lib/auth/unverified.ts`), as
+  the privacy policy says.
 
 The app's release workflow calls `POST /api/releases/notify` with `RELEASE_WEBHOOK_SECRET`; the
 contract is in [AGENTS.md, Mobile app distribution](../AGENTS.md#mobile-app-distribution).
