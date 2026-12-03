@@ -4,6 +4,7 @@ import { AccountIdentity } from "@/components/account/AccountIdentity";
 import { MonthlyReportPrompt } from "@/components/account/MonthlyReportPrompt";
 import { ConnectionsSection } from "@/components/account/settings/ConnectionsSection";
 import { NotificationsSection } from "@/components/account/settings/NotificationsSection";
+import { PictureSection } from "@/components/account/settings/PictureSection";
 import { ProfileSection } from "@/components/account/settings/ProfileSection";
 import { SecuritySection } from "@/components/account/settings/SecuritySection";
 import { SettingsNav } from "@/components/account/settings/SettingsNav";
@@ -14,6 +15,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { hasPassword } from "@/lib/account/providers";
 import type {
   AccountNotificationPrefs,
+  AccountPicture,
   AccountProfile,
 } from "@/lib/account/settings";
 import type { AccountStats } from "@/lib/account/stats";
@@ -21,6 +23,7 @@ import { createT, type Locale } from "@/lib/i18n/config";
 import { routePath } from "@/lib/i18n/routes";
 
 type AccountUser = {
+  id: string;
   name: string;
   email: string;
   image?: string | null;
@@ -30,11 +33,13 @@ type AccountUser = {
 };
 
 /** "My account" — identity + plan header, a link out to Activity, and the
- * profile / notifications / security / connections settings. Shared by
- * /account and /es/cuenta. */
+ * profile / picture / notifications / security / connections settings.
+ * Shared by /account and /es/cuenta. The photo comes from `picture` (the
+ * database), not the session, whose cookie cache lags a save. */
 export const AccountView = ({
   user,
   profile,
+  picture,
   providerIds,
   prefs,
   stats,
@@ -42,6 +47,7 @@ export const AccountView = ({
 }: {
   user: AccountUser;
   profile: AccountProfile | null;
+  picture: AccountPicture;
   providerIds: string[];
   prefs: AccountNotificationPrefs;
   stats: AccountStats;
@@ -85,7 +91,7 @@ export const AccountView = ({
         <AccountIdentity
           name={user.name}
           email={user.email}
-          image={user.image}
+          image={picture.image}
           verified={user.emailVerified}
           createdAt={user.createdAt}
           stats={stats}
@@ -100,6 +106,14 @@ export const AccountView = ({
               id="profile"
               initialName={user.name}
               profile={profile}
+            />
+            <PictureSection
+              id="picture"
+              userId={user.id}
+              name={user.name}
+              email={user.email}
+              options={picture.options}
+              current={picture.current}
             />
             <NotificationsSection
               id="notifications"

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { GithubIcon, LockIcon } from "@/components/icons";
@@ -8,10 +7,13 @@ import {
   PanelStatus,
   SettingsPanel,
 } from "@/components/account/settings/SettingsPanel";
+import { useRefreshSessionUser } from "@/components/account/settings/useRefreshSessionUser";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
+import { disconnectProvider } from "@/app/account/settings/actions";
 import { track } from "@/lib/analytics/track";
 import { authClient } from "@/lib/auth/client";
+import { authErrorMessage } from "@/lib/auth/errors";
 import { type SocialProvider, SOCIAL_PROVIDERS } from "@/lib/account/providers";
 import { useI18n } from "@/lib/i18n";
 import type { TranslationKey } from "@/lib/i18n/en";
@@ -57,6 +59,9 @@ const PROVIDER_META: Record<
  * unlinking the last remaining login method client-side (Better Auth also
  * rejects unlinking the very last account server-side); when the user is
  * OAuth-only we additionally nudge them to set a password first.
+ *
+ * Disconnecting the provider whose photo is the profile picture clears it to
+ * the initial (`disconnectProvider`); the status line says so.
  */
 export const ConnectionsSection = ({
   id,
@@ -68,8 +73,8 @@ export const ConnectionsSection = ({
   hasPassword: boolean;
 }) => {
   const { t, locale } = useI18n();
-  const router = useRouter();
   const { toast } = useToast();
+  const refreshSessionUser = useRefreshSessionUser();
 
   const [providerIds, setProviderIds] = useState(initialProviderIds);
   const [busy, setBusy] = useState<string | null>(null);
@@ -85,36 +90,46 @@ export const ConnectionsSection = ({
     setStatus(null);
     setBusy(provider);
     track("connection_link_started", { provider });
-    try {
-      await authClient.linkSocial({ provider, callbackURL: settingsPath });
-    } catch {
+    const failed = (message: string) => {
       setBusy(null);
-      setStatus({ tone: "error", message: t("settings.connectError") });
+      setStatus({ tone: "error", message });
       toast({ title: t("toast.connectError"), variant: "error" });
+    };
+    try {
+      // On success the client navigates to the provider, so the spinner stays.
+      const res = await authClient.linkSocial({
+        provider,
+        callbackURL: settingsPath,
+      });
+      // An answered refusal (a 429, say) resolves rather than throws.
+      if (res.error) failed(authErrorMessage(t, res.error));
+    } catch {
+      failed(t("settings.connectError"));
     }
   };
 
-  const unlink = async (providerId: string) => {
+  // A server action, so the unlink and dropping that account's photo happen
+  // in one request; its revalidation refreshes the page.
+  const unlink = async (providerId: SocialProvider) => {
     setStatus(null);
     setBusy(providerId);
-    try {
-      const res = await authClient.unlinkAccount({ providerId });
-      if (res.error) {
-        setStatus({ tone: "error", message: t("settings.connectError") });
-        toast({ title: t("toast.connectError"), variant: "error" });
-        return;
-      }
-      setProviderIds((ids) => ids.filter((p) => p !== providerId));
-      setStatus({ tone: "success", message: t("settings.disconnected") });
-      track("connection_unlinked", { provider: providerId });
-      toast({ title: t("toast.disconnected"), variant: "success" });
-      router.refresh();
-    } catch {
+    const res = await disconnectProvider(providerId).catch(() => null);
+    setBusy(null);
+    if (!res?.ok) {
       setStatus({ tone: "error", message: t("settings.connectError") });
       toast({ title: t("toast.connectError"), variant: "error" });
-    } finally {
-      setBusy(null);
+      return;
     }
+    setProviderIds((ids) => ids.filter((p) => p !== providerId));
+    setStatus({
+      tone: "success",
+      message: res.data.pictureCleared
+        ? t("settings.disconnectedPictureCleared")
+        : t("settings.disconnected"),
+    });
+    track("connection_unlinked", { provider: providerId });
+    toast({ title: t("toast.disconnected"), variant: "success" });
+    if (res.data.pictureCleared) void refreshSessionUser();
   };
 
   const isCredentialConnected = providerIds.includes("credential");

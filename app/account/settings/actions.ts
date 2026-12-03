@@ -6,15 +6,33 @@ import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth/server";
 import {
+  choosePicture,
+  pictureAfterUnlink,
+  pictureOptions,
+  type PictureSource,
+  pictureSourceOf,
+} from "@/lib/account/picture";
+import {
   normalizeProfileFields,
   profileRangeError,
 } from "@/lib/account/profile-input";
+import { SOCIAL_PROVIDERS, type SocialProvider } from "@/lib/account/providers";
+import { readPictureSources } from "@/lib/account/settings";
 import { getSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { user, userProfile } from "@/lib/db/schema";
-import { UnauthorizedError, ValidationError } from "@/lib/errors";
+import {
+  ExternalServiceError,
+  UnauthorizedError,
+  ValidationError,
+} from "@/lib/errors";
 import { event } from "@/lib/log/logger";
 import { type Result, safeAsync } from "@/lib/result";
+import {
+  avatarPublicBase,
+  removeAvatar,
+  uploadedPicture,
+} from "@/lib/storage/avatar";
 
 const requireSessionUser = async () => {
   const session = await getSession();
@@ -160,4 +178,111 @@ export const setAccountPassword = async (
       headers: reqHeaders,
     });
     return { method: "email" as const };
+  });
+
+/**
+ * Profile picture: the photo they uploaded, a linked Google or GitHub
+ * account's photo, or none (the initial). The client names only the source;
+ * the URL is resolved again here from the person's own linked accounts and
+ * the bucket's object for their id, so no URL from the client is ever stored.
+ * Written straight to `user.image`, as `saveProfile` writes `name`. Picking
+ * another source keeps the uploaded photo in the bucket, so going back to it
+ * is one click; only `removeUploadedPicture` deletes it.
+ */
+export const setProfilePicture = async (
+  source: PictureSource,
+): Promise<Result<{ source: PictureSource }>> =>
+  safeAsync(async () => {
+    const sessionUser = await requireSessionUser();
+    const { image, accounts } = await readPictureSources(sessionUser.id);
+    // Only the upload asks the bucket.
+    const uploaded =
+      source === "upload" ? await uploadedPicture(sessionUser.id, image) : null;
+    const choice = choosePicture(
+      source,
+      pictureOptions(accounts, image, uploaded),
+    );
+    if (!choice.ok) throw new ValidationError({ source: choice.reason });
+
+    await db
+      .update(user)
+      .set({ image: choice.url, updatedAt: new Date() })
+      .where(eq(user.id, sessionUser.id));
+    event.info("account.picture-changed", {
+      userId: sessionUser.id,
+      source: choice.source,
+    });
+    revalidateAccount();
+    return { source: choice.source };
+  });
+
+/**
+ * Delete the uploaded photo from the bucket, by the session's own id (never a
+ * key from the client), then fall back to the initial if it was the picture
+ * in use; a linked provider's photo in use stays. The object goes first, so a
+ * failure leaves everything as it was and the person can try again.
+ */
+export const removeUploadedPicture = async (): Promise<
+  Result<{ pictureCleared: boolean }>
+> =>
+  safeAsync(async () => {
+    const sessionUser = await requireSessionUser();
+    if (!(await removeAvatar(sessionUser.id))) {
+      throw new ExternalServiceError();
+    }
+    const { image } = await readPictureSources(sessionUser.id);
+    const pictureCleared =
+      pictureSourceOf(image, avatarPublicBase()) === "upload";
+    if (pictureCleared) {
+      await db
+        .update(user)
+        .set({ image: null, updatedAt: new Date() })
+        .where(eq(user.id, sessionUser.id));
+    }
+    event.info("account.picture-upload-removed", {
+      userId: sessionUser.id,
+      pictureCleared,
+    });
+    revalidateAccount();
+    return { pictureCleared };
+  });
+
+/**
+ * Disconnect a linked Google or GitHub account (Better Auth's unlink, which
+ * keeps its last-sign-in-method guard), then drop its photo: a picture from a
+ * provider no longer linked goes back to the initial, never to another
+ * provider's photo the person didn't pick (`pictureAfterUnlink`).
+ */
+export const disconnectProvider = async (
+  providerId: SocialProvider,
+): Promise<Result<{ pictureCleared: boolean }>> =>
+  safeAsync(async () => {
+    const sessionUser = await requireSessionUser();
+    if (!(SOCIAL_PROVIDERS as readonly unknown[]).includes(providerId)) {
+      throw new ValidationError({ providerId: "invalid" });
+    }
+
+    await auth.api.unlinkAccount({
+      body: { providerId },
+      headers: await headers(),
+    });
+
+    const { image, accounts } = await readPictureSources(sessionUser.id);
+    const next = pictureAfterUnlink(
+      image,
+      accounts.map((a) => a.providerId),
+    );
+    const pictureCleared = next !== image;
+    if (pictureCleared) {
+      await db
+        .update(user)
+        .set({ image: next, updatedAt: new Date() })
+        .where(eq(user.id, sessionUser.id));
+      event.info("account.picture-cleared", {
+        userId: sessionUser.id,
+        providerId,
+      });
+    }
+    revalidateAccount();
+    return { pictureCleared };
   });

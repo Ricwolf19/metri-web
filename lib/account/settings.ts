@@ -2,8 +2,16 @@ import "server-only";
 
 import { eq } from "drizzle-orm";
 
+import {
+  currentPictureSource,
+  type LinkedAccount,
+  type PictureOption,
+  type PictureSource,
+  pictureOptions,
+} from "@/lib/account/picture";
 import { db } from "@/lib/db";
 import { account, user, userProfile } from "@/lib/db/schema";
+import { avatarPublicBase, uploadedPicture } from "@/lib/storage/avatar";
 
 /** The profile fields the web edits. Mirrors what the mobile app writes
  * through `PUT /api/profile`, so both sides see the same account. */
@@ -97,5 +105,67 @@ export const getUserNotificationPrefs = async (
   } catch {
     // `false`, not null: a failed read must not re-ask someone who answered.
     return { releaseEmails: true, monthlyReportEmails: false };
+  }
+};
+
+/** The stored photo, the pictures on offer and which one is in use. */
+export type AccountPicture = {
+  /** `user.image` read from the database, past the session's cookie cache,
+   * so a photo saved a moment ago shows at once. */
+  image: string | null;
+  current: PictureSource | null;
+  options: PictureOption[];
+};
+
+/** `user.image` and the linked accounts a picture is resolved from. Throws on
+ * a database failure: the save and unlink actions must not guess. The id
+ * token never leaves the server; only the URLs resolved from it do. */
+export const readPictureSources = async (
+  userId: string,
+): Promise<{ image: string | null; accounts: LinkedAccount[] }> => {
+  const [rows, accounts] = await Promise.all([
+    db
+      .select({ image: user.image })
+      .from(user)
+      .where(eq(user.id, userId))
+      .limit(1),
+    db
+      .select({
+        providerId: account.providerId,
+        accountId: account.accountId,
+        idToken: account.idToken,
+      })
+      .from(account)
+      .where(eq(account.userId, userId)),
+  ]);
+  return { image: rows[0]?.image ?? null, accounts };
+};
+
+/** The profile-picture state for the account page: with uploads on, the
+ * upload option too (asking the bucket for a photo kept while another source
+ * is in use). When the database is unreachable it falls back to the session's
+ * image with only "none" on offer, like the other reads here. */
+export const getAccountPicture = async (
+  userId: string,
+  sessionImage: string | null,
+): Promise<AccountPicture> => {
+  try {
+    const { image, accounts } = await readPictureSources(userId);
+    const options = pictureOptions(
+      accounts,
+      image,
+      await uploadedPicture(userId, image),
+    );
+    return {
+      image,
+      current: currentPictureSource(image, options, avatarPublicBase()),
+      options,
+    };
+  } catch {
+    return {
+      image: sessionImage,
+      current: null,
+      options: pictureOptions([], null),
+    };
   }
 };

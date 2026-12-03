@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { AccountView } from "@/components/account/AccountView";
 import {
+  getAccountPicture,
   getUserNotificationPrefs,
   getUserProfile,
   getUserProviderIds,
@@ -16,8 +17,9 @@ export const metadata: Metadata = {
 
 const AccountPage = async () => {
   const user = await requireUser();
-  const [profile, providerIds, prefs, stats] = await Promise.all([
+  const [profile, picture, providerIds, prefs, stats] = await Promise.all([
     getUserProfile(user.id),
+    getAccountPicture(user.id, user.image ?? null),
     getUserProviderIds(user.id),
     getUserNotificationPrefs(user.id),
     getAccountStats(user.id),
@@ -27,6 +29,7 @@ const AccountPage = async () => {
     <AccountView
       user={user}
       profile={profile}
+      picture={picture}
       providerIds={providerIds}
       prefs={prefs}
       stats={stats}

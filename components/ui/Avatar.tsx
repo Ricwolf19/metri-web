@@ -50,6 +50,8 @@ export const Avatar = ({
         <img
           src={image}
           alt=""
+          // A provider's photo (Google, GitHub) needn't learn which page shows it.
+          referrerPolicy="no-referrer"
           className="size-full rounded-full object-cover"
         />
       ) : (

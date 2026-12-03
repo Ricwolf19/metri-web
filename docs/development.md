@@ -32,6 +32,7 @@ email, analytics and the admin tabs switch on as their keys are set.
 | `bun run db:studio`       | Open Drizzle Studio                                                     |
 | `bun run admin:bootstrap` | Create the first admin user                                             |
 | `bun run email:preview`   | Render every email (and the monthly PDF) for a look                     |
+| `bun run storage:check`   | Prove the Backblaze B2 setup for photo uploads                          |
 | `bun run gen:favicons`    | Regenerate the favicons and PWA icons                                   |
 
 ## Environment variables
@@ -46,6 +47,7 @@ in Vercel for production. `NEXT_PUBLIC_*` values are inlined at build time.
 | Email (Resend)  | `RESEND_API_KEY`, `AUTH_FROM_EMAIL`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`                                                   | Links are logged to the console in dev             |
 | App releases    | `RELEASE_WEBHOOK_SECRET` (same value in the app repo's secrets), `GITHUB_TOKEN` (optional, server-only)                         | `/api/releases/notify` answers 503; GitHub reads share 60 calls an hour per IP |
 | Crons           | `CRON_SECRET`                                                                                                                   | The cron routes refuse every call                  |
+| Photo uploads   | `B2_KEY_ID`, `B2_APPLICATION_KEY`, `B2_BUCKET`, `B2_ENDPOINT`, `B2_REGION`, `B2_PUBLIC_URL` (all six, [below](#storage-backblaze-b2)) | Settings offer no "Upload a photo"; the upload route answers 503 |
 | Bot protection  | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY`                                                                        | reCAPTCHA is skipped                               |
 | Analytics       | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_GA_ID`                                                                                  | No PostHog or GA4                                  |
 | Admin analytics | `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID`, `POSTHOG_API_HOST`, `GA4_PROPERTY_ID`, `GA4_CREDENTIALS_JSON`, `GSC_SITE_URL` | Each tab names the key it is missing               |
@@ -56,6 +58,33 @@ in Vercel for production. `NEXT_PUBLIC_*` values are inlined at build time.
 `.env.example` documents its keys inline; `CRON_SECRET`, `ADMIN_NAME` and
 `BETTER_AUTH_RATE_LIMIT_ENABLED` are only in this table. On `next dev` without an analytics
 source's keys, the admin dashboards show seeded, clearly labelled simulated data.
+
+## Storage (Backblaze B2)
+
+Profile photos people upload in their account settings live in a public Backblaze B2 bucket,
+reached over its S3-compatible API through [`uploaderkit`](https://www.npmjs.com/package/uploaderkit)
+(`lib/storage`). Without the six `B2_*` variables uploads are simply off. To turn them on:
+
+1. **Create the bucket** (B2 → Buckets → Create a Bucket): files in bucket **Public**, so a photo
+   is served from its URL like a Google or GitHub one. No CORS rules are needed: uploads go
+   through the site, and an `<img>` needs none.
+2. **Set its lifecycle** (Bucket Settings → Lifecycle Settings) to **Keep only the last version
+   of the file**. Each upload overwrites the account's one key (`avatars/<user id>/avatar`), and
+   B2 keeps every overwritten and deleted version, billed, until this rule clears it a day later.
+3. **Create an application key** (App Keys → Add a New Application Key) restricted to that
+   bucket, with **Read and Write** access. B2 shows its `keyID` (`B2_KEY_ID`) and
+   `applicationKey` (`B2_APPLICATION_KEY`) once; never use the master key.
+4. **Find the endpoint and region** on the bucket's card under Buckets: its **Endpoint** is
+   `s3.us-west-004.backblazeb2.com`, so `B2_ENDPOINT=https://s3.us-west-004.backblazeb2.com` and
+   `B2_REGION=us-west-004`.
+5. **Find the public URL**: upload any file in the web UI, open its details, and take its
+   **Friendly URL** up to the bucket's name: `B2_PUBLIC_URL=https://f004.backblazeb2.com/file/<bucket>`
+   (a CDN in front of the bucket works too, later).
+6. **Prove it**: with the variables in `.env`, run `bun run storage:check`. It puts a 1×1 PNG at
+   `healthcheck/<timestamp>.png`, fetches it from `B2_PUBLIC_URL` (200 and `image/png`), and
+   deletes it, printing ✓ or ✗ per step with the usual cause of a ✗ (endpoint or region, a
+   private bucket, a key without permissions, a refused checksum header). Then set the same six
+   variables in Vercel and redeploy.
 
 ## Database and migrations
 

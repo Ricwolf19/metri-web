@@ -10,6 +10,7 @@ import { tags } from "@/lib/cache/tags";
 import { db } from "@/lib/db";
 import { subscription, user } from "@/lib/db/schema";
 import { event } from "@/lib/log/logger";
+import { removeAvatar } from "@/lib/storage/avatar";
 import { invalidatePlanCache } from "@/lib/sync/guard";
 
 /** Every way an admin action can refuse; `failed` is the catch-all for a
@@ -90,7 +91,9 @@ export const setUserPremium = async (
  * other admins from here. One `DELETE` on `user` — every child table
  * (session, account, subscription, user_profile, calculation_log, favorite,
  * sync_row) cascades via its FK, so no transaction is needed (neon-http
- * throws on `db.transaction()` anyway).
+ * throws on `db.transaction()` anyway). Their uploaded photo goes from the
+ * bucket afterwards, best-effort: a storage failure is logged
+ * (`storage.avatar.remove-failed`) and never undoes or blocks the deletion.
  *
  * Reasons: see `AdminFailReason`.
  */
@@ -120,6 +123,7 @@ export const deleteUser = async (
     return { ok: false, reason: "failed" };
   }
 
+  await removeAvatar(userId);
   invalidatePlanCache(userId);
   updateTag(tags.metrics.db);
   updateTag(tags.favorites(userId));

@@ -1265,6 +1265,8 @@ export const en = {
 
   "settings.navProfile": "Profile",
   "settings.navProfileDesc": "Name & body metrics",
+  "settings.navPicture": "Profile picture",
+  "settings.navPictureDesc": "Photo or initial",
   "settings.navSecurity": "Security",
   "settings.navSecurityDesc": "Password",
   "settings.navConnections": "Linked accounts",
@@ -1381,7 +1383,51 @@ export const en = {
   "settings.lastMethodNotice":
     "This is your only way to sign in; add another sign-in method before disconnecting it.",
   "settings.disconnected": "Disconnected.",
+  "settings.disconnectedPictureCleared":
+    "Disconnected. Your profile picture is your initial again.",
   "settings.connectError": "Couldn't connect that account. Please try again.",
+
+  "settings.pictureTitle": "Profile picture",
+  "settings.pictureDesc":
+    "Show the photo from a Google or GitHub account you've linked, or just your initial.",
+  "settings.pictureGoogle": "Google photo",
+  "settings.pictureGithub": "GitHub photo",
+  "settings.pictureNone": "No photo",
+  "settings.pictureFromLinked": "From your linked account",
+  "settings.pictureNoneDesc": "Shows your initial",
+  "settings.pictureLinkHint":
+    "Only accounts you've linked appear here; link one under Linked accounts.",
+  "settings.pictureCurrentOther":
+    "Your current photo doesn't come from a linked account. Pick one to replace it.",
+  "settings.pictureSaved": "Profile picture updated.",
+  "settings.pictureUnavailable":
+    "That account isn't linked anymore. Pick another photo.",
+  "settings.pictureDescUploads":
+    "Upload a photo of your own, use the one from a Google or GitHub account you've linked, or just your initial.",
+  "settings.pictureUploadOption": "Your photo",
+  "settings.pictureUploadOptionDesc": "The one you uploaded",
+  "settings.pictureUploadOptionEmpty": "Upload one below",
+  "settings.pictureUploadTitle": "Upload a photo",
+  "settings.pictureReplaceTitle": "Replace your photo",
+  "settings.pictureUploadHint":
+    "PNG, JPG or WebP. It's shrunk to 512 px on your device before it's sent.",
+  "settings.pictureUpload": "Upload",
+  "settings.pictureReplace": "Replace",
+  "settings.pictureRemove": "Remove",
+  "settings.pictureUploading": "Uploading your photo",
+  "settings.pictureUploaded": "Photo uploaded. It's your profile picture now.",
+  "settings.pictureRemoved": "Photo removed.",
+  "settings.pictureRemovedInitial":
+    "Photo removed. Your profile picture is your initial again.",
+  "settings.pictureUploadMissing":
+    "Your uploaded photo isn't there anymore. Upload it again.",
+  "settings.pictureTooBig":
+    "This photo is still over {max} after shrinking it. Try a smaller one.",
+  "settings.pictureUploadsOff": "Photo uploads are off right now.",
+  "settings.pictureUploadRateLimited":
+    "That's a lot of uploads. Try again in {minutes} min.",
+  "settings.pictureUploadSignedOut":
+    "Your session ended. Sign in again to upload a photo.",
 
   "cookies.title": "Cookies",
   "cookies.message":
@@ -1402,6 +1448,13 @@ export const en = {
   "toast.passwordError": "Couldn't update your password. Please try again.",
   "toast.disconnected": "Account disconnected",
   "toast.connectError": "Couldn't update that connection. Please try again.",
+  "toast.pictureSaved": "Profile picture updated",
+  "toast.pictureError":
+    "Couldn't update your profile picture. Please try again.",
+  "toast.pictureUploaded": "Photo uploaded",
+  "toast.pictureUploadError": "Couldn't upload your photo",
+  "toast.pictureRemoved": "Photo removed",
+  "toast.pictureRemoveError": "Couldn't remove your photo. Please try again.",
 
   "body.eyebrow": "From the app",
   "body.title": "Body & training map",

@@ -1,6 +1,12 @@
 "use client";
 
-import { BellIcon, LinkIcon, LockIcon, ProfileIcon } from "@/components/icons";
+import {
+  BellIcon,
+  CameraIcon,
+  LinkIcon,
+  LockIcon,
+  ProfileIcon,
+} from "@/components/icons";
 import { SideNav } from "@/components/ui/SideNav";
 import { useT } from "@/lib/i18n";
 
@@ -22,6 +28,13 @@ export const SettingsNav = () => {
               label: t("settings.navProfile"),
               description: t("settings.navProfileDesc"),
               icon: ProfileIcon,
+            },
+            {
+              id: "picture",
+              href: "#picture",
+              label: t("settings.navPicture"),
+              description: t("settings.navPictureDesc"),
+              icon: CameraIcon,
             },
             {
               id: "notifications",

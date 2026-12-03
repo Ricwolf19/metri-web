@@ -1284,6 +1284,8 @@ export const es: Record<TranslationKey, string> = {
 
   "settings.navProfile": "Perfil",
   "settings.navProfileDesc": "Nombre y métricas",
+  "settings.navPicture": "Foto de perfil",
+  "settings.navPictureDesc": "Foto o inicial",
   "settings.navSecurity": "Seguridad",
   "settings.navSecurityDesc": "Contraseña",
   "settings.navConnections": "Cuentas vinculadas",
@@ -1406,8 +1408,53 @@ export const es: Record<TranslationKey, string> = {
   "settings.lastMethodNotice":
     "Es tu única forma de iniciar sesión: agrega otro método antes de desconectarlo.",
   "settings.disconnected": "Desconectado.",
+  "settings.disconnectedPictureCleared":
+    "Desconectado. Tu foto de perfil vuelve a ser tu inicial.",
   "settings.connectError":
     "No se pudo conectar esa cuenta. Inténtalo de nuevo.",
+
+  "settings.pictureTitle": "Foto de perfil",
+  "settings.pictureDesc":
+    "Muestra la foto de una cuenta de Google o GitHub que vinculaste, o solo tu inicial.",
+  "settings.pictureGoogle": "Foto de Google",
+  "settings.pictureGithub": "Foto de GitHub",
+  "settings.pictureNone": "Sin foto",
+  "settings.pictureFromLinked": "De tu cuenta vinculada",
+  "settings.pictureNoneDesc": "Muestra tu inicial",
+  "settings.pictureLinkHint":
+    "Aquí solo aparecen las cuentas que vinculaste; vincula una en Cuentas vinculadas.",
+  "settings.pictureCurrentOther":
+    "Tu foto actual no viene de una cuenta vinculada. Elige una para reemplazarla.",
+  "settings.pictureSaved": "Foto de perfil actualizada.",
+  "settings.pictureUnavailable":
+    "Esa cuenta ya no está vinculada. Elige otra foto.",
+  "settings.pictureDescUploads":
+    "Sube una foto tuya, usa la de una cuenta de Google o GitHub que vinculaste o solo tu inicial.",
+  "settings.pictureUploadOption": "Tu foto",
+  "settings.pictureUploadOptionDesc": "La que subiste",
+  "settings.pictureUploadOptionEmpty": "Súbela abajo",
+  "settings.pictureUploadTitle": "Sube una foto",
+  "settings.pictureReplaceTitle": "Cambia tu foto",
+  "settings.pictureUploadHint":
+    "PNG, JPG o WebP. Se reduce a 512 px en tu dispositivo antes de enviarse.",
+  "settings.pictureUpload": "Subir",
+  "settings.pictureReplace": "Cambiar",
+  "settings.pictureRemove": "Quitar",
+  "settings.pictureUploading": "Subiendo tu foto",
+  "settings.pictureUploaded": "Foto subida. Ya es tu foto de perfil.",
+  "settings.pictureRemoved": "Foto eliminada.",
+  "settings.pictureRemovedInitial":
+    "Foto eliminada. Tu foto de perfil vuelve a ser tu inicial.",
+  "settings.pictureUploadMissing":
+    "Tu foto subida ya no está. Vuelve a subirla.",
+  "settings.pictureTooBig":
+    "Esta foto sigue pesando más de {max} después de reducirla. Prueba con una más ligera.",
+  "settings.pictureUploadsOff":
+    "La subida de fotos está desactivada por ahora.",
+  "settings.pictureUploadRateLimited":
+    "Ya subiste muchas fotos. Inténtalo de nuevo en {minutes} min.",
+  "settings.pictureUploadSignedOut":
+    "Tu sesión terminó. Vuelve a iniciar sesión para subir una foto.",
 
   "cookies.title": "Cookies",
   "cookies.message":
@@ -1431,6 +1478,13 @@ export const es: Record<TranslationKey, string> = {
   "toast.disconnected": "Cuenta desconectada",
   "toast.connectError":
     "No se pudo actualizar esa conexión. Inténtalo de nuevo.",
+  "toast.pictureSaved": "Foto de perfil actualizada",
+  "toast.pictureError":
+    "No se pudo actualizar tu foto de perfil. Inténtalo de nuevo.",
+  "toast.pictureUploaded": "Foto subida",
+  "toast.pictureUploadError": "No se pudo subir tu foto",
+  "toast.pictureRemoved": "Foto eliminada",
+  "toast.pictureRemoveError": "No se pudo quitar tu foto. Inténtalo de nuevo.",
 
   "body.eyebrow": "Desde la app",
   "body.title": "Mapa corporal y de entrenamiento",

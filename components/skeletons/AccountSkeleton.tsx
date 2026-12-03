@@ -40,7 +40,7 @@ export const AccountSkeleton = ({ label }: { label: string }) => (
       </div>
       <div className="mt-10 flex flex-col gap-6 lg:flex-row lg:items-start">
         <div className="flex gap-2 overflow-hidden lg:w-52 lg:flex-col">
-          {Array.from({ length: 4 }, (_, i) => (
+          {Array.from({ length: 5 }, (_, i) => (
             <Skeleton
               key={i}
               className="h-9 w-24 shrink-0 rounded-field lg:w-full"
