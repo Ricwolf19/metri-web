@@ -12,27 +12,32 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
-export const user = pgTable("user", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  emailVerified: boolean("email_verified").default(false).notNull(),
-  image: text("image"),
-  role: text("role").default("user").notNull(),
-  // Denormalized entitlement cache, recomputed from `subscription` on every
-  // change so it rides on the Better Auth session (fast client read). The
-  // client never writes it (additionalFields `input: false`).
-  plan: text("plan").default("free").notNull(),
-  // Release announcement emails, on by default. Cleared by the email's
-  // unsubscribe link/header or `releaseEmails` on `/api/profile`.
-  releaseEmails: boolean("release_emails").default(true).notNull(),
-  // Monthly report emails, opt-in because they carry body data: null = never
-  // answered (the account pages prompt once), false = declined or
-  // unsubscribed, true = on.
-  monthlyReportEmails: boolean("monthly_report_emails"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+export const user = pgTable(
+  "user",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull().unique(),
+    emailVerified: boolean("email_verified").default(false).notNull(),
+    image: text("image"),
+    role: text("role").default("user").notNull(),
+    // Denormalized entitlement cache, recomputed from `subscription` on every
+    // change so it rides on the Better Auth session (fast client read). The
+    // client never writes it (additionalFields `input: false`).
+    plan: text("plan").default("free").notNull(),
+    // Release announcement emails, on by default. Cleared by the email's
+    // unsubscribe link/header or `releaseEmails` on `/api/profile`.
+    releaseEmails: boolean("release_emails").default(true).notNull(),
+    // Monthly report emails, opt-in because they carry body data: null = never
+    // answered (the account pages prompt once), false = declined or
+    // unsubscribed, true = on.
+    monthlyReportEmails: boolean("monthly_report_emails"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  // The admin list sorts and buckets by sign-up time.
+  (t) => [index("user_created_idx").on(t.createdAt)],
+);
 
 /**
  * Billing source-of-truth (Stripe-shaped). Today rows are created by the admin
@@ -58,36 +63,48 @@ export const subscription = pgTable("subscription", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-export const session = pgTable("session", {
-  id: text("id").primaryKey(),
-  expiresAt: timestamp("expires_at").notNull(),
-  token: text("token").notNull().unique(),
-  ipAddress: text("ip_address"),
-  userAgent: text("user_agent"),
-  userId: text("user_id")
-    .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+export const session = pgTable(
+  "session",
+  {
+    id: text("id").primaryKey(),
+    expiresAt: timestamp("expires_at").notNull(),
+    token: text("token").notNull().unique(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  // The admin list joins sessions by user and by shared IP.
+  (t) => [
+    index("session_user_idx").on(t.userId),
+    index("session_ip_idx").on(t.ipAddress),
+  ],
+);
 
-export const account = pgTable("account", {
-  id: text("id").primaryKey(),
-  accountId: text("account_id").notNull(),
-  providerId: text("provider_id").notNull(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
-  accessToken: text("access_token"),
-  refreshToken: text("refresh_token"),
-  idToken: text("id_token"),
-  accessTokenExpiresAt: timestamp("access_token_expires_at"),
-  refreshTokenExpiresAt: timestamp("refresh_token_expires_at"),
-  scope: text("scope"),
-  password: text("password"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+export const account = pgTable(
+  "account",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at"),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at"),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [index("account_user_idx").on(t.userId)],
+);
 
 export const verification = pgTable("verification", {
   id: text("id").primaryKey(),
@@ -123,14 +140,19 @@ export const userProfile = pgTable("user_profile", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-export const calculationLog = pgTable("calculation_log", {
-  id: text("id").primaryKey(),
-  userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
-  calculatorType: text("calculator_type").notNull(),
-  inputs: jsonb("inputs").notNull(),
-  results: jsonb("results").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+export const calculationLog = pgTable(
+  "calculation_log",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+    calculatorType: text("calculator_type").notNull(),
+    inputs: jsonb("inputs").notNull(),
+    results: jsonb("results").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  // A person's history, newest first, and the admin counts.
+  (t) => [index("calculation_log_user_idx").on(t.userId, t.createdAt)],
+);
 
 export const favorite = pgTable(
   "favorite",
