@@ -180,12 +180,13 @@ The components, utilities and numbers behind each rule:
   `react-native-body-highlighter`, MIT, as the app draws) is server-only, passed as a prop. Share
   cards: `/og/body?c=<token>` (numbers only, `lib/body/share.ts`). `/account/body/export` streams
   CSV or a dependency-free `.xlsx` (`lib/exports/xlsx.ts`); "PDF" is print under `@media print`.
-- **Photo uploads** (`lib/storage`, a public Backblaze B2 bucket, off without the `B2_*` vars)
-  go through a scope in `STORAGE_SCOPES` (`lib/storage/scopes.ts`), which client and server both
-  validate against. Only uploaderkit's upload handler is mounted (its remove, view and sign
-  handlers act on any key a client names): a photo is removed server-side, by the session's own
-  id (`avatarKey`). The server writes `user.image` from the URL the storage built, never one from
-  the client. Every path that deletes a user removes their photo, best-effort (`removeAvatar`).
+- **Photo uploads** (`lib/storage`, a public Backblaze B2 bucket, off without the `B2_*` vars, when
+  the picture panel labels them "In development") go through a scope in `STORAGE_SCOPES`
+  (`lib/storage/scopes.ts`), which client and server both validate against. Only uploaderkit's
+  upload handler is mounted (its remove, view and sign handlers act on any key a client names): a
+  photo is removed server-side, by the session's own id (`avatarKey`). The server writes
+  `user.image` from the URL the storage built, never one from the client. Every path that deletes a
+  user removes their photo, best-effort (`removeAvatar`).
 
 ### SEO and routing
 

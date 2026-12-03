@@ -1433,6 +1433,9 @@ export const en = {
   "settings.pictureTooBig":
     "This photo is still over {max} after shrinking it. Try a smaller one.",
   "settings.pictureUploadsOff": "Photo uploads are off right now.",
+  "settings.pictureUploadWip": "In development",
+  "settings.pictureUploadWipDesc":
+    "Uploading a photo of your own isn't available yet.",
   "settings.pictureUploadRateLimited":
     "That's a lot of uploads. Try again in {minutes} min.",
   "settings.pictureUploadSignedOut":

@@ -13,6 +13,7 @@ import {
   SettingsPanel,
 } from "@/components/account/settings/SettingsPanel";
 import { useRefreshSessionUser } from "@/components/account/settings/useRefreshSessionUser";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { setProfilePicture } from "@/app/account/settings/actions";
@@ -33,7 +34,7 @@ type PictureForm = { source: PictureSource | "" };
  * With uploads on (the B2 variables set), "Your photo" leads the options and
  * `PictureUploader` sits under them: an upload becomes the picture at once,
  * and "Your photo" can be picked only once one is stored. Without them the
- * panel offers the linked photos and none, as before.
+ * panel offers the linked photos and none, and marks uploads in development.
  */
 export const PictureSection = ({
   id,
@@ -167,7 +168,7 @@ export const PictureSection = ({
             </p>
           )}
         </fieldset>
-        {upload && (
+        {upload ? (
           <div className="mt-4">
             <PictureUploader
               userId={userId}
@@ -175,6 +176,13 @@ export const PictureSection = ({
               onStatus={onUploaderStatus}
             />
           </div>
+        ) : (
+          <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-ink-300">
+            <Badge variant="outline" className="font-mono">
+              {t("settings.pictureUploadWip")}
+            </Badge>
+            {t("settings.pictureUploadWipDesc")}
+          </p>
         )}
       </SettingsPanel>
     </form>

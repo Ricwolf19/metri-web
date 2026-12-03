@@ -1464,6 +1464,9 @@ export const es: Record<TranslationKey, string> = {
     "Esta foto sigue pesando más de {max} después de reducirla. Prueba con una más ligera.",
   "settings.pictureUploadsOff":
     "La subida de fotos está desactivada por ahora.",
+  "settings.pictureUploadWip": "En desarrollo",
+  "settings.pictureUploadWipDesc":
+    "Subir una foto propia aún no está disponible.",
   "settings.pictureUploadRateLimited":
     "Ya subiste muchas fotos. Inténtalo de nuevo en {minutes} min.",
   "settings.pictureUploadSignedOut":
