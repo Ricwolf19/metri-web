@@ -208,7 +208,10 @@ The helpers, the Open Graph pipeline and what `e2e/smoke.spec.ts` checks:
   array crashes page-scanning browser extensions (`components/seo/JsonLd.tsx`).
 - **`proxy.ts` only redirects a `GET` document navigation, never a crawler**: a redirected Server
   Action or RSC fetch gets HTML instead of Flight, and a redirected Googlebot reads an EN URL as a
-  redirect to ES.
+  redirect to ES. The one exception is the old domain: a page on metri.info moves for good (308) to
+  the same path on `siteUrl`, crawlers too, while its API keeps answering for app builds that call
+  it (`lib/legacy-domain.ts`). Keep metri.info attached to the project, without a Vercel domain
+  redirect: that one would move the API as well.
 
 ## Premium sync
 

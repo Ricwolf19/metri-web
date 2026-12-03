@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { LOCALE_COOKIE } from "@/lib/i18n/config";
 import { ROUTES } from "@/lib/i18n/routes";
+import { siteUrl } from "@/lib/utils";
 
 import { proxy } from "./proxy";
 
@@ -102,4 +103,50 @@ describe("proxy", () => {
       }
     });
   }
+});
+
+describe("proxy on the old domain", () => {
+  const onOldDomain = (
+    path: string,
+    { method = "GET", mode = "navigate", ua = CHROME } = {},
+  ) =>
+    proxy(
+      new NextRequest(`https://metri.info${path}`, {
+        method,
+        headers: {
+          "user-agent": ua,
+          "accept-language": "es-MX,es;q=0.9",
+          "sec-fetch-mode": mode,
+        },
+      }),
+    );
+  const moved = (path: string) => new URL(path, siteUrl).href;
+
+  it("moves a page for good to the same path on the site's domain", () => {
+    const res = onOldDomain("/tools/1rm-calculator?w=80");
+    expect(res.status).toBe(308);
+    expect(res.headers.get("location")).toBe(
+      moved("/tools/1rm-calculator?w=80"),
+    );
+  });
+
+  it("moves it for crawlers too, which is how search engines learn the move", () => {
+    const res = onOldDomain("/es/guias", { ua: CRAWLERS.googlebot });
+    expect(res.status).toBe(308);
+    expect(res.headers.get("location")).toBe(moved("/es/guias"));
+  });
+
+  it("answers a HEAD the same way", () => {
+    expect(onOldDomain("/", { method: "HEAD" }).status).toBe(308);
+  });
+
+  it("never redirects a fetch or a Server Action", () => {
+    expect(onOldDomain("/account", { mode: "cors" }).status).toBe(200);
+    expect(
+      onOldDomain("/account", {
+        method: "POST",
+        mode: "same-origin",
+      }).headers.get("location"),
+    ).toBeNull();
+  });
 });

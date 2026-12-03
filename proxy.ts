@@ -2,9 +2,12 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { LOCALE_COOKIE, type Locale } from "@/lib/i18n/config";
 import { ROUTES } from "@/lib/i18n/routes";
+import { legacyTarget } from "@/lib/legacy-domain";
+import { siteUrl } from "@/lib/utils";
 
 /**
- * Device-language detection for first-time visitors.
+ * Device-language detection for first-time visitors, after the old domain's
+ * pages have moved (`movedPage`).
  *
  * On the FIRST visit (no `LOCALE_COOKIE`) to an English (root) path, if the
  * browser's most-preferred language is Spanish we 307-redirect to the ES
@@ -79,7 +82,23 @@ const isDocumentNavigation = (request: NextRequest): boolean => {
   return mode === null || mode === "navigate";
 };
 
+/**
+ * A page asked for on the old domain (`lib/legacy-domain.ts`) moves for good
+ * (308) to the same path on `siteUrl`, for people and crawlers alike: unlike
+ * the language redirect, this one is how search engines learn of the move.
+ * Page loads only: the matcher already leaves the API, `/og` and
+ * `/download/apk` answering on the old domain, and a fetch or a Server Action
+ * is never redirected (`isDocumentNavigation`).
+ */
+const movedPage = (request: NextRequest): NextResponse | null => {
+  if (request.method !== "HEAD" && !isDocumentNavigation(request)) return null;
+  const target = legacyTarget(request.nextUrl, siteUrl);
+  return target ? NextResponse.redirect(target, 308) : null;
+};
+
 export const proxy = (request: NextRequest): NextResponse => {
+  const moved = movedPage(request);
+  if (moved) return moved;
   if (!isDocumentNavigation(request)) return NextResponse.next();
   const { pathname } = request.nextUrl;
   const hasCookie = request.cookies.has(LOCALE_COOKIE);

@@ -16,6 +16,7 @@ import {
 } from "@/lib/emails/render";
 import { senderAddress } from "@/lib/emails/sender";
 import { event } from "@/lib/log/logger";
+import { LEGACY_ORIGINS } from "@/lib/legacy-domain";
 import { siteUrl } from "@/lib/utils";
 
 import { dropUnprovenPassword, verifyAfterReset } from "./ownership";
@@ -229,6 +230,8 @@ const trustedOrigins = (() => {
     origins.add(`${protocol}//${apex}`);
     origins.add(`${protocol}//www.${apex}`);
   } catch {}
+  // The old domain still serves the API to app builds that call it.
+  for (const origin of LEGACY_ORIGINS) origins.add(origin);
   for (const raw of process.env.BETTER_AUTH_TRUSTED_ORIGINS?.split(",") ?? []) {
     const origin = raw.trim().replace(/\/$/, "");
     if (origin) origins.add(origin);

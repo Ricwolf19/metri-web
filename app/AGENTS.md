@@ -15,6 +15,11 @@ How a page is routed, described to crawlers and shared. Repo-wide rules live in 
 - **`proxy.ts` never redirects a crawler or link-preview bot** (`isCrawler`, held by
   `proxy.test.ts`): Google's locale-aware crawling sends `Accept-Language`, and a 307 from an EN
   URL makes it read as a redirect to the ES page.
+- **Except the old domain's pages**: a page on metri.info or www.metri.info moves for good (308)
+  to the same path on `siteUrl`, for crawlers too, since that is how search engines learn the move
+  (`movedPage`, `lib/legacy-domain.ts`). It switches on only once `NEXT_PUBLIC_APP_URL` names the
+  new domain. The API, `/og` and `/download/apk` keep answering on the old domain (the matcher),
+  for installed app builds, sent emails and old shares.
 
 ## Metadata
 
