@@ -12,6 +12,11 @@ export const TODAY_UTC = Date.UTC(
   DEMO.today.date,
 );
 
+/** A day of the persona's month (`DEMO.today`'s) at midnight UTC: `DEMO`
+ * keeps such days as dates of the month. */
+export const monthDayUtc = (date: number) =>
+  Date.UTC(DEMO.today.year, DEMO.today.month - 1, date);
+
 /** A date as the mocks' charts name it, "Nov 16" / "16 nov"
  * (`tour.mock.metrics.dayMonth`). */
 export const useDayMonth = () => {

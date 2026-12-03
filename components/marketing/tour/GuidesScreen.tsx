@@ -18,6 +18,7 @@ import {
 import { Rise, TAB_POP, useBeat } from "@/components/marketing/tour/live";
 import {
   MockCard,
+  MockDivider,
   MockIconBox,
   MockIconButton,
   MockSearchField,
@@ -209,7 +210,7 @@ const GuidesShelf = ({
             pulse={settled}
             instant={instant}
           />
-          <div className="h-px bg-ink-700" />
+          <MockDivider />
           <WebLink
             icon={MapIcon}
             title={t("tour.mock.guides.roadmapTitle")}
@@ -223,7 +224,8 @@ const GuidesShelf = ({
       </Rise>
       <Rise order={2}>
         <MockSection label={t("tour.mock.guides.catStart")} />
-        <MockCard className="px-3.5 py-0">
+        {/* Slices of one card (`cardSlice`): a sliver of room at its ends. */}
+        <MockCard className="px-3.5 py-0.5">
           {DOCS.map((doc, i) => (
             <div
               key={doc.title}

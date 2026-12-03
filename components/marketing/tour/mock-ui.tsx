@@ -3,16 +3,19 @@ import {
   type CSSProperties,
   Fragment,
   type ReactNode,
+  useLayoutEffect,
+  useRef,
 } from "react";
 
 import {
+  ChevronDownIcon,
   ChevronUpIcon,
   HelpIcon,
   type IconProps,
   SearchIcon,
   XIcon,
 } from "@/components/icons";
-import { EASE_OUT } from "@/components/marketing/tour/live";
+import { EASE_OUT, GLIDE } from "@/components/marketing/tour/live";
 import { cn } from "@/lib/utils";
 
 /**
@@ -37,8 +40,15 @@ import { cn } from "@/lib/utils";
  * ink-50, a sentence to read ink-200, a lead, hint or label ink-300, a
  * fragment (a unit, a date, a count) ink-400; ink-500 only for what is not
  * there yet (a future day, a pending set) and a chart's axis.
- * Everything here is static markup; motion comes from the screen's beat
- * (`live.tsx`).
+ *
+ * Containers follow the app's (its `components/AGENTS.md`, Containers): a card
+ * marks off one group on a page that holds several, one level only. Inside a
+ * card a sub-group is set apart by a hairline (`MockDivider`, ink-700 on the
+ * card's ink-800) or by space, never a second box; a heading's lone companion
+ * and a page or sheet with one subject sit on the surface (`MockCard`'s
+ * `flat`). A control (a field, a chip, a picker) keeps its outline.
+ * Everything here is static markup, but for the scrolling row's measure
+ * (`MockScrollRow`); motion comes from the screen's beat (`live.tsx`).
  */
 
 /**
@@ -60,22 +70,111 @@ export const fillSlots = (
       ),
     );
 
-/** The app's edge fade on a strip that scrolls sideways (`ScrollRow`), as a
- * `maskImage`: only the mask's alpha counts, so the colour is just "opaque". */
-export const FADE_X =
-  "linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent)";
+/** How deep a row's edge fade reaches in (the app's `FADE_SIZE.row`, 32 dp),
+ * as the size `.scroll-fade` (`app/globals.css`) draws it at. */
+const ROW_FADE = "[--scroll-fade-size:22px]";
+/** Unreached scroll an end ignores before it fades (`ScrollRow`'s 12 dp). */
+const ROW_SLACK = 8;
+
+/**
+ * The app's `ScrollRow`: one line that scrolls sideways, an end fading only
+ * while it still hides content (`.scroll-fade`'s ends, eased in and out), so
+ * a row at rest fades its far end alone and one that fits fades none. The
+ * clip box's padding (`className`) is the gutter the strip scrolls through, as
+ * the app's row bleeds to the screen's edge. `focus` keeps that item in view,
+ * centred and clamped to the row's ends (the jump row's lit chip; the strip
+ * glides there, `GLIDE`); null rests at the start.
+ *
+ * Where the strip sits and which end fades are layout, read after the items
+ * are laid out and again when the row or its items resize (the phone's width,
+ * the font landing), never through state. The server draws the row at rest
+ * with its far end faded, the usual case: a row that turns out to fit drops
+ * the fade once measured.
+ */
+export const MockScrollRow = ({
+  focus = null,
+  instant = false,
+  className,
+  stripClassName = "gap-1.5",
+  children,
+}: {
+  focus?: number | null;
+  /** The seam: the strip snaps instead of gliding. */
+  instant?: boolean;
+  /** The clip box: its padding. */
+  className?: string;
+  /** The strip of items: its gap. */
+  stripClassName?: string;
+  children: ReactNode;
+}) => {
+  const root = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const fades = root.current;
+    const view = box.current;
+    const row = strip.current;
+    if (!fades || !view || !row) return;
+    const place = () => {
+      const pad = parseFloat(getComputedStyle(view).paddingLeft) || 0;
+      const inner = view.clientWidth - 2 * pad;
+      const room = Math.max(0, row.offsetWidth - inner);
+      const item =
+        focus === null ? null : (row.children[focus] as HTMLElement | null);
+      const x = item
+        ? Math.min(
+            room,
+            Math.max(0, item.offsetLeft + item.offsetWidth / 2 - inner / 2),
+          )
+        : 0;
+      row.style.transform = x > 0 ? `translateX(${-x}px)` : "";
+      fades.toggleAttribute("data-fade-start", x > ROW_SLACK);
+      fades.toggleAttribute("data-fade-end", room - x > ROW_SLACK);
+    };
+    place();
+    const resize = new ResizeObserver(place);
+    resize.observe(view);
+    resize.observe(row);
+    return () => resize.disconnect();
+  }, [focus]);
+
+  return (
+    <div ref={root} data-fade-end="" className={cn("scroll-fade", ROW_FADE)}>
+      <div ref={box} className={cn("overflow-hidden", className)}>
+        <div
+          ref={strip}
+          className={cn(
+            "relative flex w-max items-center",
+            stripClassName,
+            !instant && GLIDE,
+          )}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const CARD_TONE = {
   /** `Card`: the raised surface. */
-  raised: "border-ink-600 bg-ink-800 p-3.5",
+  raised: "border border-ink-600 bg-ink-800 p-3.5",
   /** Strips and tiles (`bg-ink-850 border-ink-700`). */
-  sunken: "border-ink-700 bg-ink-850 p-3",
+  sunken: "border border-ink-700 bg-ink-850 p-3",
   /** Highlighted: the training up next, the active set. */
-  brand: "border-brand/30 bg-brand/10 p-3",
+  brand: "border border-brand/30 bg-brand/10 p-3",
+  /** Late: a reading owed past its day (the due banner), amber, never red. */
+  warn: "border border-amber-500/40 bg-amber-500/10 p-3",
+  /** No card: the content on the page's surface. A heading's lone companion
+   * (one line, one button, one row) and a page or sheet with one subject
+   * draw none; the tone keeps the `anchor` and lets a beat compare both. */
+  flat: "",
 } as const;
 
 /** A card. `tone` picks the app's surface; pass padding overrides in
- * `className`. `anchor` names it as a place the screen can scroll to. */
+ * `className`. `anchor` names it as a place the screen can scroll to. Never a
+ * card inside a card: inside one, set a sub-group apart with `MockDivider`. */
 export const MockCard = ({
   tone = "raised",
   anchor,
@@ -89,23 +188,37 @@ export const MockCard = ({
 }) => (
   <div
     data-anchor={anchor}
-    className={cn("rounded-[7px] border", CARD_TONE[tone], className)}
+    className={cn("rounded-[7px]", CARD_TONE[tone], className)}
   >
     {children}
   </div>
+);
+
+/** The hairline that sets a sub-group or a row apart inside a card (the
+ * app's `border-t border-ink-700`): ink-700 on the card's ink-800 fill, so it
+ * reads where a second box would only spend room. Space it with `className`
+ * (`my-2.5`: the app's 14 dp). */
+export const MockDivider = ({ className }: { className?: string }) => (
+  <div aria-hidden className={cn("h-px bg-ink-700", className)} />
 );
 
 /** A kicker or a stat's name (`LABEL_TEXT`): mono, uppercase, wide tracking,
  * ink-300; `brand` for TODAY / IN PROGRESS.
  * A size override in `className` must restate the line height (`cn` drops a
  * `leading-*` that comes before a font size). */
+const LABEL_TONE = {
+  muted: "text-ink-300",
+  brand: "text-brand",
+  warn: "text-amber-500",
+} as const;
+
 export const MockLabel = ({
   tone = "muted",
   className,
   style,
   children,
 }: {
-  tone?: "muted" | "brand";
+  tone?: "muted" | "brand" | "warn";
   className?: string;
   style?: CSSProperties;
   children: ReactNode;
@@ -113,7 +226,7 @@ export const MockLabel = ({
   <p
     className={cn(
       "font-mono text-[8px] leading-[11px] font-medium tracking-wider uppercase",
-      tone === "brand" ? "text-brand" : "text-ink-300",
+      LABEL_TONE[tone],
       className,
     )}
     style={style}
@@ -125,12 +238,14 @@ export const MockLabel = ({
 /** One character's advance in em, for `fitFont`: JetBrains Mono's 0.6 plus
  * `tracking-wider`'s 0.05 (exact for a `MockLabel`), Geist's, a little over
  * what the long labels measure in both languages (an estimate: a short label
- * never needs it), and a bold tabular digit's (the rest's countdown). */
+ * never needs it), a bold tabular digit's (the rest's countdown) and a stat
+ * value's, Geist bold, a touch over its widest digit. */
 export const ADVANCE = {
   mono: 0.65,
   sans: 0.47,
   sansSemibold: 0.56,
   clock: 0.62,
+  value: 0.66,
 } as const;
 
 /** The box `fitFont` measures against (container units): put it on an
@@ -157,20 +272,27 @@ export const fitFont = (
 export const fillWidth = (value: number, target: number) =>
   `${Math.min(1, value / target) * 100}%`;
 
-/** The app's `adjustsFontSizeToFit` on a stat label, down to 75 %: three to a
- * row, "PROMEDIO SEMANAL" shrinks to read whole where "WEEK AVERAGE" keeps the
- * full 8 px. `fitFont` caps it at the column's width. */
-const fitFontSize = (label: string): number =>
-  Math.max(6, Math.min(8, 92 / label.length));
+/** `fitFont` with the app's floor (`minimumFontScale`): past it the text
+ * truncates, as the app's does. */
+const fitFloor = (
+  text: string,
+  size: number,
+  advance: number,
+  floor: number,
+  inset = 0,
+) => `max(${size * floor}px, ${fitFont(text, size, advance, inset)})`;
 
-/** The app's `Stat`: a kicker over a bold value and a small unit. Flexes to
- * share a row, two or three to a card; `fit` shrinks a long label to its
- * column. `value` may be a node (a rolling `MockRoll`). */
+/** The app's `Stat`: a kicker over a bold value and a small unit, sharing a
+ * `MockStatRow` with its siblings, two or three to a row. Each keeps to one
+ * line, as the app's: the label shrinks to its column (down to 75 %), a
+ * plain value too before it would clip (70 %), and the unit never shrinks.
+ * `value` may be a node (a rolling `MockRoll`), which keeps its size. `fit`
+ * off only for a stat in a box with no width of its own. */
 export const MockStat = ({
   label,
   value,
   unit,
-  fit = false,
+  fit = true,
   className,
 }: {
   label: string;
@@ -178,28 +300,56 @@ export const MockStat = ({
   unit?: string;
   fit?: boolean;
   className?: string;
-}) => (
-  <div className={cn("min-w-0 flex-1", fit && FIT_BOX, className)}>
-    <MockLabel
-      className="truncate"
-      style={
-        fit
-          ? { fontSize: fitFont(label, fitFontSize(label), ADVANCE.mono) }
-          : undefined
-      }
-    >
-      {label}
-    </MockLabel>
-    <p className="mt-0.5 flex min-w-0 items-baseline">
-      <span className="text-[17px] leading-[22px] font-bold whitespace-nowrap text-ink-50">
-        {value}
-      </span>
-      {unit && (
-        <span className="ml-1 shrink-0 text-[10px] text-ink-400">{unit}</span>
-      )}
-    </p>
-  </div>
-);
+}) => {
+  const text =
+    typeof value === "string" || typeof value === "number"
+      ? String(value)
+      : null;
+  // What shares the value's line: the unit and its 4 px gap.
+  const unitWidth = unit ? 4 + unit.length * 10 * ADVANCE.sans : 0;
+  return (
+    <div className={cn("min-w-0 flex-1", fit && FIT_BOX, className)}>
+      <MockLabel
+        className="truncate"
+        style={
+          fit
+            ? { fontSize: fitFloor(label, 8, ADVANCE.mono, 0.75, 1) }
+            : undefined
+        }
+      >
+        {label}
+      </MockLabel>
+      <p className="mt-0.5 flex min-w-0 items-baseline">
+        <span
+          className="text-[17px] leading-[22px] font-bold whitespace-nowrap text-ink-50"
+          style={
+            fit && text
+              ? {
+                  fontSize: fitFloor(text, 17, ADVANCE.value, 0.7, unitWidth),
+                }
+              : undefined
+          }
+        >
+          {value}
+        </span>
+        {unit && (
+          <span className="ml-1 shrink-0 text-[10px] text-ink-400">{unit}</span>
+        )}
+      </p>
+    </div>
+  );
+};
+
+/** The app's `StatRow`: two or three `MockStat` side by side with the gap
+ * between their columns (gap-3, 10.5 dp), so neighbours' names never run into
+ * one line. Never four to a row: two rows. */
+export const MockStatRow = ({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) => <div className={cn("flex gap-2", className)}>{children}</div>;
 
 /** The "?" after a section's title (the app's `ManualButton`): a ghost glyph
  * that opens the section's manual as a half sheet. */
@@ -210,7 +360,8 @@ const MockHelp = () => (
 );
 
 /** The app's `SectionLabel`: a section's title, bold and at full contrast,
- * with room above it (`className` replaces it, as the app's does), the "?"
+ * with the app's `mt-9` (36 dp) of room above it (`className` replaces it,
+ * as the app's does), the "?"
  * of its manual right after the title (`info`), an optional control at the
  * line's end and the hint stacked below, in the lead's ink. */
 export const MockSection = ({
@@ -226,7 +377,7 @@ export const MockSection = ({
   right?: ReactNode;
   className?: string;
 }) => (
-  <div className={cn("mb-2", className ?? "mt-5")}>
+  <div className={cn("mb-2", className ?? "mt-6")}>
     <div className="flex items-center gap-1">
       <p className="min-w-0 shrink text-[14px] leading-[19px] font-bold text-ink-50">
         {label}
@@ -419,20 +570,24 @@ export const MockSearchField = ({
 );
 
 /** One pill of the app's `ChipRow` (and of a tab's jump row): lime while
- * chosen. */
+ * chosen. `chevron` draws the jump row's badge: the lit chip with the ˅ that
+ * lists every section (`SectionJump`). */
 export const MockChip = ({
   label,
   active,
+  chevron = false,
   instant = false,
 }: {
   label: string;
   active: boolean;
+  chevron?: boolean;
   /** The seam: no transitions. */
   instant?: boolean;
 }) => (
   <span
     className={cn(
-      "flex shrink-0 items-center rounded-full border px-2.5 py-[5px] text-[9.5px] leading-[12px] font-semibold whitespace-nowrap",
+      "flex shrink-0 items-center gap-0.5 rounded-full border py-[5px] text-[9.5px] leading-[12px] font-semibold whitespace-nowrap",
+      chevron ? "pr-2 pl-2.5" : "px-2.5",
       active
         ? "border-brand/40 bg-brand/15 text-brand"
         : "border-ink-700 bg-ink-800 text-ink-300",
@@ -440,6 +595,7 @@ export const MockChip = ({
     )}
   >
     {label}
+    {chevron && <ChevronDownIcon size={10} className="shrink-0" />}
   </span>
 );
 
@@ -480,6 +636,14 @@ const SHEET_EASE = `duration-300 ${EASE_OUT}`;
  * takes a sheet with room to grow to full height (`resizable`) and the X.
  * A caller that heads its own body (the load sheet) passes no `title`.
  *
+ * Any sheet whose content runs past its first stop can grow (the app's
+ * default since its sheets grow to full screen): draw it `resizable`. `full`
+ * draws it at that full stop, a screen of its own: the whole screen under the
+ * status bar, square corners, no hairline, nothing of the screen behind
+ * showing, and the chevron turned down (back to the first stop). A sheet the
+ * app opens full (`openFull`: the session's weight sheet, when its content
+ * cannot fit half the screen) rises there.
+ *
  * `shown` slides it up; `instant` drops every transition (the loop's seam).
  * Lay it over the whole screen (`PhoneChrome`'s `overlay`).
  */
@@ -488,6 +652,7 @@ export const MockSheet = ({
   instant,
   title,
   resizable = false,
+  full = false,
   className,
   children,
 }: {
@@ -495,13 +660,17 @@ export const MockSheet = ({
   instant: boolean;
   title?: string;
   resizable?: boolean;
+  full?: boolean;
   /** The sheet's own box: a fixed height for a sheet that holds a list. */
   className?: string;
   children: ReactNode;
 }) => (
   <div
     className={cn(
-      "absolute inset-0 z-30 flex flex-col justify-end",
+      // At its full stop the status bar stays the phone's: the sheet is the
+      // same ink-900 under it.
+      "absolute inset-x-0 bottom-0 z-30 flex flex-col justify-end",
+      full ? "top-6" : "top-0",
       !shown && "pointer-events-none",
     )}
   >
@@ -514,7 +683,8 @@ export const MockSheet = ({
     />
     <div
       className={cn(
-        "relative flex flex-col overflow-hidden rounded-t-[20px] border-t border-ink-700 bg-ink-900",
+        "relative flex flex-col overflow-hidden bg-ink-900",
+        full ? "h-full" : "rounded-t-[20px] border-t border-ink-700",
         !instant && cn("transition-transform", SHEET_EASE),
         shown ? "translate-y-0" : "translate-y-full",
         className,
@@ -526,10 +696,16 @@ export const MockSheet = ({
         </p>
         {/* 17.5 dp apart in the app, so a tap never lands on the other. */}
         <span className="flex shrink-0 items-center gap-3">
-          {resizable && (
+          {full ? (
             <MockIconButton>
-              <ChevronUpIcon size={13} />
+              <ChevronDownIcon size={13} />
             </MockIconButton>
+          ) : (
+            resizable && (
+              <MockIconButton>
+                <ChevronUpIcon size={13} />
+              </MockIconButton>
+            )
           )}
           <MockIconButton>
             <XIcon size={13} />

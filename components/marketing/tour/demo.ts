@@ -10,8 +10,10 @@
  * screen that needs a new number adds it here rather than inventing one
  * inline, so Home and Nutrition can never disagree about the same day.
  *
- * Today is Wednesday 18 November 2026, 18:42: Side B of Phase 2 is under way
- * (Home offers to continue it, Train shows it), and dinner is still to come.
+ * Today is Wednesday 18 November 2026, 18:42: Side B of Phase 2 is today's
+ * training. Home offers to start it, Train shows it under way, and Metrics
+ * reads the day once it is finished (no session runs on a tab). Dinner is
+ * still to come.
  * Monday was trained, Friday 6 November was the last missed planned day.
  */
 
@@ -42,7 +44,7 @@ const NOVEMBER: readonly DemoDay[] = [
   "rest", // Sun 15
   "trained", // Mon 16
   "rest",
-  null, // Wed 18, today: marked when the session is finished
+  "trained", // Wed 18, today: Side B, finished (Metrics reads the day after it)
 ];
 
 /** The week strip's two visible weeks, Monday first: 9–15 and 16–22. */
@@ -196,73 +198,93 @@ export const DEMO = {
   },
 
   /**
-   * The body map, front, as each region reads over the last month (Balance)
-   * and right now (Fatigue, 0–1): Foundations' full-body weeks put most
-   * muscles on target; three sessions of ab rows run abs past it, and today's
-   * ab rows are the freshest fatigue.
+   * The body map, front, as the app's `muscleBalance` and `muscleFatigue` read
+   * the persona's last 30 days (Phase 1's full-body days, then Phase 2's sides,
+   * today's Side B finished, each set logged "Hard"), with the catalog's
+   * synergists (app `2a25849d`): Balance per week over the month, the drawn
+   * region taking its busiest head, Foundations' presses running the front
+   * delts and triceps past the target; Fatigue (0–1) just after today's
+   * session, its chest, shoulders, triceps and abs the freshest. Nothing in
+   * Foundations trains the obliques; its overhead presses reach the traps.
    */
   map: {
     balance: {
       chest: "optimal",
-      deltoids: "optimal",
-      triceps: "optimal",
+      deltoids: "high",
+      triceps: "high",
       biceps: "optimal",
       forearm: "low",
-      abs: "high",
-      obliques: "low",
+      abs: "optimal",
+      obliques: "untrained",
       quadriceps: "optimal",
       adductors: "low",
       calves: "low",
-      trapezius: "untrained",
+      trapezius: "low",
     },
     fatigue: {
-      chest: 0.35,
-      deltoids: 0.3,
-      triceps: 0.3,
-      biceps: 0.25,
-      forearm: 0.1,
+      chest: 1,
+      deltoids: 1,
+      triceps: 1,
+      biceps: 0.33,
+      forearm: 0.32,
       abs: 1,
-      obliques: 0.6,
-      quadriceps: 0.4,
-      adductors: 0.2,
-      calves: 0.15,
-      trapezius: 0,
+      obliques: 0,
+      quadriceps: 0.83,
+      adductors: 0.59,
+      calves: 0.36,
+      trapezius: 0.7,
     },
   },
 
-  /** Working sets per muscle since Monday (Side A on Monday, today's ab rows;
-   * an assisting muscle counts half), against the 10–20 a week target, in
-   * the app's head-to-toe order. */
+  /** Working sets per muscle since Monday, against the 10–20 a week target,
+   * in the app's head-to-toe order: Monday's Side A and today's Side B (Phase
+   * 2, week 2), each set counted by its share (`headShares`: a primary mover
+   * a set, a synergist half, with the catalog's synergists since app
+   * `2a25849d`). */
   weekSets: {
-    chest: 4,
-    upper_chest: 2,
-    lats: 2,
-    mid_back: 4,
-    lower_back: 1.5,
-    traps: 1,
-    front_delts: 5,
-    side_delts: 1.5,
-    rear_delts: 2,
-    biceps: 5,
-    triceps: 3.5,
-    forearms: 1.5,
-    abs: 8,
-    obliques: 4,
+    chest: 12.5,
+    upper_chest: 9.5,
+    lats: 4,
+    mid_back: 2,
+    lower_back: 5,
+    traps: 5.5,
+    front_delts: 18.5,
+    side_delts: 5.5,
+    rear_delts: 0,
+    biceps: 2,
+    triceps: 14.5,
+    forearms: 2,
+    abs: 13,
+    obliques: 0,
     quads: 4,
-    hamstrings: 3,
-    glutes: 3.5,
-    adductors: 2,
-    calves: 3,
+    hamstrings: 3.5,
+    glutes: 5.5,
+    adductors: 3.5,
+    calves: 4,
+  },
+
+  /**
+   * Where the weigh-in and the check-in stand (app `dueStatus`), as days of
+   * November: the weigh-in reminder asks Monday, Wednesday and Friday (its
+   * default) and this morning's is in, so it is up to date until Friday; the
+   * check-in is every Monday (the app's default), and the last was Monday the
+   * 9th, so this Monday's went by without one: overdue since the 16th, in
+   * amber (never red). Home raises its banner; Metrics' body section opens on
+   * both rows.
+   */
+  due: {
+    weighIn: { last: 18, next: 20 },
+    checkIn: { last: 9, since: 16 },
   },
 
   /**
    * Today's session on the Train mock, from the app's own preset
    * (`programs/metri-foundations.ts`): Side B, which that week is eight
    * exercises and 29 sets, every one to failure. The two ab rows are done and
-   * the bench press is up: 4 × 10 from 70 kg (a 20 kg bar, 25 kg a side),
-   * three minutes' rest. The lifter loads a 2.5 kg plate on each side
-   * before set 1, for 75 kg. Foundations logs effort on the app's simple
-   * scale ("Hard").
+   * the bench press is up: 4 × 10, three minutes' rest. Set 1 opens at 65 kg
+   * (a 20 kg bar, 20 + 2.5 kg a side); the lifter slides another 2.5 kg
+   * plate on each side for 70 kg, and every set goes 70 × 10. Foundations
+   * logs effort on the app's simple scale ("Hard").
    */
   workout: {
     exercises: 8,
@@ -274,7 +296,7 @@ export const DEMO = {
     plan: { sets: 4, reps: 10 },
     barKg: 20,
     /** One side's plates as the set opens, and the one the lifter adds. */
-    sidePlates: [25],
+    sidePlates: [20, 2.5],
     addedPlate: 2.5,
     /** The kg rack the load sheet offers, heaviest first (`PLATE_SETS`). */
     rack: [25, 20, 15, 10, 5, 2.5, 1.25, 0.5],
@@ -284,9 +306,19 @@ export const DEMO = {
     restSec: 180,
     /** What one − or + moves the rest by (the app's 30 s until changed). */
     restStep: 30,
-    /** The elapsed clock when set 1 is logged, in seconds (41:53). */
+    /** The elapsed clock when set 1 is logged, in seconds (41:53: the
+     * session began at 18:00, so this is the status bar's 18:42). */
     loggedAt: 41 * 60 + 53,
-    /** Monday's bench press (Side A, 4 × 8): the card's "last training"
+    /** From one logged set to the next: the rest, then the set. */
+    setGapSec: 3 * 60 + 34,
+    /** The rest still to run on set 3's when the time-lapse lands. */
+    restLeftAfterSet3: 41,
+    /** The finish card's change in the estimate against "Last training", in
+     * % (app `exerciseDone` on these sets: 70 × 10 against 72.5 × 8 at the
+     * same effort; its volume and reps are summed from the sets here). No
+     * record line: the lift's best estimate is an earlier session's. */
+    e1rmGainPct: 1.5,
+    /** Monday's bench press (Side A, 4 × 8): the page's "last training"
      * chips. */
     lastTraining: [
       { kg: 72.5, reps: 8, failure: false },

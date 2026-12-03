@@ -71,6 +71,7 @@ import {
   ProfileCircle,
   Refresh,
   Ruler,
+  RulerArrows,
   ScanBarcode,
   Search,
   Settings,
@@ -146,6 +147,7 @@ export const AppleIcon = sized(Apple, "AppleIcon");
 export const DropletsIcon = sized(Droplet, "DropletsIcon");
 export const ScaleIcon = sized(Weight, "ScaleIcon");
 export const RulerIcon = sized(Ruler, "RulerIcon");
+export const TapeIcon = sized(RulerArrows, "TapeIcon");
 export const HeartIcon = sized(Heart, "HeartIcon");
 export const SmartphoneIcon = sized(SmartphoneDevice, "SmartphoneIcon");
 export const DownloadIcon = sized(Download, "DownloadIcon");

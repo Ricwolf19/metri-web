@@ -172,14 +172,14 @@ export const en = {
   "tour.tab.nutrition": "Nutrition",
   "tour.home.title": "Your day, at a glance",
   "tour.home.body":
-    "Home is today, in the order a day uses it: the food you've logged against your phase, the training up next, the calendar, your progress photos, and guides picked for the phase you're in. Pull down at the top of any tab to search the whole app.",
-  "tour.home.p1": "One tap per meal, straight into the food search",
-  "tour.home.p2": "The next split with Start, or Continue while one runs",
+    "Home is today, in the order a day uses it: the training up next, a reminder when a weigh-in or check-in is due, the food you've logged against your phase, the way back into your history, and guides picked for the phase you're in. Pull down at the top of any tab to search the whole app.",
+  "tour.home.p1": "The next split with Start, or Continue while one runs",
+  "tour.home.p2": "One tap per meal, straight into the food search",
   "tour.home.p3":
-    "Eight-week strip of trained, rest and missed days that opens into the month",
+    "A banner when a weigh-in or check-in is due, amber once it's late, gone once it's logged",
   "tour.train.title": "Follow a program, log every set",
   "tour.train.body":
-    "Start a ready-made program or build your own: splits unlock in order and a missed one carries over. A workout shows one exercise at a time against last time's numbers, with ± for weight and reps docked under your thumb.",
+    "Start a ready-made program or build your own: splits come up in order, a missed one carries over, and you can train another one first. A workout shows one exercise at a time against last time's numbers, with ± for weight and reps docked under your thumb, and closes each exercise on a card of what it added up to.",
   "tour.train.p1":
     "Tap the weight to load the bar plate by plate, or type it exactly",
   "tour.train.p2":
@@ -187,12 +187,12 @@ export const en = {
   "tour.train.p3": "Ready-made plans, your own splits and RM test weeks",
   "tour.metrics.title": "See where the work lands",
   "tour.metrics.body":
-    "Metrics opens on a body map of what you've trained, with this week's sets per muscle right under it. Then the lifts that are improving, your weekly weight average against the plan, and your activity and sleep.",
-  "tour.metrics.p1": "Body map in three views: balance, fatigue and strength",
-  "tour.metrics.p2":
-    "Weight judged as a weekly average, with weigh-in reminders three mornings a week",
+    "Metrics opens on your calendar, your whole history a tap away on one timeline. Then a body map of what you've trained with this week's sets per muscle, the lifts that are improving, your weigh-ins and check-ins against the plan, and the steps, active energy and sleep Health Connect shares, never stored.",
+  "tour.metrics.p1":
+    "Eight-week calendar strip that opens into the month, and a timeline of everything you log",
+  "tour.metrics.p2": "Body map in three views: balance, fatigue and strength",
   "tour.metrics.p3":
-    "Steps, active energy and sleep read live from Health Connect, never stored",
+    "Weight judged as a weekly average, each weigh-in and check-in marked due or up to date",
   "tour.nutrition.title": "Eat for the phase you're in",
   "tour.nutrition.body":
     "Nutrition opens on today: calories and macros against your phase, your streak, your water and five meals. A meal's + opens the food search over the diary, your favorites first and your saved meals a tap away. Phase & targets keeps your phase beside the BMR and TDEE it starts from, and the reports read the week by its average.",
@@ -226,11 +226,17 @@ export const en = {
   "tour.mock.home.diary": "Diary",
   "tour.mock.home.mealEmpty": "Nothing yet",
   "tour.mock.home.training": "Next training",
-  "tour.mock.home.inProgress": "In progress",
-  "tour.mock.home.continue": "Continue",
+  "tour.mock.home.today": "Today",
+  "tour.mock.home.program": "Metri Foundations · Week {week} of {total}",
+  "tour.mock.home.start": "Start",
   "tour.mock.home.calendar": "Calendar",
   "tour.mock.home.month": "Month",
-  "tour.mock.home.photos": "Photos",
+  "tour.mock.home.history": "Your history",
+  "tour.mock.home.timeline": "Timeline",
+  "tour.mock.home.dueOverdue": "Overdue",
+  "tour.mock.home.dueTitle": "Time for your check-in",
+  "tour.mock.home.dueLine": "Check-in: overdue since {date}",
+  "tour.mock.home.dueWhy": "Each one on time keeps your history complete.",
   "tour.mock.home.photosBody": "Track how you look over time.",
   "tour.mock.home.forYou": "For you",
   "tour.mock.home.guideKicker": "Guide · For your cut",
@@ -298,7 +304,15 @@ export const en = {
   "tour.mock.metrics.onTrack": "Weight and tape agree. Stay the course.",
   "tour.mock.metrics.howToRead": "How to read your numbers",
   "tour.mock.metrics.weighIn": "Weigh in",
-  "tour.mock.metrics.checkin": "Check-in",
+  "tour.mock.metrics.checkin": "Check in",
+  "tour.mock.metrics.weighInName": "Weigh-in",
+  "tour.mock.metrics.checkinName": "Check-in",
+  "tour.mock.metrics.overdueSince": "Overdue since {date}",
+  "tour.mock.metrics.upToDate": "Up to date",
+  "tour.mock.metrics.dueLast": "Last: {date}",
+  "tour.mock.metrics.dueNext": "Next: {date}",
+  "tour.mock.metrics.timelineBody":
+    "Your whole history, day by day: training, records, weigh-ins, tape, photos and food.",
   "tour.mock.metrics.health": "Activity & sleep",
   "tour.mock.metrics.steps": "Steps today",
   "tour.mock.metrics.activeToday": "Active today",
@@ -363,15 +377,8 @@ export const en = {
   "tour.mock.nutrition.planned": "Plan",
   "tour.mock.nutrition.onPlan": "On plan. Keep everything the same.",
   "tour.mock.nutrition.foodData": "Your food data",
-  "tour.mock.nutrition.foodDataHint":
-    "Your diary is yours to move: bring in what you logged somewhere else, keep a copy, or open it in a spreadsheet.",
-  "tour.mock.nutrition.foodDataIn": "Bring your history in",
-  "tour.mock.nutrition.foodDataInBody":
-    "From a spreadsheet, another app, an AI chat or a metri export: your diary, or a file of your own foods and recipes. Entries already in your diary are skipped, so importing the same file twice adds nothing.",
-  "tour.mock.nutrition.foodDataImport": "Import food history (.csv or .json)",
-  "tour.mock.nutrition.foodDataOut": "Take your diary out",
-  "tour.mock.nutrition.exportCsv": "Export CSV",
-  "tour.mock.nutrition.exportJson": "Export JSON",
+  "tour.mock.nutrition.dataLine": "Export, import, fill it with AI",
+  "tour.mock.nutrition.shareDay": "Share this day",
   "tour.mock.log.search": "Search for food",
   "tour.mock.log.history": "History",
   "tour.mock.log.searchTab": "Search",
@@ -396,30 +403,12 @@ export const en = {
   "tour.mock.nutrition.sameAsYesterday": "Same as yesterday",
   "tour.mock.nutrition.foodsLine": "{n} foods · {kcal} kcal",
   "tour.mock.nutrition.copyDay": "Copy this day to other days",
-  "tour.mock.nutrition.aiTitle": "Fill it with AI",
-  "tour.mock.nutrition.aiLead":
-    "No file to bring? An AI chat can write one from what you remember, in three steps.",
-  "tour.mock.nutrition.aiStepCopy":
-    "Copy the prompt. It tells the AI exactly what metri can read.",
-  "tour.mock.nutrition.aiCopy": "Copy the AI prompt",
-  "tour.mock.nutrition.aiTell":
-    "Paste it into any AI chat and tell it what you ate and drank. It asks day by day, meal by meal, and estimates the numbers you don't know.",
-  "tour.mock.nutrition.aiImport":
-    "Save its answer as a .csv file and pick it with “{button}” above.",
-  "tour.mock.nutrition.foodsAiTitle": "Your foods and recipes, with AI",
-  "tour.mock.nutrition.foodsAiLead":
-    "A prompt that turns a recipe, or a list of products with their labels, into a file of your own foods and recipes.",
-  "tour.mock.nutrition.foodsAiTell":
-    "Paste it into any AI chat, then paste your recipe, or the products with the numbers on their labels.",
-  "tour.mock.nutrition.foodsAiImport":
-    "Save its answer as a .json file and pick it with “{button}” above.",
   "tour.mock.train.split": "Side B",
   "tour.mock.train.week": "Week {n}",
   "tour.mock.train.sets": "sets",
   "tour.mock.train.exerciseOf": "Exercise {n} of {total}",
   "tour.mock.train.chips":
     "Decline Sit-Up,Cable Crunch,Bench,Incline Bench,DB Fly",
-  "tour.mock.train.add": "Add",
   "tour.mock.train.warmupDone": "Warm-up done",
   "tour.mock.train.change": "Change",
   "tour.mock.train.exercise": "Bench Press",
@@ -431,8 +420,6 @@ export const en = {
   "tour.mock.train.kitBar": "Bar · {kg} kg",
   "tour.mock.train.eachSide": "Each side",
   "tour.mock.train.effort": "Effort",
-  "tour.mock.train.restOver": "Rest over",
-  "tour.mock.train.ready": "Ready",
   "tour.mock.train.sheetTitle": "Total weight",
   "tour.mock.train.sheetHint":
     "Pick how the exercise is loaded; the total goes to the set and the setup is remembered for this exercise.",
@@ -443,6 +430,17 @@ export const en = {
   "tour.mock.train.total": "Total",
   "tour.mock.train.cancel": "Cancel",
   "tour.mock.train.apply": "Apply",
+  "tour.mock.train.savedHint":
+    "Remembered for this exercise — the next session opens here.",
+  "tour.mock.train.doneTitle": "Exercise complete",
+  "tour.mock.train.doneSets": "Sets",
+  "tour.mock.train.doneBest": "Best set",
+  "tour.mock.train.doneVolume": "Volume",
+  "tour.mock.train.vsLast": "Vs last time: {change}",
+  "tour.mock.train.e1rm": "e1RM {pct}",
+  "tour.mock.train.upNext": "Up next: Incline Bench Press",
+  "tour.mock.train.addSet": "Add a set",
+  "tour.mock.train.nextExercise": "Next exercise",
   "tour.mock.guides.search": "Search",
   "tour.mock.guides.guides": "Guides",
   "tour.mock.guides.tools": "Tools",

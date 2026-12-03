@@ -11,11 +11,11 @@ import {
   SwapIcon,
 } from "@/components/icons";
 import { DEMO } from "@/components/marketing/tour/demo";
+import { ExerciseDoneCard } from "@/components/marketing/tour/ExerciseDoneCard";
 import {
-  FADE_X,
-  MockCard,
   MockIconButton,
   MockLabel,
+  MockScrollRow,
   MockTap,
 } from "@/components/marketing/tour/mock-ui";
 import { MockRoll } from "@/components/marketing/tour/MockRoll";
@@ -25,8 +25,17 @@ import { cn } from "@/lib/utils";
 const WORKOUT = DEMO.workout;
 const SET_NUMBERS = Array.from({ length: WORKOUT.plan.sets }, (_, i) => i + 1);
 
-/** One side's plates as the app writes them: "25 + 2.5", heaviest first. */
-const sidePlates = (plates: readonly number[]) => plates.join(" + ");
+/** One side's plates as the app writes them (`sidePlatesText`): each size
+ * once, heaviest first, its count after it when it repeats ("20 + 2.5 × 2"). */
+const sidePlates = (plates: readonly number[]) => {
+  const counts = new Map<number, number>();
+  for (const plate of [...plates].sort((a, b) => b - a)) {
+    counts.set(plate, (counts.get(plate) ?? 0) + 1);
+  }
+  return [...counts]
+    .map(([plate, n]) => (n > 1 ? `${plate} × ${n}` : `${plate}`))
+    .join(" + ");
+};
 
 /** A set row's number field (`SetInput`, and the weight's `LoadPickerField`
  * that looks the same): the number, the unit in its own box. `pressing`
@@ -53,15 +62,18 @@ const Field = ({
 
 /** A logged set (`LoggedRow`): the lime ✓ disc, the weight that opens its
  * plates (dotted), the reps and the effort, and the pencil that reopens it.
- * `landing` draws the disc in, on the beat the set is logged. */
+ * `landing` draws the disc in, on the beat the set is logged; `delay` (ms)
+ * staggers a time-lapse's sets. */
 const LoggedRow = ({
   n,
   kg,
   landing,
+  delay,
 }: {
   n: number;
   kg: number;
   landing: boolean;
+  delay: number;
 }) => {
   const t = useT();
   return (
@@ -71,13 +83,14 @@ const LoggedRow = ({
           "mr-[7px] flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-full bg-brand text-brand-contrast",
           landing && "animate-check-in",
         )}
+        style={landing && delay ? { animationDelay: `${delay}ms` } : undefined}
       >
         <CheckIcon size={9} strokeWidth={2.6} />
       </span>
       <span className="w-5 shrink-0 text-[8.5px] font-semibold text-ink-400">
         {n}
       </span>
-      <span className="min-w-0 flex-1 truncate text-[10px] font-medium text-ink-100">
+      <span className="min-w-0 flex-1 truncate text-[10px] font-medium text-ink-50">
         <span className="underline decoration-ink-500 decoration-dotted underline-offset-2">
           {kg} kg
         </span>{" "}
@@ -140,7 +153,7 @@ const LiveRow = ({
               <ChevronDownIcon size={10} className="text-ink-400" />
             </span>
           </span>
-          <span className="mt-0.5 block truncate text-[9.5px] leading-[12px] text-ink-100 tabular-nums">
+          <span className="mt-0.5 block truncate text-[9.5px] leading-[12px] text-ink-50 tabular-nums">
             <span className="text-ink-400">
               {t("tour.mock.train.eachSide")}:{" "}
             </span>
@@ -176,102 +189,112 @@ const PendingRow = ({ n }: { n: number }) => {
   );
 };
 
+/** Between two sets of a time-lapse landing on one beat. */
+const LAPSE_STEP_MS = 180;
+
 /**
- * The exercise in view, as the app's `ExerciseCard` draws it (without the
- * line-art still, which would push the sets under the docked bar): the name
- * and its note / swap / skip / guide buttons, the last time it was trained,
- * and the four planned sets. `live` is the set being filled; the ones before
- * it are logged at `kg`, the live one shows `kg` on `plates` a side. The
- * ± and effort controls are not here: they are the screen's docked bar.
+ * The exercise in view, as the app's `ExerciseCard` draws its page since
+ * `d74ec240`: no card around it and no title (the chip strip names it), so
+ * it sits straight on the screen. Its glyphs (note, swap, skip, the guide)
+ * centred in one row, the last time it was trained, the four planned sets
+ * and, once all four are logged, the finish card that closes the page. The
+ * line-art still the app draws above the glyphs is left out: it would push
+ * the sets under the docked bar. The ± and effort controls are not here:
+ * they are the screen's docked bar.
+ *
+ * `logged` sets are done at `loggedKg`; the next one is live at `liveKg` on
+ * `plates` a side. `landing` lists the sets whose ✓ lands on this beat.
  */
 export const WorkoutCard = ({
-  live,
-  kg,
+  logged,
+  loggedKg,
+  liveKg,
   plates,
+  landing,
   pressingWeight,
   pressingCheck,
-  landing,
   instant,
 }: {
-  live: number;
-  kg: number;
+  logged: number;
+  loggedKg: number;
+  liveKg: number;
   plates: readonly number[];
+  /** Sets (1-based) logged on this beat: their discs draw in, in turn. */
+  landing: readonly number[];
   pressingWeight: boolean;
   pressingCheck: boolean;
-  /** The set before `live` was logged on this beat. */
-  landing: boolean;
   /** The seam: no transitions. */
   instant: boolean;
 }) => {
   const t = useT();
+  const live = logged + 1;
+  const done = logged >= WORKOUT.plan.sets;
   return (
-    <MockCard>
-      <div className="flex items-center">
-        <p className="min-w-0 flex-1 truncate pr-1.5 text-[11px] leading-[14px] font-semibold text-ink-50">
-          {t("tour.mock.train.exercise")}
-        </p>
-        <span className="flex shrink-0 items-center text-ink-400">
-          <span className="relative flex h-6 w-6 items-center justify-center">
-            <EditIcon size={11} />
-            <span className="absolute top-[3px] right-[3px] flex h-2 w-2 items-center justify-center rounded-full bg-ink-700 text-brand">
-              <PlusIcon size={6} strokeWidth={3} />
-            </span>
+    <div>
+      {/* Each glyph a 40 dp box, the guide's tinted disc last. */}
+      <div className="flex items-center justify-center gap-[7px] text-ink-400">
+        <span className="relative flex h-7 w-7 items-center justify-center">
+          <EditIcon size={11} />
+          {/* No note yet: the pencil carries a "+". */}
+          <span className="absolute top-1 right-1 flex h-[7px] w-[7px] items-center justify-center rounded-full bg-ink-700 text-brand">
+            <PlusIcon size={6} strokeWidth={3} />
           </span>
-          <span className="flex h-6 w-6 items-center justify-center">
-            <SwapIcon size={12} />
-          </span>
-          <span className="flex h-6 w-6 items-center justify-center">
-            <SkipIcon size={12} />
-          </span>
-          <MockIconButton tone="tint" className="ml-1">
-            <BookIcon size={11} />
-          </MockIconButton>
         </span>
+        <span className="flex h-7 w-7 items-center justify-center">
+          <SwapIcon size={12} />
+        </span>
+        <span className="flex h-7 w-7 items-center justify-center">
+          <SkipIcon size={12} />
+        </span>
+        <MockIconButton tone="tint">
+          <BookIcon size={12} />
+        </MockIconButton>
       </div>
 
       <p className="mt-1.5 text-[8.5px] leading-[11px] text-ink-400">
         {t("tour.mock.train.lastTraining")}
       </p>
-      <div
-        className="mt-1 flex gap-1 overflow-hidden"
-        style={{ maskImage: FADE_X }}
-      >
-        {WORKOUT.lastTraining.map((set, i) => (
-          <span
-            key={i}
-            className="flex min-h-[26px] shrink-0 items-center rounded-[6px] bg-ink-850 px-2 whitespace-nowrap"
-          >
-            <span className="text-[10px] font-medium text-ink-100 underline decoration-ink-500 decoration-dotted underline-offset-2">
-              {set.kg} kg
-            </span>
-            <span className="text-[8.5px] text-ink-400">
-              &nbsp;× {set.reps}
-            </span>
-            {set.failure ? (
-              <FlameIcon size={9} className="ml-1 text-red-500" />
-            ) : (
-              <span className="text-[8.5px] font-semibold text-ink-200">
-                &nbsp;{t("tour.mock.train.hard")}
+      {/* One line that scrolls, through the screen's gutter. */}
+      <div className="-mx-3.5 mt-1">
+        <MockScrollRow className="px-3.5" stripClassName="gap-1">
+          {WORKOUT.lastTraining.map((set, i) => (
+            <span
+              key={i}
+              className="flex min-h-[26px] shrink-0 items-center rounded-[6px] bg-ink-800 px-2 whitespace-nowrap"
+            >
+              <span className="text-[10px] font-medium text-ink-50 underline decoration-ink-500 decoration-dotted underline-offset-2">
+                {set.kg} kg
               </span>
-            )}
-          </span>
-        ))}
+              <span className="text-[8.5px] text-ink-400">
+                &nbsp;× {set.reps}
+              </span>
+              {set.failure ? (
+                <FlameIcon size={9} className="ml-1 text-red-500" />
+              ) : (
+                <span className="text-[8.5px] font-semibold text-ink-200">
+                  &nbsp;{t("tour.mock.train.hard")}
+                </span>
+              )}
+            </span>
+          ))}
+        </MockScrollRow>
       </div>
 
       <div className="mt-2 space-y-1">
         {SET_NUMBERS.map((n) =>
-          n < live ? (
+          n <= logged ? (
             <LoggedRow
               key={n}
               n={n}
-              kg={kg}
-              landing={landing && n === live - 1}
+              kg={loggedKg}
+              landing={landing.includes(n)}
+              delay={landing.indexOf(n) * LAPSE_STEP_MS}
             />
           ) : n === live ? (
             <LiveRow
               key={n}
               n={n}
-              kg={kg}
+              kg={liveKg}
               plates={plates}
               pressingWeight={pressingWeight}
               pressingCheck={pressingCheck}
@@ -282,6 +305,8 @@ export const WorkoutCard = ({
           ),
         )}
       </div>
-    </MockCard>
+
+      {done && <ExerciseDoneCard landing={landing.length > 0} />}
+    </div>
   );
 };

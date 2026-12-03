@@ -4,6 +4,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   FlameIcon,
+  ShareIcon,
 } from "@/components/icons";
 import { DEMO } from "@/components/marketing/tour/demo";
 import {
@@ -27,7 +28,7 @@ import {
   MockSection,
   MockStat,
 } from "@/components/marketing/tour/mock-ui";
-import { FoodDataSection } from "@/components/marketing/tour/NutritionFoodData";
+import { FoodDataRow } from "@/components/marketing/tour/NutritionFoodData";
 import {
   type DayTotals,
   DayTotalsCard,
@@ -60,8 +61,9 @@ import { cn } from "@/lib/utils";
  *    fills to 1640 and protein's bar grows to 120 / 170 g.
  * 8. On to Phase & targets: the cut's targets, this week against the plan
  *    and the BMR and TDEE they start from settle in as they arrive.
- * 9. On to Reports, last: the week's bars grow against the goal and the
- *    average, and the calories split by meal in each meal's colour.
+ * 9. On down to the tab's end, Reports lit: the week's bars grow against the
+ *    goal and the average, the calories split by meal in each meal's
+ *    colour, and under them Your food data settles in, one row.
  * 10. Back to the top: the still frame, the day as it stands at 18:42
  *    (1640 kcal, protein 120 / 170 g), complete on its own.
  */
@@ -90,27 +92,29 @@ const AT_LUNCH = [
 ];
 
 /** Where each glide lands: Lunch's foot over the tab bar with the ring still
- * in view (the sheet rises over it), the energy card's foot, then Reports
- * under the pinned jump row. */
+ * in view (the sheet rises over it), the energy card's foot, then the data
+ * row's foot: the week's charts above it, a little short of the page's end
+ * (its bottom padding), so the app would still light Reports. */
 const LUNCH: MockScroll = { to: "lunch", align: "end" };
 const SCROLL: Record<number, MockScroll> = {
   ...Object.fromEntries(AT_LUNCH.map((b) => [b, LUNCH])),
   [PHASE_IN_VIEW]: { to: "energy", align: "end" },
-  [REPORTS]: { to: "reports" },
+  [REPORTS]: { to: "foodData", align: "end" },
 };
 
-/** The jump row's stops in page order (`NUTRITION_JUMPS`), and the one lit
- * on each glide: the section being read. */
+/** The jump row's stops in page order (`NUTRITION_JUMPS`: the day, its
+ * targets, the week's reports, the diary in and out), and the one lit on
+ * each glide: the section being read. */
 const JUMPS: TranslationKey[] = [
   "tour.mock.nutrition.today",
   "tour.mock.nutrition.phaseTargets",
-  "tour.mock.jump.foodData",
   "tour.mock.nutrition.reports",
+  "tour.mock.jump.foodData",
 ];
 const LIT: Record<number, number> = {
   ...Object.fromEntries(AT_LUNCH.map((b) => [b, 0])),
   [PHASE_IN_VIEW]: 1,
-  [REPORTS]: 3,
+  [REPORTS]: 2,
 };
 
 /** The food search's list on each beat it is up (History otherwise; Meals
@@ -184,11 +188,11 @@ const PLANNED_KG =
   ) / 100;
 
 /** Nutrition tab, in its four sections under the jump row (the app's order
- * since 2026-12-02): Today (the day's totals and the week's streak, its
- * water, the five meals, the meal ideas and the day's copy to other days),
- * Phase & targets, Your food data (the file in and out, and the two AI
- * prompts), and the Reports last. A meal's "+" opens the food search over
- * the diary (`FoodLogSheet`). */
+ * since 2026-12-03): Today (the day's totals and the week's streak, its
+ * water, the five meals, the meal ideas, the day's copy to other days and
+ * its share), Phase & targets, the Reports, and Your food data last, one row
+ * whose sheet holds the files and the AI prompts. A meal's "+" opens the
+ * food search over the diary (`FoodLogSheet`). */
 export const NutritionScreen = () => {
   const t = useT();
   const beat = useBeat(BEATS);
@@ -216,6 +220,7 @@ export const NutritionScreen = () => {
   const arrived = beat >= PHASE_IN_VIEW;
   const weekIn = settle(arrived, instant, 350);
   const energyIn = settle(arrived, instant, 450);
+  const dataIn = settle(beat >= REPORTS, instant, 450);
 
   return (
     <PhoneChrome
@@ -278,6 +283,11 @@ export const NutritionScreen = () => {
         <MockButton>{t("tour.mock.nutrition.ideas")}</MockButton>
         <MockButton variant="ghost" className="mt-1">
           {t("tour.mock.nutrition.copyDay")}
+        </MockButton>
+        {/* Once the day holds a food: its card and its week's, to post. */}
+        <MockButton variant="ghost" className="mt-1 gap-1.5">
+          <ShareIcon size={13} className="shrink-0 text-ink-400" />
+          {t("tour.mock.nutrition.shareDay")}
         </MockButton>
       </Rise>
 
@@ -376,13 +386,16 @@ export const NutritionScreen = () => {
         </MockCard>
       </Rise>
 
+      {/* The week read back, after the day. */}
       <Rise order={4 + meals.length}>
-        <FoodDataSection />
+        <NutritionReport grown={beat >= REPORTS} instant={instant} />
       </Rise>
 
-      {/* The week read back, last. */}
-      <Rise order={5 + meals.length} anchor="reports">
-        <NutritionReport grown={beat >= REPORTS} instant={instant} />
+      {/* The diary in and out, last and one row. */}
+      <Rise order={5 + meals.length} anchor="foodData" className="mt-6">
+        <div {...dataIn}>
+          <FoodDataRow />
+        </div>
       </Rise>
     </PhoneChrome>
   );

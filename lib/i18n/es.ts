@@ -185,15 +185,15 @@ export const es: Record<TranslationKey, string> = {
   "tour.tab.nutrition": "Nutrición",
   "tour.home.title": "Tu día, de un vistazo",
   "tour.home.body":
-    "Inicio es hoy, en el orden en que lo usas: lo que comiste frente a tu fase, el entrenamiento que sigue, el calendario, tus fotos de progreso y guías elegidas para la fase en la que estás. En la parte superior de cualquier pestaña, desliza hacia abajo para buscar en toda la app.",
-  "tour.home.p1": "Un toque por comida, directo al buscador de alimentos",
-  "tour.home.p2":
+    "Inicio es hoy, en el orden en que lo usas: el entrenamiento que sigue, un aviso cuando toca pesarte o tu check-in, lo que comiste frente a tu fase, el camino de vuelta a tu historial y guías elegidas para la fase en la que estás. En la parte superior de cualquier pestaña, desliza hacia abajo para buscar en toda la app.",
+  "tour.home.p1":
     "El siguiente split con Iniciar, o Continuar si hay uno en curso",
+  "tour.home.p2": "Un toque por comida, directo al buscador de alimentos",
   "tour.home.p3":
-    "Tira de ocho semanas con entrenamientos, descansos y faltas que se abre en el mes",
+    "Un aviso cuando toca pesarte o tu check-in, en ámbar si ya se te pasó, que se va al registrarlo",
   "tour.train.title": "Sigue un programa, registra cada serie",
   "tour.train.body":
-    "Empieza un programa listo o arma el tuyo: los splits se desbloquean en orden y uno que faltas pasa a la siguiente sesión. Al entrenar ves un ejercicio a la vez frente a tus números de la última vez, con el ± de peso y reps fijo bajo tu pulgar.",
+    "Empieza un programa listo o arma el tuyo: los splits van en orden, uno que faltas pasa a la siguiente sesión y puedes entrenar otro primero. Al entrenar ves un ejercicio a la vez frente a tus números de la última vez, con el ± de peso y reps fijo bajo tu pulgar, y cada ejercicio cierra con una tarjeta de lo que sumó.",
   "tour.train.p1":
     "Toca el peso para cargar la barra disco a disco, o escríbelo exacto",
   "tour.train.p2":
@@ -201,12 +201,12 @@ export const es: Record<TranslationKey, string> = {
   "tour.train.p3": "Planes listos, tus propios splits y semanas de test de RM",
   "tour.metrics.title": "Mira dónde cae el trabajo",
   "tour.metrics.body":
-    "Métricas abre con un mapa corporal de lo que has entrenado y, justo debajo, las series de esta semana por músculo. Luego los levantamientos que mejoran, tu promedio semanal de peso frente al plan, y tu actividad y sueño.",
-  "tour.metrics.p1": "Mapa corporal en tres vistas: balance, fatiga y fuerza",
-  "tour.metrics.p2":
-    "El peso se juzga por su promedio semanal, con recordatorios para pesarte tres mañanas por semana",
+    "Métricas abre con tu calendario y todo tu historial a un toque, en una cronología. Luego un mapa corporal de lo que has entrenado con las series de esta semana por músculo, los levantamientos que mejoran, tus pesajes y check-ins frente al plan, y los pasos, la energía activa y el sueño que comparte Health Connect, sin guardarlos.",
+  "tour.metrics.p1":
+    "Calendario de ocho semanas que se abre en el mes, y una cronología de todo lo que registras",
+  "tour.metrics.p2": "Mapa corporal en tres vistas: balance, fatiga y fuerza",
   "tour.metrics.p3":
-    "Pasos, energía activa y sueño leídos al momento de Health Connect, sin guardarlos",
+    "El peso se juzga por su promedio semanal, con cada pesaje y check-in marcado como pendiente o al día",
   "tour.nutrition.title": "Come para la fase en la que estás",
   "tour.nutrition.body":
     "Nutrición abre con hoy: calorías y macros frente a tu fase, tu racha, tu agua y cinco comidas. El + de una comida abre el buscador de alimentos sobre el diario, con tus favoritos primero y tus comidas guardadas a un toque. Fase y metas guarda tu fase junto a la TMB y el TDEE de los que parte, y los reportes leen la semana por su promedio.",
@@ -242,11 +242,17 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.home.diary": "Diario",
   "tour.mock.home.mealEmpty": "Aún nada",
   "tour.mock.home.training": "Próximo entrenamiento",
-  "tour.mock.home.inProgress": "En curso",
-  "tour.mock.home.continue": "Continuar",
+  "tour.mock.home.today": "Hoy",
+  "tour.mock.home.program": "Metri Cimientos · Semana {week} de {total}",
+  "tour.mock.home.start": "Iniciar",
   "tour.mock.home.calendar": "Calendario",
   "tour.mock.home.month": "Mes",
-  "tour.mock.home.photos": "Fotos",
+  "tour.mock.home.history": "Tu historial",
+  "tour.mock.home.timeline": "Cronología",
+  "tour.mock.home.dueOverdue": "Atrasado",
+  "tour.mock.home.dueTitle": "Hora de tu check-in",
+  "tour.mock.home.dueLine": "Check-in: pendiente desde el {date}",
+  "tour.mock.home.dueWhy": "Cada uno a tiempo mantiene tu historial completo.",
   "tour.mock.home.photosBody": "Sigue tu evolución con el tiempo.",
   "tour.mock.home.forYou": "Para ti",
   "tour.mock.home.guideKicker": "Guía · Para tu definición",
@@ -314,7 +320,15 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.metrics.onTrack": "Peso y cinta coinciden. Sigue igual.",
   "tour.mock.metrics.howToRead": "Cómo leer tus números",
   "tour.mock.metrics.weighIn": "Pesarme",
-  "tour.mock.metrics.checkin": "Check-in",
+  "tour.mock.metrics.checkin": "Hacer check-in",
+  "tour.mock.metrics.weighInName": "Pesaje",
+  "tour.mock.metrics.checkinName": "Check-in",
+  "tour.mock.metrics.overdueSince": "Pendiente desde el {date}",
+  "tour.mock.metrics.upToDate": "Al día",
+  "tour.mock.metrics.dueLast": "Último: {date}",
+  "tour.mock.metrics.dueNext": "Próximo: {date}",
+  "tour.mock.metrics.timelineBody":
+    "Todo tu historial, día por día: entrenamientos, récords, pesajes, medidas, fotos y comida.",
   "tour.mock.metrics.health": "Actividad y sueño",
   "tour.mock.metrics.steps": "Pasos hoy",
   "tour.mock.metrics.activeToday": "Activa hoy",
@@ -379,15 +393,8 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.nutrition.planned": "Plan",
   "tour.mock.nutrition.onPlan": "Vas según el plan. Deja todo igual.",
   "tour.mock.nutrition.foodData": "Tus datos de alimentación",
-  "tour.mock.nutrition.foodDataHint":
-    "Tu diario es tuyo y lo puedes mover: trae lo que registraste en otro lado, guarda una copia o ábrelo en una hoja de cálculo.",
-  "tour.mock.nutrition.foodDataIn": "Trae tu historial",
-  "tour.mock.nutrition.foodDataInBody":
-    "Desde una hoja de cálculo, otra app, un chat de IA o una exportación de metri: tu diario, o un archivo con tus propios alimentos y recetas. Lo que ya está en tu diario se omite, así que importar el mismo archivo dos veces no agrega nada.",
-  "tour.mock.nutrition.foodDataImport": "Importar historial (.csv o .json)",
-  "tour.mock.nutrition.foodDataOut": "Saca tu diario",
-  "tour.mock.nutrition.exportCsv": "Exportar CSV",
-  "tour.mock.nutrition.exportJson": "Exportar JSON",
+  "tour.mock.nutrition.dataLine": "Exportar, importar, llenar con IA",
+  "tour.mock.nutrition.shareDay": "Compartir este día",
   "tour.mock.log.search": "Buscar alimento",
   "tour.mock.log.history": "Historial",
   "tour.mock.log.searchTab": "Buscar",
@@ -412,30 +419,12 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.nutrition.sameAsYesterday": "Igual que ayer",
   "tour.mock.nutrition.foodsLine": "{n} alimentos · {kcal} kcal",
   "tour.mock.nutrition.copyDay": "Copiar este día a otros días",
-  "tour.mock.nutrition.aiTitle": "Llénalo con IA",
-  "tour.mock.nutrition.aiLead":
-    "¿No tienes un archivo? Un chat de IA puede escribirlo con lo que recuerdes, en tres pasos.",
-  "tour.mock.nutrition.aiStepCopy":
-    "Copia el prompt. Le dice a la IA exactamente qué puede leer metri.",
-  "tour.mock.nutrition.aiCopy": "Copiar el prompt de IA",
-  "tour.mock.nutrition.aiTell":
-    "Pégalo en cualquier chat de IA y cuéntale qué comiste y bebiste. Te pregunta día por día y comida por comida, y estima los números que no sepas.",
-  "tour.mock.nutrition.aiImport":
-    "Guarda su respuesta como archivo .csv y elígelo con «{button}», más arriba.",
-  "tour.mock.nutrition.foodsAiTitle": "Tus alimentos y recetas, con IA",
-  "tour.mock.nutrition.foodsAiLead":
-    "Un prompt que convierte una receta, o una lista de productos con su etiqueta, en un archivo con tus propios alimentos y recetas.",
-  "tour.mock.nutrition.foodsAiTell":
-    "Pégalo en cualquier chat de IA y luego pega tu receta, o los productos con los números de su etiqueta.",
-  "tour.mock.nutrition.foodsAiImport":
-    "Guarda su respuesta como archivo .json y elígelo con «{button}», más arriba.",
   "tour.mock.train.split": "Cara B",
   "tour.mock.train.week": "Semana {n}",
   "tour.mock.train.sets": "series",
   "tour.mock.train.exerciseOf": "Ejercicio {n} de {total}",
   "tour.mock.train.chips":
     "Abs declinado,Crunch polea,Banca,Banca incl.,Aperturas",
-  "tour.mock.train.add": "Agregar",
   "tour.mock.train.warmupDone": "Calentamiento hecho",
   "tour.mock.train.change": "Cambiar",
   "tour.mock.train.exercise": "Press banca",
@@ -447,8 +436,6 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.train.kitBar": "Barra · {kg} kg",
   "tour.mock.train.eachSide": "Cada lado",
   "tour.mock.train.effort": "Esfuerzo",
-  "tour.mock.train.restOver": "Descanso terminado",
-  "tour.mock.train.ready": "Listo",
   "tour.mock.train.sheetTitle": "Peso total",
   "tour.mock.train.sheetHint":
     "Elige cómo se carga el ejercicio; el total va a la serie y la configuración se recuerda para este ejercicio.",
@@ -459,6 +446,17 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.train.total": "Total",
   "tour.mock.train.cancel": "Cancelar",
   "tour.mock.train.apply": "Aplicar",
+  "tour.mock.train.savedHint":
+    "Se recuerda para este ejercicio — la próxima sesión abre aquí.",
+  "tour.mock.train.doneTitle": "Ejercicio completado",
+  "tour.mock.train.doneSets": "Series",
+  "tour.mock.train.doneBest": "Mejor serie",
+  "tour.mock.train.doneVolume": "Volumen",
+  "tour.mock.train.vsLast": "Frente a la última vez: {change}",
+  "tour.mock.train.e1rm": "1RM est. {pct}",
+  "tour.mock.train.upNext": "Siguiente: Press banca inclinado",
+  "tour.mock.train.addSet": "Agregar una serie",
+  "tour.mock.train.nextExercise": "Siguiente ejercicio",
   "tour.mock.guides.search": "Buscar",
   "tour.mock.guides.guides": "Guías",
   "tour.mock.guides.tools": "Herramientas",

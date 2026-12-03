@@ -5,26 +5,32 @@ import type { ComponentType } from "react";
 
 import {
   ActivityIcon,
+  ChevronDownIcon,
   ChevronRightIcon,
   FlameIcon,
   HistoryIcon,
   type IconProps,
+  ShareIcon,
 } from "@/components/icons";
+import { BodyDueCard } from "@/components/marketing/tour/BodyDueCard";
 import { BodyTrend } from "@/components/marketing/tour/BodyTrend";
 import { DEMO, type DemoBalance } from "@/components/marketing/tour/demo";
-import { GROW, Rise, useBeat } from "@/components/marketing/tour/live";
+import { GROW, Rise, TAB_POP, useBeat } from "@/components/marketing/tour/live";
 import {
   ADVANCE,
   FIT_BOX,
   fillSlots,
   fitFont,
-  MockButton,
   MockCard,
   MockChip,
+  MockIconBox,
   MockLabel,
   MockSection,
+  MockSectionAction,
   MockSegmented,
+  MockScrollRow,
   MockStat,
+  MockStatRow,
   MockTap,
 } from "@/components/marketing/tour/mock-ui";
 import { MockRoll, ONE_DECIMAL } from "@/components/marketing/tour/MockRoll";
@@ -37,6 +43,7 @@ import {
   type MockScroll,
   PhoneChrome,
 } from "@/components/marketing/tour/PhoneChrome";
+import { MockWeekStrip } from "@/components/marketing/tour/WeekStrip";
 import { useT } from "@/lib/i18n";
 import type { TranslationKey } from "@/lib/i18n/en";
 import { WEEKLY_SET_TARGET } from "@/lib/training/muscle-load";
@@ -45,46 +52,69 @@ import { cn } from "@/lib/utils";
 
 /**
  * Metrics' loop, 7.5 s in all (the download phone's dwell per tab):
- * 0. The body map on Balance over the month. The seam: everything snaps here.
- * 1. A tap on the Fatigue card; 2. the figure repaints (today's ab rows the
- *    reddest), its hint and legend with it.
- * 3. A tap on Balance; 4. the figure paints back.
- * 5. The content glides down to this week's sets per muscle, the jump row
- *    pinning over it with its chip lit; the bars grow to Wednesday's count
+ * 0. The top of the tab: the calendar on last week, the way into the
+ *    timeline under it, the body map on Balance. The seam: everything snaps
+ *    here.
+ * 1. The strip glides to this week, today ringed and trained; the timeline's
+ *    glyph pops.
+ * 2. The content glides down to the body map, the jump row pinning over it
+ *    with its chip lit.
+ * 3. A tap on the Fatigue card; 4. the figure repaints (today's Side B, the
+ *    chest, shoulders, triceps and abs, the reddest), its hint and legend
+ *    with it.
+ * 5. On to this week's sets per muscle: the bars grow to Wednesday's count
  *    against the 10–20 band.
- * 6. On to the exercise trends and the body: the gains roll up and the
+ * 6. On to the exercise trends: the gains roll up.
+ * 7. On to the body: the weigh-in up to date, the check-in due today, and the
  *    weekly-average line draws in against the plan.
- * 7. On to Activity & sleep, its chip glides into view: steps and active
+ * 8. On to Activity & sleep, its chip glided into view: steps and active
  *    energy roll in.
- * 8. Back to the top: the still frame, complete on its own.
+ * 9. Back to the top on Balance: the still frame, complete on its own.
  */
-const BEATS = [500, 400, 1100, 400, 700, 1000, 1100, 900, 1400];
+const BEATS = [400, 700, 700, 400, 900, 1000, 800, 1000, 800, 800];
 
-const TAP_FATIGUE = 1;
-const TAP_BALANCE = 3;
+const THIS_WEEK = 1;
+const MAP = 2;
+const TAP_FATIGUE = 3;
+const FATIGUE = 4;
 const WEEK = 5;
 const TRENDS = 6;
-const HEALTH = 7;
+const BODY = 7;
+const HEALTH = 8;
+const TOP = 9;
 
-/** Where each glide lands: the week's sets and the trends under the top
- * edge, then the end of the tab. */
+/** Where each glide lands: a section under the pinned jump row, then the
+ * end of the tab. */
 const SCROLL: Record<number, MockScroll> = {
+  [MAP]: { to: "map" },
+  [TAP_FATIGUE]: { to: "map" },
+  [FATIGUE]: { to: "map" },
   [WEEK]: { to: "week" },
   [TRENDS]: { to: "trends" },
+  [BODY]: { to: "body" },
   [HEALTH]: { to: "health", align: "end" },
 };
 
-/** The jump row's chip lit on each glide: the section being read. */
-const LIT: Record<number, number> = { [WEEK]: 1, [TRENDS]: 2, [HEALTH]: 4 };
-
-/** The jump row's stops, in page order (`METRICS_JUMPS`). */
+/** The jump row's stops, in page order (`METRICS_JUMPS`): the calendar first. */
 const JUMPS: TranslationKey[] = [
+  "tour.mock.home.calendar",
   "tour.mock.metrics.bodyMap",
   "tour.mock.jump.weekSets",
   "tour.mock.metrics.trends",
   "tour.mock.metrics.body",
   "tour.mock.metrics.health",
 ];
+
+/** The jump row's chip lit on each glide: the section being read. */
+const LIT: Record<number, number> = {
+  [MAP]: 1,
+  [TAP_FATIGUE]: 1,
+  [FATIGUE]: 1,
+  [WEEK]: 2,
+  [TRENDS]: 3,
+  [BODY]: 4,
+  [HEALTH]: 5,
+};
 
 const SIGNED: Format = { ...ONE_DECIMAL, signDisplay: "exceptZero" };
 
@@ -167,19 +197,31 @@ const kilo = (n: number) => Math.round(n / 100) / 10;
 const clock = (minutes: number) =>
   `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
 
-/** Metrics tab, in the app's fixed order under its jump row: the body map
- * with this week's sets per muscle under it, the exercise trends, the body,
- * and Activity & sleep last, each heading with its manual's "?". */
+/** A section's share glyph on its title line (the app's `ShareCardButton`:
+ * a ghost button), on the week's sets and the body. */
+const ShareGlyph = () => (
+  <span className="-my-1 flex h-[22px] w-[22px] items-center justify-center text-ink-400">
+    <ShareIcon size={13} />
+  </span>
+);
+
+/** Metrics tab, in the app's fixed order under its jump row: the calendar
+ * with the way into the timeline, the body map with this week's sets per
+ * muscle under it, the exercise trends, the body (its weigh-in and check-in
+ * first), and Activity & sleep last, each heading with its manual's "?". */
 export const MetricsScreen = () => {
   const t = useT();
   const beat = useBeat(BEATS);
   const instant = beat === 0;
   const animated = !instant;
-  const view: MockMapView = beat >= 2 && beat < 4 ? "fatigue" : "balance";
-  const tap = beat === TAP_FATIGUE ? 1 : beat === TAP_BALANCE ? 0 : null;
+  // Fatigue from the tap until the glide back up, which repaints Balance.
+  const view: MockMapView =
+    beat >= FATIGUE && beat < TOP ? "fatigue" : "balance";
+  const tap = beat === TAP_FATIGUE ? 1 : null;
   const scroll = SCROLL[beat] ?? null;
   const weekShown = beat >= WEEK;
   const trendsShown = beat >= TRENDS;
+  const bodyShown = beat >= BODY;
   const healthShown = beat >= HEALTH;
   const selected = view === "balance" ? 0 : 1;
 
@@ -194,45 +236,77 @@ export const MetricsScreen = () => {
       <Rise order={0}>
         <MockSection
           className="mt-0"
-          label={t("tour.mock.metrics.bodyMap")}
+          label={t("tour.mock.home.calendar")}
           info
+          right={
+            <MockSectionAction
+              label={t("tour.mock.home.month")}
+              icon={ChevronDownIcon}
+            />
+          }
         />
+        <MockWeekStrip thisWeek={beat >= THIS_WEEK} instant={instant} />
+        {/* The way into the timeline: the whole history, day by day. */}
+        <MockCard className="mt-2 flex items-center">
+          <MockIconBox className="mr-3">
+            <HistoryIcon
+              size={15}
+              className={cn(beat === THIS_WEEK && TAB_POP)}
+            />
+          </MockIconBox>
+          <span className="min-w-0 flex-1 pr-1.5">
+            <span className="block truncate text-[11px] leading-[14px] font-semibold text-ink-50">
+              {t("tour.mock.home.timeline")}
+            </span>
+            <span className="mt-0.5 block text-[10px] leading-[13px] text-ink-300">
+              {t("tour.mock.metrics.timelineBody")}
+            </span>
+          </span>
+          <ChevronRightIcon size={15} className="shrink-0 text-ink-400" />
+        </MockCard>
+      </Rise>
+
+      <Rise order={1} anchor="map">
+        <MockSection label={t("tour.mock.metrics.bodyMap")} info />
         <MockCard>
-          {/* The views scroll sideways from the card's edge (its `bleed`). */}
-          <div className="-mx-3.5 flex gap-1.5 overflow-hidden px-3.5">
-            {VIEWS.map(({ view: v, label, caption, icon: Icon }, i) => {
-              const active = i === selected;
-              return (
-                <span
-                  key={v}
-                  className={cn(
-                    "relative min-h-[50px] w-[104px] shrink-0 rounded-[11px] border px-2.5 py-2",
-                    active
-                      ? "border-brand/50 bg-brand/15"
-                      : "border-ink-700 bg-ink-800",
-                    !instant && "transition-colors duration-200",
-                  )}
-                >
+          {/* The views scroll sideways from the card's edge (its `bleed`), the
+              far end fading while it hides the last card. */}
+          <div className="-mx-3.5">
+            <MockScrollRow instant={instant} className="px-3.5">
+              {VIEWS.map(({ view: v, label, caption, icon: Icon }, i) => {
+                const active = i === selected;
+                return (
                   <span
+                    key={v}
                     className={cn(
-                      "flex items-center gap-1.5 text-[10px] leading-[13px] font-semibold",
-                      active ? "text-brand" : "text-ink-100",
+                      "relative min-h-[50px] w-[104px] shrink-0 rounded-[11px] border px-2.5 py-2",
+                      active
+                        ? "border-brand/50 bg-brand/15"
+                        : "border-ink-700 bg-ink-800",
+                      !instant && "transition-colors duration-200",
                     )}
                   >
-                    <Icon
-                      size={11}
-                      strokeWidth={2.2}
-                      className={active ? "text-brand" : "text-ink-400"}
-                    />
-                    {t(label)}
+                    <span
+                      className={cn(
+                        "flex items-center gap-1.5 text-[10px] leading-[13px] font-semibold",
+                        active ? "text-brand" : "text-ink-100",
+                      )}
+                    >
+                      <Icon
+                        size={11}
+                        strokeWidth={2.2}
+                        className={active ? "text-brand" : "text-ink-400"}
+                      />
+                      {t(label)}
+                    </span>
+                    <span className="mt-1 line-clamp-2 block text-[8.5px] leading-[11px] text-ink-300">
+                      {t(caption)}
+                    </span>
+                    {tap === i && <MockTap />}
                   </span>
-                  <span className="mt-1 line-clamp-2 block text-[8.5px] leading-[11px] text-ink-300">
-                    {t(caption)}
-                  </span>
-                  {tap === i && <MockTap />}
-                </span>
-              );
-            })}
+                );
+              })}
+            </MockScrollRow>
           </div>
           {/* Two lines held, so the shorter hint never moves the figure on a
               wide phone. */}
@@ -244,10 +318,18 @@ export const MetricsScreen = () => {
                 })
               : t("tour.mock.metrics.fatigueHint")}
           </p>
-          <div className="mt-1.5 flex gap-1.5">
-            {WINDOWS.map((key, i) => (
-              <MockChip key={key} label={t(key)} active={i === 1} />
-            ))}
+          {/* The windows' chip row (`ChipRow`), from the card's edge too. */}
+          <div className="-mx-3.5 mt-1.5">
+            <MockScrollRow instant={instant} className="px-3.5">
+              {WINDOWS.map((key, i) => (
+                <MockChip
+                  key={key}
+                  label={t(key)}
+                  active={i === 1}
+                  instant={instant}
+                />
+              ))}
+            </MockScrollRow>
           </div>
           <MuscleMap
             view={view}
@@ -280,10 +362,11 @@ export const MetricsScreen = () => {
         </MockCard>
       </Rise>
 
-      <Rise order={1} anchor="week">
+      <Rise order={2} anchor="week">
         <MockSection
           label={t("tour.mock.metrics.weekSets")}
           info
+          right={<ShareGlyph />}
           hint={t("tour.mock.metrics.weekSetsHint", {
             min: SET_MIN,
             max: SET_MAX,
@@ -370,7 +453,7 @@ export const MetricsScreen = () => {
         </MockCard>
       </Rise>
 
-      <Rise order={2} anchor="trends">
+      <Rise order={3} anchor="trends">
         <MockSection label={t("tour.mock.metrics.trends")} info />
         <MockCard className="py-1">
           <p className="py-2 text-[10px] leading-[13px] text-ink-200">
@@ -391,7 +474,7 @@ export const MetricsScreen = () => {
               className="flex items-center border-t border-ink-700 py-2"
             >
               <span className="min-w-0 flex-1 pr-1.5">
-                <span className="block truncate text-[10px] leading-[13px] font-medium text-ink-50">
+                <span className="line-clamp-2 block text-[10px] leading-[13px] font-semibold text-ink-50">
                   {t(LIFTS[i])}
                 </span>
                 <span className="mt-0.5 flex flex-wrap gap-x-1.5 text-[8.5px] leading-[11px]">
@@ -422,12 +505,16 @@ export const MetricsScreen = () => {
         </MockCard>
       </Rise>
 
-      <Rise order={3}>
-        <MockSection label={t("tour.mock.metrics.body")} info />
+      <Rise order={4} anchor="body">
+        <MockSection
+          label={t("tour.mock.metrics.body")}
+          info
+          right={<ShareGlyph />}
+        />
+        <BodyDueCard />
         <MockCard>
-          <div className="flex gap-1">
+          <MockStatRow>
             <MockStat
-              fit
               label={t("tour.mock.metrics.weekAverage")}
               value={
                 <MockRoll
@@ -439,7 +526,6 @@ export const MetricsScreen = () => {
               unit="kg"
             />
             <MockStat
-              fit
               label={t("tour.mock.metrics.vsLastWeek")}
               value={
                 <MockRoll
@@ -451,7 +537,6 @@ export const MetricsScreen = () => {
               unit="kg"
             />
             <MockStat
-              fit
               label={t("tour.mock.metrics.waist")}
               value={
                 <MockRoll
@@ -462,9 +547,9 @@ export const MetricsScreen = () => {
               }
               unit="cm"
             />
-          </div>
+          </MockStatRow>
           <div className="mt-3">
-            <BodyTrend drawn={trendsShown} instant={instant} />
+            <BodyTrend drawn={bodyShown} instant={instant} />
           </div>
           <p className="mt-2.5 text-[10px] leading-[14px] text-brand">
             {t("tour.mock.metrics.onTrack")}
@@ -472,21 +557,14 @@ export const MetricsScreen = () => {
           <p className="text-[8.5px] leading-[12px] font-medium text-brand underline">
             {t("tour.mock.metrics.howToRead")}
           </p>
-          <div className="mt-3 flex gap-1.5">
-            <MockButton variant="brand">
-              {t("tour.mock.metrics.weighIn")}
-            </MockButton>
-            <MockButton>{t("tour.mock.metrics.checkin")}</MockButton>
-          </div>
         </MockCard>
       </Rise>
 
-      <Rise order={4} anchor="health">
+      <Rise order={5} anchor="health">
         <MockSection label={t("tour.mock.metrics.health")} info />
         <MockCard>
-          <div className="flex gap-1">
+          <MockStatRow>
             <MockStat
-              fit
               label={t("tour.mock.metrics.steps")}
               value={
                 <MockRoll
@@ -498,7 +576,6 @@ export const MetricsScreen = () => {
               }
             />
             <MockStat
-              fit
               label={t("tour.mock.metrics.activeToday")}
               value={
                 <MockRoll
@@ -509,13 +586,12 @@ export const MetricsScreen = () => {
               unit="kcal"
             />
             <MockStat
-              fit
               label={t("tour.mock.metrics.lastNight")}
               value={clock(DEMO.activity.sleepMin)}
               unit="h"
             />
-          </div>
-          <p className="mt-2.5 text-[8.5px] leading-[12px] text-ink-400">
+          </MockStatRow>
+          <p className="mt-2.5 text-[8.5px] leading-[12px] text-ink-300">
             {t("tour.mock.metrics.average", {
               steps: DEMO.activity.average.steps,
               kcal: DEMO.activity.average.activeKcal,

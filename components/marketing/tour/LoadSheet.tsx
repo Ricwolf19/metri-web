@@ -3,9 +3,9 @@
 import { MinusIcon } from "@/components/icons";
 import { DEMO } from "@/components/marketing/tour/demo";
 import {
-  FADE_X,
   MockButton,
   MockChip,
+  MockScrollRow,
   MockSheet,
   MockTap,
 } from "@/components/marketing/tour/mock-ui";
@@ -77,10 +77,14 @@ const SheetLabel = ({ children }: { children: React.ReactNode }) => (
  * The load sheet the weight field opens (the app's `WeightCalculatorSheet`,
  * a barbell's): "Exact weight" above the picks, the bar, the loaded bar,
  * one side's plates as round tokens (a loaded one turns lime with its count
- * on its corner and a − under it), the total with its other-unit line, and
- * Cancel / Apply.
+ * on its corner and a − under it), the total with its other-unit line and
+ * the note that the setup is remembered, and Cancel / Apply.
  *
- * The sheet's header is its X alone: the form titles itself.
+ * A bar's plates run past half the screen, so the app rises it at its full
+ * stop (`openFull`, `490bae95`): a screen of its own under the status bar,
+ * its chevron turned down. The header is that chevron and the X: the form
+ * titles itself. The bar chips and the plates scroll sideways through the
+ * sheet's gutter, as the app's rows do.
  *
  * `shown` slides it up over a scrim; `plates` is one side's load; `tap` is
  * the plate a finger lands on, `applying` presses Apply; `instant` drops
@@ -103,12 +107,12 @@ export const LoadSheet = ({
   const total = WORKOUT.barKg + 2 * plates.reduce((sum, p) => sum + p, 0);
   const pounds = Math.round((total / KG_PER_LB) * 10) / 10;
   return (
-    <MockSheet shown={shown} instant={instant}>
+    <MockSheet shown={shown} instant={instant} full>
       <div className="px-3.5 pb-5">
         <p className="text-[12.5px] leading-[16px] font-bold text-ink-50">
           {t("tour.mock.train.sheetTitle")}
         </p>
-        <p className="mt-0.5 line-clamp-2 text-[9px] leading-[12px] text-ink-300">
+        <p className="mt-0.5 text-[9px] leading-[12px] text-ink-300">
           {t("tour.mock.train.sheetHint")}
         </p>
 
@@ -121,58 +125,65 @@ export const LoadSheet = ({
         </span>
 
         <SheetLabel>{t("tour.mock.train.bar")}</SheetLabel>
-        <div className="flex gap-1.5">
-          {BARS.map((kg, i) => (
-            <MockChip key={kg} label={`${kg} kg`} active={i === 0} />
-          ))}
-          <MockChip label={t("tour.mock.train.noBar")} active={false} />
+        <div className="-mx-3.5">
+          <MockScrollRow className="px-3.5">
+            {BARS.map((kg, i) => (
+              <MockChip key={kg} label={`${kg} kg`} active={i === 0} />
+            ))}
+            <MockChip label={t("tour.mock.train.noBar")} active={false} />
+          </MockScrollRow>
         </div>
         <div className="mt-2.5">
           <BarGraphic plates={plates} />
         </div>
 
         <SheetLabel>{t("tour.mock.train.plates")} · kg</SheetLabel>
-        <div
-          className="-mx-3.5 flex gap-1.5 overflow-hidden px-3.5 pt-1.5"
-          style={{ maskImage: FADE_X }}
-        >
-          {WORKOUT.rack.map((plate) => {
-            const count = plates.filter((p) => p === plate).length;
-            const on = count > 0;
-            return (
-              <span key={plate} className="flex shrink-0 flex-col items-center">
+        {/* The top padding is the count bubble's room; the tighter gap keeps
+            the 2.5 the finger taps clear of the end's fade on the 16rem
+            phone. */}
+        <div className="-mx-3.5">
+          <MockScrollRow className="px-3.5 pt-1.5" stripClassName="gap-1">
+            {WORKOUT.rack.map((plate) => {
+              const count = plates.filter((p) => p === plate).length;
+              const on = count > 0;
+              return (
                 <span
-                  className={cn(
-                    "relative flex h-[31px] min-w-[31px] items-center justify-center rounded-full border px-2 text-[10px] font-semibold tabular-nums",
-                    on
-                      ? "border-brand/50 bg-brand/15 text-brand"
-                      : "border-ink-700 bg-ink-800 text-ink-200",
-                    !instant && "transition-colors duration-200",
-                  )}
+                  key={plate}
+                  className="flex shrink-0 flex-col items-center"
                 >
-                  {plate}
-                  {on && (
-                    <span
-                      className={cn(
-                        "absolute -top-1 -right-1 flex h-[14px] min-w-[14px] items-center justify-center rounded-full bg-brand px-0.5 text-[7.5px] font-bold text-brand-contrast",
-                        tap === plate && "animate-check-in",
-                      )}
-                    >
-                      {count}
-                    </span>
-                  )}
-                  {tap === plate && <MockTap />}
+                  <span
+                    className={cn(
+                      "relative flex h-[31px] min-w-[31px] items-center justify-center rounded-full border px-2 text-[10px] font-semibold tabular-nums",
+                      on
+                        ? "border-brand/50 bg-brand/15 text-brand"
+                        : "border-ink-700 bg-ink-800 text-ink-200",
+                      !instant && "transition-colors duration-200",
+                    )}
+                  >
+                    {plate}
+                    {on && (
+                      <span
+                        className={cn(
+                          "absolute -top-1 -right-1 flex h-[14px] min-w-[14px] items-center justify-center rounded-full bg-brand px-0.5 text-[7.5px] font-bold text-brand-contrast",
+                          tap === plate && "animate-check-in",
+                        )}
+                      >
+                        {count}
+                      </span>
+                    )}
+                    {tap === plate && <MockTap />}
+                  </span>
+                  <span className="mt-1.5 flex h-[22px] w-[22px] items-center justify-center">
+                    {on && (
+                      <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-brand/40 bg-ink-900 text-brand">
+                        <MinusIcon size={10} />
+                      </span>
+                    )}
+                  </span>
                 </span>
-                <span className="mt-1.5 flex h-[22px] w-[22px] items-center justify-center">
-                  {on && (
-                    <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-brand/40 bg-ink-900 text-brand">
-                      <MinusIcon size={10} />
-                    </span>
-                  )}
-                </span>
-              </span>
-            );
-          })}
+              );
+            })}
+          </MockScrollRow>
         </div>
 
         <div className="mt-2 rounded-[6px] bg-ink-800 px-3 py-2">
@@ -186,6 +197,9 @@ export const LoadSheet = ({
           </div>
           <p className="text-right text-[8.5px] leading-[11px] text-ink-400">
             = <MockRoll value={pounds} animated={!instant} /> lb
+          </p>
+          <p className="mt-1 text-[8.5px] leading-[11px] text-ink-300">
+            {t("tour.mock.train.savedHint")}
           </p>
         </div>
 

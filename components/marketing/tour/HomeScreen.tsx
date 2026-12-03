@@ -3,13 +3,12 @@
 import {
   BookIcon,
   CameraIcon,
-  ChevronDownIcon,
   ChevronRightIcon,
   PlaySolidIcon,
   PlusIcon,
-  XIcon,
 } from "@/components/icons";
-import { DEMO, type DemoDay } from "@/components/marketing/tour/demo";
+import { DEMO } from "@/components/marketing/tour/demo";
+import { DueBanner } from "@/components/marketing/tour/DueBanner";
 import {
   GLIDE,
   GROW,
@@ -32,7 +31,10 @@ import {
   MockTap,
 } from "@/components/marketing/tour/mock-ui";
 import { MockRoll } from "@/components/marketing/tour/MockRoll";
-import { PhoneChrome } from "@/components/marketing/tour/PhoneChrome";
+import {
+  type MockScroll,
+  PhoneChrome,
+} from "@/components/marketing/tour/PhoneChrome";
 import {
   PullBand,
   SpotlightSheet,
@@ -44,35 +46,54 @@ import { cn } from "@/lib/utils";
 /**
  * Home's loop, 7.5 s in all (the download phone's dwell per tab). Every card
  * first rises in (`Rise`, while beat 0 plays), then gets a beat of its own:
- * 0. The top of Home: the afternoon's snacks not logged yet, the strip on
- *    last week. The seam, so everything snaps here.
- * 1. Food today: a tap on Snacks' "+" (in the app, the food search).
- * 2. The snacks land: Snacks reads 380 kcal, the day rolls 1260 → 1640 and
+ * 0. The top of Home: today's split to start, the check-in due, the
+ *    afternoon's snacks not logged yet. The seam, so everything snaps here.
+ * 1. Next training: a press on Start (in the app, the start flow).
+ * 2. The due banner: a press on Check in (in the app, the check-in).
+ * 3. The content glides until Food today sits whole on screen (the banner
+ *    pushes its last row past a small phone's edge).
+ * 4. A tap on Snacks' "+" (in the app, the food search).
+ * 5. The snacks land: Snacks reads 380 kcal, the day rolls 1260 → 1640 and
  *    its bar grows.
- * 3. Next training: a press on Continue (the session under way).
- * 4. The content glides down to the calendar, the photos and the carousel.
- * 5. Calendar: the strip glides to this week, today ringed.
- * 6. Photos: the camera blinks its shutter.
- * 7. For you: the carousel moves on to the next guide by itself.
- * 8. Back to the top.
- * 9. A pull at the top: "Release to search" over the title row.
- * 10. Let go: the spotlight rises, the last picks and the quick actions over
+ * 6. The content glides down to your history and the carousel.
+ * 7. Your history: the camera blinks its shutter.
+ * 8. For you: the carousel moves on to the next guide by itself.
+ * 9. Back to the top.
+ * 10. A pull at the top: "Release to search" over the title row.
+ * 11. Let go: the spotlight rises, the last picks and the quick actions over
  *    its search field.
- * 11. It goes: the still frame, Home at its top, complete on its own.
+ * 12. It goes: the still frame, Home at its top, complete on its own.
  */
-const BEATS = [400, 400, 800, 550, 700, 700, 450, 850, 700, 500, 1000, 450];
+const BEATS = [400, 500, 500, 650, 400, 750, 700, 450, 800, 650, 450, 900, 350];
 
-const PULL = 9;
-const PALETTE = 10;
+const START = 1;
+const CHECK_IN = 2;
+const FOOD_DOWN = 3;
+const SNACK_TAP = 4;
+const SNACKED = 5;
+const HISTORY_DOWN = 6;
+const SHUTTER = 7;
+const NEXT_PAGE = 8;
+const BACK_UP = 9;
+const PULL = 10;
+const PALETTE = 11;
 
-/** Index of today in `DEMO.strip` (second week, Monday-first). */
-const TODAY = 7 + DEMO.today.weekday;
+/** Where each glide lands: Food today's last row above the bottom edge,
+ * then the end of the tab. */
+const scrollAt = (beat: number): MockScroll =>
+  beat >= BACK_UP
+    ? null
+    : beat >= HISTORY_DOWN
+      ? { to: "for-you", align: "end" }
+      : beat >= FOOD_DOWN
+        ? { to: "food", align: "end" }
+        : null;
 
 const FOOD = DEMO.food.items;
 const kcal = (...ids: (keyof typeof FOOD)[]) =>
   ids.reduce((sum, id) => sum + FOOD[id].kcal, 0);
 
-/** The diary per meal (`MEALS`, Other included); snacks land on beat 2. */
+/** The diary per meal (`MEALS`, Other included); snacks land on `SNACKED`. */
 const MEALS: { key: TranslationKey; kcal: number; late?: boolean }[] = [
   { key: "tour.mock.nutrition.breakfast", kcal: kcal("oats", "egg") },
   { key: "tour.mock.nutrition.lunch", kcal: kcal("pasta", "chicken") },
@@ -100,50 +121,29 @@ const GUIDES: { title: TranslationKey; body: TranslationKey }[] = [
 ];
 const PAGES = GUIDES.length + 2;
 
-/** The mark under a date, as `WeekStrip`'s `DayMark`: trained a lime dot,
- * other activity a grey dot, rest a grey ring, missed a red cross. */
-const DayMark = ({ mark }: { mark: DemoDay }) => (
-  <span className="flex h-[7px] w-[7px] items-center justify-center">
-    {mark === "trained" || mark === "active" ? (
-      <span
-        className={cn(
-          "h-1 w-1 rounded-full",
-          mark === "trained" ? "bg-brand" : "bg-ink-400",
-        )}
-      />
-    ) : mark === "rest" ? (
-      <span className="h-[5.5px] w-[5.5px] rounded-full border border-ink-500" />
-    ) : mark === "missed" ? (
-      <XIcon size={7} strokeWidth={3} className="text-red-500" />
-    ) : null}
-  </span>
-);
-
-/** Home tab, in the app's order (today, in the order a day uses it): the
- * food diary's quick log, the training under way, the calendar, the photos
- * and the carousel. */
+/** Home tab, in the app's order (today, the training first): the next
+ * training, the check-in due, the food diary's quick log, the way back into
+ * the history (the timeline on the title line, the photos as one bare row)
+ * and the carousel under its own heading. The calendar is on Metrics. */
 export const HomeScreen = () => {
   const t = useT();
   const beat = useBeat(BEATS);
   const instant = beat === 0;
-  const letters = t("tour.mock.weekdays").split(",");
 
-  const snacked = beat >= 2;
+  const snacked = beat >= SNACKED;
   const eaten = MEALS.reduce(
     (sum, m) => sum + (m.late && !snacked ? 0 : m.kcal),
     0,
   );
   const target = DEMO.phase.kcal;
-  const scrolled = beat >= 4 && beat <= 7;
-  const onThisWeek = beat >= 5;
-  const shutter = beat === 6;
-  const page = beat >= 7 ? 1 : 0;
+  const shutter = beat === SHUTTER;
+  const page = beat >= NEXT_PAGE ? 1 : 0;
 
   return (
     <PhoneChrome
       tab="home"
       title={t("tour.tab.home")}
-      scroll={scrolled ? { to: "for-you", align: "end" } : null}
+      scroll={scrollAt(beat)}
       instant={instant}
       overlay={
         <>
@@ -153,8 +153,41 @@ export const HomeScreen = () => {
       }
     >
       <Rise order={0}>
+        <MockSection className="mt-0" label={t("tour.mock.home.training")} />
+        {/* Today's split, before it starts: the row opens it to read, the
+            compact Start runs the Train tab's start flow. */}
+        <MockCard tone="brand" className="flex items-center">
+          <span className="min-w-0 flex-1 pr-2">
+            <MockLabel tone="brand">{t("tour.mock.home.today")}</MockLabel>
+            <span className="mt-0.5 block truncate text-[13px] leading-[17px] font-bold text-ink-50">
+              {t("tour.mock.train.split")}
+            </span>
+            <span className="mt-0.5 block text-[8.5px] leading-[11px] text-ink-400">
+              {t("tour.mock.home.program", {
+                week: DEMO.program.week,
+                total: DEMO.program.weeks,
+              })}
+            </span>
+          </span>
+          <span
+            className={cn(
+              "relative flex min-h-[31px] shrink-0 items-center gap-1 rounded-[6px] bg-brand px-3 text-[10px] font-semibold text-brand-contrast transition-[scale] duration-[110ms] ease-out",
+              beat === START && "scale-[0.96]",
+            )}
+          >
+            <PlaySolidIcon size={11} />
+            {t("tour.mock.home.start")}
+            {beat === START && <MockTap />}
+          </span>
+        </MockCard>
+      </Rise>
+
+      <Rise order={1}>
+        <DueBanner pressed={beat === CHECK_IN} />
+      </Rise>
+
+      <Rise order={2} anchor="food">
         <MockSection
-          className="mt-0"
           label={t("tour.mock.home.food")}
           right={
             <MockSectionAction
@@ -185,7 +218,8 @@ export const HomeScreen = () => {
               style={{ width: fillWidth(eaten, target) }}
             />
           </div>
-          {/* Two to a row; the odd last meal takes the row's whole width. */}
+          {/* Two to a row; the odd last meal takes the row's whole width.
+              Each is a button (a control keeps its outline). */}
           <div className="mt-3 grid grid-cols-2 gap-1.5">
             {MEALS.map((meal, i) => {
               const logged = meal.kcal > 0 && (!meal.late || snacked);
@@ -220,7 +254,9 @@ export const HomeScreen = () => {
                   </span>
                   <MockIconButton tone="tint" className="relative ml-1 h-5 w-5">
                     <PlusIcon size={10} />
-                    {beat === 1 && i === SNACKS && <MockTap size="sm" />}
+                    {beat === SNACK_TAP && i === SNACKS && (
+                      <MockTap size="sm" />
+                    )}
                   </MockIconButton>
                 </div>
               );
@@ -229,80 +265,19 @@ export const HomeScreen = () => {
         </MockCard>
       </Rise>
 
-      <Rise order={1}>
-        <MockSection label={t("tour.mock.home.training")} />
-        <MockCard tone="brand" className="flex items-center">
-          <span className="min-w-0 flex-1 pr-2">
-            <MockLabel tone="brand">{t("tour.mock.home.inProgress")}</MockLabel>
-            <span className="mt-0.5 block truncate text-[13px] leading-[17px] font-bold text-ink-50">
-              {t("tour.mock.train.split")}
-            </span>
-          </span>
-          <span
-            className={cn(
-              "relative flex min-h-[31px] shrink-0 items-center gap-1 rounded-[6px] bg-brand px-3 text-[10px] font-semibold text-brand-contrast transition-[scale] duration-[110ms] ease-out",
-              beat === 3 && "scale-[0.96]",
-            )}
-          >
-            <PlaySolidIcon size={11} />
-            {t("tour.mock.home.continue")}
-            {beat === 3 && <MockTap />}
-          </span>
-        </MockCard>
-      </Rise>
-
-      <Rise order={2}>
+      <Rise order={3}>
         <MockSection
-          label={t("tour.mock.home.calendar")}
-          info
+          label={t("tour.mock.home.history")}
           right={
             <MockSectionAction
-              label={t("tour.mock.home.month")}
-              icon={ChevronDownIcon}
+              label={t("tour.mock.home.timeline")}
+              icon={ChevronRightIcon}
             />
           }
         />
-        {/* Seven of the eight weeks' days fit across; the strip opens on the
-            current week, so it glides there. */}
-        <MockCard tone="sunken" className="overflow-hidden px-2 py-2">
-          <div
-            className={cn("flex w-[200%]", !instant && GLIDE)}
-            style={onThisWeek ? { transform: "translateX(-50%)" } : undefined}
-          >
-            {DEMO.strip.map((mark, i) => {
-              const isToday = i === TODAY;
-              const future = i > TODAY;
-              return (
-                <div
-                  key={i}
-                  className="flex w-[calc(100%/14)] flex-col items-center gap-[3px]"
-                >
-                  <span className="font-mono text-[7px] leading-[9px] font-medium text-ink-500 uppercase">
-                    {letters[i % 7]}
-                  </span>
-                  <span
-                    className={cn(
-                      "flex h-[22px] w-[22px] items-center justify-center rounded-full text-[8.5px]",
-                      isToday
-                        ? "border border-brand/50 font-semibold text-brand"
-                        : future
-                          ? "text-ink-500"
-                          : "text-ink-300",
-                    )}
-                  >
-                    {DEMO.stripMonday + i}
-                  </span>
-                  <DayMark mark={mark} />
-                </div>
-              );
-            })}
-          </div>
-        </MockCard>
-      </Rise>
-
-      <Rise order={3}>
-        <MockSection label={t("tour.mock.home.photos")} />
-        <MockCard className="flex items-center">
+        {/* The heading's lone companion: one row on the page, no card. An
+            entry only, never a thumbnail (the photos sit behind a lock). */}
+        <MockCard tone="flat" className="flex min-h-[31px] items-center">
           <MockIconBox className="relative mr-3 overflow-hidden">
             <CameraIcon size={15} className={cn(shutter && TAB_POP)} />
             {/* The shutter: one white blink over the box. */}

@@ -19,11 +19,7 @@ import {
 } from "@/components/icons";
 import { MetriMark } from "@/components/layout/MetriMark";
 import { DEMO } from "@/components/marketing/tour/demo";
-import {
-  JumpRow,
-  type MockJump,
-  PinnedJumpRow,
-} from "@/components/marketing/tour/JumpRow";
+import { JumpRow, type MockJump } from "@/components/marketing/tour/JumpRow";
 import { GLIDE, TAB_POP } from "@/components/marketing/tour/live";
 import { MockIconButton } from "@/components/marketing/tour/mock-ui";
 import { useT } from "@/lib/i18n";
@@ -203,7 +199,7 @@ export const PhoneChrome = ({
                 : "pointer-events-none opacity-0 delay-500",
             )}
           >
-            <PinnedJumpRow
+            <JumpRow
               items={jump.items}
               active={rowPinned ? jump.active : null}
               instant={instant}
@@ -278,9 +274,11 @@ const TabHeader = ({
   </div>
 );
 
-/** A nested screen's top bar (`TopBar`): ink-900 like the page, fixed. */
+/** A nested screen's top bar (`TopBar`): ink-900 like the page, fixed, its
+ * content 7 dp clear of the status bar above and the page below, so a
+ * two-line title grows the bar instead of touching its edges. */
 const TopBar = ({ title, subtitle, actions }: MockBar) => (
-  <div className="flex min-h-[34px] shrink-0 items-center px-3.5">
+  <div className="flex min-h-[34px] shrink-0 items-center px-3.5 py-[5px]">
     <ChevronLeftIcon size={18} className="mr-1 -ml-1.5 shrink-0 text-ink-100" />
     <span className="min-w-0 flex-1">
       <span
@@ -294,7 +292,7 @@ const TopBar = ({ title, subtitle, actions }: MockBar) => (
         {title}
       </span>
       {subtitle && (
-        <span className="block truncate text-[8.5px] leading-[11px] text-ink-400">
+        <span className="block truncate text-[8.5px] leading-[11px] text-ink-300">
           {subtitle}
         </span>
       )}

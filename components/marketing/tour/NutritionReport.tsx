@@ -50,6 +50,16 @@ const MEAL_AVG = MEAL_ORDER.map((_, m) =>
   Math.round(sum(LOGGED.map((day) => day[m])) / LOGGED.length),
 );
 const MEAL_SHARE = MEAL_AVG.map((kcal) => Math.round((kcal / AVERAGE) * 100));
+/** The split's rows: every meal, Other's empty one too (the app's
+ * `report.meals` maps all five); the bar splits only the meals eaten. */
+const MEAL_ROWS: { meal: MockMeal; kcal: number; share: number }[] = [
+  ...MEAL_ORDER.map((meal, m) => ({
+    meal,
+    kcal: MEAL_AVG[m],
+    share: MEAL_SHARE[m],
+  })),
+  { meal: "other", kcal: 0, share: 0 },
+];
 /** The chart's top: room above the goal line. */
 const CHART_MAX = PHASE.kcal * 1.1;
 const LIT = DEMO.today.weekday;
@@ -64,8 +74,8 @@ const GROW_UP = `transition-[height] duration-700 ${EASE_OUT}`;
  * section's title with its week arrows, the week's range, then each day's
  * calories against the goal (dashed) and the week's daily average (solid),
  * today's bar lit and read out, and the calories by meal in each meal's
- * colour. `grown` grows the bars and splits in (the glide that brings the
- * section into view).
+ * colour, a row a meal between hairlines (`MealSplitCard`). `grown` grows
+ * the bars and splits in (the glide that brings the section into view).
  */
 export const NutritionReport = ({
   grown,
@@ -197,23 +207,29 @@ export const NutritionReport = ({
             />
           ))}
         </div>
-        <div className="mt-2 space-y-1">
-          {MEAL_ORDER.map((meal, m) => (
-            <span key={meal} className="flex items-center gap-1.5">
+        <div className="mt-2">
+          {MEAL_ROWS.map(({ meal, kcal, share }, i) => (
+            <span
+              key={meal}
+              className={cn(
+                "flex items-center gap-2 py-1.5",
+                i > 0 && "border-t border-ink-700",
+              )}
+            >
               <span
                 className={cn(
-                  "h-[7px] w-[7px] rounded-full",
+                  "h-[7px] w-[7px] shrink-0 rounded-full",
                   MOCK_MEALS[meal].dot,
                 )}
               />
-              <span className="min-w-0 flex-1 truncate text-[10px] leading-[13px] text-ink-100">
+              <span className="min-w-0 flex-1 truncate text-[10px] leading-[13px] text-ink-50">
                 {t(MOCK_MEALS[meal].key)}
               </span>
               <span className="text-[10px] leading-[13px] text-ink-300">
-                {MEAL_AVG[m]} kcal
+                {kcal} kcal
               </span>
               <span className="min-w-[26px] text-right text-[10px] leading-[13px] font-semibold text-ink-50">
-                {MEAL_SHARE[m]}%
+                {share}%
               </span>
             </span>
           ))}

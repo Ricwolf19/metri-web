@@ -133,9 +133,11 @@ export const PullBand = ({
 
 /**
  * The spotlight (`SpotlightPalette` in a `<Sheet fill>` titled Search, at
- * its one 92 % stop): a plain list of rows under small headers, nothing
- * typed yet, so the last picks and the quick actions, the way back to it in
- * a line, and the search field at the bottom, in the thumb's reach.
+ * 92 %; a sheet that fills its stop can grow, so its chevron offers the full
+ * screen): a plain list of rows under small headers, nothing typed yet, so
+ * the last picks and the quick actions, the way back to it in a line, and the
+ * search field at the bottom, in the thumb's reach. The pull is the only way
+ * in: Search left the gear's menu.
  */
 export const SpotlightSheet = ({
   shown,
@@ -150,6 +152,7 @@ export const SpotlightSheet = ({
       shown={shown}
       instant={instant}
       title={t("tour.mock.palette.title")}
+      resizable
       className="h-[92%]"
     >
       <div className="min-h-0 flex-1 overflow-hidden px-2 pt-1.5">

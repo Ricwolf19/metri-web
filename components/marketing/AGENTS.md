@@ -35,16 +35,35 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
 page's `LivePhone`.
 
 - **Faithful to the app**: its four tabs in the docked tab bar; each tab's title row with the
-  bell, book and gear (the gear opens the menu); a nested screen's fixed top bar with no tab bar;
-  each tab's sections in the app's order; its tokens; and its changelog's headline features.
-  Nothing floats and nothing hides on scroll (`PhoneChrome`).
+  bell, book and gear; a nested screen's fixed top bar with no tab bar; each tab's sections in the
+  app's order; its tokens; and its changelog's headline features. Nothing floats and nothing hides
+  on scroll (`PhoneChrome`).
+- **Containers follow the app's** (its `src/components/AGENTS.md`, "Containers"): one level,
+  never a box inside a box (inside a card a sub-group is a `MockDivider` hairline, ink-700, or
+  space); a heading's lone companion, and a page or sheet with one subject (the session's
+  exercise), draw no card (`MockCard tone="flat"`). A control keeps its outline.
 - **A tab with a jump row** (Metrics, Nutrition) draws it under the title (`PhoneChrome`'s
-  `jump`): once scrolled it pins under the status bar and lights the section being read, as the
-  app's does. Pinning is not floating.
+  `jump`): once scrolled it pins under the status bar and lights the section being read as the
+  row's badge, its chevron saying a tap lists every section, as the app's does. Pinning is not
+  floating.
+- **A row that scrolls sideways is `MockScrollRow`**: an end fades only while it hides content.
+- **Stats share a `MockStatRow`** (the app's `StatRow` gap); a label and a plain value shrink to
+  one line (`MockStat`).
+- **Section headings keep the app's room** (`SectionLabel`'s `mt-9`, `MockSection`'s `mt-6`).
 - **A section with a manual** carries its "?" after the title (`MockSection`'s `info`).
-- **Sheets are `MockSheet`**: a title, an X and, when the sheet can grow, a chevron; no grip.
+- **Sheets are `MockSheet`**: a title, an X and, when the sheet can grow, a chevron; no grip. A
+  sheet the app opens at its full stop (the session's weight sheet) is drawn `full`: a screen of
+  its own under the status bar, square corners, its chevron turned down.
+- **The workout is the app's session screen**: a nested screen with no session bar (the app
+  hides it on the session's own route), the exercise straight on the screen with no card or
+  title (the numbered chip strip names it), the rest docked above the ± bar while a set is open,
+  and each exercise closing on its finish card, reached by a beat's `scroll`.
+- **No session runs on a tab** in the story: Home offers the next training with Start, the
+  workout is that training underway, and Metrics and Nutrition come after it. A tab with a
+  running session would carry the app's session bar.
 - **The search palette opens from a pull at the top of a tab** (`Spotlight.tsx`, end of Home's
-  loop), never over a nested screen: Guides & tools and a workout have no pull.
+  loop), never over a nested screen: Guides & tools and a workout have no pull. It is the only way
+  in: Search left the gear's menu.
 - **Text roles** follow the app's: a title or value `ink-50`, body `ink-200`, a hint or lead
   `ink-300`, meta `ink-400`. `ink-500` only dims what is not there yet (a future day, a pending
   set) or labels a chart's axis.
