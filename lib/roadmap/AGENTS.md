@@ -32,3 +32,7 @@ The roadmap: `lib/roadmap` and `components/roadmap`. Repo-wide rules:
   preview drawn from the code (`PHASES` with their `BLOCK_WEEKS`; `STAGE_OUTLINE`, each stage's
   steps every plan has; the question count and `DIAGNOSTIC_MINUTES`). The diagnostic
   opens on its first question. A returning reader's plan replaces the intro under the same hero.
+- **A link can choose the goal**: `?goal=lose_fat` (`GOAL_PARAM`, read by `goalFromParam`; the
+  landing's goal picker) opens the diagnostic straight away on its second question, the goal
+  answered, for someone with no plan; someone with a plan sees it. The page's Suspense (its
+  intro) covers the search params, and `generateMetadata` never reads them.

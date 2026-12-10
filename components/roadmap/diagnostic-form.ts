@@ -3,6 +3,7 @@ import {
   type Answers,
   DIET_HISTORY,
   EXPERIENCE,
+  type Goal,
   GOALS,
   parseAnswers,
   type QuestionId,
@@ -95,16 +96,18 @@ export const weightBounds = (imperial: boolean) => ({
   unit: imperial ? "lb" : "kg",
 });
 
-/** Previous answers when retaking, else what the account knows. */
+/** Previous answers when retaking, else the goal a link carried
+ * (`?goal=`), else what the account knows. */
 export const toFormValues = (
   previous: Answers | null,
   facts: CalcFacts | null,
   imperial: boolean,
+  goal: Goal | null = null,
 ): DiagnosticValues => {
   const weightKg = previous?.weightKg ?? facts?.weightKg ?? null;
   const bodyFatPct = previous ? previous.bodyFatPct : facts?.bodyFatPct;
   return {
-    goal: previous?.goal ?? GOAL_FROM_FACT[facts?.goal ?? ""] ?? "",
+    goal: previous?.goal ?? goal ?? GOAL_FROM_FACT[facts?.goal ?? ""] ?? "",
     sex: previous?.sex ?? facts?.sex ?? "",
     bodyFatMode: bodyFatPct ? "known" : "estimate",
     bodyFatPct: bodyFatPct ? String(round1(bodyFatPct)) : "",

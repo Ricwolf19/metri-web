@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { saveRoadmap } from "@/app/roadmap/actions";
@@ -18,7 +19,11 @@ import { track } from "@/lib/analytics/track";
 import { useSession } from "@/lib/auth/client";
 import type { CalcFacts } from "@/lib/calculators/prefill";
 import { useI18n } from "@/lib/i18n";
-import type { Answers } from "@/lib/roadmap/diagnostic";
+import {
+  type Answers,
+  GOAL_PARAM,
+  goalFromParam,
+} from "@/lib/roadmap/diagnostic";
 import type { RoadmapLoad } from "@/lib/roadmap/load";
 import { readLocalRoadmap, writeLocalRoadmap } from "@/lib/roadmap/local";
 import { nearbyFor } from "@/lib/roadmap/nearby";
@@ -112,7 +117,10 @@ const summarize = (state: RoadmapState) => {
  * temporary), a signed-in one waits on this page for "Keep this plan". Only a
  * kept plan is written to the `roadmap` row, and it is never replaced until
  * the person keeps another result, so the test can be taken as often as they
- * like.
+ * like. A link with a goal (`?goal=lose_fat`, the landing's picker) skips
+ * Start for someone with no plan: the diagnostic opens with that goal
+ * answered. Someone with a plan sees their plan; the link changes nothing.
+ * The page's Suspense (fallback: the intro) covers the search params.
  */
 export const RoadmapSession = ({
   docTitles,
@@ -124,9 +132,15 @@ export const RoadmapSession = ({
 }) => {
   const { t } = useI18n();
   const { toast } = useToast();
+  const searchParams = useSearchParams();
+  /** The goal a link opened the page with, spent once a result is made. */
+  const [linkedGoal, setLinkedGoal] = useState(() =>
+    goalFromParam(searchParams.get(GOAL_PARAM)),
+  );
   const [loaded, setLoaded] = useState<Loaded | null>(null);
-  /** Start was pressed on the intro: the diagnostic is open. */
-  const [started, setStarted] = useState(false);
+  /** Start was pressed on the intro, or a link chose the goal: the
+   * diagnostic is open (unless there is a plan to show). */
+  const [started, setStarted] = useState(linkedGoal !== null);
   const [retaking, setRetaking] = useState(false);
   const [keeping, setKeeping] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -225,6 +239,7 @@ export const RoadmapSession = ({
     }
     setRetaking(false);
     setStarted(false);
+    setLinkedGoal(null);
     track("roadmap_created", {
       phase: recommend(answers).phase,
       retake: state !== null,
@@ -242,6 +257,7 @@ export const RoadmapSession = ({
         previous={state?.answers ?? null}
         facts={facts}
         imperial={prefersImperial(facts)}
+        goal={linkedGoal}
         onComplete={complete}
         onCancel={state ? () => setRetaking(false) : undefined}
       />

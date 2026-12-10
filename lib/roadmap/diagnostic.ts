@@ -37,7 +37,7 @@ export const BODY_FAT_BANDS = [
   "high",
 ] as const;
 
-type Goal = (typeof GOALS)[number];
+export type Goal = (typeof GOALS)[number];
 type Experience = (typeof EXPERIENCE)[number];
 type TrainingNow = (typeof TRAINING_NOW)[number];
 type Tracking = (typeof TRACKING)[number];
@@ -125,6 +125,14 @@ const oneOf = <T extends string>(values: readonly T[], v: unknown): T | null =>
   typeof v === "string" && (values as readonly string[]).includes(v)
     ? (v as T)
     : null;
+
+/** The query param a link (the landing's goal picker) opens the diagnostic
+ * with: `/roadmap?goal=lose_fat`. */
+export const GOAL_PARAM = "goal";
+
+/** A goal from a URL, or null when it is missing or not one of `GOALS`. */
+export const goalFromParam = (value: string | null): Goal | null =>
+  oneOf(GOALS, value);
 
 const inRange = (
   v: unknown,

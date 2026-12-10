@@ -21,7 +21,7 @@ import { StableLabel } from "@/components/ui/StableLabel";
 import type { CalcFacts } from "@/lib/calculators/prefill";
 import { useT } from "@/lib/i18n";
 import type { TranslationKey } from "@/lib/i18n/en";
-import { type Answers, QUESTIONS } from "@/lib/roadmap/diagnostic";
+import { type Answers, type Goal, QUESTIONS } from "@/lib/roadmap/diagnostic";
 
 /**
  * The roadmap's intake: ten questions, one per screen, each validated before
@@ -29,6 +29,8 @@ import { type Answers, QUESTIONS } from "@/lib/roadmap/diagnostic";
  * `RoadmapIntro`), which takes focus on a fresh start; a retake opens without
  * moving focus. Signed-in users start with their sex, body fat, weight and
  * phase filled in from their account; a retake starts from the last answers.
+ * A fresh start with a `goal` (the landing's goal picker) has that question
+ * answered and opens on the next one.
  * Back, the progress and Next sit in a `FlowBar` pinned under the header,
  * Back there from the first question (disabled), so neither button moves from
  * one question to the next.
@@ -37,23 +39,29 @@ export const Diagnostic = ({
   previous,
   facts,
   imperial,
+  goal = null,
   onComplete,
   onCancel,
 }: {
   previous: Answers | null;
   facts: CalcFacts | null;
   imperial: boolean;
+  /** A goal a link chose; ignored on a retake. */
+  goal?: Goal | null;
   onComplete: (answers: Answers) => void;
   onCancel?: () => void;
 }) => {
   const t = useT();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() =>
+    previous === null && goal !== null ? 1 : 0,
+  );
   const heading = useRef<HTMLHeadingElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  // A fresh start came from the intro's Start: its question takes focus.
+  // A fresh start came from the intro's Start or a link that chose the goal:
+  // its question takes focus.
   const moved = useRef(previous === null);
   const form = useForm<DiagnosticValues>({
-    defaultValues: toFormValues(previous, facts, imperial),
+    defaultValues: toFormValues(previous, facts, imperial, goal),
   });
   const {
     register,

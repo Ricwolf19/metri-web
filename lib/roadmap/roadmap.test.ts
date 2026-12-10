@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { type Answers, parseAnswers } from "./diagnostic";
+import { type Answers, GOALS, goalFromParam, parseAnswers } from "./diagnostic";
 import { nearbyFor } from "./nearby";
 import { recommend } from "./recommend";
 import { keepRoadmap, markStep, parseRoadmap, startRoadmap } from "./state";
@@ -250,4 +250,17 @@ describe("linked guides", () => {
           `${locale}/${slug}`,
         ).toBe(true);
   });
+});
+
+describe("goalFromParam", () => {
+  it.each(GOALS)("reads %s", (goal) => {
+    expect(goalFromParam(goal)).toBe(goal);
+  });
+
+  it.each([null, "", "LOSE_FAT", "cut", "lose_fat ", "__proto__"])(
+    "rejects %j",
+    (value) => {
+      expect(goalFromParam(value)).toBeNull();
+    },
+  );
 });
