@@ -1,0 +1,21 @@
+{
+  "food": {
+    "brand_name": "Starbucks",
+    "food_id": "555",
+    "food_name": "Caffe Latte (Grande)",
+    "food_type": "Brand",
+    "food_url": "https://foods.fatsecret.com/calories-nutrition/starbucks/caffe-latte-grande",
+    "servings": {
+      "serving": {
+        "calories": "190",
+        "carbohydrate": "19.00",
+        "fat": "7.00",
+        "measurement_description": "serving",
+        "number_of_units": "1.000",
+        "protein": "13.00",
+        "serving_description": "1 serving",
+        "serving_id": "777"
+      }
+    }
+  }
+}
