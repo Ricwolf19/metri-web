@@ -232,6 +232,13 @@ or call them.
   the reCAPTCHA key's domains, the Search Console property, Resend if it still lists the domain,
   Porkbun's email forwarding.
 
+## When the app launches
+
+`appDistribution.status` turning `live` (`lib/site.ts`) is the store launch. Announce it on every
+social channel the same day: `/admin/social` lights its launch checklist then, and lists the
+channels in the order to set them up (Instagram, TikTok and YouTube first; Facebook and a
+WhatsApp Channel next). Claim the handles before that day.
+
 ## Premium sync
 
 Read [`docs/sync.md`](docs/sync.md) before touching `app/api/sync/*` or `lib/sync/*`: it holds

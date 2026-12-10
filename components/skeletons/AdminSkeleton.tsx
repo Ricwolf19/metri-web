@@ -90,7 +90,32 @@ type Body =
   | "users"
   | "heatmap"
   | "search"
-  | "releases";
+  | "releases"
+  | "social";
+
+/** The social desk's composer: its title, the page, language and channel
+ * rows, the post box beside the two feed images. */
+const ComposerFrame = () => (
+  <div className="min-w-0">
+    <Skeleton className="h-4 w-24" />
+    <Skeleton className="mt-2 h-3 w-96 max-w-full" />
+    <div className="mt-4 space-y-5 rounded-card border border-ink-600 bg-ink-800 p-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)_12rem]">
+        <Skeleton className="h-[4.25rem] rounded-field" />
+        <Skeleton className="h-[4.25rem] rounded-field" />
+        <Skeleton className="h-[4.25rem] rounded-field" />
+      </div>
+      <Skeleton className="h-[3.75rem] rounded-field" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
+        <Skeleton className="h-80 rounded-field" />
+        <div className="grid grid-cols-2 gap-3">
+          <Skeleton className="aspect-[4/5] rounded-field" />
+          <Skeleton className="aspect-[9/16] rounded-field" />
+        </div>
+      </div>
+    </div>
+  </div>
+);
 
 /**
  * An admin page, or the part of it under the header, while it loads. With
@@ -99,9 +124,9 @@ type Body =
  * page's own Suspense, under its header) only the rest. `range` adds the
  * date range bar's shape. The body follows what's coming: an analytics tab's
  * numbers and cards, the Errors tab (both projects' numbers, the switchable
- * trend, the issues table, then breakdowns), the overview, a list's table (the users list has its
- * own, with avatars and cards), the heatmap tab, the search tab or the
- * release board.
+ * trend, the issues table, then breakdowns), the overview, a list's table
+ * (the users list has its own, with avatars and cards), the heatmap tab, the
+ * search tab, the release board or the social desk's composer.
  */
 export const AdminSkeleton = ({
   label,
@@ -122,6 +147,7 @@ export const AdminSkeleton = ({
         {body === "list" ? <ListSkeleton /> : null}
         {body === "users" ? <UsersListSkeleton /> : null}
         {body === "releases" ? <ReleasesPageSkeleton /> : null}
+        {body === "social" ? <ComposerFrame /> : null}
         {body === "dashboard" ? (
           <>
             <StatFrames count={4} />

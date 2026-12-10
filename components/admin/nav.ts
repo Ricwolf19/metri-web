@@ -1,6 +1,7 @@
 import {
   DatabaseIcon,
   HomeIcon,
+  ShareIcon,
   SmartphoneIcon,
   TrendingUpIcon,
   UsersIcon,
@@ -82,6 +83,12 @@ export const ADMIN_PAGES = {
     title: "Releases",
     description:
       "Where each mobile app release stands, read live: APK or OTA, its files on GitHub, whether it's stored and served, and how far its email got. Resume email finishes a send the webhook didn't.",
+  },
+  social: {
+    kicker: "Outreach",
+    title: "Social",
+    description:
+      "Turn any guide, calculator or exercise into a post for each channel, in English or Spanish, with its images and an optional AI draft; then the launch checklist and the channels in set-up order.",
   },
 } as const satisfies Record<string, AdminPage>;
 
@@ -177,6 +184,13 @@ export const ADMIN_NAV_GROUPS: SideNavGroup[] = [
         label: "App",
         icon: SmartphoneIcon,
         items: [{ id: "releases", href: "/admin/releases", label: "Releases" }],
+      },
+      {
+        id: "outreach",
+        href: "/admin/social",
+        label: "Outreach",
+        icon: ShareIcon,
+        items: [{ id: "social", href: "/admin/social", label: "Social" }],
       },
     ],
   },

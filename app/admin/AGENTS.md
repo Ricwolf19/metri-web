@@ -12,7 +12,8 @@ lists (`lib/lists`), which the account history shares. Repo-wide rules: [root `A
 - **One model, `components/admin/nav.ts`**: `ADMIN_PAGES` (each page's kicker, title and
   description, printed by its `PageHeader` and its `loading.tsx`) and `ADMIN_NAV_GROUPS` (groups →
   sections → subsections). Monitor holds Overview and Analytics → Behavior, Heatmaps, Traffic,
-  Search, Errors; Manage holds People → Users, Data → Saved calculations and App → Releases.
+  Search, Errors; Manage holds People → Users, Data → Saved calculations, App → Releases and
+  Outreach → Social.
 - **`AdminShell` draws it on the shared `SideNav`**: a sticky column from `lg` up, a "Section ›
   Subsection" sheet button below. The current section opens and is lit, the pill marks the
   subsection, and `SECTION_PARAMS` carries the date window between analytics tabs.
@@ -168,3 +169,33 @@ in full. Read-only apart from the list's existing Premium toggle and delete.
 - **Below `lg` the list is cards** (`UserCard`, listkit's own switch); the table pins the user on
   the left and the controls on the right while the middle scrolls. The CSV's columns are
   `USER_EXPORT_FIELDS` (`lib/lists/user-export.ts`), not the table's.
+
+## Social
+
+`/admin/social` is where posts leave from. Nothing posts by itself: a post goes out by copy, a
+platform's share link or its own studio, and a person checks it first.
+
+- **The composer** (`components/admin/social/Composer.tsx`) turns any guide (the landing's
+  `LEAD_GUIDE` first), calculator or exercise (`readSocialPieces`, `lib/social/pieces.ts`, words
+  from the page's own Open Graph card) into a post for one channel in English or Spanish
+  (`composePost`, `lib/social/compose.ts`): title, summary cut at a word to fit, where to read on
+  and the topic's hashtags. Edits live per page, channel and language until the page reloads.
+- **Every channel's facts are one table**, `DESTINATIONS` (`lib/social/destinations.ts`): its
+  limit, title field, hashtag count, whether a caption link opens (Instagram, TikTok and Shorts
+  say "link in bio" and offer the tagged link for it), its share intent or studio, and the date
+  and source each was checked against. A platform changes these: re-check them there, and
+  `destinations.test.ts` with them. X counts every link as 23 (`postLength`).
+- **Every link is tagged** `utm_source=<channel>&utm_medium=social&utm_campaign=<page id>`
+  (`taggedUrl`), so Traffic tells the channels and the pages apart.
+- **Feed images**: `/og/social?kind=&id=&locale=&format=portrait|story[&download=1]` draws the
+  page's card at 1080×1350 and 1080×1920 (`lib/og/social.tsx`, cached like the page cards),
+  `noindex` and never in the sitemap.
+- **AI drafts** (`draftSocialPost`, `app/admin/social/actions.ts`): off without
+  `ANTHROPIC_API_KEY`, and the button says so. One click sends one guide's prose and its
+  citations to Claude (`DRAFT_MODEL`) with a prompt (`buildDraftPrompt`, `lib/social/draft.ts`)
+  that allows nothing outside them; a caption, a short-video script or a carousel comes back into
+  the text box as a draft. Nothing is stored. Change the prompt's grounding rules only with its
+  test.
+- **The launch checklist** lights its phase from `appDistribution.status`, and the channel cards
+  (`SOCIAL_CHANNELS`, `lib/social/plan.ts`) keep the set-up order; a claimed handle goes in its
+  `profile`.

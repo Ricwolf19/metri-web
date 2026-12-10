@@ -52,6 +52,7 @@ in Vercel for production. `NEXT_PUBLIC_*` values are inlined at build time.
 | Analytics       | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_GA_ID`                                                                                  | No PostHog or GA4                                  |
 | Admin analytics | `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID`, `POSTHOG_API_HOST`, `GA4_PROPERTY_ID`, `GA4_CREDENTIALS_JSON`, `GSC_SITE_URL` | Each tab names the key it is missing               |
 | Errors (Sentry) | `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `SENTRY_API_TOKEN`, `SENTRY_API_HOST`, `SENTRY_MOBILE_PROJECT`     | No error reporting or source-map upload            |
+| Social drafts   | `ANTHROPIC_API_KEY` (server-only)                                                                                               | `/admin/social` offers no AI draft                 |
 | Admin bootstrap | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` (read only by `admin:bootstrap`)                                                  | Defaults; a password is generated and printed once |
 | Kill switch     | `BETTER_AUTH_RATE_LIMIT_ENABLED=false`                                                                                          | Auth rate limits stay on                           |
 
