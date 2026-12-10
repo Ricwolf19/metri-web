@@ -168,6 +168,7 @@ switches on with its keys:
 | Google or GitHub sign-in        | `GOOGLE_CLIENT_ID`/`_SECRET`, `GITHUB_CLIENT_ID`/`_SECRET` |
 | Email (auth, contact, releases) | `RESEND_API_KEY`, `AUTH_FROM_EMAIL`                        |
 | Release webhook from the app    | `RELEASE_WEBHOOK_SECRET`                                   |
+| The app's online food search    | `FATSECRET_CLIENT_ID`, `FATSECRET_CLIENT_SECRET`           |
 | Analytics                       | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_GA_ID`             |
 
 Everything else (scripts, every variable, database, crons, deploy, browser tests) is in

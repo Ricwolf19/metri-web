@@ -8,7 +8,16 @@ import { SYNC_PAUSED } from "@/lib/sync/paused";
  */
 export type LegalDoc = "about" | "privacy" | "terms";
 
-type Section = { heading: string; body: string[] };
+/** A link a section must carry as written: a credit whose words and target a
+ * provider's terms fix (FatSecret's attribution snippet). */
+type SectionLink = { label: string; href: string };
+type Section = { heading: string; body: string[]; link?: SectionLink };
+
+/** FatSecret's attribution snippet, unmodified, as its policy asks of the app's website. */
+const FATSECRET_CREDIT: SectionLink = {
+  label: "Powered by fatsecret Platform API",
+  href: "https://platform.fatsecret.com",
+};
 export type LegalContent = {
   title: string;
   lead: string;
@@ -32,7 +41,7 @@ const syncPausedTerms: Record<Locale, string[]> = SYNC_PAUSED
 /** The day the privacy policy and the terms last changed. Their `updated` lines
  * name its month and year (held by the test), and the sitemap gives both pages
  * it as `<lastmod>`: move it with any material change to either. */
-export const LEGAL_UPDATED_ON = "2026-12-03";
+export const LEGAL_UPDATED_ON = "2026-12-10";
 
 export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
   about: {
@@ -125,6 +134,14 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
           ],
         },
         {
+          heading: "Online features in the app (optional)",
+          body: [
+            "The app works fully offline, and everything it records stays on your phone. A few conveniences use the internet, each off until you turn it on after reading what it reaches and what it sends, and each can be turned off again in the app's settings. While one is off, nothing of it leaves your phone.",
+            "Today there is one: online food search, which looks up packaged and restaurant foods the app's own catalogue does not hold. It sends only the words you search for, never your food diary, your body data, your name or your email. It asks Open Food Facts directly from your phone. With an account, it also asks FatSecret through our server, which passes on only the words, keeps FatSecret's key to itself and checks that you are signed in by your session (never logged beside your search). A food you pick is saved on your phone as one of your own foods, so it works offline afterwards.",
+          ],
+          link: FATSECRET_CREDIT,
+        },
+        {
           heading: "Analytics",
           body: [
             "We may use privacy-friendly, aggregate analytics to understand which pages are useful. These measure traffic in aggregate and are not used to build advertising profiles. Analytics are disabled in development.",
@@ -174,6 +191,14 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
             "Si subes una foto de perfil, se guarda con nuestro proveedor de almacenamiento, Backblaze, en Estados Unidos, en un enlace público para que pueda mostrarse junto a tu nombre, como una foto de Google o GitHub. Se elimina cuando la quitas en la configuración de tu cuenta o cuando se elimina tu cuenta (pídelo desde la página de contacto).",
             "Puedes pedir que eliminemos tu cuenta en cualquier momento, lo que borra tus datos guardados: pídelo desde la página de contacto, con el correo de tu cuenta. Por favor, no lo pidas en un issue de GitHub: los issues son públicos y el tuyo dejaría tu correo a la vista de todos. Una cuenta cuyo correo nunca se confirma se elimina automáticamente: una vez al mes, quitamos las que tienen al menos 7 días.",
           ],
+        },
+        {
+          heading: "Funciones en línea de la app (opcionales)",
+          body: [
+            "La app funciona completamente sin conexión, y todo lo que registra se queda en tu teléfono. Algunas comodidades usan internet, cada una apagada hasta que la activas después de leer a qué se conecta y qué envía, y cada una se puede volver a apagar en los ajustes de la app. Mientras una está apagada, nada de ella sale de tu teléfono.",
+            "Hoy hay una: la búsqueda de alimentos en línea, que busca alimentos empacados y de restaurantes que el catálogo propio de la app no tiene. Envía solo las palabras que buscas, nunca tu diario de comidas, tus datos corporales, tu nombre ni tu correo. Consulta Open Food Facts directamente desde tu teléfono. Con una cuenta, también consulta FatSecret a través de nuestro servidor, que solo reenvía las palabras, se guarda la clave de FatSecret y comprueba con tu sesión que iniciaste sesión (nunca se registra junto a tu búsqueda). Un alimento que eliges se guarda en tu teléfono como uno de tus propios alimentos, así que después funciona sin conexión.",
+          ],
+          link: FATSECRET_CREDIT,
         },
         {
           heading: "Analítica",
