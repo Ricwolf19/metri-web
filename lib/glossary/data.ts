@@ -148,6 +148,24 @@ export const GLOSSARY: GlossaryTerm[] = [
     related: ["ffmi-guide", "body-fat-guide"],
   },
   {
+    id: "sarcopenia",
+    term: { en: "Sarcopenia", es: "Sarcopenia" },
+    def: {
+      en: "The loss of muscle strength and mass with age, to the point it affects daily life and raises the risk of falls and fractures. Strength training is the main defence.",
+      es: "La pérdida de fuerza y masa muscular con la edad, hasta el punto de afectar la vida diaria y subir el riesgo de caídas y fracturas. El entrenamiento de fuerza es la principal defensa.",
+    },
+    related: ["why-training-matters"],
+  },
+  {
+    id: "osteoporosis",
+    term: { en: "Osteoporosis", es: "Osteoporosis" },
+    def: {
+      en: "A loss of bone density and strength that makes bones break more easily. Loading bones through strength and impact training helps keep them dense.",
+      es: "Una pérdida de densidad y resistencia del hueso que hace que se rompa con más facilidad. Cargar los huesos con entrenamiento de fuerza y de impacto ayuda a mantenerlos densos.",
+    },
+    related: ["why-training-matters"],
+  },
+  {
     id: "somatotype",
     term: { en: "Somatotype", es: "Somatotipo" },
     def: {

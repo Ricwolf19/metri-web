@@ -29,6 +29,10 @@ export const DOC_CATEGORIES = [
 
 export type DocCategory = (typeof DOC_CATEGORIES)[number];
 
+/** The landing counts the guides as "40+": a floor every locale's guides
+ * reach (`categories.test.ts`), so the number never overstates them. */
+export const GUIDE_FLOOR = 40;
+
 export const CATEGORY_LABEL: Record<DocCategory, TranslationKey> = {
   "getting-started": "docs.category.gettingStarted",
   calculators: "docs.category.calculators",

@@ -43,6 +43,7 @@ export const HEALTH_DOCS: ReadonlySet<string> = new Set<string>([
   "insulin-sensitivity",
   "sleep-quality",
   "somatotypes",
+  "why-training-matters",
 ]);
 
 /**
@@ -466,6 +467,101 @@ export const DOC_SOURCES: Record<string, Citation[]> = {
     },
     {
       text: "Reynolds JM, et al. Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry. J Strength Cond Res. 2006. doi:10.1519/R-15304.1",
+    },
+  ],
+  "why-training-matters": [
+    {
+      text: "Bull FC, et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-1462.",
+    },
+    {
+      text: "Piercy KL, et al. The Physical Activity Guidelines for Americans. JAMA. 2018;320(19):2020-2028.",
+    },
+    {
+      text: "2018 Physical Activity Guidelines Advisory Committee. 2018 Physical Activity Guidelines Advisory Committee Scientific Report. Washington, DC: U.S. Department of Health and Human Services; 2018.",
+    },
+    {
+      text: "Momma H, et al. Muscle-strengthening activities are associated with lower risk and mortality in major non-communicable diseases: a systematic review and meta-analysis of cohort studies. Br J Sports Med. 2022;56(13):755-763.",
+    },
+    {
+      text: "Cornelissen VA, Smart NA. Exercise training for blood pressure: a systematic review and meta-analysis. J Am Heart Assoc. 2013;2(1):e004473.",
+    },
+    {
+      text: "Umpierre D, et al. Physical activity advice only or structured exercise training and association with HbA1c levels in type 2 diabetes: a systematic review and meta-analysis. JAMA. 2011;305(17):1790-1799.",
+    },
+    {
+      text: "Moore SC, et al. Association of leisure-time physical activity with risk of 26 types of cancer in 1.44 million adults. JAMA Intern Med. 2016;176(6):816-825.",
+    },
+    {
+      text: "Campbell KL, et al. Exercise guidelines for cancer survivors: consensus statement from international multidisciplinary roundtable. Med Sci Sports Exerc. 2019;51(11):2375-2390.",
+    },
+    {
+      text: "Cruz-Jentoft AJ, et al. Sarcopenia: revised European consensus on definition and diagnosis. Age Ageing. 2019;48(1):16-31.",
+    },
+    {
+      text: "Peterson MD, Sen A, Gordon PM. Influence of resistance exercise on lean body mass in aging adults: a meta-analysis. Med Sci Sports Exerc. 2011;43(2):249-258.",
+    },
+    {
+      text: "Watson SL, et al. High-intensity resistance and impact training improves bone mineral density and physical function in postmenopausal women with osteopenia and osteoporosis: the LIFTMOR randomized controlled trial. J Bone Miner Res. 2018;33(2):211-220.",
+    },
+    {
+      text: "Sherrington C, et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev. 2019;1:CD012424.",
+    },
+    {
+      text: "GBD 2021 Low Back Pain Collaborators. Global, regional, and national burden of low back pain, 1990-2020, its attributable risk factors, and projections to 2050. Lancet Rheumatol. 2023;5(6):e316-e329.",
+    },
+    {
+      text: "Hayden JA, et al. Exercise therapy for chronic low back pain. Cochrane Database Syst Rev. 2021;9:CD009790.",
+    },
+    {
+      text: "Steffens D, et al. Prevention of low back pain: a systematic review and meta-analysis. JAMA Intern Med. 2016;176(2):199-208.",
+    },
+    {
+      text: "Gross A, et al. Exercises for mechanical neck disorders. Cochrane Database Syst Rev. 2015;1:CD004250.",
+    },
+    {
+      text: "Gordon BR, et al. Association of efficacy of resistance exercise training with depressive symptoms: meta-analysis and meta-regression analysis of randomized clinical trials. JAMA Psychiatry. 2018;75(6):566-576.",
+    },
+    {
+      text: "Gordon BR, et al. The effects of resistance exercise training on anxiety: a meta-analysis and meta-regression analysis. Sports Med. 2017;47(12):2521-2532.",
+    },
+    {
+      text: "Singh B, et al. Effectiveness of physical activity interventions for improving depression, anxiety and distress: an overview of systematic reviews. Br J Sports Med. 2023;57(18):1203-1209.",
+    },
+    {
+      text: "Paluch AE, et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. Lancet Public Health. 2022;7(3):e219-e228.",
+    },
+    {
+      text: "World Health Organization. Tobacco. Fact sheet.",
+    },
+    {
+      text: "Jha P, et al. 21st-century hazards of smoking and benefits of cessation in the United States. N Engl J Med. 2013;368(4):341-350.",
+    },
+    {
+      text: "World Health Organization. Tobacco: E-cigarettes. Questions and answers; 2024.",
+    },
+    {
+      text: "Anderson BO, et al. Health and cancer risks associated with low levels of alcohol consumption. Lancet Public Health. 2023;8(1):e6-e7.",
+    },
+    {
+      text: "Parr EB, et al. Alcohol ingestion impairs maximal post-exercise rates of myofibrillar protein synthesis following a single bout of concurrent training. PLoS One. 2014;9(2):e88384.",
+    },
+    {
+      text: "Ekelund U, et al. Does physical activity attenuate, or even eliminate, the detrimental association of sitting time with mortality? A harmonised meta-analysis of data from more than 1 million men and women. Lancet. 2016;388(10051):1302-1310.",
+    },
+    {
+      text: "Cappuccio FP, et al. Sleep duration and all-cause mortality: a systematic review and meta-analysis of prospective studies. Sleep. 2010;33(5):585-592.",
+    },
+    {
+      text: "Watson NF, et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the American Academy of Sleep Medicine and Sleep Research Society. Sleep. 2015;38(6):843-844.",
+    },
+    {
+      text: "Lane MM, et al. Ultra-processed food exposure and adverse health outcomes: umbrella review of epidemiological meta-analyses. BMJ. 2024;384:e077310.",
+    },
+    {
+      text: "Pope HG Jr, et al. Adverse health consequences of performance-enhancing drugs: an Endocrine Society scientific statement. Endocr Rev. 2014;35(3):341-375.",
+    },
+    {
+      text: "Riebe D, et al. Updating ACSM's recommendations for exercise preparticipation health screening. Med Sci Sports Exerc. 2015;47(11):2473-2479.",
     },
   ],
 };
