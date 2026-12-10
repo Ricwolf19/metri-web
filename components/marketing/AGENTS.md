@@ -7,10 +7,26 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
 
 ## Landing
 
-- **`components/marketing/Home.tsx` is five beats and no more**: the hero, the two link strips
-  (`Marquees`), the app tour (`AppTour`), the web half (`WebPreview`: calculators and guides in
-  one section) and the plans with the ownership strip (`PlansSection`). Don't add a section;
-  extend one.
+- **`components/marketing/Home.tsx` is seven beats and no more**: the hero, the two link strips
+  (`Marquees`), a first step (`StartHere`: the roadmap's goals, each a link that opens its
+  diagnostic answered, `?goal=`, beside a live protein calculator (`ProteinQuick`) run on the
+  protein calculator's own `compute`), the app tour (`AppTour`), the web half (`WebPreview`:
+  calculators and guides, then three smaller ways in: why training matters, the exercise
+  library, the roadmap), the evidence (`EvidenceSection`: myths, each linking the guide section
+  that answers it, then a five-question habit check (`HabitCheck`) that points into the
+  why-training guide; nothing stored or sent) and the ownership promise (`OwnershipSection`).
+  Don't add a section; extend one.
+- **Every evidence line links a real heading** (`evidence.ts`, held by its test in both
+  locales): its claim is the guide's own, and a heading renamed in a guide moves its anchor.
+- **The landing leads with what Metri gives, never a tier** (owner's call, 2026-12-10): the plans
+  (`PlansSection`) live on the About page at `#plans`, a quiet link from the ownership beat; the
+  hero says nothing about Premium.
+- **The hero says what the site is**: a mobile app and a website, built on published research.
+  Its ways in (`HeroActions`) lead with the guide on why training matters (`WHY_TRAIN_SLUG`,
+  `evidence.ts`, held to both locales by its test) on a row of its own, then three buttons of
+  one size (the app, the roadmap, the calculators), each a link with a chevron that opens the
+  pages beside it (`DropdownMenu`). The link works before hydration. Counts come from data
+  (`CALC_IDS`, the catalog, `GUIDE_FLOOR`), never typed into copy.
 - **The hero's copy is CSS-only** (`animate-rise`). Its only script is the decorative `HeroField`
   canvas: 2D, never WebGL, and self-contained in one effect so it restarts after React
   `<Activity>` hides the route.
@@ -76,7 +92,8 @@ page's `LivePhone`.
   (`mock-ui.tsx`), so the 16rem phone and Spanish never clip it; one the app wraps, wraps.
 - **One persona tells one story on every screen**: `demo.ts` holds numbers only, words are
   `tour.mock.*`. The body map's muscle names and view words reuse the account map's `muscle.*`
-  and `body.*` keys, which mirror the app.
+  and `body.*` keys, and Nutrition's "Near you" strip (under Phase & targets, as the app's
+  `NearbyLinks`) the site's `nearby.*`, all of which mirror the app.
 - **Drawing**: `mock-ui.tsx` inside `PhoneChrome`, at about 0.7 px per dp. The app's nutrition
   series colours are tokens (`meal-*`, `macro-*`, `water` in `app/globals.css`).
 - **The body map's path data is server-only** (`tourFigure`, `lib/body/tour-figure.ts`), handed to

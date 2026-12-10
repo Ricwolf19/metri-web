@@ -2,40 +2,25 @@
 
 import Link from "next/link";
 
-import {
-  ArrowRightIcon,
-  CloudSyncIcon,
-  CodeIcon,
-  DownloadIcon,
-  type IconProps,
-  WifiOffIcon,
-} from "@/components/icons";
+import { ArrowRightIcon, CloudSyncIcon } from "@/components/icons";
 import { BenefitsPanel } from "@/components/marketing/BenefitsPanel";
 import { Reveal } from "@/components/motion/Reveal";
 import { Section, SectionHeading } from "@/components/shared/Section";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import type { TranslationKey } from "@/lib/i18n/en";
 import { routePath } from "@/lib/i18n/routes";
-import { mobileAppRepo } from "@/lib/site";
-
-/** What every tier shares — the ownership promise, in three lines. */
-const OWN: { icon: React.ComponentType<IconProps>; key: TranslationKey }[] = [
-  { icon: WifiOffIcon, key: "plans.own1" },
-  { icon: DownloadIcon, key: "plans.own2" },
-  { icon: CodeIcon, key: "plans.own3" },
-];
 
 /** Local / Free account / Premium, with the honest footnote: Premium is cloud
  * sync, it is a work in progress with nothing to request yet (so beside the
  * free account's button it gets a label, not a link), and nothing costs money.
- * Closes with the ownership strip (offline, exportable, MIT) and the repo. */
+ * On the About page (`#plans`), not the landing: the landing leads with what
+ * Metri gives, and closes on the ownership promise (`OwnershipSection`). */
 export const PlansSection = () => {
   const { t, locale } = useI18n();
 
   return (
-    <Section id="plans">
+    <Section id="plans" className="border-t border-ink-600/40">
       <SectionHeading
         eyebrow={t("plans.eyebrow")}
         title={t("plans.title")}
@@ -70,33 +55,6 @@ export const PlansSection = () => {
             {t("plans.premiumWip")}
           </Badge>
         </div>
-      </Reveal>
-
-      <Reveal delay={0.15} className="mt-14">
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {OWN.map(({ icon: Icon, key }) => (
-            <li
-              key={key}
-              className="flex items-center gap-3 rounded-field border border-ink-600/70 bg-ink-850 px-4 py-3 text-sm font-medium text-ink-100"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand/10 text-brand">
-                <Icon size={17} />
-              </span>
-              {t(key)}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 text-center text-sm text-ink-400">
-          <a
-            href={mobileAppRepo}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline"
-          >
-            {t("plans.repo")}
-            <ArrowRightIcon size={14} />
-          </a>
-        </p>
       </Reveal>
     </Section>
   );

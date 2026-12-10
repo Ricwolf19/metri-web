@@ -1,32 +1,23 @@
 "use client";
 
-import Link from "next/link";
-
-import { ArrowRightIcon, CompassIcon, DownloadIcon } from "@/components/icons";
+import { HeroActions } from "@/components/marketing/HeroActions";
 import { HeroField } from "@/components/marketing/HeroField";
 import { Container } from "@/components/shared/Container";
-import { buttonVariants } from "@/components/ui/button";
+import { GUIDE_FLOOR } from "@/lib/docs/categories";
 import { useI18n } from "@/lib/i18n";
 import type { TranslationKey } from "@/lib/i18n/en";
-import { CALC_IDS, routePath } from "@/lib/i18n/routes";
-import { cn } from "@/lib/utils";
+import { CALC_IDS } from "@/lib/i18n/routes";
 
-const STATS: { value: string; key: TranslationKey }[] = [
-  { value: String(CALC_IDS.length), key: "stats.calculators" },
-  { value: "20+", key: "stats.guides" },
-  { value: "0", key: "stats.account" },
-  { value: "MIT", key: "stats.license" },
-];
-
-/** "Track. Progress. Evolve." — the middle beat gets the brand colour. Falls
- * back to the plain string when a locale doesn't come in three beats. */
+/** "Train. Understand. Thrive." — the middle beat gets the brand colour. A
+ * beat is a sentence, so "Vive mejor." stays one. Falls back to the plain
+ * string when a locale doesn't come in three beats. */
 const Headline = ({ title }: { title: string }) => {
-  const words = title.split(" ");
-  if (words.length !== 3) return <>{title}</>;
+  const beats = title.split(/(?<=\.)\s+/);
+  if (beats.length !== 3) return <>{title}</>;
   return (
     <>
-      {words[0]} <span className="text-brand italic">{words[1]}</span>{" "}
-      {words[2]}
+      {beats[0]} <span className="text-brand italic">{beats[1]}</span>{" "}
+      {beats[2]}
     </>
   );
 };
@@ -39,9 +30,15 @@ const Headline = ({ title }: { title: string }) => {
  * server HTML and paints before hydration. `<HeroField />` is the only script
  * here and it is decorative: it fades in behind the copy once it has drawn.
  */
-export const Hero = () => {
-  const { t, locale } = useI18n();
+export const Hero = ({ exercises }: { exercises: number }) => {
+  const { t } = useI18n();
   const kicker = t("hero.kicker").split("·");
+  const stats: { value: string; key: TranslationKey }[] = [
+    { value: String(CALC_IDS.length), key: "stats.calculators" },
+    { value: String(exercises), key: "stats.exercises" },
+    { value: `${GUIDE_FLOOR}+`, key: "stats.guides" },
+    { value: "MIT", key: "stats.license" },
+  ];
 
   return (
     <section className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-ink-900">
@@ -82,33 +79,10 @@ export const Hero = () => {
           </p>
 
           <div
-            className="animate-rise mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row"
+            className="animate-rise mt-9"
             style={{ animationDelay: "180ms" }}
           >
-            <Link
-              href={routePath("download", locale)}
-              className={cn(
-                buttonVariants({ variant: "brand", size: "lg" }),
-                "transition-transform hover:scale-[1.02]",
-              )}
-            >
-              <DownloadIcon size={18} />
-              {t("hero.ctaDownload")}
-            </Link>
-            <Link
-              href={routePath("roadmap", locale)}
-              className={buttonVariants({ variant: "secondary", size: "md" })}
-            >
-              <CompassIcon size={18} />
-              {t("roadmap.heroCta")}
-            </Link>
-            <Link
-              href={routePath("tools", locale)}
-              className={buttonVariants({ variant: "outline", size: "md" })}
-            >
-              {t("hero.ctaTools")}
-              <ArrowRightIcon size={18} />
-            </Link>
+            <HeroActions />
           </div>
 
           {/* A grid, not a wrapping row: four chips in a flex row broke
@@ -117,7 +91,7 @@ export const Hero = () => {
             className="animate-rise mx-auto mt-10 grid max-w-3xl grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-2.5"
             style={{ animationDelay: "240ms" }}
           >
-            {STATS.map(({ value, key }) => (
+            {stats.map(({ value, key }) => (
               // `rounded-2xl` is the same pill on one line and still holds
               // a label that wraps at 200 % zoom (it used to be truncated).
               <div

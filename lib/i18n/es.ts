@@ -164,13 +164,22 @@ export const es: Record<TranslationKey, string> = {
   "auth.recaptchaNotice":
     "Protegido por reCAPTCHA. Aplican la Política de Privacidad y los Términos de Servicio de Google.",
 
-  "hero.kicker":
-    "Open source · App offline-first · Herramientas y guías web gratis",
-  "hero.title": "Mide. Progresa. Evoluciona.",
+  "hero.kicker": "App móvil · Herramientas web · Guías con respaldo científico",
+  "hero.title": "Entrena. Entiende. Vive mejor.",
   "hero.subtitle":
-    "Una app gratuita y offline-first para Android con tus programas, series, comida y check-ins corporales, más 17 calculadoras web y guías basadas en evidencia. La sincronización en la nube de Premium está en desarrollo.",
+    "Metri es una app móvil gratuita para planear y registrar tu entrenamiento, tu comida y tu cuerpo, y una web que explica el porqué: calculadoras, una biblioteca de ejercicios y guías basadas en investigación publicada, para entrenar con seguridad y vivir más sano.",
+  "hero.ctaWhy": "Por qué importa entrenar",
   "hero.ctaDownload": "Descargar app",
-  "hero.ctaTools": "Probar las calculadoras",
+  "hero.ctaRoadmap": "Tu ruta gratis",
+  "hero.ctaTools": "Calculadoras",
+  "hero.more": "Más: {label}",
+  "hero.menu.tour": "Recorre la app",
+  "hero.menu.tour.desc": "Sus cuatro pestañas, pantalla a pantalla.",
+  "hero.menu.appGuide": "Cómo funciona la app",
+  "hero.menu.appGuide.desc": "Sus módulos, consejos y respuestas.",
+  "hero.menu.tools.desc": "Energía, cuerpo y entrenamiento, gratis.",
+  "hero.menu.units.desc": "Gramos, onzas, litros, mL y tazas.",
+  "hero.menu.docs.desc": "Entrenamiento, comida y recuperación, con fuentes.",
 
   "tour.eyebrow": "La app móvil",
   "tour.eyebrowBeta": "Beta para Android · instálala hoy",
@@ -555,6 +564,21 @@ export const es: Record<TranslationKey, string> = {
   "web.eyebrow": "En la web",
   "web.title": "La app lo registra.",
   "web.highlight": "La web lo explica.",
+  "web.more.why.eyebrow": "Empieza aquí",
+  "web.more.why.title": "¿Para qué entrenar?",
+  "web.more.why.body":
+    "De qué te protegen la fuerza y el cardio, de las enfermedades del corazón y varios cánceres al dolor de espalda y el ánimo bajo, y los hábitos que lo deshacen.",
+  "web.more.why.cta": "Leer la guía",
+  "web.more.exercises.eyebrow": "{n} · Ejercicios",
+  "web.more.exercises.title": "Cada ejercicio, explicado.",
+  "web.more.exercises.body":
+    "Qué trabaja cada ejercicio, cuánto descansar y los errores que evitar: la biblioteca de la propia app, abierta para leer.",
+  "web.more.exercises.cta": "Abrir la biblioteca",
+  "web.more.roadmap.eyebrow": "Plan gratis",
+  "web.more.roadmap.title": "Un plan con diez respuestas.",
+  "web.more.roadmap.body":
+    "La ruta convierte tu objetivo, tu tiempo y tu experiencia en pasos, y el test de conocimientos te dice qué aprender después.",
+  "web.more.roadmap.cta": "Arma tu ruta",
   "start.eyebrow": "Tu primer paso",
   "start.title": "¿A dónde",
   "start.highlight": "quieres llegar?",
@@ -648,7 +672,13 @@ export const es: Record<TranslationKey, string> = {
   "habits.readAll": "Leer la guía",
   "habits.reset": "Empezar de nuevo",
   "web.subtitle":
-    "Diecisiete calculadoras y una base de conocimiento bilingüe, gratis y abiertas, con las mismas fórmulas que la app.",
+    "Calculadoras, una biblioteca de ejercicios y una base de conocimiento bilingüe, gratis y abiertas, con las mismas fórmulas e investigación que la app.",
+  "own.eyebrow": "Libre y abierto",
+  "own.title": "Gratis para usar.",
+  "own.highlight": "Tuyo de verdad.",
+  "own.subtitle":
+    "Todo en la app y en esta web es gratis. La app funciona sin conexión, exporta tus datos cuando quieras y su código está abierto para que cualquiera lo lea.",
+  "own.plans": "Cómo funcionan las cuentas y los planes",
   "plans.own1": "Funciona sin conexión",
   "plans.own2": "Exporta e importa en JSON",
   "plans.own3": "Licencia MIT · sin anuncios ni rastreo",
@@ -1150,12 +1180,10 @@ export const es: Record<TranslationKey, string> = {
   "docs.category.progress": "Progreso",
   "docs.category.glossary": "Glosario",
 
-  "home.toolsCta": "Ver las 17 calculadoras",
+  "home.toolsCta": "Ver las {n} calculadoras",
   "home.docsCta": "Explorar la base de conocimiento",
   "stats.calculators": "Calculadoras gratis",
   "stats.guides": "Guías basadas en evidencia",
-  "stats.private": "Corre en tu navegador",
-  "stats.account": "Cuentas necesarias",
   "stats.exercises": "Ejercicios explicados",
   "stats.license": "Código abierto (MIT)",
 
@@ -1958,7 +1986,6 @@ export const es: Record<TranslationKey, string> = {
     "Dos palancas importan más: calorías totales y proteína total. Ajústalas antes de preocuparte por lo demás.",
   "nav.roadmap": "Mi ruta",
   "quiz.heroCta": "Hacer el test de conocimientos",
-  "roadmap.heroCta": "Arma tu ruta gratis",
   "roadmap.title": "Tu ruta fitness",
   "roadmap.eyebrow": "Gratis · {n} preguntas · {min} minutos",
   "roadmap.seoDescription":

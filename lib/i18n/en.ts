@@ -152,12 +152,22 @@ export const en = {
   "auth.recaptchaNotice":
     "Protected by reCAPTCHA. The Google Privacy Policy and Terms of Service apply.",
 
-  "hero.kicker": "Open source · Offline-first app · Free web tools and guides",
-  "hero.title": "Track. Progress. Evolve.",
+  "hero.kicker": "Mobile app · Web tools · Guides backed by research",
+  "hero.title": "Train. Understand. Thrive.",
   "hero.subtitle":
-    "A free, offline-first Android app for your programs, sets, food and body check-ins, plus 17 web calculators and evidence-based guides. Premium cloud sync is a work in progress.",
+    "Metri is a free mobile app to plan and log your training, food and body, and a website that explains the why: calculators, an exercise library and guides built on published research, so you can train safely and live healthier.",
+  "hero.ctaWhy": "Why training matters",
   "hero.ctaDownload": "Download App",
-  "hero.ctaTools": "Try the Calculators",
+  "hero.ctaRoadmap": "Free roadmap",
+  "hero.ctaTools": "Calculators",
+  "hero.more": "More: {label}",
+  "hero.menu.tour": "Take the app tour",
+  "hero.menu.tour.desc": "Its four tabs, screen by screen.",
+  "hero.menu.appGuide": "How the app works",
+  "hero.menu.appGuide.desc": "Its modules, tips and answers.",
+  "hero.menu.tools.desc": "Energy, body and training, free.",
+  "hero.menu.units.desc": "Grams, ounces, litres, mL and cups.",
+  "hero.menu.docs.desc": "Training, food and recovery, with sources.",
 
   "tour.eyebrow": "The mobile app",
   "tour.eyebrowBeta": "Android beta · install today",
@@ -538,7 +548,22 @@ export const en = {
   "web.title": "The app tracks it.",
   "web.highlight": "The web explains it.",
   "web.subtitle":
-    "Seventeen calculators and a bilingual knowledge base, free and open, built on the same formulas as the app.",
+    "Calculators, an exercise library and a bilingual knowledge base, free and open, built on the same formulas and research as the app.",
+  "web.more.why.eyebrow": "Start here",
+  "web.more.why.title": "Why train at all?",
+  "web.more.why.body":
+    "What strength and cardio protect you from, from heart disease and several cancers to back pain and low mood, and the habits that undo it.",
+  "web.more.why.cta": "Read the guide",
+  "web.more.exercises.eyebrow": "{n} · Exercises",
+  "web.more.exercises.title": "Every lift, explained.",
+  "web.more.exercises.body":
+    "What each exercise trains, how long to rest and the mistakes to avoid: the app's own library, open to read.",
+  "web.more.exercises.cta": "Open the library",
+  "web.more.roadmap.eyebrow": "Free plan",
+  "web.more.roadmap.title": "A plan from ten answers.",
+  "web.more.roadmap.body":
+    "The roadmap turns your goal, time and experience into steps, and the knowledge check shows what to learn next.",
+  "web.more.roadmap.cta": "Build your roadmap",
   "start.eyebrow": "Your first step",
   "start.title": "Where do you",
   "start.highlight": "want to go?",
@@ -629,6 +654,12 @@ export const en = {
   "habits.read": "Read this part",
   "habits.readAll": "Read the guide",
   "habits.reset": "Start over",
+  "own.eyebrow": "Free and open",
+  "own.title": "Free to use.",
+  "own.highlight": "Yours to keep.",
+  "own.subtitle":
+    "Everything in the app and on this site is free to use. The app works offline, exports your data whenever you want, and its code is open for anyone to read.",
+  "own.plans": "How accounts and plans work",
   "plans.own1": "Works fully offline",
   "plans.own2": "JSON export and import",
   "plans.own3": "MIT licence · no ads, no tracking",
@@ -1127,12 +1158,10 @@ export const en = {
   "docs.category.progress": "Progress",
   "docs.category.glossary": "Glossary",
 
-  "home.toolsCta": "See all 17 calculators",
+  "home.toolsCta": "See all {n} calculators",
   "home.docsCta": "Browse the knowledge base",
   "stats.calculators": "Free calculators",
   "stats.guides": "Evidence-based guides",
-  "stats.private": "Runs in your browser",
-  "stats.account": "Accounts needed",
   "stats.exercises": "Exercises explained",
   "stats.license": "Open-source (MIT)",
 
@@ -1914,7 +1943,6 @@ export const en = {
     "Two levers matter most: total calories and total protein. Get those right before worrying about the rest.",
   "nav.roadmap": "Roadmap",
   "quiz.heroCta": "Take the knowledge check",
-  "roadmap.heroCta": "Get your free roadmap",
   "roadmap.title": "Your fitness roadmap",
   "roadmap.eyebrow": "Free · {n} questions · {min} minutes",
   "roadmap.seoDescription":

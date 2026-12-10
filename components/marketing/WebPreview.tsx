@@ -8,9 +8,14 @@ import {
   BookIcon,
   CalculatorIcon,
   CheckIcon,
+  CompassIcon,
+  DumbbellIcon,
+  HeartIcon,
   type IconProps,
 } from "@/components/icons";
 import { CalcExample } from "@/components/marketing/CalcExample";
+import { CardHead } from "@/components/marketing/CardHead";
+import { WHY_TRAIN_SLUG } from "@/components/marketing/evidence";
 import { Reveal } from "@/components/motion/Reveal";
 import { QuizPromo } from "@/components/quiz/QuizPromo";
 import { GlowCard } from "@/components/shared/GlowCard";
@@ -22,38 +27,12 @@ import {
   CATEGORY_LABEL,
   DOC_CATEGORIES,
   docsSectionId,
+  GUIDE_FLOOR,
 } from "@/lib/docs/categories";
 import { useI18n } from "@/lib/i18n";
 import { CALC_IDS, routePath } from "@/lib/i18n/routes";
 
 const POPULAR = CALC_IDS.filter(isPopularCalc);
-
-const CardHead = ({
-  icon: Icon,
-  eyebrow,
-  title,
-  body,
-}: {
-  icon: React.ComponentType<IconProps>;
-  eyebrow: string;
-  title: string;
-  body: string;
-}) => (
-  <>
-    <div className="flex items-center gap-3">
-      <span className="flex h-11 w-11 items-center justify-center rounded-field border border-brand/30 bg-brand/10 text-brand">
-        <Icon size={22} />
-      </span>
-      <span className="font-mono text-xs tracking-widest text-ink-400 uppercase">
-        {eyebrow}
-      </span>
-    </div>
-    <h3 className="mt-5 text-2xl font-bold tracking-tight text-balance text-ink-50">
-      {title}
-    </h3>
-    <p className="mt-2 text-pretty text-ink-300">{body}</p>
-  </>
-);
 
 const Points = ({ items }: { items: string[] }) => (
   <ul className="mt-4 space-y-2">
@@ -76,12 +55,55 @@ const CtaLink = ({ href, label }: { href: string; label: string }) => (
   </Link>
 );
 
+/** A smaller way in under the two big cards: a kicker, a line and a link. */
+const MoreCard = ({
+  icon,
+  eyebrow,
+  title,
+  body,
+  href,
+  cta,
+}: {
+  icon: React.ComponentType<IconProps>;
+  eyebrow: string;
+  title: string;
+  body: string;
+  href: string;
+  cta: string;
+}) => (
+  <GlowCard className="flex h-full flex-col p-6">
+    <CardHead
+      icon={icon}
+      eyebrow={eyebrow}
+      title={title}
+      body={body}
+      size="md"
+    />
+    <CtaLink href={href} label={cta} />
+  </GlowCard>
+);
+
+const MORE: {
+  id: "why" | "exercises" | "roadmap";
+  icon: React.ComponentType<IconProps>;
+}[] = [
+  { id: "why", icon: HeartIcon },
+  { id: "exercises", icon: DumbbellIcon },
+  { id: "roadmap", icon: CompassIcon },
+];
+
 /** The web half of Metri in one section: the calculators (with the live TDEE
  * example and the six most-used tools) beside the knowledge base (a sample
- * entry and its eight sections). */
-export const WebPreview = () => {
+ * entry and its eight sections), then three smaller ways in: why training
+ * matters, the exercise library and the roadmap. */
+export const WebPreview = ({ exercises }: { exercises: number }) => {
   const { t, locale } = useI18n();
   const docsHref = routePath("docs", locale);
+  const moreHref = {
+    why: `${docsHref}/${WHY_TRAIN_SLUG}`,
+    exercises: routePath("exercises", locale),
+    roadmap: routePath("roadmap", locale),
+  };
 
   return (
     <Section id="web" className="border-t border-ink-600/40 bg-ink-850">
@@ -139,7 +161,7 @@ export const WebPreview = () => {
             </ul>
             <CtaLink
               href={routePath("tools", locale)}
-              label={t("home.toolsCta")}
+              label={t("home.toolsCta", { n: CALC_IDS.length })}
             />
           </GlowCard>
         </Reveal>
@@ -148,7 +170,7 @@ export const WebPreview = () => {
           <GlowCard className="flex h-full flex-col p-6 sm:p-7">
             <CardHead
               icon={BookIcon}
-              eyebrow={`20+ · ${t("nav.docs")}`}
+              eyebrow={`${GUIDE_FLOOR}+ · ${t("nav.docs")}`}
               title={t("docs.example.title")}
               body={t("docs.example.body")}
             />
@@ -193,6 +215,21 @@ export const WebPreview = () => {
             <CtaLink href={docsHref} label={t("home.docsCta")} />
           </GlowCard>
         </Reveal>
+      </div>
+
+      <div className="mt-6 grid gap-6 md:grid-cols-3">
+        {MORE.map(({ id, icon }, i) => (
+          <Reveal key={id} delay={0.06 * i}>
+            <MoreCard
+              icon={icon}
+              eyebrow={t(`web.more.${id}.eyebrow`, { n: exercises })}
+              title={t(`web.more.${id}.title`)}
+              body={t(`web.more.${id}.body`)}
+              href={moreHref[id]}
+              cta={t(`web.more.${id}.cta`)}
+            />
+          </Reveal>
+        ))}
       </div>
     </Section>
   );
