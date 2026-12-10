@@ -1,0 +1,63 @@
+{
+  "food": {
+    "food_id": "1641",
+    "food_name": "Chicken Breast",
+    "food_type": "Generic",
+    "food_url": "https://foods.fatsecret.com/calories-nutrition/generic/chicken-breast-ns-as-to-skin-eaten",
+    "servings": {
+      "serving": [
+        {
+          "calories": "164",
+          "carbohydrate": "0",
+          "fat": "6.48",
+          "measurement_description": "oz, with bone cooked (yield after bone removed)",
+          "metric_serving_amount": "84.000",
+          "metric_serving_unit": "g",
+          "number_of_units": "1.000",
+          "protein": "24.82",
+          "serving_description": "1 oz, with bone cooked (yield after bone removed)",
+          "serving_id": "4811",
+          "sodium": "331"
+        },
+        {
+          "calories": "195",
+          "carbohydrate": "0",
+          "fat": "7.72",
+          "fiber": "0",
+          "measurement_description": "g",
+          "metric_serving_amount": "100.000",
+          "metric_serving_unit": "g",
+          "number_of_units": "100.000",
+          "protein": "29.55",
+          "saturated_fat": "2.172",
+          "serving_description": "100 g",
+          "serving_id": "50321",
+          "sodium": "393",
+          "sugar": "0"
+        },
+        {
+          "calories": "120",
+          "carbohydrate": "0",
+          "fat": "4.75",
+          "measurement_description": "piece",
+          "number_of_units": "1.000",
+          "protein": "18.18",
+          "serving_description": "1 piece (no weight given)",
+          "serving_id": "99"
+        },
+        {
+          "calories": "62",
+          "carbohydrate": "0",
+          "fat": "2.45",
+          "measurement_description": "oz",
+          "metric_serving_amount": "1.130",
+          "metric_serving_unit": "oz",
+          "number_of_units": "1.000",
+          "protein": "9.42",
+          "serving_description": "1 oz boneless",
+          "serving_id": "4812"
+        }
+      ]
+    }
+  }
+}

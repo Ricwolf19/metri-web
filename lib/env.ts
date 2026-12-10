@@ -32,6 +32,8 @@ const REQUIRED: ReadonlyArray<readonly [key: string, why: string]> = [
 const PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"],
   ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
+  // The app's online food search (`lib/foods`): off without both.
+  ["FATSECRET_CLIENT_ID", "FATSECRET_CLIENT_SECRET"],
 ];
 
 const isSet = (key: string): boolean => !!process.env[key]?.trim();
