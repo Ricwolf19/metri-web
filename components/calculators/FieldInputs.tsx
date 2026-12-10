@@ -34,7 +34,7 @@ const roundToStep = (value: number, step: number) => {
   return Number(value.toFixed(decimals));
 };
 
-/** A one-tap preset value. */
+/** A one-tap choice: a preset value, or a select's option in compact mode. */
 const chipClass = (active: boolean) =>
   cn(
     "h-9 shrink-0 rounded-full border px-3.5 text-sm whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40",
@@ -75,6 +75,8 @@ const StepButton = ({
  * A calculator's inputs from its config: each number with − / + steps, an
  * input, its range slider, its preset chips and hint; each select a menu.
  * Values arrive and leave metric; `units` only changes what is shown.
+ * `compact` (the landing's live calculator) drops the sliders and hints and
+ * turns each select into one line of chips, so every choice is one tap.
  */
 export const FieldInputs = ({
   config,
@@ -82,6 +84,8 @@ export const FieldInputs = ({
   units,
   onChange,
   columns = false,
+  compact = false,
+  className,
 }: {
   config: CalcConfig;
   values: CalcValues;
@@ -89,6 +93,8 @@ export const FieldInputs = ({
   onChange: (name: string, metricValue: number | string) => void;
   /** Lay fields out in a responsive 2-column grid (single-calculator view). */
   columns?: boolean;
+  compact?: boolean;
+  className?: string;
 }) => {
   const { t, locale } = useI18n();
   // Per instance: compare mode renders the same field names twice.
@@ -112,6 +118,7 @@ export const FieldInputs = ({
     <div
       className={cn(
         columns ? "grid gap-x-6 gap-y-5 sm:grid-cols-2" : "space-y-5",
+        className,
       )}
     >
       {config.fields.map((f) => {
@@ -123,6 +130,40 @@ export const FieldInputs = ({
               {t(f.usedWhen.reasonKey)}
             </p>
           ) : null;
+        if (f.kind === "select" && compact) {
+          const label = t(f.labelKey);
+          return (
+            <div key={f.name}>
+              <span className="mb-1.5 block text-sm font-medium text-ink-200">
+                {label}
+              </span>
+              <ScrollHint className="grid grid-cols-1">
+                <div
+                  role="group"
+                  aria-label={label}
+                  className="relative -m-1 flex scrollbar-none gap-2 overflow-x-auto overscroll-x-contain p-1"
+                >
+                  {f.options.map((o) => {
+                    const active = String(values[f.name]) === o.value;
+                    return (
+                      <button
+                        key={o.value}
+                        type="button"
+                        aria-pressed={active}
+                        disabled={!inUse}
+                        onClick={() => onChange(f.name, o.value)}
+                        className={chipClass(active)}
+                      >
+                        {t(o.labelKey)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </ScrollHint>
+              {reason}
+            </div>
+          );
+        }
         if (f.kind === "select") {
           return (
             <div key={f.name} className="block">
@@ -264,7 +305,7 @@ export const FieldInputs = ({
                 })}
               </p>
             )}
-            {hasRange && (
+            {hasRange && !compact && (
               <Slider
                 min={dispMin}
                 max={dispMax}
@@ -310,7 +351,7 @@ export const FieldInputs = ({
               </ScrollHint>
             )}
             {reason}
-            {f.hint && (
+            {f.hint && !compact && (
               <p className="mt-2 text-xs leading-relaxed text-ink-400">
                 {t(f.hint.key)}
                 {f.hint.route && (

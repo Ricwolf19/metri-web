@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { ArrowRightIcon, CompassIcon } from "@/components/icons";
 import { CardHead } from "@/components/marketing/CardHead";
-import { ProteinQuick } from "@/components/marketing/ProteinQuick";
+import { LiveCalculator } from "@/components/marketing/LiveCalculator";
 import { Reveal } from "@/components/motion/Reveal";
 import { GlowCard } from "@/components/shared/GlowCard";
 import { Section, SectionHeading } from "@/components/shared/Section";
@@ -17,19 +17,23 @@ const GoalPicker = () => {
   const { t, locale } = useI18n();
   const roadmap = routePath("roadmap", locale);
   return (
-    <GlowCard className="flex h-full flex-col p-6 sm:p-7">
-      <CardHead
-        icon={CompassIcon}
-        eyebrow={t("start.goal.kicker")}
-        title={t("start.goal.title")}
-        body={t("start.goal.body", { n: QUESTIONS.length - 1 })}
-      />
-      <ul className="mt-6 grid gap-2">
+    <GlowCard className="p-6 sm:p-7">
+      <div className="max-w-2xl">
+        <CardHead
+          icon={CompassIcon}
+          eyebrow={t("start.goal.kicker")}
+          title={t("start.goal.title")}
+          body={t("start.goal.body", { n: QUESTIONS.length - 1 })}
+        />
+      </div>
+      {/* A row per goal on phones, tiles from `sm`; the odd last one spans
+          the two-column row. */}
+      <ul className="mt-6 grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-5 sm:[&>li:last-child:nth-child(odd)]:col-span-2 lg:[&>li:last-child:nth-child(odd)]:col-span-1">
         {GOALS.map((goal) => (
-          <li key={goal}>
+          <li key={goal} className="flex">
             <Link
               href={`${roadmap}?${GOAL_PARAM}=${goal}`}
-              className="group flex items-center gap-3 rounded-field border border-ink-600/70 bg-ink-900/60 px-4 py-3 transition-colors hover:border-brand/40 hover:bg-ink-900 focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none"
+              className="group flex w-full items-center gap-3 rounded-field border border-ink-600/70 bg-ink-900/60 px-4 py-3 transition-colors hover:border-brand/40 hover:bg-ink-900 focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none lg:flex-col lg:items-start lg:py-4"
             >
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold [overflow-wrap:anywhere] text-ink-50">
@@ -52,7 +56,7 @@ const GoalPicker = () => {
 };
 
 /** The landing's first beat after the link strips: a goal that opens the
- * roadmap answered, beside a calculator that works right here. */
+ * roadmap answered, then the most used calculators, live right here. */
 export const StartHere = () => {
   const { t } = useI18n();
   return (
@@ -63,12 +67,12 @@ export const StartHere = () => {
         highlight={t("start.highlight")}
         subtitle={t("start.subtitle")}
       />
-      <div className="mt-12 grid gap-6 lg:grid-cols-2">
+      <div className="mt-12 grid gap-6">
         <Reveal>
           <GoalPicker />
         </Reveal>
         <Reveal delay={0.08}>
-          <ProteinQuick />
+          <LiveCalculator />
         </Reveal>
       </div>
     </Section>

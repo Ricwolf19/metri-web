@@ -9,8 +9,8 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
 
 - **`components/marketing/Home.tsx` is seven beats and no more**: the hero, the two link strips
   (`Marquees`), a first step (`StartHere`: the roadmap's goals, each a link that opens its
-  diagnostic answered, `?goal=`, beside a live protein calculator (`ProteinQuick`) run on the
-  protein calculator's own `compute`), the app tour (`AppTour`), the web half (`WebPreview`:
+  diagnostic answered, `?goal=`, then the live calculator (`LiveCalculator`)), the app tour
+  (`AppTour`), the web half (`WebPreview`:
   calculators and guides, then three smaller ways in: why training matters, the exercise
   library, the roadmap), the evidence (`EvidenceSection`: myths, each linking the guide section
   that answers it, then a five-question habit check (`HabitCheck`) that points into the
@@ -18,6 +18,12 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
   Don't add a section; extend one.
 - **Every evidence line links a real heading** (`evidence.ts`, held by its test in both
   locales): its claim is the guide's own, and a heading renamed in a guide moves its anchor.
+- **The live calculator is the calculators' own** (`live-calcs.ts`, held by its test): the most
+  used ones, each its registry config cut to the fields worth a tap, its `compute`, the shared
+  `FieldInputs` (`compact`: selects as chips, no sliders or hints) and `ResultPanel`, and the
+  calculator's share dialog. Its quick values live there, never in a config: the app mirrors the
+  configs field for field. A field it leaves out keeps its default, and "Open the full calculator"
+  carries every value.
 - **The landing leads with what Metri gives, never a tier** (owner's call, 2026-12-10): the plans
   (`PlansSection`) live on the About page at `#plans`, a quiet link from the ownership beat; the
   hero says nothing about Premium.

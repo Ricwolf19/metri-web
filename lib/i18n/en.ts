@@ -573,15 +573,19 @@ export const en = {
   "start.goal.title": "What's your goal?",
   "start.goal.body":
     "Pick one. The roadmap opens with it answered and asks {n} more quick questions.",
-  "start.protein.kicker": "Live calculator",
-  "start.protein.title": "How much protein a day?",
-  "start.protein.body":
-    "Type your weight: the same numbers as the full protein calculator, for each phase.",
-  "start.protein.weight": "Your weight",
-  "start.protein.unit": "Unit",
-  "start.protein.perDay": "g a day",
-  "start.protein.range": "Enter a weight between {min} and {max} {unit}.",
-  "start.protein.cta": "Open the full calculator",
+  "start.calc.kicker": "Live calculator",
+  "start.calc.title": "The most used calculators, right here.",
+  "start.calc.body":
+    "Tap a value or type your own: the same math as the full calculators. Share the result or open it with your numbers.",
+  "start.calc.pick": "Calculator",
+  "start.calc.tab.tdee": "Calories",
+  "start.calc.tab.protein": "Protein",
+  "start.calc.tab.bmi": "BMI",
+  "start.calc.tab.onerm": "1RM",
+  "start.calc.tab.idealweight": "Ideal weight",
+  "start.calc.cta": "Open the full calculator",
+  "start.calc.shareHint":
+    "Share it as an image card, a QR code or a link: whoever opens it sees the same numbers.",
   "evidence.eyebrow": "Evidence over hype",
   "evidence.title": "What the research",
   "evidence.highlight": "actually says",

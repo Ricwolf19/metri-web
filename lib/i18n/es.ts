@@ -588,15 +588,19 @@ export const es: Record<TranslationKey, string> = {
   "start.goal.title": "¿Cuál es tu objetivo?",
   "start.goal.body":
     "Elige uno. La ruta se abre con esa respuesta y te hace {n} preguntas rápidas más.",
-  "start.protein.kicker": "Calculadora en vivo",
-  "start.protein.title": "¿Cuánta proteína al día?",
-  "start.protein.body":
-    "Escribe tu peso: son las mismas cifras que la calculadora de proteína completa, para cada fase.",
-  "start.protein.weight": "Tu peso",
-  "start.protein.unit": "Unidad",
-  "start.protein.perDay": "g al día",
-  "start.protein.range": "Escribe un peso entre {min} y {max} {unit}.",
-  "start.protein.cta": "Abrir la calculadora completa",
+  "start.calc.kicker": "Calculadora en vivo",
+  "start.calc.title": "Las calculadoras más usadas, aquí mismo.",
+  "start.calc.body":
+    "Toca un valor o escribe el tuyo: la misma fórmula que las calculadoras completas. Comparte el resultado o ábrelo con tus números.",
+  "start.calc.pick": "Calculadora",
+  "start.calc.tab.tdee": "Calorías",
+  "start.calc.tab.protein": "Proteína",
+  "start.calc.tab.bmi": "IMC",
+  "start.calc.tab.onerm": "1RM",
+  "start.calc.tab.idealweight": "Peso ideal",
+  "start.calc.cta": "Abrir la calculadora completa",
+  "start.calc.shareHint":
+    "Compártelo como imagen, código QR o enlace: quien lo abra ve los mismos números.",
   "evidence.eyebrow": "Evidencia, no modas",
   "evidence.title": "Lo que la investigación",
   "evidence.highlight": "dice de verdad",
