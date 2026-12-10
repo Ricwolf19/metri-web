@@ -24,9 +24,10 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
   calculator's share dialog. Its quick values live there, never in a config: the app mirrors the
   configs field for field. A field it leaves out keeps its default, and "Open the full calculator"
   carries every value.
-- **The landing leads with what Metri gives, never a tier** (owner's call, 2026-12-10): the plans
-  (`PlansSection`) live on the About page at `#plans`, a quiet link from the ownership beat; the
-  hero says nothing about Premium.
+- **The landing leads with what Metri gives; the plans close it** (owner's calls, 2026-12-10):
+  the ownership beat shows the three ways to use Metri as the app's Plan screen states them
+  (`BenefitsPanel`, `PlansNote`), Premium a work in progress (a label and a dashed card, never a
+  link). The hero says nothing about Premium. The About page keeps `PlansSection` at `#plans`.
 - **The hero says what the site is**: a mobile app and a website, built on published research.
   Its ways in (`HeroActions`) lead with the guide on why training matters (`WHY_TRAIN_SLUG`,
   `evidence.ts`, held to both locales by its test) on a row of its own, then three buttons of

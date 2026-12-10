@@ -6,11 +6,12 @@ import {
   ArrowRightIcon,
   CodeIcon,
   DownloadIcon,
-  HeartIcon,
   type IconProps,
+  ProfileIcon,
   WifiOffIcon,
 } from "@/components/icons";
-import { WHY_TRAIN_SLUG } from "@/components/marketing/evidence";
+import { BenefitsPanel } from "@/components/marketing/BenefitsPanel";
+import { PlansNote } from "@/components/marketing/PlansNote";
 import { Reveal } from "@/components/motion/Reveal";
 import { Section, SectionHeading } from "@/components/shared/Section";
 import { buttonVariants } from "@/components/ui/button";
@@ -19,16 +20,23 @@ import type { TranslationKey } from "@/lib/i18n/en";
 import { routePath } from "@/lib/i18n/routes";
 import { mobileAppRepo } from "@/lib/site";
 
-/** The ownership promise, in three lines. */
-const OWN: { icon: React.ComponentType<IconProps>; key: TranslationKey }[] = [
-  { icon: WifiOffIcon, key: "plans.own1" },
-  { icon: DownloadIcon, key: "plans.own2" },
-  { icon: CodeIcon, key: "plans.own3" },
+/** The ownership promise, in three lines and what each means. */
+const OWN: {
+  icon: React.ComponentType<IconProps>;
+  key: TranslationKey;
+  body: TranslationKey;
+}[] = [
+  { icon: WifiOffIcon, key: "plans.own1", body: "plans.own1.body" },
+  { icon: DownloadIcon, key: "plans.own2", body: "plans.own2.body" },
+  { icon: CodeIcon, key: "plans.own3", body: "plans.own3.body" },
 ];
 
-/** The landing's close: Metri is free to use and yours to keep (offline,
- * exportable, open source), then the two ways to start. The plans live on
- * the About page, a quiet link away: the landing sells health, not a tier. */
+/**
+ * The landing's close: Metri is free to use and yours to keep (offline,
+ * exportable, open source), then the three ways to use it as the app's Plan
+ * screen states them (`BenefitsPanel`: Premium labelled a work in progress,
+ * never a link) and the two ways to start.
+ */
 export const OwnershipSection = () => {
   const { t, locale } = useI18n();
 
@@ -42,56 +50,69 @@ export const OwnershipSection = () => {
       />
 
       <Reveal className="mt-12">
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {OWN.map(({ icon: Icon, key }) => (
-            <li
-              key={key}
-              className="flex items-center gap-3 rounded-field border border-ink-600/70 bg-ink-850 px-4 py-3 text-sm font-medium text-ink-100"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand/10 text-brand">
-                <Icon size={17} />
+        <ul className="grid divide-y divide-ink-700 overflow-hidden rounded-card border border-ink-600 bg-ink-850 md:grid-cols-3 md:divide-x md:divide-y-0">
+          {OWN.map(({ icon: Icon, key, body }) => (
+            <li key={key} className="flex gap-4 p-5 sm:p-6">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-field border border-brand/30 bg-brand/10 text-brand">
+                <Icon size={18} />
               </span>
-              {t(key)}
+              <div className="min-w-0">
+                <p className="font-semibold text-ink-50">{t(key)}</p>
+                <p className="mt-1 text-pretty text-ink-300 sm:text-sm">
+                  {t(body)}
+                </p>
+              </div>
             </li>
           ))}
         </ul>
       </Reveal>
 
-      <Reveal delay={0.1} className="mt-10 flex flex-col items-center gap-5">
+      <Reveal className="mt-16">
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-10">
+          <div>
+            <p className="font-mono text-xs tracking-widest text-ink-400 uppercase">
+              {t("plans.eyebrow")}
+            </p>
+            <h3 className="mt-2 text-2xl font-bold tracking-tight text-balance text-ink-50">
+              {t("own.plansTitle")}
+            </h3>
+          </div>
+          <p className="max-w-md text-pretty text-ink-300 md:text-right md:text-sm">
+            {t("own.plansLead")}
+          </p>
+        </div>
+        <div className="mt-6">
+          <BenefitsPanel />
+        </div>
+      </Reveal>
+
+      <Reveal delay={0.1} className="mt-8 flex flex-col items-center gap-6">
+        <PlansNote />
         <div className="flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
           <Link
-            href={`${routePath("docs", locale)}/${WHY_TRAIN_SLUG}`}
-            className={buttonVariants({ variant: "brand", size: "lg" })}
-          >
-            <HeartIcon size={18} />
-            {t("hero.ctaWhy")}
-          </Link>
-          <Link
             href={routePath("download", locale)}
-            className={buttonVariants({ variant: "secondary", size: "lg" })}
+            className={buttonVariants({ variant: "brand", size: "lg" })}
           >
             <DownloadIcon size={18} />
             {t("hero.ctaDownload")}
           </Link>
-        </div>
-        <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-ink-400">
           <Link
-            href={`${routePath("about", locale)}#plans`}
-            className="inline-flex items-center gap-1.5 font-semibold text-ink-200 hover:text-accent hover:underline"
+            href={routePath("signUp", locale)}
+            className={buttonVariants({ variant: "secondary", size: "lg" })}
           >
-            {t("own.plans")}
-            <ArrowRightIcon size={14} />
+            <ProfileIcon size={18} />
+            {t("plans.ctaCreate")}
           </Link>
-          <a
-            href={mobileAppRepo}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline"
-          >
-            {t("plans.repo")}
-            <ArrowRightIcon size={14} />
-          </a>
-        </p>
+        </div>
+        <a
+          href={mobileAppRepo}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
+        >
+          {t("plans.repo")}
+          <ArrowRightIcon size={14} />
+        </a>
       </Reveal>
     </Section>
   );

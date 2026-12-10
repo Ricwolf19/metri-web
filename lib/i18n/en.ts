@@ -663,10 +663,18 @@ export const en = {
   "own.highlight": "Yours to keep.",
   "own.subtitle":
     "Everything in the app and on this site is free to use. The app works offline, exports your data whenever you want, and its code is open for anyone to read.",
-  "own.plans": "How accounts and plans work",
+  "own.plansTitle": "Three ways to use Metri",
+  "own.plansLead":
+    "Nothing in Metri is paid today. The difference is what lives beyond your phone.",
   "plans.own1": "Works fully offline",
   "plans.own2": "JSON export and import",
   "plans.own3": "MIT licence · no ads, no tracking",
+  "plans.own1.body":
+    "Your data lives on your phone, so the app works with no signal and no account.",
+  "plans.own2.body":
+    "Take everything out as a file whenever you want, and bring it back in.",
+  "plans.own3.body":
+    "The app's code is public, so anyone can read what it does with your data.",
   "plans.repo": "Read the source on GitHub",
   "plans.eyebrow": "Plans",
   "plans.title": "Free is the plan.",

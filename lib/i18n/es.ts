@@ -682,10 +682,18 @@ export const es: Record<TranslationKey, string> = {
   "own.highlight": "Tuyo de verdad.",
   "own.subtitle":
     "Todo en la app y en esta web es gratis. La app funciona sin conexión, exporta tus datos cuando quieras y su código está abierto para que cualquiera lo lea.",
-  "own.plans": "Cómo funcionan las cuentas y los planes",
+  "own.plansTitle": "Tres formas de usar Metri",
+  "own.plansLead":
+    "Hoy nada en Metri es de pago. La diferencia es qué guardas fuera de tu teléfono.",
   "plans.own1": "Funciona sin conexión",
   "plans.own2": "Exporta e importa en JSON",
   "plans.own3": "Licencia MIT · sin anuncios ni rastreo",
+  "plans.own1.body":
+    "Tus datos viven en tu teléfono, así que la app funciona sin señal y sin cuenta.",
+  "plans.own2.body":
+    "Saca todo en un archivo cuando quieras y vuelve a importarlo.",
+  "plans.own3.body":
+    "El código de la app es público: cualquiera puede leer qué hace con tus datos.",
   "plans.repo": "Lee el código en GitHub",
   "plans.eyebrow": "Planes",
   "plans.title": "Gratis es el plan.",

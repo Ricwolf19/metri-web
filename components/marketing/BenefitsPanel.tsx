@@ -82,6 +82,8 @@ const TierCard = ({ tier, compact }: { tier: Tier; compact: boolean }) => {
         tier.highlight
           ? "border-brand/50 bg-ink-800 ring-1 ring-brand/20"
           : "border-ink-600",
+        // Still being built: an outline that isn't finished either.
+        tier.id === "premium" && "border-dashed border-ink-500",
       )}
     >
       {tier.highlight && (

@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ArrowRightIcon, CloudSyncIcon } from "@/components/icons";
 import { BenefitsPanel } from "@/components/marketing/BenefitsPanel";
+import { PlansNote } from "@/components/marketing/PlansNote";
 import { Reveal } from "@/components/motion/Reveal";
 import { Section, SectionHeading } from "@/components/shared/Section";
 import { Badge } from "@/components/ui/badge";
@@ -33,15 +34,7 @@ export const PlansSection = () => {
       </Reveal>
 
       <Reveal delay={0.1} className="mt-8 flex flex-col items-center gap-5">
-        <p className="max-w-2xl text-center text-sm text-pretty text-ink-400">
-          {t("plans.note")}{" "}
-          <Link
-            href={routePath("terms", locale)}
-            className="text-ink-200 underline underline-offset-4 hover:text-accent"
-          >
-            {t("plans.noteLink")}
-          </Link>
-        </p>
+        <PlansNote />
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
             href={routePath("signUp", locale)}
