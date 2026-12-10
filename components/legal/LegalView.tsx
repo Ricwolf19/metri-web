@@ -33,6 +33,17 @@ export const LegalView = ({
                   {p}
                 </p>
               ))}
+              {/* A credit a provider's terms word: its label and target as written. */}
+              {s.link && (
+                <p className="mt-3 longform">
+                  <a
+                    href={s.link.href}
+                    className="font-medium text-brand underline underline-offset-2"
+                  >
+                    {s.link.label}
+                  </a>
+                </p>
+              )}
             </section>
           ))}
         </div>
