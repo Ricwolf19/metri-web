@@ -555,6 +555,98 @@ export const es: Record<TranslationKey, string> = {
   "web.eyebrow": "En la web",
   "web.title": "La app lo registra.",
   "web.highlight": "La web lo explica.",
+  "start.eyebrow": "Tu primer paso",
+  "start.title": "¿A dónde",
+  "start.highlight": "quieres llegar?",
+  "start.subtitle":
+    "Elige un objetivo y la ruta gratuita arma tus pasos, o prueba una calculadora aquí mismo. Sin cuenta.",
+  "start.goal.kicker": "Ruta",
+  "start.goal.title": "¿Cuál es tu objetivo?",
+  "start.goal.body":
+    "Elige uno. La ruta se abre con esa respuesta y te hace {n} preguntas rápidas más.",
+  "start.protein.kicker": "Calculadora en vivo",
+  "start.protein.title": "¿Cuánta proteína al día?",
+  "start.protein.body":
+    "Escribe tu peso: son las mismas cifras que la calculadora de proteína completa, para cada fase.",
+  "start.protein.weight": "Tu peso",
+  "start.protein.unit": "Unidad",
+  "start.protein.perDay": "g al día",
+  "start.protein.range": "Escribe un peso entre {min} y {max} {unit}.",
+  "start.protein.cta": "Abrir la calculadora completa",
+  "evidence.eyebrow": "Evidencia, no modas",
+  "evidence.title": "Lo que la investigación",
+  "evidence.highlight": "dice de verdad",
+  "evidence.subtitle":
+    "Consejos comunes, contrastados con los estudios que citan nuestras guías. Después, cinco preguntas rápidas sobre los hábitos que más pesan.",
+  "evidence.myth": "Mito",
+  "evidence.fact": "Evidencia",
+  "evidence.read": "Ver la evidencia",
+  "evidence.myth.fasted.claim": "El cardio en ayunas quema más grasa.",
+  "evidence.myth.fasted.fact":
+    "Los ensayos de varias semanas encontraron la misma pérdida de grasa en ayunas o habiendo comido, con las mismas calorías.",
+  "evidence.myth.nightCarbs.claim":
+    "Los carbohidratos de noche se vuelven grasa.",
+  "evidence.myth.nightCarbs.fact":
+    "La hora no cambia el balance de 24 horas: la pérdida de grasa sigue al déficit diario.",
+  "evidence.myth.oneNutrient.claim":
+    "Un solo nutriente tiene la culpa de subir de peso.",
+  "evidence.myth.oneNutrient.fact":
+    "El exceso de peso tiene varias causas que aparecen juntas: sedentarismo, ultraprocesados, estrés, mal sueño y un exceso de calorías.",
+  "evidence.myth.starvation.claim":
+    "Si comes muy poco, el cuerpo deja de perder grasa.",
+  "evidence.myth.starvation.fact":
+    "El metabolismo se adapta, pero no se rompe: la adaptación achica el déficit, no lo invierte.",
+  "evidence.myth.bodyType.claim":
+    "Tu tipo de cuerpo decide cómo debes entrenar.",
+  "evidence.myth.bodyType.fact":
+    "Ectomorfo, mesomorfo y endomorfo describen una foto, no una causa. La etiqueta cambia cuando entrenas y comes.",
+  "evidence.myth.heavyBones.claim":
+    "Levantar pesado es arriesgado si tus huesos son débiles.",
+  "evidence.myth.heavyBones.fact":
+    "En un ensayo supervisado, mujeres con baja masa ósea que levantaron pesado aumentaron la densidad ósea de su columna.",
+  "habits.kicker": "Revisión de hábitos",
+  "habits.title": "Cinco preguntas, un minuto.",
+  "habits.body":
+    "No se guarda ni se envía nada. Verás qué partes de la guía sobre por qué entrenar vale la pena leer.",
+  "habits.q.sleep": "¿Cuánto duermes normalmente?",
+  "habits.q.sleep.under6": "Menos de 6 h",
+  "habits.q.sleep.six_seven": "6–7 h",
+  "habits.q.sleep.seven_plus": "7 h o más",
+  "habits.q.sitting": "¿Cuánto tiempo pasas sentado en un día normal?",
+  "habits.q.sitting.under8": "Menos de 8 h",
+  "habits.q.sitting.over8": "8 h o más",
+  "habits.q.alcohol": "¿Con qué frecuencia tomas alcohol?",
+  "habits.q.alcohol.none": "Nunca",
+  "habits.q.alcohol.monthly": "Algunas veces al mes",
+  "habits.q.alcohol.weekly": "Cada semana",
+  "habits.q.tobacco": "¿Fumas o vapeas?",
+  "habits.q.tobacco.no": "No",
+  "habits.q.tobacco.sometimes": "A veces",
+  "habits.q.tobacco.daily": "Todos los días",
+  "habits.q.strength": "¿Cuántos días a la semana entrenas fuerza?",
+  "habits.q.strength.zero": "Ninguno",
+  "habits.q.strength.one": "1",
+  "habits.q.strength.two_plus": "2 o más",
+  "habits.progress": "{n} de {total} respondidas",
+  "habits.waiting": "Responde las cinco para ver dónde mirar.",
+  "habits.found": "Vale la pena revisar",
+  "habits.result.sleep":
+    "Los adultos necesitan 7 horas o más, y quienes dormían poco tenían un 12 % más de riesgo de morir antes.",
+  "habits.result.sitting":
+    "Unos 60–75 minutos al día de actividad moderada parecieron anular el riesgo extra de pasar mucho tiempo sentado.",
+  "habits.result.alcohol":
+    "La OMS no encuentra ningún nivel de consumo seguro para la salud, y el alcohol estorba la recuperación.",
+  "habits.result.tobacco":
+    "Dejarlo vale la pena a cualquier edad, y el vapeador no es un cambio seguro. Un médico puede ayudarte con tratamientos que funcionan.",
+  "habits.result.enough":
+    "La OMS pide trabajo de fuerza 2 o más días a la semana, para todos los músculos grandes.",
+  "habits.result.start":
+    "Dos sesiones de cuerpo completo a la semana, dejando 2–3 repeticiones en reserva en cada serie, bastan para mejorar durante meses.",
+  "habits.clear":
+    "Ya cumples las marcas de la guía en las cinco. La guía muestra de qué te protege eso.",
+  "habits.read": "Leer esta parte",
+  "habits.readAll": "Leer la guía",
+  "habits.reset": "Empezar de nuevo",
   "web.subtitle":
     "Diecisiete calculadoras y una base de conocimiento bilingüe, gratis y abiertas, con las mismas fórmulas que la app.",
   "plans.own1": "Funciona sin conexión",

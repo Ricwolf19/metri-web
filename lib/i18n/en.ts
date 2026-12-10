@@ -539,6 +539,96 @@ export const en = {
   "web.highlight": "The web explains it.",
   "web.subtitle":
     "Seventeen calculators and a bilingual knowledge base, free and open, built on the same formulas as the app.",
+  "start.eyebrow": "Your first step",
+  "start.title": "Where do you",
+  "start.highlight": "want to go?",
+  "start.subtitle":
+    "Pick a goal and the free roadmap builds your steps, or try a calculator right here. No account needed.",
+  "start.goal.kicker": "Roadmap",
+  "start.goal.title": "What's your goal?",
+  "start.goal.body":
+    "Pick one. The roadmap opens with it answered and asks {n} more quick questions.",
+  "start.protein.kicker": "Live calculator",
+  "start.protein.title": "How much protein a day?",
+  "start.protein.body":
+    "Type your weight: the same numbers as the full protein calculator, for each phase.",
+  "start.protein.weight": "Your weight",
+  "start.protein.unit": "Unit",
+  "start.protein.perDay": "g a day",
+  "start.protein.range": "Enter a weight between {min} and {max} {unit}.",
+  "start.protein.cta": "Open the full calculator",
+  "evidence.eyebrow": "Evidence over hype",
+  "evidence.title": "What the research",
+  "evidence.highlight": "actually says",
+  "evidence.subtitle":
+    "Common advice, checked against the studies our guides cite. Then five quick questions on the habits that matter most.",
+  "evidence.myth": "Myth",
+  "evidence.fact": "Evidence",
+  "evidence.read": "Read the evidence",
+  "evidence.myth.fasted.claim": "Fasted cardio burns more fat.",
+  "evidence.myth.fasted.fact":
+    "Trials that ran for weeks found the same fat loss fed or fasted when calories matched.",
+  "evidence.myth.nightCarbs.claim": "Carbs at night turn into fat.",
+  "evidence.myth.nightCarbs.fact":
+    "The clock doesn't change the 24-hour balance: fat loss tracks the daily deficit.",
+  "evidence.myth.oneNutrient.claim":
+    "One nutrient is to blame for weight gain.",
+  "evidence.myth.oneNutrient.fact":
+    "Excess weight has many causes that show up together: inactivity, ultra-processed food, stress, poor sleep and a calorie surplus.",
+  "evidence.myth.starvation.claim":
+    "Eat too little and your body stops losing fat.",
+  "evidence.myth.starvation.fact":
+    "Metabolism adapts but doesn't break: adaptation narrows a deficit, it doesn't reverse it.",
+  "evidence.myth.bodyType.claim":
+    "Your body type decides how you should train.",
+  "evidence.myth.bodyType.fact":
+    "Ectomorph, mesomorph and endomorph describe a snapshot, not a cause. The label changes as you train and eat.",
+  "evidence.myth.heavyBones.claim": "Heavy lifting is risky for weak bones.",
+  "evidence.myth.heavyBones.fact":
+    "In a supervised trial, women with low bone mass who lifted heavy raised their spine's bone density.",
+  "habits.kicker": "Habit check",
+  "habits.title": "Five questions, one minute.",
+  "habits.body":
+    "Nothing is saved or sent. You'll see which parts of the guide on why training matters are worth a read.",
+  "habits.q.sleep": "How long do you usually sleep?",
+  "habits.q.sleep.under6": "Under 6 h",
+  "habits.q.sleep.six_seven": "6–7 h",
+  "habits.q.sleep.seven_plus": "7 h or more",
+  "habits.q.sitting": "How long do you sit on a usual day?",
+  "habits.q.sitting.under8": "Under 8 h",
+  "habits.q.sitting.over8": "8 h or more",
+  "habits.q.alcohol": "How often do you drink alcohol?",
+  "habits.q.alcohol.none": "Never",
+  "habits.q.alcohol.monthly": "A few times a month",
+  "habits.q.alcohol.weekly": "Every week",
+  "habits.q.tobacco": "Do you smoke or vape?",
+  "habits.q.tobacco.no": "No",
+  "habits.q.tobacco.sometimes": "Sometimes",
+  "habits.q.tobacco.daily": "Every day",
+  "habits.q.strength": "Strength training days a week?",
+  "habits.q.strength.zero": "None",
+  "habits.q.strength.one": "1",
+  "habits.q.strength.two_plus": "2 or more",
+  "habits.progress": "{n} of {total} answered",
+  "habits.waiting": "Answer all five to see where to look.",
+  "habits.found": "Worth a look",
+  "habits.result.sleep":
+    "Adults need 7 hours or more, and short sleepers had a 12% higher risk of dying early.",
+  "habits.result.sitting":
+    "About 60–75 minutes of moderate activity a day appeared to cancel the extra risk of long sitting.",
+  "habits.result.alcohol":
+    "The WHO finds no level of drinking that is safe for health, and alcohol gets in the way of recovery.",
+  "habits.result.tobacco":
+    "Quitting pays at any age, and vapes are not a safe swap. A doctor can help with treatments that work.",
+  "habits.result.enough":
+    "The WHO asks for strength work on 2 or more days a week, for all the major muscles.",
+  "habits.result.start":
+    "Two full-body sessions a week, stopping each set with 2–3 reps left, is enough to improve for months.",
+  "habits.clear":
+    "You already meet the guide's marks on all five. The guide shows what that protects you from.",
+  "habits.read": "Read this part",
+  "habits.readAll": "Read the guide",
+  "habits.reset": "Start over",
   "plans.own1": "Works fully offline",
   "plans.own2": "JSON export and import",
   "plans.own3": "MIT licence · no ads, no tracking",
