@@ -26,6 +26,7 @@ are from this repo's root; a path marked **app** is in the mobile repo, `Ricwolf
 | a calculator (`lib/calculators`, `components/calculators`)         | [`lib/calculators/AGENTS.md`](lib/calculators/AGENTS.md)           |
 | a guide, the glossary, citations, `<AppCallout>`, `<NearbyLinks>`  | [`content/docs/AGENTS.md`](content/docs/AGENTS.md)                 |
 | the knowledge check (`lib/quiz`, `components/quiz`)                | [`lib/quiz/AGENTS.md`](lib/quiz/AGENTS.md)                         |
+| the exercise library, the catalog (`lib/training`, `components/exercises`) | [`lib/training/AGENTS.md`](lib/training/AGENTS.md)          |
 | the roadmap (`lib/roadmap`, `components/roadmap`)                  | [`lib/roadmap/AGENTS.md`](lib/roadmap/AGENTS.md)                   |
 | `/admin` and its analytics (`components/admin`, `lib/analytics`)   | [`app/admin/AGENTS.md`](app/admin/AGENTS.md)                       |
 | app releases, the Download page, release emails                    | [`lib/releases/AGENTS.md`](lib/releases/AGENTS.md)                 |
@@ -87,6 +88,7 @@ The app signs in here and shares these contracts; change both sides together (th
 | Design tokens          | `app/globals.css`                                                               | `src/theme/tokens.ts`                                                                      |
 | Entitlements           | `lib/entitlements.ts` (`history` is web-only)                                   | `src/features/auth/entitlements.ts`                                                        |
 | Muscle model, catalog  | `lib/training/{muscles,muscle-load,catalog}.ts`                                 | `src/features/training/{muscles,muscle-load,exercises.seed}.ts`                            |
+| Exercise library       | `lib/training/{exercise-names,exercise-content,catalog-rest}.ts`                | `src/features/training/{exercise-content,catalog-rest}.ts`                                 |
 | Body math, map colours | `lib/body/{sites,weekly,map}.ts`                                                | `src/features/body/{sites,weekly}.ts`, `src/features/training/muscle-colors.ts`            |
 | Near you               | `lib/nearby.ts`                                                                 | `src/features/nearby/nearby.ts`                                                            |
 | Quiz areas             | `lib/quiz/areas.ts`, a stored format here only                                  | none: the in-app quiz was removed on 2026-10-20                                            |

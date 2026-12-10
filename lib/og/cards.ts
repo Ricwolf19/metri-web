@@ -15,6 +15,19 @@ import { LEGAL_CONTENT } from "@/lib/legal/content";
 import { AREA_KEY, QUIZ_AREAS } from "@/lib/quiz/areas";
 import { STAGES } from "@/lib/roadmap/steps";
 import { sectionCopy } from "@/lib/seo/pages";
+import { EXERCISE_CATALOG } from "@/lib/training/catalog";
+import { EXERCISE_CONTENT } from "@/lib/training/exercise-content";
+import {
+  EQUIPMENT_KEY,
+  EXERCISE_CATEGORY_KEY,
+  exerciseName,
+  exercisePath,
+  getExercise,
+  LIBRARY_CATEGORIES,
+  restSeconds,
+  restText,
+} from "@/lib/training/library";
+import { muscleHeadKey } from "@/lib/training/muscles";
 
 import { type OgCard, ogUrl } from "./render";
 
@@ -29,6 +42,7 @@ export type OgPage =
   | "home"
   | "tools"
   | "docs"
+  | "exercises"
   | "download"
   | "contact"
   | "quiz"
@@ -59,7 +73,10 @@ export const pageCard = (page: OgPage, locale: Locale): OgCard => {
               value: String(getAllDocs(locale).length),
               label: t("stats.guides"),
             },
-            { value: "0", label: t("stats.account") },
+            {
+              value: String(EXERCISE_CATALOG.length),
+              label: t("stats.exercises"),
+            },
           ],
         },
       };
@@ -90,6 +107,20 @@ export const pageCard = (page: OgPage, locale: Locale): OgCard => {
         },
       };
     }
+    case "exercises":
+      return {
+        ...base(page, locale),
+        ...sectionCopy("exercises", locale),
+        chips: [t("exercises.count", { n: EXERCISE_CATALOG.length })],
+        panel: {
+          items: LIBRARY_CATEGORIES.map((category) => ({
+            value: String(
+              EXERCISE_CATALOG.filter((e) => e.category === category).length,
+            ),
+            label: t(EXERCISE_CATEGORY_KEY[category]),
+          })),
+        },
+      };
     case "quiz":
       return {
         ...base(page, locale),
@@ -177,5 +208,30 @@ export const docCard = (slug: string, locale: Locale): OgCard | null => {
     panel: sections.length
       ? { title: t("docs.onThisPage"), items: sections }
       : undefined,
+  };
+};
+
+/** An exercise: its name and lead cue, its kit and rest, and the muscles it
+ * trains most. Null for an id the catalog doesn't have. */
+export const exerciseCard = (id: string, locale: Locale): OgCard | null => {
+  const exercise = getExercise(id);
+  if (!exercise) return null;
+  const t = createT(locale);
+  const summary = EXERCISE_CONTENT[id]?.[locale].summary;
+  const muscles = exercise.primaryMuscles.map((m) => t(muscleHeadKey(m)));
+  return {
+    url: ogUrl(exercisePath(id, locale)),
+    note: t("og.note"),
+    eyebrow: `${t("exercises.eyebrow")} · ${t(EXERCISE_CATEGORY_KEY[exercise.category])}`,
+    title: exerciseName(id, locale),
+    description: summary ? plain(summary) : muscles.join(" · "),
+    chips: [
+      t(EQUIPMENT_KEY[exercise.equipment]),
+      `${t("exercises.rest")}: ${restText(restSeconds(id))}`,
+    ],
+    panel: {
+      title: t("exercises.primary"),
+      items: muscles.map((label) => ({ label })),
+    },
   };
 };

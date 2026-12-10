@@ -3,6 +3,7 @@ import {
   BookIcon,
   CalculatorIcon,
   DownloadIcon,
+  DumbbellIcon,
   GearIcon,
   type IconProps,
   MailIcon,
@@ -16,8 +17,15 @@ import {
   type RouteId,
   routePath,
 } from "@/lib/i18n/routes";
+import { EXERCISE_CATALOG } from "@/lib/training/catalog";
+import { exerciseName, exercisePath } from "@/lib/training/library";
 
-export type CommandGroup = "pages" | "calculators" | "docs" | "account";
+export type CommandGroup =
+  | "pages"
+  | "calculators"
+  | "docs"
+  | "exercises"
+  | "account";
 
 export type CommandDoc = { slug: string; title: string };
 
@@ -60,6 +68,7 @@ const PAGES: {
 }[] = [
   { id: "tools", key: "nav.tools", icon: CalculatorIcon },
   { id: "docs", key: "nav.docs", icon: BookIcon },
+  { id: "exercises", key: "nav.exercises", icon: DumbbellIcon },
   { id: "download", key: "nav.download", icon: DownloadIcon },
   { id: "contact", key: "nav.contact", icon: MailIcon },
 ];
@@ -106,6 +115,19 @@ export const buildCommands = (
     });
   }
 
+  // The other language's name too: "squat" finds "Sentadilla libre".
+  const other: Locale = locale === "en" ? "es" : "en";
+  for (const { id } of EXERCISE_CATALOG) {
+    commands.push({
+      id: `exercise-${id}`,
+      group: "exercises",
+      label: exerciseName(id, locale),
+      href: exercisePath(id, locale),
+      icon: DumbbellIcon,
+      keywords: `${id} ${exerciseName(id, other)}`,
+    });
+  }
+
   if (opts.signedIn) {
     commands.push(
       {
@@ -132,5 +154,6 @@ export const GROUP_LABEL: Record<CommandGroup, TranslationKey> = {
   pages: "cmd.group.pages",
   calculators: "cmd.group.calculators",
   docs: "cmd.group.docs",
+  exercises: "cmd.group.exercises",
   account: "cmd.group.account",
 };

@@ -10,7 +10,11 @@ import {
 const index = new Map(
   EXERCISE_CATALOG.map((e) => [
     e.id,
-    { primary: e.primary, secondary: e.secondary, category: e.category },
+    {
+      primary: e.primaryMuscles,
+      secondary: e.secondaryMuscles,
+      category: e.category,
+    },
   ]),
 );
 

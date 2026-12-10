@@ -20,7 +20,13 @@ import { useI18n } from "@/lib/i18n";
 import { haystackMatches, searchHaystack, searchQuery } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
-const ORDER: CommandGroup[] = ["pages", "calculators", "docs", "account"];
+const ORDER: CommandGroup[] = [
+  "pages",
+  "calculators",
+  "docs",
+  "exercises",
+  "account",
+];
 
 export type DocsIndex = Record<Locale, CommandDoc[]>;
 

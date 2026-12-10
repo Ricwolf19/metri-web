@@ -1041,6 +1041,7 @@ export const en = {
   "stats.guides": "Evidence-based guides",
   "stats.private": "Runs in your browser",
   "stats.account": "Accounts needed",
+  "stats.exercises": "Exercises explained",
   "stats.license": "Open-source (MIT)",
 
   "soon.badge": "Coming soon",
@@ -1576,6 +1577,77 @@ export const en = {
   "muscle.side_delts": "Side delts",
   "muscle.rear_delts": "Rear delts",
   "muscle.adductors": "Adductors",
+
+  "nav.exercises": "Exercise library",
+  "nav.exercises.desc":
+    "How to do each lift, what it trains, how long to rest.",
+  "cmd.group.exercises": "Exercises",
+  "exercises.eyebrow": "Exercises",
+  "exercises.title": "Exercise library",
+  "exercises.subtitle":
+    "The {n} exercises of the Metri app: what each one trains, how long to rest between sets, and how to do it well.",
+  "exercises.seoDescription":
+    "{n} gym and home exercises with the muscles each one trains, the rest between sets and technique cues: setup, execution and common mistakes. Free, from the Metri app.",
+  "exercises.searchPlaceholder": "Search an exercise or a muscle…",
+  "exercises.filterMuscle": "Muscle",
+  "exercises.filterEquipment": "Equipment",
+  "exercises.anyMuscle": "Any muscle",
+  "exercises.anyEquipment": "Any equipment",
+  "exercises.noResults": "No exercise matches these filters.",
+  "exercises.clearFilters": "Clear filters",
+  "exercises.count": "{n} exercises",
+  "exercises.pageTitle": "{name}: technique, muscles worked and rest",
+  "exercises.pageDescription":
+    "The {name} trains {muscles}, with {equipment}; rest {rest} min between sets.",
+  "exercises.pageDescriptionCues":
+    "How to do the {name}: it trains {muscles}, with {equipment}; rest {rest} min between sets. Setup, execution and common mistakes.",
+  "exercises.category.chest": "Chest",
+  "exercises.category.back": "Back",
+  "exercises.category.legs": "Legs",
+  "exercises.category.shoulders": "Shoulders",
+  "exercises.category.arms": "Arms",
+  "exercises.category.core": "Core",
+  "exercises.category.full_body": "Full body",
+  "exercises.category.cardio": "Cardio",
+  "equipment.barbell": "Barbell",
+  "equipment.dumbbell": "Dumbbell",
+  "equipment.machine": "Machine",
+  "equipment.cable": "Cable",
+  "equipment.bodyweight": "Bodyweight",
+  "equipment.kettlebell": "Kettlebell",
+  "equipment.band": "Band",
+  "equipment.other": "Other",
+  "exercises.primary": "Main muscles",
+  "exercises.secondary": "Also works",
+  "exercises.equipment": "Equipment",
+  "exercises.rest": "Rest between sets",
+  "exercises.unilateral": "One side at a time",
+  "exercises.unilateralHint":
+    "The weight is per side, and the rest starts once both sides are done.",
+  "exercises.restTier.210":
+    "A barbell lift that loads the legs, hips and spine together: the most muscle and the heaviest weights.",
+  "exercises.restTier.180":
+    "A heavy compound lift: a lot of muscle over several joints.",
+  "exercises.restTier.150":
+    "A free-weight compound with a lighter load or less bracing.",
+  "exercises.restTier.120":
+    "A supported compound: a machine, a cable, a bench or the floor steadies it, or the load stays moderate.",
+  "exercises.restTier.90": "Single-joint work for a large muscle.",
+  "exercises.restTier.75": "Single-joint work for a small muscle.",
+  "exercises.restWhy":
+    "Lifts that load more muscle, more joints and the spine need longer to keep their weight and their reps; small single-joint work recovers sooner. It is the rest the Metri app starts this exercise on.",
+  "exercises.technique": "Technique",
+  "exercises.setup": "Setup",
+  "exercises.execution": "Execution",
+  "exercises.mistakes": "Common mistakes",
+  "exercises.notes": "Notes",
+  "exercises.noCues":
+    "Its own technique cues are not written yet. The exercises below train the same muscles, and most of their cues carry over.",
+  "exercises.related": "Same muscles",
+  "exercises.readNext": "Read next",
+  "exercises.appNote":
+    "The Metri app logs every set of it and keeps these cues a tap away during your workout.",
+  "exercises.getApp": "Get the app",
 
   "download.webviewTitle": "Open this page in your browser",
   "download.webviewBody":

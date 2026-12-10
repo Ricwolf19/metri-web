@@ -80,9 +80,9 @@ The knowledge check and the roadmap's questions. Their own rules: [quiz](../lib/
 - **Tools** lists `CALC_GROUPS` ([calculators guide](../lib/calculators/AGENTS.md)); each
   calculator's menu name is its `h1`, passed from the root layout so the content module never
   ships to the client.
-- **Learn mirrors Tools**: a recommended column (glossary, knowledge check), then the guides in
-  `FEATURED_DOCS` (`lib/docs/featured.ts`, each held to both locales by its test, titles from the
-  docs index via the root layout), then "All guides".
+- **Learn mirrors Tools**: a recommended column (glossary, knowledge check, exercise library),
+  then the guides in `FEATURED_DOCS` (`lib/docs/featured.ts`, each held to both locales by its
+  test, titles from the docs index via the root layout), then "All guides".
 - **`/admin` keeps this menu** (an Admin badge, no locale switch); its own sections are its
   sidebar's.
 - **Two ways into the ⌘K palette, one per width**, both through `searchTrigger`

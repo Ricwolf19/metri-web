@@ -6,6 +6,8 @@ import { getDoc, getDocSlugs } from "@/lib/docs";
 import { DOC_LAST_REVIEWED } from "@/lib/docs/sources";
 import { CALC_LAST_REVIEWED } from "@/lib/calculators/sources";
 import { LEGAL_UPDATED_ON } from "@/lib/legal/content";
+import { EXERCISE_CATALOG } from "@/lib/training/catalog";
+import { EXERCISES_UPDATED_ON, exercisePath } from "@/lib/training/library";
 import { absoluteUrl } from "@/lib/utils";
 
 type Entry = MetadataRoute.Sitemap[number];
@@ -65,6 +67,18 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     entry(`/docs/${slug}`, `/es/docs/${slug}`, 0.6, "monthly", updated),
   );
 
+  // The exercise library carries the day its content last changed.
+  const exercisesUpdated = new Date(EXERCISES_UPDATED_ON);
+  const exerciseEntries = EXERCISE_CATALOG.flatMap(({ id }) =>
+    entry(
+      exercisePath(id, "en"),
+      exercisePath(id, "es"),
+      0.6,
+      "monthly",
+      exercisesUpdated,
+    ),
+  );
+
   const legalUpdated = new Date(LEGAL_UPDATED_ON);
   const latest = (dates: Date[]) =>
     new Date(Math.max(...dates.map((date) => date.getTime())));
@@ -75,11 +89,13 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     home: latest([calcReviewed, docsUpdated]),
     tools: calcReviewed,
     docs: docsUpdated,
+    exercises: exercisesUpdated,
   };
   const sections: RouteId[] = [
     "home",
     "tools",
     "docs",
+    "exercises",
     "download",
     "quiz",
     "roadmap",
@@ -105,7 +121,13 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     ),
   );
 
-  return [...staticEntries, ...calcEntries, ...docEntries, ...legalEntries];
+  return [
+    ...staticEntries,
+    ...calcEntries,
+    ...docEntries,
+    ...exerciseEntries,
+    ...legalEntries,
+  ];
 };
 
 export default sitemap;

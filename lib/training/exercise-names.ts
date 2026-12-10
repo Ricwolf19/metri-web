@@ -1,169 +1,264 @@
 import type { Locale } from "@/lib/i18n/config";
 import { EXERCISE_CATALOG } from "@/lib/training/catalog";
 
-/** Display names for the catalog's exercises in both languages, from the
- * app's `exercise-content.ts`. A custom exercise shows the name it synced. */
+/** Display names for every catalog exercise in both languages, from the
+ * app's `exercise-content.ts`. Apart from the technique cues so the body
+ * map and the palette can name an exercise without shipping them. A custom
+ * exercise shows the name it synced. */
 export const EXERCISE_NAMES: Record<string, Record<Locale, string>> = {
-  "barbell-back-squat": { en: "Squat", es: "Sentadilla libre" },
-  "barbell-bench-press": { en: "Bench Press", es: "Press banca" },
+  // Documented library
+  "barbell-back-squat": { es: "Sentadilla libre", en: "Squat" },
+  "barbell-bench-press": { es: "Press banca", en: "Bench Press" },
   "incline-bench-press": {
-    en: "Incline Bench Press",
     es: "Press banca inclinado",
+    en: "Incline Bench Press",
   },
   "close-grip-bench-press": {
-    en: "Close-Grip Bench Press",
     es: "Press banca agarre cerrado",
+    en: "Close-Grip Bench Press",
   },
-  deadlift: { en: "Conventional Deadlift", es: "Peso muerto convencional" },
-  "sumo-deadlift": { en: "Sumo Deadlift", es: "Peso muerto sumo" },
-  "romanian-deadlift": { en: "Romanian Deadlift", es: "Peso muerto rumano" },
+  deadlift: { es: "Peso muerto convencional", en: "Conventional Deadlift" },
+  "sumo-deadlift": { es: "Peso muerto sumo", en: "Sumo Deadlift" },
+  "romanian-deadlift": { es: "Peso muerto rumano", en: "Romanian Deadlift" },
   "overhead-press": {
-    en: "Barbell Overhead Press",
     es: "Press militar con barra",
+    en: "Barbell Overhead Press",
   },
   "seated-barbell-press": {
-    en: "Seated Barbell Press",
     es: "Press militar sentado con barra",
+    en: "Seated Barbell Press",
   },
   "seated-dumbbell-press": {
-    en: "Dumbbell Overhead Press",
     es: "Press militar con mancuernas",
+    en: "Dumbbell Overhead Press",
   },
-  "lat-pulldown": { en: "Lat Pulldown", es: "Jalón al pecho" },
-  "leg-press": { en: "Leg Press", es: "Prensa de piernas" },
-  "leg-extension": { en: "Leg Extension", es: "Extensión de cuádriceps" },
-  "lying-leg-curl": { en: "Leg Curl", es: "Curl femoral" },
+  "lat-pulldown": { es: "Jalón al pecho", en: "Lat Pulldown" },
+  "supinated-lat-pulldown": {
+    es: "Jalón al pecho agarre supino",
+    en: "Underhand Lat Pulldown",
+  },
+  "close-grip-lat-pulldown": {
+    es: "Jalón al pecho agarre estrecho",
+    en: "Close-Grip Lat Pulldown",
+  },
+  "wide-grip-lat-pulldown": {
+    es: "Jalón al pecho agarre ancho",
+    en: "Wide-Grip Lat Pulldown",
+  },
+  "leg-press": { es: "Prensa de piernas", en: "Leg Press" },
+  "leg-extension": { es: "Extensión de cuádriceps", en: "Leg Extension" },
+  "lying-leg-curl": { es: "Curl femoral", en: "Leg Curl" },
   "standing-leg-curl": {
-    en: "Standing Single-Leg Curl",
     es: "Curl femoral de pie a una pierna",
+    en: "Standing Single-Leg Curl",
   },
-  "barbell-curl": { en: "Barbell Bicep Curl", es: "Curl de bíceps con barra" },
-  "hammer-curl": { en: "Hammer Curl", es: "Curl martillo" },
+  "barbell-curl": { es: "Curl de bíceps con barra", en: "Barbell Bicep Curl" },
+  "hammer-curl": { es: "Curl martillo", en: "Hammer Curl" },
+  "cable-hammer-curl": {
+    es: "Curl martillo en polea",
+    en: "Cable Hammer Curl",
+  },
   skullcrusher: {
-    en: "Lying Dumbbell French Press",
     es: "Press francés acostado con mancuernas",
+    en: "Lying Dumbbell French Press",
   },
   "barbell-skullcrusher": {
-    en: "Lying Barbell French Press",
     es: "Press francés acostado con barra",
+    en: "Lying Barbell French Press",
   },
   "back-extension": {
-    en: "Back Extension (Hyperextension)",
     es: "Hiperextensiones",
+    en: "Back Extension (Hyperextension)",
   },
-  crunch: { en: "Floor Crunch", es: "Crunch en el piso" },
-  "cable-crunch": { en: "Cable Crunch", es: "Crunch en polea" },
-  "standing-calf-raise": { en: "Calf Raise", es: "Elevación de pantorrillas" },
+  crunch: { es: "Crunch en el piso", en: "Floor Crunch" },
+  "cable-crunch": { es: "Crunch en polea", en: "Cable Crunch" },
+  "decline-sit-up": {
+    es: "Abdominales en banco declinado",
+    en: "Decline Sit-Up",
+  },
+  "machine-crunch": { es: "Crunch en máquina", en: "Machine Crunch" },
+  "standing-calf-raise": { es: "Elevación de pantorrillas", en: "Calf Raise" },
+  // Support movements (preset tables)
   "machine-chest-press": {
-    en: "Machine Chest Press",
     es: "Chest press en máquina",
+    en: "Machine Chest Press",
   },
-  "dumbbell-fly": { en: "Dumbbell Fly", es: "Aperturas con mancuernas" },
-  "cable-fly": { en: "Cable Fly", es: "Aperturas en polea" },
-  "lateral-raise": { en: "Lateral Raise", es: "Elevaciones laterales" },
+  "dumbbell-fly": { es: "Aperturas con mancuernas", en: "Dumbbell Fly" },
+  "cable-fly": { es: "Aperturas en polea", en: "Cable Fly" },
+  "machine-fly": {
+    es: "Aperturas en máquina (pec deck)",
+    en: "Machine Fly (Pec Deck)",
+  },
+  "lateral-raise": { es: "Elevaciones laterales", en: "Lateral Raise" },
   "cable-lateral-raise": {
-    en: "Cable Lateral Raise",
     es: "Elevaciones laterales en polea",
+    en: "Cable Lateral Raise",
   },
   "rear-delt-fly": {
-    en: "Dumbbell Rear Delt Fly",
     es: "Hombro posterior con mancuernas",
+    en: "Dumbbell Rear Delt Fly",
+  },
+  "machine-rear-delt-fly": {
+    es: "Hombro posterior en máquina",
+    en: "Reverse Pec Deck",
   },
   "machine-shoulder-press": {
-    en: "Machine Shoulder Press",
     es: "Press militar en máquina",
+    en: "Machine Shoulder Press",
   },
-  pullover: { en: "Dumbbell Pullover", es: "Pullover con mancuerna" },
-  "machine-row": { en: "Machine Row", es: "Remo en máquina" },
-  "dumbbell-row": { en: "Dumbbell Row", es: "Remo con mancuernas" },
-  "seated-cable-row": { en: "Seated Cable Row", es: "Remo sentado en polea" },
-  "t-bar-row": { en: "T-Bar Row", es: "Remo T" },
-  "hack-squat": { en: "Hack Squat", es: "Hack squat" },
+  pullover: { es: "Pullover con mancuerna", en: "Dumbbell Pullover" },
+  "cable-pullover": {
+    es: "Pullover en polea (brazos rectos)",
+    en: "Cable Pullover (Straight-Arm)",
+  },
+  "machine-row": { es: "Remo en máquina", en: "Machine Row" },
+  "dumbbell-row": { es: "Remo con mancuernas", en: "Dumbbell Row" },
+  "seated-cable-row": { es: "Remo sentado en polea", en: "Seated Cable Row" },
+  "t-bar-row": { es: "Remo T", en: "T-Bar Row" },
+  "hack-squat": { es: "Hack squat", en: "Hack Squat" },
   "bulgarian-split-squat": {
-    en: "Bulgarian Split Squat",
     es: "Sentadilla búlgara",
+    en: "Bulgarian Split Squat",
   },
-  "preacher-curl": { en: "Preacher Curl", es: "Curl Scott" },
+  "preacher-curl": { es: "Curl Scott", en: "Preacher Curl" },
   "spider-curl": {
-    en: "Dumbbell Spider Curl",
     es: "Spider curl con mancuernas",
+    en: "Dumbbell Spider Curl",
+  },
+  "barbell-spider-curl": {
+    es: "Spider curl con barra",
+    en: "Barbell Spider Curl",
   },
   "incline-dumbbell-curl": {
-    en: "Incline Dumbbell Curl",
     es: "Curl inclinado con mancuerna",
+    en: "Incline Dumbbell Curl",
   },
   "tricep-pushdown": {
-    en: "Tricep Pushdown",
     es: "Extensiones de tríceps en polea",
+    en: "Tricep Pushdown",
   },
   "overhead-tricep-extension": {
-    en: "Seated Dumbbell French Press",
     es: "Press francés sentado con mancuerna",
+    en: "Seated Dumbbell French Press",
   },
   "cable-overhead-extension": {
-    en: "Cable Overhead Extension",
     es: "Tríceps tras nuca en polea",
+    en: "Cable Overhead Extension",
   },
   "french-press": {
-    en: "Seated Barbell French Press",
     es: "Press francés sentado con barra",
+    en: "Seated Barbell French Press",
   },
-  "cable-kickback": { en: "Cable Kickback", es: "Kickback en polea" },
+  "cable-kickback": { es: "Kickback en polea", en: "Cable Kickback" },
+  // Equipment variants (seed v10)
   "dumbbell-bench-press": {
-    en: "Dumbbell Bench Press",
     es: "Press banca con mancuernas",
+    en: "Dumbbell Bench Press",
   },
   "smith-machine-bench-press": {
-    en: "Smith Machine Bench Press",
     es: "Press banca en Smith",
+    en: "Smith Machine Bench Press",
   },
   "incline-dumbbell-press": {
-    en: "Incline Dumbbell Press",
     es: "Press inclinado con mancuernas",
+    en: "Incline Dumbbell Press",
   },
-  "goblet-squat": { en: "Goblet Squat", es: "Sentadilla goblet" },
+  "goblet-squat": { es: "Sentadilla goblet", en: "Goblet Squat" },
   "smith-machine-squat": {
-    en: "Smith Machine Squat",
     es: "Sentadilla en Smith",
+    en: "Smith Machine Squat",
   },
-  "walking-lunge": { en: "Walking Lunge", es: "Desplantes caminando" },
-  "reverse-lunge": { en: "Reverse Lunge", es: "Desplantes hacia atrás" },
-  "barbell-row": { en: "Barbell Row", es: "Remo con barra" },
+  "walking-lunge": { es: "Desplantes caminando", en: "Walking Lunge" },
+  "reverse-lunge": { es: "Desplantes hacia atrás", en: "Reverse Lunge" },
+  "barbell-row": { es: "Remo con barra", en: "Barbell Row" },
   "chest-supported-row": {
-    en: "Chest-Supported Dumbbell Row",
     es: "Remo con mancuernas en banco inclinado",
+    en: "Chest-Supported Dumbbell Row",
   },
-  "pull-up": { en: "Pull-Up", es: "Dominadas" },
-  "assisted-pull-up": { en: "Assisted Pull-Up", es: "Dominadas asistidas" },
+  "pull-up": { es: "Dominadas", en: "Pull-Up" },
+  "assisted-pull-up": { es: "Dominadas asistidas", en: "Assisted Pull-Up" },
   "dumbbell-romanian-deadlift": {
-    en: "Dumbbell Romanian Deadlift",
     es: "Peso muerto rumano con mancuernas",
+    en: "Dumbbell Romanian Deadlift",
   },
-  "hip-thrust": { en: "Barbell Hip Thrust", es: "Hip thrust con barra" },
+  "hip-thrust": { es: "Hip thrust con barra", en: "Barbell Hip Thrust" },
   "dumbbell-curl": {
-    en: "Dumbbell Bicep Curl",
     es: "Curl de bíceps con mancuernas",
+    en: "Dumbbell Bicep Curl",
   },
-  "cable-curl": { en: "Cable Bicep Curl", es: "Curl de bíceps en polea" },
+  "cable-curl": { es: "Curl de bíceps en polea", en: "Cable Bicep Curl" },
   "machine-preacher-curl": {
-    en: "Machine Preacher Curl",
     es: "Curl Scott en máquina",
+    en: "Machine Preacher Curl",
   },
   "dumbbell-kickback": {
-    en: "Dumbbell Kickback",
     es: "Kickback con mancuerna",
+    en: "Dumbbell Kickback",
   },
   "machine-lateral-raise": {
-    en: "Machine Lateral Raise",
     es: "Elevaciones laterales en máquina",
+    en: "Machine Lateral Raise",
   },
   "seated-calf-raise": {
-    en: "Seated Calf Raise",
     es: "Elevación de pantorrillas sentado",
+    en: "Seated Calf Raise",
   },
   "single-leg-calf-raise": {
-    en: "Single-Leg Dumbbell Calf Raise",
     es: "Elevación de pantorrilla a una pierna con mancuerna",
+    en: "Single-Leg Dumbbell Calf Raise",
+  },
+  // Home training (seed v19)
+  "push-up": { es: "Lagartijas", en: "Push-Up" },
+  "deficit-push-up": { es: "Lagartijas con déficit", en: "Deficit Push-Up" },
+  "decline-push-up": {
+    es: "Lagartijas declinadas (pies elevados)",
+    en: "Decline Push-Up (Feet Elevated)",
+  },
+  "close-grip-push-up": {
+    es: "Lagartijas con agarre cerrado",
+    en: "Close-Grip Push-Up",
+  },
+  "dumbbell-floor-press": {
+    es: "Press en el piso con mancuernas",
+    en: "Dumbbell Floor Press",
+  },
+  "chin-up": { es: "Dominadas supinas", en: "Chin-Up" },
+  "negative-pull-up": { es: "Dominadas negativas", en: "Negative Pull-Up" },
+  "band-assisted-pull-up": {
+    es: "Dominadas asistidas con banda",
+    en: "Band-Assisted Pull-Up",
+  },
+  "band-lat-pulldown": {
+    es: "Jalón al pecho con banda",
+    en: "Band Lat Pulldown",
+  },
+  "band-row": { es: "Remo con banda", en: "Band Row" },
+  "band-face-pull": { es: "Face pull con banda", en: "Band Face Pull" },
+  "band-pull-apart": { es: "Pull-apart con banda", en: "Band Pull-Apart" },
+  "split-squat": {
+    es: "Desplante estático con mancuernas",
+    en: "Dumbbell Split Squat",
+  },
+  "front-foot-elevated-split-squat": {
+    es: "Desplante con pie delantero elevado",
+    en: "Front-Foot-Elevated Split Squat",
+  },
+  "step-up": { es: "Subida al banco con mancuernas", en: "Dumbbell Step-Up" },
+  "single-leg-romanian-deadlift": {
+    es: "Peso muerto rumano a una pierna",
+    en: "Single-Leg Romanian Deadlift",
+  },
+  "nordic-hamstring-curl": { es: "Curl nórdico", en: "Nordic Hamstring Curl" },
+  "sliding-leg-curl": { es: "Curl femoral deslizante", en: "Sliding Leg Curl" },
+  "sissy-squat": { es: "Sentadilla sissy", en: "Sissy Squat" },
+  "kettlebell-swing": { es: "Swing con kettlebell", en: "Kettlebell Swing" },
+  "kettlebell-goblet-squat": {
+    es: "Sentadilla goblet con kettlebell",
+    en: "Kettlebell Goblet Squat",
+  },
+  "hanging-knee-raise": {
+    es: "Elevación de rodillas colgado",
+    en: "Hanging Knee Raise",
   },
 };
 

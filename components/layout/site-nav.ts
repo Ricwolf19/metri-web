@@ -7,6 +7,7 @@ import {
   CalculatorIcon,
   CompassIcon,
   DownloadIcon,
+  DumbbellIcon,
   type IconProps,
   InfoIcon,
   MailIcon,
@@ -25,9 +26,10 @@ import { mobileAppReleases } from "@/lib/site";
  * drawer: four sections, three of them groups that open (Tools, Learn, App)
  * and the roadmap as a direct link, the free entry point. Tools and Learn
  * share a shape: titled columns and a closing "all of them" link, Learn's
- * first column being the recommended start (glossary, knowledge check)
- * before the featured guides. Contact sits in App, next to the download and
- * the changelog; About and GitHub live in the footer and the drawer's chips.
+ * first column being the recommended start (glossary, knowledge check,
+ * exercise library) before the featured guides. Contact sits in App, next
+ * to the download and the changelog; About and GitHub live in the footer
+ * and the drawer's chips.
  */
 
 /** Each calculator's name per language, read on the server from the
@@ -99,6 +101,12 @@ export const buildSiteNav = (
               label: t("quiz.title"),
               description: t("nav.quiz.desc"),
               icon: MedalIcon,
+            },
+            {
+              href: routePath("exercises", locale),
+              label: t("nav.exercises"),
+              description: t("nav.exercises.desc"),
+              icon: DumbbellIcon,
             },
           ],
         },

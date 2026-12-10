@@ -185,8 +185,8 @@ export const buildMuscleIndex = (customs: readonly Row[]) => {
   const index = new Map<string, ExerciseMuscles>();
   for (const e of EXERCISE_CATALOG)
     index.set(e.id, {
-      primary: e.primary,
-      secondary: e.secondary,
+      primary: e.primaryMuscles,
+      secondary: e.secondaryMuscles,
       category: e.category,
     });
   const customNames: Record<string, string> = {};

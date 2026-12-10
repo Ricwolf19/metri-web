@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { createT, type Locale } from "../lib/i18n/config";
 import { CALC_IDS, ROUTES, type RouteId } from "../lib/i18n/routes";
+import { exercisePath } from "../lib/training/library";
 
 /**
  * Every public page, in both languages, on every browser in
@@ -14,6 +15,7 @@ const PUBLIC_PAGES: RouteId[] = [
   "home",
   "tools",
   "docs",
+  "exercises",
   "download",
   "about",
   "privacy",
@@ -34,7 +36,15 @@ const NOINDEX_BY_DESIGN = new Set<string>(
   ]),
 );
 
-const paths = PUBLIC_PAGES.flatMap((id) => [ROUTES[id].en, ROUTES[id].es]);
+/** One page of each dynamic route the list above can't name: an exercise. */
+const SAMPLE_PAGES = (["en", "es"] as const).map((locale) =>
+  exercisePath("barbell-back-squat", locale),
+);
+
+const paths = [
+  ...PUBLIC_PAGES.flatMap((id) => [ROUTES[id].en, ROUTES[id].es]),
+  ...SAMPLE_PAGES,
+];
 
 /** Googlebot runs JavaScript, so Next streams it dynamic metadata; the raw
  * HTML is what this checks. */

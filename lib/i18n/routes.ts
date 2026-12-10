@@ -12,6 +12,7 @@ export type RouteId =
   | "home"
   | "tools"
   | "docs"
+  | "exercises"
   | "download"
   | "about"
   | "privacy"
@@ -53,6 +54,7 @@ export const ROUTES: Record<RouteId, RouteEntry> = {
   home: { en: "/", es: "/es" },
   tools: { en: "/tools", es: "/es/herramientas" },
   docs: { en: "/docs", es: "/es/docs" },
+  exercises: { en: "/exercises", es: "/es/ejercicios" },
   download: { en: "/download", es: "/es/descargar" },
   about: { en: "/about", es: "/es/acerca" },
   privacy: { en: "/privacy", es: "/es/privacidad" },
@@ -230,10 +232,21 @@ const routeIdForPath = (pathname: string): RouteId | null => {
   return null;
 };
 
+/** Indexes whose pages nest under a translated path with the same slug in
+ * both languages (`/exercises/squat` ↔ `/es/ejercicios/squat`). An index whose
+ * path only gains `/es` (`/docs`) needs no entry. */
+const NESTED: RouteId[] = ["exercises"];
+
 /** The sibling-language URL for the current pathname (for the language toggle). */
 export const alternatePathname = (pathname: string, target: Locale): string => {
   const id = routeIdForPath(pathname);
   if (id) return ROUTES[id][target];
+  for (const nested of NESTED) {
+    for (const base of [ROUTES[nested].en, ROUTES[nested].es]) {
+      if (pathname.startsWith(`${base}/`))
+        return ROUTES[nested][target] + pathname.slice(base.length);
+    }
+  }
   if (target === "es")
     return pathname.startsWith("/es") ? pathname : `/es${pathname}`;
   return pathname.replace(/^\/es/, "") || "/";

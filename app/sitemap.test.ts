@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CALC_IDS, ROUTES } from "@/lib/i18n/routes";
 import { LEGAL_UPDATED_ON } from "@/lib/legal/content";
+import { EXERCISE_CATALOG } from "@/lib/training/catalog";
+import { exercisePath } from "@/lib/training/library";
 import { absoluteUrl } from "@/lib/utils";
 
 import sitemap from "./sitemap";
@@ -40,6 +42,18 @@ describe("sitemap", () => {
       expect(urls.has(absoluteUrl(ROUTES[id].en))).toBe(true);
       expect(urls.has(absoluteUrl(ROUTES[id].es))).toBe(true);
     }
+  });
+
+  it("lists the exercise library and every exercise in both languages", () => {
+    for (const path of [
+      ROUTES.exercises.en,
+      ROUTES.exercises.es,
+      ...EXERCISE_CATALOG.flatMap(({ id }) => [
+        exercisePath(id, "en"),
+        exercisePath(id, "es"),
+      ]),
+    ])
+      expect(urls.has(absoluteUrl(path)), path).toBe(true);
   });
 
   it("dates pages by their content, never by the build", async () => {

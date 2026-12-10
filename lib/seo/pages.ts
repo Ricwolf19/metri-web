@@ -5,12 +5,14 @@ import { metaAlternates, type RouteId, ROUTES } from "@/lib/i18n/routes";
 import { QUIZ_MAX_LEVEL } from "@/lib/quiz/areas";
 import { QUIZ_LENGTH, QUIZ_MINUTES } from "@/lib/quiz/engine";
 import { DIAGNOSTIC_MINUTES, QUESTIONS } from "@/lib/roadmap/diagnostic";
+import { EXERCISE_CATALOG } from "@/lib/training/catalog";
 import { absoluteUrl } from "@/lib/utils";
 
 /** Section pages with their own Open Graph card. */
 export type SectionId =
   | "tools"
   | "docs"
+  | "exercises"
   | "download"
   | "contact"
   | "quiz"
@@ -19,7 +21,7 @@ export type SectionId =
 type SectionCopy = { title: string; description: string; eyebrow: string };
 
 const COPY: Record<
-  Exclude<SectionId, "contact" | "quiz" | "roadmap">,
+  Exclude<SectionId, "contact" | "quiz" | "roadmap" | "exercises">,
   Record<Locale, SectionCopy>
 > = {
   tools: {
@@ -81,6 +83,14 @@ export const sectionCopy = (id: SectionId, locale: Locale): SectionCopy => {
       title: translate(locale, "quiz.title"),
       description: translate(locale, "quiz.seoDescription", vars),
       eyebrow: translate(locale, "quiz.eyebrow", vars),
+    };
+  }
+  if (id === "exercises") {
+    const vars = { n: EXERCISE_CATALOG.length };
+    return {
+      title: translate(locale, "exercises.title"),
+      description: translate(locale, "exercises.seoDescription", vars),
+      eyebrow: translate(locale, "exercises.eyebrow"),
     };
   }
   if (id === "roadmap") {

@@ -23,6 +23,7 @@ const LOCALES = ["en", "es"] as const;
 const SECTIONS: SectionId[] = [
   "tools",
   "docs",
+  "exercises",
   "download",
   "contact",
   "quiz",

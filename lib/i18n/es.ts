@@ -1062,6 +1062,7 @@ export const es: Record<TranslationKey, string> = {
   "stats.guides": "Guías basadas en evidencia",
   "stats.private": "Corre en tu navegador",
   "stats.account": "Cuentas necesarias",
+  "stats.exercises": "Ejercicios explicados",
   "stats.license": "Código abierto (MIT)",
 
   "soon.badge": "Próximamente",
@@ -1611,6 +1612,79 @@ export const es: Record<TranslationKey, string> = {
   "muscle.side_delts": "Deltoides lateral",
   "muscle.rear_delts": "Deltoides posterior",
   "muscle.adductors": "Aductores",
+
+  "nav.exercises": "Biblioteca de ejercicios",
+  "nav.exercises.desc":
+    "Cómo hacer cada ejercicio, qué trabaja y cuánto descansar.",
+  "cmd.group.exercises": "Ejercicios",
+  "exercises.eyebrow": "Ejercicios",
+  "exercises.title": "Biblioteca de ejercicios",
+  "exercises.subtitle":
+    "Los {n} ejercicios de la app Metri: qué trabaja cada uno, cuánto descansar entre series y cómo hacerlo bien.",
+  "exercises.seoDescription":
+    "{n} ejercicios de gimnasio y de casa con los músculos que trabaja cada uno, el descanso entre series y la técnica: preparación, ejecución y errores comunes. Gratis, de la app Metri.",
+  "exercises.searchPlaceholder": "Busca un ejercicio o un músculo…",
+  "exercises.filterMuscle": "Músculo",
+  "exercises.filterEquipment": "Equipo",
+  "exercises.anyMuscle": "Cualquier músculo",
+  "exercises.anyEquipment": "Cualquier equipo",
+  "exercises.noResults": "Ningún ejercicio coincide con estos filtros.",
+  "exercises.clearFilters": "Quitar filtros",
+  "exercises.count": "{n} ejercicios",
+  "exercises.pageTitle": "{name}: técnica, músculos que trabaja y descanso",
+  "exercises.pageDescription":
+    "{name} trabaja {muscles}, con {equipment}; descansa {rest} min entre series.",
+  "exercises.pageDescriptionCues":
+    "Cómo hacer {name}: trabaja {muscles}, con {equipment}; descansa {rest} min entre series. Preparación, ejecución y errores comunes.",
+  "exercises.category.chest": "Pecho",
+  "exercises.category.back": "Espalda",
+  "exercises.category.legs": "Piernas",
+  "exercises.category.shoulders": "Hombros",
+  "exercises.category.arms": "Brazos",
+  "exercises.category.core": "Core",
+  "exercises.category.full_body": "Cuerpo completo",
+  "exercises.category.cardio": "Cardio",
+  "equipment.barbell": "Barra",
+  "equipment.dumbbell": "Mancuerna",
+  "equipment.machine": "Máquina",
+  "equipment.cable": "Polea",
+  "equipment.bodyweight": "Peso corporal",
+  "equipment.kettlebell": "Kettlebell",
+  "equipment.band": "Banda elástica",
+  "equipment.other": "Otro",
+  "exercises.primary": "Músculos principales",
+  "exercises.secondary": "También trabaja",
+  "exercises.equipment": "Equipo",
+  "exercises.rest": "Descanso entre series",
+  "exercises.unilateral": "Un lado a la vez",
+  "exercises.unilateralHint":
+    "El peso es por lado, y el descanso empieza cuando terminas ambos lados.",
+  "exercises.restTier.210":
+    "Un ejercicio con barra que carga piernas, cadera y columna a la vez: el que más músculo mueve y más peso lleva.",
+  "exercises.restTier.180":
+    "Un multiarticular pesado: mucho músculo en varias articulaciones.",
+  "exercises.restTier.150":
+    "Un multiarticular con peso libre, con menos carga o menos estabilización.",
+  "exercises.restTier.120":
+    "Un multiarticular apoyado: una máquina, una polea, un banco o el piso lo estabilizan, o la carga es moderada.",
+  "exercises.restTier.90":
+    "Trabajo de una sola articulación para un músculo grande.",
+  "exercises.restTier.75":
+    "Trabajo de una sola articulación para un músculo pequeño.",
+  "exercises.restWhy":
+    "Los ejercicios que cargan más músculo, más articulaciones y la columna necesitan más descanso para sostener su peso y sus repeticiones; el trabajo pequeño de una articulación se recupera antes. Es el descanso con el que la app Metri empieza este ejercicio.",
+  "exercises.technique": "Técnica",
+  "exercises.setup": "Preparación",
+  "exercises.execution": "Ejecución",
+  "exercises.mistakes": "Errores comunes",
+  "exercises.notes": "Notas",
+  "exercises.noCues":
+    "Su técnica propia aún no está escrita. Los ejercicios de abajo trabajan los mismos músculos, y casi toda su técnica aplica.",
+  "exercises.related": "Mismos músculos",
+  "exercises.readNext": "Para seguir",
+  "exercises.appNote":
+    "La app Metri registra cada serie y te deja esta técnica a un toque durante el entrenamiento.",
+  "exercises.getApp": "Descarga la app",
 
   "download.webviewTitle": "Abre esta página en tu navegador",
   "download.webviewBody":
