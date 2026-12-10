@@ -94,10 +94,11 @@ export const DEMO = {
     waistDeltaCm: -0.3,
   },
 
-  /** The nutrition phase: a cut planned at −0.35 kg a week for 16 weeks. */
+  /** The nutrition phase: a cut planned at −0.35 kg a week for 12 weeks, the
+   * longest block the app plans (`CUT_BLOCK_WEEKS`), in its last week. */
   phase: {
     week: 12,
-    weeks: 16,
+    weeks: 12,
     rateKgPerWeek: -0.35,
     kcal: 2300,
     proteinG: 170,

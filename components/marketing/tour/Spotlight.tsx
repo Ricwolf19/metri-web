@@ -10,6 +10,7 @@ import {
   DumbbellIcon,
   type IconProps,
   PlayIcon,
+  PlusIcon,
   ScaleIcon,
   SearchIcon,
 } from "@/components/icons";
@@ -63,6 +64,10 @@ const ACTIONS: Hit[] = [
   {
     title: "tour.mock.palette.photo",
     icon: CameraIcon,
+  },
+  {
+    title: "tour.mock.palette.program",
+    icon: PlusIcon,
   },
 ];
 

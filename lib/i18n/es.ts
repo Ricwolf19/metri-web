@@ -276,6 +276,7 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.palette.water": "Registrar agua",
   "tour.mock.palette.checkin": "Registrar un check-in",
   "tour.mock.palette.photo": "Tomar una foto de progreso",
+  "tour.mock.palette.program": "Nuevo programa",
   "tour.mock.palette.hint":
     "En la parte superior de cualquier pestaña, desliza hacia abajo y suelta para abrir esto.",
   "tour.mock.palette.placeholder": "Buscar en metri…",
@@ -389,6 +390,7 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.nutrition.carbsLever":
     "Proteína y grasa se quedan fijas. Cuando las calorías deben moverse, se mueven los carbos.",
   "tour.mock.nutrition.weekPlan": "Plan semana a semana",
+  "tour.mock.nutrition.endPhase": "Mantén presionado para terminar esta fase",
   "tour.mock.nutrition.thisWeek": "Esta semana",
   "tour.mock.nutrition.thisWeekHint": "Tu promedio semanal frente al plan.",
   "tour.mock.nutrition.planned": "Plan",

@@ -4,6 +4,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   FlameIcon,
+  MapPinIcon,
   ShareIcon,
 } from "@/components/icons";
 import { DEMO } from "@/components/marketing/tour/demo";
@@ -190,7 +191,9 @@ const PLANNED_KG =
 /** Nutrition tab, in its four sections under the jump row (the app's order
  * since 2026-12-03): Today (the day's totals and the week's streak, its
  * water, the five meals, the meal ideas, the day's copy to other days and
- * its share), Phase & targets, the Reports, and Your food data last, one row
+ * its share), Phase & targets (the phase with its plan and its hold to end
+ * it, this week, the energy, a dietitian near you), the Reports, and Your
+ * food data last, one row
  * whose sheet holds the files and the AI prompts. A meal's "+" opens the
  * food search over the diary (`FoodLogSheet`). */
 export const NutritionScreen = () => {
@@ -327,6 +330,12 @@ export const NutritionScreen = () => {
           <MockButton className="mt-3">
             {t("tour.mock.nutrition.weekPlan")}
           </MockButton>
+          {/* A hold, never a tap, ends the phase; one line that truncates. */}
+          <MockButton variant="danger" className="mt-1.5">
+            <span className="min-w-0 truncate">
+              {t("tour.mock.nutrition.endPhase")}
+            </span>
+          </MockButton>
         </MockCard>
 
         <p className="mt-3 text-[10px] leading-[13px] font-semibold text-ink-50">
@@ -384,6 +393,19 @@ export const NutritionScreen = () => {
             {t("tour.mock.energyMeta")}
           </p>
         </MockCard>
+
+        {/* A dietitian near you (`NearbyLinks`): a Maps search, nothing
+            sent. The account's own `nearby.*` copy, which mirrors the app. */}
+        <div className="mt-3">
+          <MockLabel className="mb-1.5">{t("nearby.title")}</MockLabel>
+          <span className="inline-flex min-h-[31px] items-center gap-1 rounded-full border border-ink-700 bg-ink-800 px-2.5 text-[10px] font-medium whitespace-nowrap text-ink-200">
+            <MapPinIcon size={10} className="shrink-0 text-ink-400" />
+            {t("nearby.nutritionist")}
+          </span>
+          <p className="mt-1.5 text-[8.5px] leading-[14px] text-ink-300">
+            {t("nearby.note")}
+          </p>
+        </div>
       </Rise>
 
       {/* The week read back, after the day. */}

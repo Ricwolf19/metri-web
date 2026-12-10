@@ -604,9 +604,12 @@ const BUTTON_VARIANT = {
   secondary: "border border-ink-600/70 bg-ink-800/90 text-ink-50",
   /** No fill, no border: a quiet way on (copy the day). */
   ghost: "text-ink-200",
+  /** The app's `HoldButton` at rest, its default `danger` (end a phase). */
+  danger: "border border-red-500/40 bg-red-500/10 text-red-400",
 } as const;
 
-/** The app's `Button`, full width at its `md` height (44 dp). */
+/** The app's `Button` (or a `HoldButton`), full width at its `md` height
+ * (44 dp). */
 export const MockButton = ({
   variant = "secondary",
   className,

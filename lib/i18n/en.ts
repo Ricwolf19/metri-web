@@ -259,6 +259,7 @@ export const en = {
   "tour.mock.palette.water": "Log water",
   "tour.mock.palette.checkin": "Log a check-in",
   "tour.mock.palette.photo": "Take a progress photo",
+  "tour.mock.palette.program": "New program",
   "tour.mock.palette.hint":
     "At the top of any tab, pull down and let go to open this.",
   "tour.mock.palette.placeholder": "Search metri…",
@@ -372,6 +373,7 @@ export const en = {
   "tour.mock.nutrition.carbsLever":
     "Protein and fat stay fixed. When calories need to move, carbs move.",
   "tour.mock.nutrition.weekPlan": "Week-by-week plan",
+  "tour.mock.nutrition.endPhase": "Hold to end this phase",
   "tour.mock.nutrition.thisWeek": "This week",
   "tour.mock.nutrition.thisWeekHint": "Your weekly average against the plan.",
   "tour.mock.nutrition.planned": "Plan",
