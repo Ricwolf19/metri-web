@@ -17,6 +17,7 @@ import { useToast } from "@/components/ui/toast";
 import { readOwn } from "@/lib/account/read-own";
 import { track } from "@/lib/analytics/track";
 import { useSession } from "@/lib/auth/client";
+import { readStoredUnits } from "@/lib/calculators/display-units";
 import type { CalcFacts } from "@/lib/calculators/prefill";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -91,12 +92,8 @@ const toLoaded = (
   };
 };
 
-const prefersImperial = (facts: CalcFacts | null) => {
-  try {
-    if (localStorage.getItem("metri_units") === "imperial") return true;
-  } catch {}
-  return facts?.unitsPreference === "lb";
-};
+const prefersImperial = (facts: CalcFacts | null) =>
+  readStoredUnits() === "imperial" || facts?.unitsPreference === "lb";
 
 /** A plan's phase and step count, for the history entry it leaves. */
 const summarize = (state: RoadmapState) => {
