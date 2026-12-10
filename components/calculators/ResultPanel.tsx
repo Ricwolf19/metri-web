@@ -28,7 +28,7 @@ const ResultHeader = ({
   return (
     <div
       className={cn(
-        align === "center" ? "text-center" : "text-center md:text-left",
+        align === "center" ? "text-center" : "text-center @xl:text-left",
       )}
     >
       <p className="font-mono text-xs tracking-widest text-ink-400 uppercase">
@@ -92,16 +92,16 @@ const EmptyResultPanel = ({ compact = false }: { compact?: boolean }) => {
   return (
     <div
       aria-hidden="true"
-      className="overflow-hidden rounded-card border border-ink-700 bg-ink-850 p-5 sm:p-6"
+      className="@container overflow-hidden rounded-card border border-ink-700 bg-ink-850 p-5 sm:p-6"
     >
-      <div className="grid gap-6 md:grid-cols-[minmax(0,15rem)_1fr] md:items-center">
-        <div className="text-center md:text-left">
+      <div className="grid gap-6 @xl:grid-cols-[minmax(0,15rem)_1fr] @xl:items-center">
+        <div className="text-center @xl:text-left">
           <span className="block h-2.5 w-16 rounded-full bg-ink-700/70" />
           <span className="mt-1.5 block h-10 w-28 rounded-md bg-ink-700/70" />
         </div>
         <div className="h-32 min-w-0 rounded-field bg-ink-700/30" />
       </div>
-      <ul className="mt-5 grid gap-2.5 border-t border-ink-700 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-5 grid gap-2.5 border-t border-ink-700 pt-4 @md:grid-cols-2 @2xl:grid-cols-3">
         <li className="h-12 rounded-field bg-ink-700/40" />
         <li className="h-12 rounded-field bg-ink-700/40" />
         <li className="h-12 rounded-field bg-ink-700/40" />
@@ -113,7 +113,10 @@ const EmptyResultPanel = ({ compact = false }: { compact?: boolean }) => {
 /**
  * A calculator's result from its config and values: the headline value, its
  * chart and the detail rows, or a grey shell of the same shape while the
- * inputs give none. `compact` stacks it narrow (compare mode).
+ * inputs give none. `compact` stacks it narrow (compare mode). The full panel
+ * lays out by its own width (a container), not the screen's: the chart sits
+ * beside the value only where both fit, as on a calculator's page, and stacks
+ * under it in a narrower column (the landing's live calculator).
  */
 export const ResultPanel = ({
   config,
@@ -168,7 +171,7 @@ export const ResultPanel = ({
   // Single-calculator — wide horizontal band: value beside the chart, detail
   // rows in a horizontal grid below, using the full width.
   return (
-    <div className="relative overflow-hidden rounded-card border border-brand/20 bg-ink-850 p-5 sm:p-6">
+    <div className="@container relative overflow-hidden rounded-card border border-brand/20 bg-ink-850 p-5 sm:p-6">
       <div
         aria-hidden
         className="glow-brand pointer-events-none absolute inset-x-0 top-0 h-28"
@@ -176,7 +179,7 @@ export const ResultPanel = ({
       <div
         className={cn(
           "relative grid gap-6",
-          chart && "md:grid-cols-[minmax(0,15rem)_1fr] md:items-center",
+          chart && "@xl:grid-cols-[minmax(0,15rem)_1fr] @xl:items-center",
         )}
       >
         <ResultHeader result={result} align="left" units={units} />
@@ -188,7 +191,7 @@ export const ResultPanel = ({
       </div>
 
       {result.rows && result.rows.length > 0 && (
-        <ul className="relative mt-5 grid gap-2.5 border-t border-ink-700 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="relative mt-5 grid gap-2.5 border-t border-ink-700 pt-4 @md:grid-cols-2 @2xl:grid-cols-3">
           {result.rows.map((row, i) => (
             <li
               key={i}
