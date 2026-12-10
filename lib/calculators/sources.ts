@@ -156,4 +156,9 @@ export const CALC_SOURCES: Record<CalcId, Citation[]> = {
     },
   ],
   lbkg: [],
+  units: [
+    {
+      text: "NIST Handbook 44, Appendix C: General Tables of Units of Measurement. National Institute of Standards and Technology; 2024.",
+    },
+  ],
 };

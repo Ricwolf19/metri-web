@@ -27,7 +27,7 @@ import {
   MockTap,
 } from "@/components/marketing/tour/mock-ui";
 import { PhoneChrome } from "@/components/marketing/tour/PhoneChrome";
-import type { CalcId } from "@/lib/calculators/types";
+import type { AppCalc } from "@/lib/calculators/groups";
 import { useT } from "@/lib/i18n";
 import type { TranslationKey } from "@/lib/i18n/en";
 import { cn } from "@/lib/utils";
@@ -62,8 +62,8 @@ type Tool = {
   pressed?: boolean;
 };
 
-/** A calculator, or the app's exercise library leading Training. */
-type ToolId = CalcId | "library";
+/** A calculator the app has, or the app's exercise library leading Training. */
+type ToolId = AppCalc | "library";
 
 /** The calculators in metrifitness.com's three groups and order (the app's
  * `TOOL_GROUPS`), each group named and said in a line, the exercise library

@@ -44,7 +44,8 @@ export type RouteId =
   | "whtr"
   | "wilks"
   | "calsburned"
-  | "lbkg";
+  | "lbkg"
+  | "units";
 
 type RouteEntry = { en: string; es: string };
 
@@ -142,6 +143,10 @@ export const ROUTES: Record<RouteId, RouteEntry> = {
     en: "/tools/lb-to-kg-converter",
     es: "/es/herramientas/conversor-libras-kilos",
   },
+  units: {
+    en: "/tools/unit-converter",
+    es: "/es/herramientas/conversor-de-unidades",
+  },
 };
 
 /** Calculator route ids (subset of RouteId), in display order. */
@@ -163,6 +168,7 @@ export const CALC_IDS = [
   "wilks",
   "calsburned",
   "lbkg",
+  "units",
 ] as const satisfies readonly RouteId[];
 
 export type CalcRouteId = (typeof CALC_IDS)[number];

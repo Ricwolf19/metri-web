@@ -1,5 +1,5 @@
 import type { TranslationKey } from "@/lib/i18n/en";
-import type { CalcRouteId } from "@/lib/i18n/routes";
+import { CALC_IDS, type CalcRouteId } from "@/lib/i18n/routes";
 
 /**
  * The calculators in three groups, as the site menu lists them. Every
@@ -24,6 +24,18 @@ export const CALC_GROUPS: {
   {
     id: "training",
     key: "nav.group.training",
-    calcs: ["onerm", "plates", "wilks", "heartrate", "lbkg"],
+    calcs: ["onerm", "plates", "wilks", "heartrate", "lbkg", "units"],
   },
 ];
+
+/** Calculators only this site has: the app's `TOOL_GROUPS` leave them out, so
+ * its phone mocks and its docs generator skip them. */
+const WEB_ONLY_CALCS = ["units"] as const satisfies readonly CalcRouteId[];
+
+/** A calculator the app has too. */
+export type AppCalc = Exclude<CalcRouteId, (typeof WEB_ONLY_CALCS)[number]>;
+
+const isAppCalc = (id: CalcRouteId): id is AppCalc =>
+  !(WEB_ONLY_CALCS as readonly CalcRouteId[]).includes(id);
+
+export const APP_CALC_IDS: readonly AppCalc[] = CALC_IDS.filter(isAppCalc);

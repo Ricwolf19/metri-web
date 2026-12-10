@@ -219,7 +219,7 @@ export const es: Record<TranslationKey, string> = {
   "tour.guides.label": "Guías y herramientas",
   "tour.guides.title": "Aprende sobre la marcha",
   "tour.guides.body":
-    "El libro en la cabecera de cada pestaña abre Guías y herramientas: las guías de metrifitness.com y sus 17 calculadoras en los mismos grupos que el sitio, sin conexión y a una búsqueda.",
+    "El libro en la cabecera de cada pestaña abre Guías y herramientas: las guías de metrifitness.com y 17 de sus calculadoras en los mismos grupos que el sitio, sin conexión y a una búsqueda.",
   "tour.guides.p1": "17 calculadoras con las mismas fórmulas que la web",
   "tour.guides.p2":
     "Las guías de metrifitness.com en español e inglés, sin conexión",
@@ -726,6 +726,7 @@ export const es: Record<TranslationKey, string> = {
   "tools.wilks.title": "Wilks / DOTS",
   "tools.calsburned.title": "Calorías quemadas",
   "tools.lbkg.title": "Conversor lb ↔ kg",
+  "tools.units.title": "Conversor de unidades",
 
   "calc.weight": "Peso",
   "calc.bodyWeight": "Peso corporal",
@@ -822,6 +823,19 @@ export const es: Record<TranslationKey, string> = {
   "calc.direction": "Dirección",
   "calc.direction.lbkg": "Libras → Kilos",
   "calc.direction.kglb": "Kilos → Libras",
+  "calc.unit.from": "De",
+  "calc.unit.to": "A",
+  "calc.unit.kg": "Kilos (kg)",
+  "calc.unit.g": "Gramos (g)",
+  "calc.unit.lb": "Libras (lb)",
+  "calc.unit.oz": "Onzas (oz)",
+  "calc.unit.l": "Litros (L)",
+  "calc.unit.ml": "Mililitros (mL)",
+  "calc.unit.floz": "Onzas líquidas (fl oz EE. UU.)",
+  "calc.unit.cup": "Tazas (EE. UU.)",
+  "calc.unit.tbsp": "Cucharadas (cda)",
+  "calc.unit.tsp": "Cucharaditas (cdta)",
+  "calc.unit.asWater": "Calculado como agua: 1 mL pesa 1 g",
   "activity.sedentary": "Sedentario",
   "activity.light": "Ligero",
   "activity.moderate": "Moderado",
@@ -970,7 +984,7 @@ export const es: Record<TranslationKey, string> = {
   "about.features.title": "Qué puedes hacer con Metri",
   "about.features.lead":
     "Herramientas y guías gratis para quienes entrenan en serio. Sin cuenta para empezar.",
-  "about.features.calc.title": "17 calculadoras instantáneas",
+  "about.features.calc.title": "Calculadoras instantáneas",
   "about.features.calc.desc":
     "1RM, TDEE, macros, grasa corporal y más. Los resultados se actualizan mientras escribes, y puedes compartir o guardar cualquiera.",
   "about.features.docs.title": "Guías basadas en evidencia",

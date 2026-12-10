@@ -51,4 +51,12 @@ export {
 
 export { HR_ZONES, heartRateZones, hydration } from "./cardio";
 
-export { KG_PER_LB, kgToLb, lbToKg } from "./units";
+export {
+  AMOUNT_UNITS,
+  type AmountUnit,
+  KG_PER_LB,
+  convertAmount,
+  crossesDimension,
+  kgToLb,
+  lbToKg,
+} from "./units";

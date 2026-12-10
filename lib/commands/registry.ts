@@ -50,6 +50,7 @@ const CALC_TITLE: Record<CalcRouteId, TranslationKey> = {
   wilks: "tools.wilks.title",
   calsburned: "tools.calsburned.title",
   lbkg: "tools.lbkg.title",
+  units: "tools.units.title",
 };
 
 const PAGES: {

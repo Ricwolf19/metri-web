@@ -60,4 +60,13 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md). UI pieces live in `compone
   module never ships to the client.
 - Its Open Graph card (`calcCard`; `lib/og/cards.test.ts` holds every calculator to one in both
   languages).
-- If the app has it, the same math and config there.
+- If the app has it, the same math and config there. If it doesn't, list it in `WEB_ONLY_CALCS`
+  (`lib/calculators/groups.ts`): the app phones' Guides & tools draw only `APP_CALC_IDS`, and the
+  app's docs generator skips any id its own `isCalcId` doesn't know.
+
+## Web-only
+
+- **The unit converter (`units`)** is this site's alone: mass and volume by their legal
+  definitions (`AMOUNT_UNITS` in `lib/calculations/units.ts`), mass ↔ volume read as water and
+  said so. The app has the lb ↔ kg converter, which stays mirrored; bring `units` to the app with
+  the same factors if it ever gets one.

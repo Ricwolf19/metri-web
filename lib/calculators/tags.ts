@@ -77,4 +77,8 @@ export const CALC_TAGS: Record<CalcRouteId, LocalizedTags> = {
     en: ["lb", "kg", "pounds", "kilograms", "convert", "weight"],
     es: ["lb", "kg", "libras", "kilos", "convertir", "peso"],
   },
+  units: {
+    en: ["convert", "grams", "ounces", "litres", "ml", "cups"],
+    es: ["convertir", "gramos", "onzas", "litros", "ml", "tazas"],
+  },
 };

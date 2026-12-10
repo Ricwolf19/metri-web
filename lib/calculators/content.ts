@@ -1185,4 +1185,82 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       ],
     },
   },
+  units: {
+    en: {
+      seoTitle: "Unit Converter · Grams, Ounces, Litres, mL and Cups",
+      seoDescription:
+        "Free kitchen and gym unit converter. Convert grams, kilos, ounces and pounds, or litres, millilitres, fluid ounces, cups and spoons, with exact factors and every unit at once.",
+      h1: "Unit Converter",
+      tagline:
+        "Grams, ounces, pounds, litres, mL, cups and spoons: any amount, every unit at once.",
+      about: [
+        "Nutrition labels, recipes, shakers and scales all speak different units: a label lists grams, a US recipe asks for cups, a protein scoop is measured in ounces and a bottle in millilitres. This converter moves any amount between mass units (kilos, grams, pounds, ounces) and volume units (litres, millilitres, US fluid ounces, cups, tablespoons and teaspoons), and lists the same amount in every unit of its kind so one entry answers several questions.",
+      ],
+      formula:
+        "1 lb = 16 oz = 453.59237 g\n1 oz = 28.349523125 g\n1 US cup = 8 fl oz = 236.5882365 mL\n1 tbsp = 3 tsp ≈ 14.79 mL",
+      how: [
+        "Enter an amount, pick the unit it's in and the unit you want. Every factor is the legal definition, not a rounded one: the 1959 international pound and ounce, and the US customary fluid ounce, cup and spoons. The result rounds to two decimals, or three significant digits under 1, so a teaspoon in litres still shows.",
+        "Going from a mass to a volume (grams to millilitres, say) reads the amount as water, where 1 mL weighs 1 g. That holds for water and close enough for milk or a thin shake, but not for most foods: weigh those instead.",
+      ],
+      interpret: [
+        "For tracking food, a kitchen scale in grams beats any cup: a cup of flour can weigh 110 g or 150 g depending on how it's packed, and a gram is a gram. Use volume for liquids, and convert to grams when a label gives its serving by weight.",
+      ],
+      faq: [
+        {
+          q: "How many grams is an ounce?",
+          a: "Exactly 28.349523125 g (an avoirdupois ounce, 1/16 of a pound). A fluid ounce is a volume, not a weight: 29.57 mL in the US.",
+        },
+        {
+          q: "Why does my nutrition label say a cup is 240 mL?",
+          a: "US labelling rules round a cup to 240 mL and a fluid ounce to 30 mL. The kitchen cup is 236.59 mL, so the two differ by about 1.5%, which doesn't matter for a serving. A metric cup (Australia, Canada and others) is 250 mL.",
+        },
+        {
+          q: "Can I convert grams to cups?",
+          a: "Only for water and liquids close to it. Everything else has its own density: a US cup of olive oil weighs about 215 g, of all-purpose flour about 125 g, of honey about 340 g. For those, use the weight on the label or a scale.",
+        },
+        {
+          q: "Is a UK fluid ounce the same?",
+          a: "No: an imperial fluid ounce is 28.41 mL, about 4% less than the US one, and an imperial pint holds 20 of them. This converter uses US measures, which most recipes and labels online follow.",
+        },
+      ],
+    },
+    es: {
+      seoTitle: "Conversor de unidades · Gramos, onzas, litros, mL y tazas",
+      seoDescription:
+        "Conversor de unidades gratis para la cocina y el gimnasio. Convierte gramos, kilos, onzas y libras, o litros, mililitros, onzas líquidas, tazas y cucharadas, con factores exactos y todas las unidades a la vez.",
+      h1: "Conversor de unidades",
+      tagline:
+        "Gramos, onzas, libras, litros, mL, tazas y cucharadas: cualquier cantidad, en todas las unidades a la vez.",
+      about: [
+        "Las etiquetas nutricionales, las recetas, los shakers y las básculas no hablan las mismas unidades: una etiqueta viene en gramos, una receta de EE. UU. pide tazas, un scoop de proteína se mide en onzas y una botella en mililitros. Este conversor pasa cualquier cantidad entre unidades de masa (kilos, gramos, libras, onzas) y de volumen (litros, mililitros, onzas líquidas de EE. UU., tazas, cucharadas y cucharaditas), y muestra la misma cantidad en todas las unidades de su tipo para que un solo dato responda varias preguntas.",
+      ],
+      formula:
+        "1 lb = 16 oz = 453.59237 g\n1 oz = 28.349523125 g\n1 taza EE. UU. = 8 fl oz = 236.5882365 mL\n1 cda = 3 cdta ≈ 14.79 mL",
+      how: [
+        "Ingresa una cantidad, elige su unidad y la unidad que quieres. Cada factor es la definición legal, no uno redondeado: la libra y la onza internacionales de 1959, y la onza líquida, la taza y las cucharadas de EE. UU. El resultado se redondea a dos decimales, o a tres cifras significativas por debajo de 1, para que una cucharadita en litros siga viéndose.",
+        "Pasar de masa a volumen (de gramos a mililitros, por ejemplo) toma la cantidad como agua, en la que 1 mL pesa 1 g. Vale para el agua y casi para la leche o un batido ligero, pero no para la mayoría de los alimentos: esos, pésalos.",
+      ],
+      interpret: [
+        "Para registrar comida, una báscula de cocina en gramos gana a cualquier taza: una taza de harina puede pesar 110 g o 150 g según cuánto la aprietes, y un gramo siempre es un gramo. Usa el volumen para los líquidos y convierte a gramos cuando la etiqueta da la porción en peso.",
+      ],
+      faq: [
+        {
+          q: "¿Cuántos gramos tiene una onza?",
+          a: "Exactamente 28.349523125 g (la onza avoirdupois, 1/16 de libra). La onza líquida es un volumen, no un peso: 29.57 mL en EE. UU.",
+        },
+        {
+          q: "¿Por qué mi etiqueta dice que una taza son 240 mL?",
+          a: "Las normas de etiquetado de EE. UU. redondean la taza a 240 mL y la onza líquida a 30 mL. La taza de cocina mide 236.59 mL, así que difieren en torno a un 1.5%, que no importa en una porción. La taza métrica (Australia, Canadá y otros) es de 250 mL.",
+        },
+        {
+          q: "¿Puedo convertir gramos a tazas?",
+          a: "Solo para el agua y los líquidos parecidos. Todo lo demás tiene su propia densidad: una taza de EE. UU. de aceite de oliva pesa unos 215 g, de harina de trigo unos 125 g y de miel unos 340 g. Para esos, usa el peso de la etiqueta o una báscula.",
+        },
+        {
+          q: "¿La onza líquida del Reino Unido es igual?",
+          a: "No: la onza líquida imperial mide 28.41 mL, cerca de un 4% menos que la de EE. UU., y una pinta imperial lleva 20. Este conversor usa las medidas de EE. UU., las que siguen la mayoría de las recetas y etiquetas en internet.",
+        },
+      ],
+    },
+  },
 };

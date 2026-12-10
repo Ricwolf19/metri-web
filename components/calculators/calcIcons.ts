@@ -36,4 +36,5 @@ export const CALC_ICONS: Record<CalcRouteId, ComponentType<IconProps>> = {
   wilks: TrophyIcon,
   calsburned: ZapIcon,
   lbkg: ScaleIcon,
+  units: DropletsIcon,
 };

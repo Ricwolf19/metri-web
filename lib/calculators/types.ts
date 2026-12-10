@@ -18,7 +18,8 @@ export type CalcId =
   | "whtr"
   | "wilks"
   | "calsburned"
-  | "lbkg";
+  | "lbkg"
+  | "units";
 
 export type SelectOption = { value: string; labelKey: TranslationKey };
 
