@@ -247,6 +247,15 @@ export const GLOSSARY: GlossaryTerm[] = [
     related: ["lifting-technique"],
   },
   {
+    id: "apnea",
+    term: { en: "Apnea (breath hold)", es: "Apnea (aire retenido)" },
+    def: {
+      en: "Holding your breath on purpose to brace: a deep belly breath held through the hardest part of a heavy rep (the Valsalva maneuver), let out at the top. It raises blood pressure for those seconds, so with high blood pressure, heart disease or an eye condition, ask your doctor before lifting heavy this way. Not to be confused with sleep apnea, pauses in breathing during sleep.",
+      es: "Aguantar el aire a propósito para estabilizar el tronco: una inspiración profunda con la barriga, retenida durante la parte más dura de una repetición pesada (maniobra de Valsalva) y soltada arriba. Sube la presión arterial durante esos segundos, así que con hipertensión, una enfermedad del corazón o de los ojos, consulta a tu médico antes de entrenar pesado así. No confundir con la apnea del sueño, pausas al respirar mientras duermes.",
+    },
+    related: ["lifting-technique", "sleep-quality"],
+  },
+  {
     id: "met",
     term: { en: "MET", es: "MET" },
     def: {
