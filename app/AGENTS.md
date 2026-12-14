@@ -11,7 +11,10 @@ How a page is routed, described to crawlers and shared. Repo-wide rules live in 
   redirect.
 - **`proxy.ts` (locale detection) only redirects a `GET` document navigation.** Server Action
   POSTs, RSC fetches and prefetches pass through untouched, or the client receives HTML where it
-  expects a Flight payload ("An unexpected response was received from the server").
+  expects a Flight payload ("An unexpected response was received from the server"). Its matcher
+  skips them outright (`missing` `rsc` and `next-action`, held by `proxy.test.ts`): on Vercel
+  the proxy is Node.js compute run before the CDN cache, billed per run, and every prefetch
+  segment would start it.
 - **`proxy.ts` never redirects a crawler or link-preview bot** (`isCrawler`, held by
   `proxy.test.ts`): Google's locale-aware crawling sends `Accept-Language`, and a 307 from an EN
   URL makes it read as a redirect to the ES page.

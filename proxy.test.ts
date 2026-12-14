@@ -1,11 +1,12 @@
 import { NextRequest } from "next/server";
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { describe, expect, it } from "vitest";
 
 import { LOCALE_COOKIE } from "@/lib/i18n/config";
 import { ROUTES } from "@/lib/i18n/routes";
 import { siteUrl } from "@/lib/utils";
 
-import { proxy } from "./proxy";
+import { config, proxy } from "./proxy";
 
 const CHROME =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -148,5 +149,58 @@ describe("proxy on the old domain", () => {
         mode: "same-origin",
       }).headers.get("location"),
     ).toBeNull();
+  });
+});
+
+describe("which requests start the proxy", () => {
+  const runs = (
+    path: string,
+    {
+      host = "metrifitness.com",
+      headers = {},
+    }: { host?: string; headers?: Record<string, string> } = {},
+  ) =>
+    unstable_doesMiddlewareMatch({
+      config,
+      url: `https://${host}${path}`,
+      headers,
+    });
+
+  it("runs on a page load, here and on the old domain", () => {
+    expect(runs(ROUTES.bmi.en)).toBe(true);
+    expect(runs("/es")).toBe(true);
+    expect(runs("/", { host: "metri.info" })).toBe(true);
+  });
+
+  // Each would pass through untouched, yet still be a billed run.
+  it("skips the router's navigations and prefetches", () => {
+    expect(runs("/docs/tdee?_rsc=a1", { headers: { rsc: "1" } })).toBe(false);
+    expect(
+      runs("/docs/tdee?_rsc=a1", {
+        headers: {
+          rsc: "1",
+          "next-router-prefetch": "1",
+          "next-router-segment-prefetch": "/_tree",
+        },
+      }),
+    ).toBe(false);
+  });
+
+  it("skips a Server Action", () => {
+    expect(runs("/account", { headers: { "next-action": "7f3a" } })).toBe(
+      false,
+    );
+  });
+
+  it("skips the API, Next's files and anything with an extension", () => {
+    for (const path of [
+      "/api/auth/get-session",
+      "/_next/static/chunks/app.js",
+      "/og/calc",
+      "/sitemap.xml",
+      "/brand/icon-192.png",
+    ]) {
+      expect(runs(path)).toBe(false);
+    }
   });
 });

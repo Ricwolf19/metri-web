@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse, type ProxyConfig } from "next/server";
 
 import { LOCALE_COOKIE, type Locale } from "@/lib/i18n/config";
 import { ROUTES } from "@/lib/i18n/routes";
@@ -133,13 +133,27 @@ export const proxy = (request: NextRequest): NextResponse => {
   return res;
 };
 
-export const config = {
+export const config: ProxyConfig = {
   /**
    * Run on page navigations only. Exclude Next internals, the API, SEO/PWA
    * files, and any path with a file extension (static assets, OG images,
    * favicons), so the proxy never redirects those.
+   *
+   * Nor on the router's own requests: a client navigation or prefetch (`rsc`)
+   * and a Server Action (`next-action`) already pass through untouched
+   * (`isDocumentNavigation`). On Vercel the proxy is Node.js compute in front
+   * of the CDN cache, billed per run, and a page view fires dozens of
+   * prefetches: skipped here, they never start it. The matcher still sees
+   * these headers; only `request.headers` inside the proxy has them stripped.
    */
   matcher: [
-    "/((?!_next/|api/|relay/|monitoring|og/|download/apk|sitemap.xml|robots.txt|manifest.webmanifest|sw.js|offline|.*\\.).*)",
+    {
+      source:
+        "/((?!_next/|api/|relay/|monitoring|og/|download/apk|sitemap.xml|robots.txt|manifest.webmanifest|sw.js|offline|.*\\.).*)",
+      missing: [
+        { type: "header", key: "rsc" },
+        { type: "header", key: "next-action" },
+      ],
+    },
   ],
 };
