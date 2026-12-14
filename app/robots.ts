@@ -6,7 +6,9 @@ const robots = (): MetadataRoute.Robots => ({
   rules: {
     userAgent: "*",
     allow: "/",
-    disallow: ["/api/", "/admin"],
+    // `/download/apk` hands over the APK itself (lib/releases/AGENTS.md):
+    // nothing for a crawler to read, and each fetch counts as a download.
+    disallow: ["/api/", "/admin", "/download/apk"],
   },
   sitemap: absoluteUrl("/sitemap.xml"),
 });
