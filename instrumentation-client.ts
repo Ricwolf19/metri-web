@@ -39,6 +39,11 @@ Sentry.init({
     // always theirs — and Safari attributes an injected inline script to the
     // page URL, which is why `denyUrls` below never matched it.
     /\["@context"\]\.(toLowerCase|startsWith|indexOf|match|replace)/,
+    // Instagram's and Facebook's Android in-app browsers inject a script
+    // (`app://navigation_performance_logger_android`) that posts to a Java
+    // bridge the WebView already tore down. This app has no Java bridge, so
+    // the error is always theirs (METRI-WEB-D).
+    /Java object is gone/,
   ],
   // Errors thrown from an extension content script. The SDK's default
   // eventFilters already cover the well-known extension *messages*
