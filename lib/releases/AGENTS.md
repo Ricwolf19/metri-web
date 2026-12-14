@@ -91,11 +91,17 @@ repo: app `.github/workflows/release.yml`, `.github/workflows/release-finish.yml
 - **Never `releases/latest/…`**: release-please creates the release well before the app's run
   attaches its APK (an EAS build takes as long as Expo's queue does).
 - **The Download button and QR point at `/download/apk`** (`app/download/apk/route.ts`), which
-  streams the versioned GitHub asset with `Content-Type: application/vnd.android.package-archive`,
-  a filename and Range passthrough. GitHub serves `application/octet-stream`, and Android's
-  download manager stalls at 100% and never offers to install that type.
-- **Never link the GitHub asset URL from a phone-facing control**; keep it as the checksum
-  reference only.
+  redirects (302) to the versioned GitHub asset. GitHub serves it with the type it was uploaded
+  with, `application/vnd.android.package-archive`, its filename and byte ranges, so Android's
+  download manager installs it. An APK uploaded as `application/octet-stream` stalls at 100%
+  and never offers to install: if `gh release upload` in app `scripts/release/attach.sh`
+  changes, check the new asset's type on GitHub.
+- **Never stream the APK through the site.** The route did once, and every download was the
+  whole file (138 MB in 1.31.0) in Vercel's Fast Origin Transfer: the 10 GB Hobby allowance ran
+  out and the account was paused on 2026-12-14. Crawlers are kept off the route in
+  `app/robots.ts`.
+- **Never link the GitHub asset URL from a phone-facing control**: the route picks the right APK
+  (an OTA latest names an older tag's). Keep the URL as the checksum reference only.
 
 ## Release email
 

@@ -130,9 +130,8 @@ export const DownloadView = async ({ locale }: { locale: Locale }) => {
   const isDev = appDistribution.status === "development";
   const isBeta = appDistribution.status === "beta";
   const release = isBeta ? await getLatestRelease() : null;
-  // Served from our origin with the APK media type (see app/download/apk):
-  // phones finish and install; the versioned GitHub URL stays the checksum
-  // reference.
+  // Through our own path, which redirects to the right APK (see
+  // app/download/apk); the versioned GitHub URL stays the checksum reference.
   const apk = release ? APK_PATH : mobileAppReleases;
 
   return (
