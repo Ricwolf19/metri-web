@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { createT, type Locale } from "../lib/i18n/config";
 import { CALC_IDS, ROUTES, type RouteId } from "../lib/i18n/routes";
+import { categoryPath, foodPath } from "../lib/foods/library";
 import { exercisePath } from "../lib/training/library";
 
 /**
@@ -16,6 +17,7 @@ const PUBLIC_PAGES: RouteId[] = [
   "tools",
   "docs",
   "exercises",
+  "foods",
   "download",
   "about",
   "privacy",
@@ -36,10 +38,14 @@ const NOINDEX_BY_DESIGN = new Set<string>(
   ]),
 );
 
-/** One page of each dynamic route the list above can't name: an exercise. */
-const SAMPLE_PAGES = (["en", "es"] as const).map((locale) =>
+/** One page of each dynamic route the list above can't name: an exercise, a
+ * staple food, an FNDDS food (rendered on demand) and a food category. */
+const SAMPLE_PAGES = (["en", "es"] as const).flatMap((locale) => [
   exercisePath("barbell-back-squat", locale),
-);
+  foodPath("rice-white-cooked", locale),
+  foodPath("fndds-11100000", locale),
+  categoryPath("dairy", locale),
+]);
 
 const paths = [
   ...PUBLIC_PAGES.flatMap((id) => [ROUTES[id].en, ROUTES[id].es]),

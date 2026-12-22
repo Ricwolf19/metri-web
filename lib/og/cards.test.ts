@@ -3,12 +3,16 @@ import { describe, expect, it } from "vitest";
 import { getDocSlugs } from "@/lib/docs";
 import type { Locale } from "@/lib/i18n/config";
 import { CALC_IDS } from "@/lib/i18n/routes";
+import { STAPLES } from "@/lib/foods/catalog";
+import { FOOD_CATEGORIES } from "@/lib/foods/library";
 import { EXERCISE_CATALOG } from "@/lib/training/catalog";
 
 import {
   calcCard,
   docCard,
   exerciseCard,
+  foodCard,
+  foodCategoryCard,
   type OgPage,
   pageCard,
 } from "./cards";
@@ -20,6 +24,7 @@ const PAGES: OgPage[] = [
   "tools",
   "docs",
   "exercises",
+  "foods",
   "download",
   "contact",
   "quiz",
@@ -65,6 +70,26 @@ describe("Open Graph cards", () => {
     }
     expect(exerciseCard("no-such-exercise", locale)).toBeNull();
   });
+
+  it.each(LOCALES)(
+    "every staple, an FNDDS food and every food category have a card in %s",
+    (locale) => {
+      for (const { id } of STAPLES) {
+        const card = foodCard(id, locale);
+        expect(card?.title, id).toBeTruthy();
+        expect(card?.panel?.items, id).toHaveLength(4);
+        expect(card?.url, id).toMatch(new RegExp(`/${id}$`));
+      }
+      expect(foodCard("fndds-11100000", locale)?.title).toBeTruthy();
+      expect(foodCard("no-such-food", locale)).toBeNull();
+      for (const category of FOOD_CATEGORIES)
+        expect(
+          foodCategoryCard(category, locale)?.title,
+          category,
+        ).toBeTruthy();
+      expect(foodCategoryCard("no-such-shelf", locale)).toBeNull();
+    },
+  );
 
   it("lists a guide's sections, not its sub-sections", () => {
     const items = docCard("tdee", "en")?.panel?.items ?? [];

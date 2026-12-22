@@ -1,5 +1,6 @@
 import { CALC_ICONS } from "@/components/calculators/calcIcons";
 import {
+  AppleIcon,
   BookIcon,
   CalculatorIcon,
   DownloadIcon,
@@ -69,6 +70,7 @@ const PAGES: {
   { id: "tools", key: "nav.tools", icon: CalculatorIcon },
   { id: "docs", key: "nav.docs", icon: BookIcon },
   { id: "exercises", key: "nav.exercises", icon: DumbbellIcon },
+  { id: "foods", key: "nav.foods", icon: AppleIcon },
   { id: "download", key: "nav.download", icon: DownloadIcon },
   { id: "contact", key: "nav.contact", icon: MailIcon },
 ];

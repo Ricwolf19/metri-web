@@ -13,6 +13,7 @@ export type RouteId =
   | "tools"
   | "docs"
   | "exercises"
+  | "foods"
   | "download"
   | "about"
   | "privacy"
@@ -55,6 +56,7 @@ export const ROUTES: Record<RouteId, RouteEntry> = {
   tools: { en: "/tools", es: "/es/herramientas" },
   docs: { en: "/docs", es: "/es/docs" },
   exercises: { en: "/exercises", es: "/es/ejercicios" },
+  foods: { en: "/foods", es: "/es/alimentos" },
   download: { en: "/download", es: "/es/descargar" },
   about: { en: "/about", es: "/es/acerca" },
   privacy: { en: "/privacy", es: "/es/privacidad" },
@@ -205,9 +207,9 @@ export const isAuthPath = (pathname: string): boolean =>
 export const isAdminPath = (pathname: string): boolean =>
   pathname === "/admin" || pathname.startsWith("/admin/");
 
-/** Pages that render without the public footer or the search corner: auth
- * screens (no header either) and the admin area (the header keeps the public
- * menu, without the search button or the locale switch). */
+/** Pages that render without the public chrome (header, footer, search
+ * corner): the auth screens and the admin area, whose shell brings its own
+ * sidebar. */
 export const isChromelessPath = (pathname: string): boolean =>
   isAuthPath(pathname) || isAdminPath(pathname);
 
@@ -235,16 +237,40 @@ const routeIdForPath = (pathname: string): RouteId | null => {
 /** Indexes whose pages nest under a translated path with the same slug in
  * both languages (`/exercises/squat` ↔ `/es/ejercicios/squat`). An index whose
  * path only gains `/es` (`/docs`) needs no entry. */
-const NESTED: RouteId[] = ["exercises"];
+const NESTED: RouteId[] = ["exercises", "foods"];
+
+/** A nested index's own translated sub-segments (`/foods/category/…` ↔
+ * `/es/alimentos/categoria/…`), swapped after the index's path. */
+const NESTED_SEGMENTS: Partial<Record<RouteId, Record<Locale, string>[]>> = {
+  foods: [{ en: "category", es: "categoria" }],
+};
+
+const swapSegments = (
+  id: RouteId,
+  rest: string,
+  from: Locale,
+  to: Locale,
+): string => {
+  for (const segment of NESTED_SEGMENTS[id] ?? []) {
+    const prefix = `/${segment[from]}/`;
+    if (rest.startsWith(prefix))
+      return `/${segment[to]}/${rest.slice(prefix.length)}`;
+  }
+  return rest;
+};
 
 /** The sibling-language URL for the current pathname (for the language toggle). */
 export const alternatePathname = (pathname: string, target: Locale): string => {
   const id = routeIdForPath(pathname);
   if (id) return ROUTES[id][target];
   for (const nested of NESTED) {
-    for (const base of [ROUTES[nested].en, ROUTES[nested].es]) {
+    for (const from of ["en", "es"] as const) {
+      const base = ROUTES[nested][from];
       if (pathname.startsWith(`${base}/`))
-        return ROUTES[nested][target] + pathname.slice(base.length);
+        return (
+          ROUTES[nested][target] +
+          swapSegments(nested, pathname.slice(base.length), from, target)
+        );
     }
   }
   if (target === "es")

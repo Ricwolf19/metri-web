@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { CALC_IDS, ROUTES } from "@/lib/i18n/routes";
 import { LEGAL_UPDATED_ON } from "@/lib/legal/content";
 import { EXERCISE_CATALOG } from "@/lib/training/catalog";
+import { catalogFoods } from "@/lib/foods/catalog";
+import { categoryPath, FOOD_CATEGORIES, foodPath } from "@/lib/foods/library";
 import { exercisePath } from "@/lib/training/library";
 import { absoluteUrl } from "@/lib/utils";
 
@@ -51,6 +53,23 @@ describe("sitemap", () => {
       ...EXERCISE_CATALOG.flatMap(({ id }) => [
         exercisePath(id, "en"),
         exercisePath(id, "es"),
+      ]),
+    ])
+      expect(urls.has(absoluteUrl(path)), path).toBe(true);
+  });
+
+  it("lists the food library, every category page and every food in both languages", () => {
+    for (const path of [
+      ROUTES.foods.en,
+      ROUTES.foods.es,
+      ...FOOD_CATEGORIES.flatMap((c) => [
+        categoryPath(c, "en"),
+        categoryPath(c, "es"),
+      ]),
+      categoryPath("other", "es", 2),
+      ...catalogFoods().flatMap(({ id }) => [
+        foodPath(id, "en"),
+        foodPath(id, "es"),
       ]),
     ])
       expect(urls.has(absoluteUrl(path)), path).toBe(true);

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 
-import { type Locale, translate } from "@/lib/i18n/config";
+import { intlLocale, type Locale, translate } from "@/lib/i18n/config";
 import { metaAlternates, type RouteId, ROUTES } from "@/lib/i18n/routes";
 import { QUIZ_MAX_LEVEL } from "@/lib/quiz/areas";
 import { QUIZ_LENGTH, QUIZ_MINUTES } from "@/lib/quiz/engine";
 import { DIAGNOSTIC_MINUTES, QUESTIONS } from "@/lib/roadmap/diagnostic";
+import { FOOD_COUNT } from "@/lib/foods/library";
 import { EXERCISE_CATALOG } from "@/lib/training/catalog";
 import { absoluteUrl } from "@/lib/utils";
 
@@ -13,6 +14,7 @@ export type SectionId =
   | "tools"
   | "docs"
   | "exercises"
+  | "foods"
   | "download"
   | "contact"
   | "quiz"
@@ -21,7 +23,7 @@ export type SectionId =
 type SectionCopy = { title: string; description: string; eyebrow: string };
 
 const COPY: Record<
-  Exclude<SectionId, "contact" | "quiz" | "roadmap" | "exercises">,
+  Exclude<SectionId, "contact" | "quiz" | "roadmap" | "exercises" | "foods">,
   Record<Locale, SectionCopy>
 > = {
   tools: {
@@ -91,6 +93,14 @@ export const sectionCopy = (id: SectionId, locale: Locale): SectionCopy => {
       title: translate(locale, "exercises.title"),
       description: translate(locale, "exercises.seoDescription", vars),
       eyebrow: translate(locale, "exercises.eyebrow"),
+    };
+  }
+  if (id === "foods") {
+    const vars = { n: FOOD_COUNT.toLocaleString(intlLocale(locale)) };
+    return {
+      title: translate(locale, "foods.title"),
+      description: translate(locale, "foods.seoDescription", vars),
+      eyebrow: translate(locale, "foods.eyebrow"),
     };
   }
   if (id === "roadmap") {

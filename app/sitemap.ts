@@ -6,6 +6,14 @@ import { getDoc, getDocSlugs } from "@/lib/docs";
 import { DOC_LAST_REVIEWED } from "@/lib/docs/sources";
 import { CALC_LAST_REVIEWED } from "@/lib/calculators/sources";
 import { LEGAL_UPDATED_ON } from "@/lib/legal/content";
+import { catalogFoods, foodsInCategory } from "@/lib/foods/catalog";
+import {
+  categoryPages,
+  categoryPath,
+  FOOD_CATEGORIES,
+  FOODS_UPDATED_ON,
+  foodPath,
+} from "@/lib/foods/library";
 import { EXERCISE_CATALOG } from "@/lib/training/catalog";
 import { EXERCISES_UPDATED_ON, exercisePath } from "@/lib/training/library";
 import { absoluteUrl } from "@/lib/utils";
@@ -79,6 +87,26 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     ),
   );
 
+  // The food library: every food (staples and FNDDS) and every category
+  // page, dated by the day the catalogue was last copied from the app.
+  const foodsUpdated = new Date(FOODS_UPDATED_ON);
+  const foodEntries = catalogFoods().flatMap(({ id }) =>
+    entry(foodPath(id, "en"), foodPath(id, "es"), 0.5, "monthly", foodsUpdated),
+  );
+  const foodCategoryEntries = FOOD_CATEGORIES.flatMap((category) =>
+    Array.from(
+      { length: categoryPages(foodsInCategory(category).length) },
+      (_, i) =>
+        entry(
+          categoryPath(category, "en", i + 1),
+          categoryPath(category, "es", i + 1),
+          0.6,
+          "monthly",
+          foodsUpdated,
+        ),
+    ).flat(),
+  );
+
   const legalUpdated = new Date(LEGAL_UPDATED_ON);
   const latest = (dates: Date[]) =>
     new Date(Math.max(...dates.map((date) => date.getTime())));
@@ -90,12 +118,14 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     tools: calcReviewed,
     docs: docsUpdated,
     exercises: exercisesUpdated,
+    foods: foodsUpdated,
   };
   const sections: RouteId[] = [
     "home",
     "tools",
     "docs",
     "exercises",
+    "foods",
     "download",
     "quiz",
     "roadmap",
@@ -126,6 +156,8 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     ...calcEntries,
     ...docEntries,
     ...exerciseEntries,
+    ...foodCategoryEntries,
+    ...foodEntries,
     ...legalEntries,
   ];
 };

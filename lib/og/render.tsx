@@ -24,6 +24,9 @@ export const OG_COLOR = {
   muted: "rgb(161 161 170)", // ink-300
   faint: "rgb(124 124 134)", // ink-500
   brand: "rgb(190 248 43)",
+  protein: "rgb(45 212 191)", // macro-protein
+  carbs: "rgb(251 191 36)", // macro-carbs
+  fat: "rgb(192 132 252)", // macro-fat
 } as const;
 
 /** A page's address as the footer prints it: `metrifitness.com/docs/tdee`. */

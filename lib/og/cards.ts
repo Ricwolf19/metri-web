@@ -11,6 +11,16 @@ import {
 } from "@/lib/docs";
 import { createT, type Locale } from "@/lib/i18n/config";
 import { type CalcRouteId, CALC_IDS, routePath } from "@/lib/i18n/routes";
+import { formatNumber } from "@/lib/foods/amount-text";
+import { catalogFood, foodName, foodsInCategory } from "@/lib/foods/catalog";
+import {
+  categoryPath,
+  FOOD_CATEGORIES,
+  FOOD_CATEGORY_KEY,
+  FOOD_COUNT,
+  foodPath,
+  isFoodCategory,
+} from "@/lib/foods/library";
 import { LEGAL_CONTENT } from "@/lib/legal/content";
 import { AREA_KEY, QUIZ_AREAS } from "@/lib/quiz/areas";
 import { STAGES } from "@/lib/roadmap/steps";
@@ -43,6 +53,7 @@ export type OgPage =
   | "tools"
   | "docs"
   | "exercises"
+  | "foods"
   | "download"
   | "contact"
   | "quiz"
@@ -118,6 +129,18 @@ export const pageCard = (page: OgPage, locale: Locale): OgCard => {
               EXERCISE_CATALOG.filter((e) => e.category === category).length,
             ),
             label: t(EXERCISE_CATEGORY_KEY[category]),
+          })),
+        },
+      };
+    case "foods":
+      return {
+        ...base(page, locale),
+        ...sectionCopy("foods", locale),
+        chips: [t("foods.count", { n: formatNumber(FOOD_COUNT, locale, 0) })],
+        panel: {
+          items: FOOD_CATEGORIES.slice(0, 6).map((category) => ({
+            value: String(foodsInCategory(category).length),
+            label: t(FOOD_CATEGORY_KEY[category]),
           })),
         },
       };
@@ -232,6 +255,63 @@ export const exerciseCard = (id: string, locale: Locale): OgCard | null => {
     panel: {
       title: t("exercises.primary"),
       items: muscles.map((label) => ({ label })),
+    },
+  };
+};
+
+/** A food: its name, its shelf, and what 100 g of it holds. Null for an id
+ * the catalogue doesn't have. */
+export const foodCard = (id: string, locale: Locale): OgCard | null => {
+  const food = catalogFood(id);
+  if (!food) return null;
+  const t = createT(locale);
+  const g = (n: number) => `${formatNumber(n, locale, 1)} g`;
+  return {
+    url: ogUrl(foodPath(id, locale)),
+    note: t("og.note"),
+    eyebrow: `${t("foods.eyebrow")} · ${t(FOOD_CATEGORY_KEY[food.category])}`,
+    title: foodName(food, locale),
+    description: t("foods.rawNote"),
+    chips: [
+      `${formatNumber(food.kcal, locale, 0)} kcal · ${t("foods.per100")}`,
+    ],
+    panel: {
+      title: t("foods.copy.per100"),
+      items: [
+        { value: formatNumber(food.kcal, locale, 0), label: t("foods.kcal") },
+        { value: g(food.proteinG), label: t("foods.protein") },
+        { value: g(food.carbsG), label: t("foods.carbs") },
+        { value: g(food.fatG), label: t("foods.fat") },
+      ],
+    },
+  };
+};
+
+/** A food category: its name, how many foods, and its first staples. */
+export const foodCategoryCard = (
+  category: string,
+  locale: Locale,
+): OgCard | null => {
+  if (!isFoodCategory(category)) return null;
+  const t = createT(locale);
+  const foods = foodsInCategory(category);
+  const name = t(FOOD_CATEGORY_KEY[category]);
+  return {
+    url: ogUrl(categoryPath(category, locale)),
+    note: t("og.note"),
+    eyebrow: t("foods.title"),
+    title: name,
+    description: t("foods.categoryDescription", {
+      n: formatNumber(foods.length, locale, 0),
+      category: name.toLowerCase(),
+    }),
+    chips: [t("foods.count", { n: formatNumber(foods.length, locale, 0) })],
+    panel: {
+      title: t("foods.staples"),
+      items: foods.slice(0, 4).map((f) => ({
+        value: formatNumber(f.kcal, locale, 0),
+        label: foodName(f, locale),
+      })),
     },
   };
 };

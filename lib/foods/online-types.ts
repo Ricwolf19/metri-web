@@ -1,0 +1,86 @@
+/**
+ * The online food search's wire format, as the library's client reads it:
+ * what `GET /api/foods/search` and `GET /api/foods/<id>` answer (FatSecret,
+ * normalised on this server for the app; the proxy's own shapes are
+ * `FoodSummary` and `FoodDetail` in `lib/foods/normalize.ts`, its refusals
+ * `lib/foods/access.ts`). Read leniently: a field the proxy always sends may
+ * still be typed nullable here, so a reader never trusts more than it needs.
+ *
+ * Unknown is `null`, never 0 (a missing number beats a wrong zero).
+ */
+
+/** One search hit. Its numbers are for its serving, as FatSecret's summary
+ * states them; `serving.grams` is null when the serving names no weight. */
+export type OnlineFoodHit = {
+  id: string;
+  name: string;
+  brand: string | null;
+  restaurant: boolean;
+  serving: { text: string | null; grams: number | null };
+  kcal: number;
+  proteinG: number | null;
+  carbsG: number | null;
+  fatG: number | null;
+};
+
+/** `GET /api/foods/search?q=<words>[&page=<n>]` → 200. `page` counts from 0. */
+export type OnlineFoodSearch = {
+  foods: OnlineFoodHit[];
+  page: number;
+  hasMore: boolean;
+};
+
+/** A serving FatSecret states with its weight. */
+export type OnlineServing = { text: string; grams: number };
+
+/** Per 100 g, worked out from a serving with a weight. Energy and the three
+ * macros are always there (a food without them answers 404); the rest are
+ * null when FatSecret doesn't list them. */
+export type OnlineFoodPer100 = {
+  kcal: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  fiberG: number | null;
+  sugarsG: number | null;
+  satFatG: number | null;
+  sodiumMg: number | null;
+};
+
+export type OnlineFoodDetail = {
+  id: string;
+  name: string;
+  brand: string | null;
+  restaurant: boolean;
+  per100: OnlineFoodPer100;
+  /** The default serving's weight, when it has one. */
+  servingG: number | null;
+  /** Every serving with a weight, the default first. */
+  servings: OnlineServing[];
+};
+
+/** `GET /api/foods/<id>` → 200. */
+export type OnlineFoodAnswer = { food: OnlineFoodDetail };
+
+/**
+ * Every non-2xx answer's body (`lib/foods/access.ts`). Any of them reads as
+ * "unavailable right now" and is never reported; `food_search_off` (no
+ * FatSecret keys) hides the section, and a food's `not_found` (no such food,
+ * or no serving with a weight) refuses that pick in words.
+ *
+ * - 400 `bad_request`: no words, or a page or id out of shape.
+ * - 401 `unauthorized`: no session (account holders only).
+ * - 404 `not_found`.
+ * - 429 `rate_limited`: past the account's hourly allowance.
+ * - 502 `upstream`: FatSecret failed.
+ * - 503 `food_search_off`: the FatSecret keys aren't set.
+ */
+export type OnlineFoodErrorCode =
+  | "bad_request"
+  | "unauthorized"
+  | "not_found"
+  | "rate_limited"
+  | "upstream"
+  | "food_search_off";
+
+export type OnlineFoodError = { error: OnlineFoodErrorCode };

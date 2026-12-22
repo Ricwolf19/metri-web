@@ -9,3 +9,4 @@ content
 test-results
 playwright-report
 .claude
+lib/foods/data
