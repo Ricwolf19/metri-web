@@ -149,7 +149,7 @@ describe("the exercise library", () => {
 
 /**
  * The port against the app's own tables, when its checkout sits beside this
- * one (root AGENTS.md, Two repos). CI has no app checkout and skips it; run
+ * one (docs/two-repos.md). CI has no app checkout and skips it; run
  * locally, it fails the moment the app's catalog moves without this side.
  */
 const APP = fileURLToPath(

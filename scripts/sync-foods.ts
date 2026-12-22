@@ -1,5 +1,5 @@
 /**
- * Copies the app's food catalogue into `lib/foods/data/` (root AGENTS.md, Two repos): the
+ * Copies the app's food catalogue into `lib/foods/data/` (docs/two-repos.md): the
  * curated staples, the FNDDS foods, the Spanish portion rules and the Open Food Facts Mexico
  * extract (`packaged.data.ts`, ODbL), their type-only imports pointed at `lib/foods/types.ts`,
  * and the data's licence notice (`ATTRIBUTION.md`). The app is the source: change it there, then run
