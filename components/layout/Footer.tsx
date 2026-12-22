@@ -57,9 +57,13 @@ const COLUMNS: Column[] = [
 const linkClass = "text-sm text-ink-300 transition-colors hover:text-ink-50";
 const iconLinkClass = buttonVariants({ variant: "secondary", size: "icon" });
 
-/** Resolved once at module load (build time), not per render — reading the
- * clock during render is runtime data and PPR can't prerender it without a
- * Suspense boundary. A copyright year only has to be right per deploy. */
+/** Resolved once at module load, not per render — reading the clock during
+ * render is runtime data and PPR can't prerender it without a Suspense
+ * boundary. A copyright year only has to be right per deploy. The module
+ * also loads on the device, whose year can differ from the build's (a new
+ * year before the next deploy, a wrong clock), so the span that prints it
+ * suppresses the mismatch: otherwise the whole root re-renders on the
+ * client (the footer sits outside any Suspense). */
 const YEAR = new Date().getFullYear();
 
 export const Footer = () => {
@@ -144,7 +148,8 @@ export const Footer = () => {
       <div className="border-t border-ink-600/60">
         <Container className="flex flex-col items-center justify-between gap-2 py-6 text-xs text-ink-400 sm:flex-row">
           <p>
-            © {YEAR} Metri. {t("footer.rights")}
+            © <span suppressHydrationWarning>{YEAR}</span> Metri.{" "}
+            {t("footer.rights")}
           </p>
           <p className="flex items-center gap-1.5">
             <span>{t("footer.builtWith")}</span>

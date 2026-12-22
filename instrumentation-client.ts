@@ -14,6 +14,12 @@
  */
 import * as Sentry from "@sentry/nextjs";
 
+import { guardTranslatorDom } from "@/lib/dom/translator-guard";
+
+// Before hydration (this file runs ahead of the app): a page translator's
+// rewritten text must not crash React's next commit (METRI-WEB-8).
+guardTranslatorDom();
+
 const dsn =
   process.env.NEXT_PUBLIC_SENTRY_DSN ?? process.env.SENTRY_DSN ?? undefined;
 
@@ -52,8 +58,11 @@ Sentry.init({
   // drop real errors whose stack came back truncated or unsymbolicated.
   // Page translators (Chrome/Edge "Translate this page", extensions) replace
   // React-owned text nodes in place; the next commit then fails to remove or
-  // reorder a node React no longer owns. Dropped only when the page shows the
-  // translator's own markers, so a real DOM bug of ours still reports.
+  // reorder a node React no longer owns. `guardTranslatorDom` above stops the
+  // crash; this is the backstop for one that still slips through. Dropped
+  // only when the page shows the translator's own markers, so a real DOM bug
+  // of ours still reports. It can't see a crash that reached `global-error`:
+  // React strips `<html>`'s attributes when it takes the root over.
   beforeSend: (event, hint) => {
     const message = String(
       (hint.originalException as { message?: unknown } | undefined)?.message ??
