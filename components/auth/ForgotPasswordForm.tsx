@@ -80,7 +80,7 @@ export const ForgotPasswordForm = () => {
         required
         {...register("email", { required: true })}
       />
-      <Button type="submit" loading={isSubmitting} className="w-full">
+      <Button type="submit" size="lg" loading={isSubmitting} className="w-full">
         {isSubmitting ? t("common.loading") : t("auth.forgotSubmit")}
       </Button>
       <p className="text-center text-sm text-ink-300">

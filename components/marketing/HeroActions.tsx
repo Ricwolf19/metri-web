@@ -55,21 +55,21 @@ const SplitButton = ({
   const { t } = useI18n();
   const name = t(label);
   return (
-    <div className="flex h-12 w-full overflow-hidden rounded-field border border-ink-600 bg-ink-800 transition-colors hover:border-ink-500/60">
+    <div className="flex h-10 w-full overflow-hidden rounded-field border border-ink-600 bg-ink-800 transition-colors hover:border-ink-500/60">
       <Link
         href={href}
-        className="flex min-w-0 flex-1 items-center justify-center gap-2 px-4 text-sm font-semibold text-ink-50 transition-colors hover:bg-ink-700 focus-visible:ring-2 focus-visible:ring-brand/55 focus-visible:outline-none focus-visible:ring-inset"
+        className="flex min-w-0 flex-1 items-center justify-center gap-2 px-4 text-sm font-medium text-ink-50 transition-colors hover:bg-ink-700 focus-visible:ring-2 focus-visible:ring-brand/55 focus-visible:outline-none focus-visible:ring-inset"
       >
-        <Icon size={18} className="shrink-0 text-brand" />
+        <Icon size={16} className="shrink-0 text-brand" />
         <span className="truncate">{name}</span>
       </Link>
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={t("hero.more", { label: name })}
-          className="group flex w-11 shrink-0 items-center justify-center border-l border-ink-600 text-ink-300 transition-colors hover:bg-ink-700 hover:text-ink-50 focus-visible:ring-2 focus-visible:ring-brand/55 focus-visible:outline-none focus-visible:ring-inset data-[state=open]:bg-ink-700 data-[state=open]:text-ink-50"
+          className="group flex w-10 shrink-0 items-center justify-center border-l border-ink-600 text-ink-300 transition-colors hover:bg-ink-700 hover:text-ink-50 focus-visible:ring-2 focus-visible:ring-brand/55 focus-visible:outline-none focus-visible:ring-inset data-[state=open]:bg-ink-700 data-[state=open]:text-ink-50"
         >
           <ChevronDownIcon
-            size={18}
+            size={16}
             className="transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none"
           />
         </DropdownMenuTrigger>
@@ -112,12 +112,12 @@ export const HeroActions = () => {
         href={`${docs}/${WHY_TRAIN_SLUG}`}
         className={cn(
           buttonVariants({ variant: "brand", size: "lg" }),
-          "w-full max-w-sm transition-transform hover:scale-[1.02] motion-reduce:hover:scale-100 md:w-auto md:min-w-80",
+          "w-full max-w-sm md:w-auto md:min-w-80",
         )}
       >
-        <HeartIcon size={18} />
+        <HeartIcon size={16} />
         {t("hero.ctaWhy")}
-        <ArrowRightIcon size={18} />
+        <ArrowRightIcon size={16} />
       </Link>
 
       <div className="mx-auto mt-3 grid max-w-sm gap-3 md:max-w-none md:grid-cols-3">

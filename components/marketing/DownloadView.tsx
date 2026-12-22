@@ -200,13 +200,10 @@ export const DownloadView = async ({ locale }: { locale: Locale }) => {
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href={routePath("tools", locale)}
-              className={cn(
-                buttonVariants({ size: "lg" }),
-                "transition-transform hover:scale-[1.02]",
-              )}
+              className={cn(buttonVariants({ size: "lg" }))}
             >
               {t("download.devCtaTools")}
-              <ArrowRightIcon size={18} />
+              <ArrowRightIcon size={16} />
             </Link>
             <a
               href={mobileAppRepo}
@@ -214,7 +211,7 @@ export const DownloadView = async ({ locale }: { locale: Locale }) => {
               rel="noreferrer noopener"
               className={buttonVariants({ variant: "secondary", size: "lg" })}
             >
-              <GithubIcon size={18} />
+              <GithubIcon size={16} />
               {t("download.devCtaGithub")}
             </a>
           </div>

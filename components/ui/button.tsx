@@ -4,29 +4,40 @@ import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/utils";
 
 /**
- * shadcn-style button — owned in-repo and themed with Metri's ink/accent tokens
+ * shadcn-style button — owned in-repo and themed with Metri's ink/brand tokens
  * (not shadcn's --background palette). Export `buttonVariants` so links can be
  * styled as buttons: `<Link className={buttonVariants({ variant: "outline" })}>`.
+ *
+ * The scale follows supabase.com's: compact faces, a 14 px medium-weight
+ * label (13 px at `sm`), the field radius, a 1 px border on every variant (so
+ * a bordered and a borderless button of one size match), and a quiet hover.
+ * `sm` 32 px is for headers, toolbars and rows; `md` 36 px is the default;
+ * `lg` 40 px is a page's call to action. On a touch screen an invisible
+ * `::after` stretches the tap area to 44 px tall without moving the layout.
  */
 export const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-field font-semibold whitespace-nowrap transition-[color,background-color,border-color,transform] duration-150 focus-visible:ring-2 focus-visible:ring-brand/55 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900 focus-visible:outline-none active:translate-y-px disabled:pointer-events-none disabled:opacity-50",
+  "relative inline-flex shrink-0 items-center justify-center rounded-field border font-medium whitespace-nowrap transition-[color,background-color,border-color] duration-150 select-none focus-visible:ring-2 focus-visible:ring-brand/55 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:top-1/2 pointer-coarse:after:h-full pointer-coarse:after:min-h-11 pointer-coarse:after:-translate-y-1/2",
   {
     variants: {
       variant: {
-        primary: "bg-ink-50 text-ink-900 hover:bg-ink-200",
-        brand: "bg-brand text-brand-contrast hover:bg-brand/90",
+        primary:
+          "border-ink-50 bg-ink-50 text-ink-900 hover:border-ink-200 hover:bg-ink-200",
+        brand:
+          "border-brand/45 bg-brand/15 text-ink-50 hover:border-brand/70 hover:bg-brand/25",
         secondary:
-          "border border-ink-600 bg-ink-800 text-ink-50 hover:border-ink-500/50 hover:bg-ink-700",
+          "border-ink-600 bg-ink-800 text-ink-50 hover:border-ink-500/50 hover:bg-ink-700",
         outline:
-          "border border-ink-600 text-ink-100 hover:border-ink-500/50 hover:bg-ink-800",
-        ghost: "text-ink-200 hover:bg-ink-800 hover:text-ink-50",
-        destructive: "bg-red-600 text-white hover:bg-red-700",
+          "border-ink-600 bg-transparent text-ink-100 hover:border-ink-500/50 hover:bg-ink-800 hover:text-ink-50",
+        ghost:
+          "border-transparent text-ink-200 hover:bg-ink-800 hover:text-ink-50",
+        destructive:
+          "border-red-500/50 bg-red-500/15 text-red-100 hover:border-red-500/75 hover:bg-red-500/25",
       },
       size: {
-        sm: "h-9 px-3.5 text-sm",
-        md: "h-11 px-5 text-sm",
-        lg: "h-12 px-6 text-base",
-        icon: "h-9 w-9",
+        sm: "h-8 gap-1.5 px-3 text-[0.8125rem]",
+        md: "h-9 gap-2 px-3.5 text-sm",
+        lg: "h-10 gap-2 px-4.5 text-sm",
+        icon: "size-9",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },
@@ -51,11 +62,7 @@ export const Button = ({
   ...props
 }: ButtonProps) => (
   <button
-    className={cn(
-      buttonVariants({ variant, size }),
-      loading && "relative",
-      className,
-    )}
+    className={cn(buttonVariants({ variant, size }), className)}
     disabled={disabled || loading}
     aria-busy={loading || undefined}
     {...props}

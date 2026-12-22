@@ -38,7 +38,8 @@ export const LocaleToggle = ({ className }: { className?: string }) => {
         code: target.toUpperCase(),
       })}
       className={cn(
-        "inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-ink-600 bg-ink-800 px-2.5 font-mono text-xs font-semibold text-ink-200 uppercase transition-colors hover:bg-ink-700 hover:text-ink-50",
+        // 32 px like the header's Sign in button, a 44 px tap area around it.
+        "relative inline-flex h-8 min-w-8 items-center justify-center rounded-field border border-ink-600 bg-ink-800 px-2 font-mono text-xs font-semibold text-ink-200 uppercase transition-colors before:absolute before:-inset-1.5 hover:bg-ink-700 hover:text-ink-50",
         className,
       )}
     >

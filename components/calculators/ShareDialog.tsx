@@ -29,12 +29,14 @@ export const ShareDialog = ({
   locale,
   search,
   variant,
+  size,
   className,
 }: {
   calcId: CalcId;
   locale: Locale;
   search?: string;
   variant?: "button" | "icon";
+  size?: "sm" | "md";
   className?: string;
 }) => {
   const t = useT();
@@ -46,6 +48,7 @@ export const ShareDialog = ({
       title={t("calc.shareTitle")}
       description={t("calc.shareDesc")}
       variant={variant}
+      size={size}
       triggerClassName={className}
       links={() => {
         const { origin } = window.location;

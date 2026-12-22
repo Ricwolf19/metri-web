@@ -6,6 +6,7 @@ import { useState } from "react";
 import { BookmarkIcon, CheckIcon } from "@/components/icons";
 import { BenefitsPanel } from "@/components/marketing/BenefitsPanel";
 import { Spinner } from "@/components/ui/Spinner";
+import { buttonVariants } from "@/components/ui/button";
 import { StableLabel } from "@/components/ui/StableLabel";
 import { useToast } from "@/components/ui/toast";
 import {
@@ -25,10 +26,7 @@ import { cn } from "@/lib/utils";
 
 type State = "idle" | "saving" | "error";
 
-const baseBtn = cn(
-  "inline-flex h-9 items-center justify-center gap-2 rounded-field border px-3.5 text-xs font-medium transition-colors",
-  "focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none",
-);
+const baseBtn = buttonVariants({ variant: "secondary", size: "sm" });
 
 /**
  * Explicit "Save calculation" action. Signed-in users persist the current
@@ -92,9 +90,6 @@ export const SaveCalcButton = ({
           disabled={!canSave || state === "saving"}
           className={cn(
             baseBtn,
-            saved
-              ? "border-brand/40 bg-brand/10 text-brand"
-              : "border-brand/40 text-brand hover:bg-brand/10",
             state === "saving" && "opacity-60",
             !canSave && "cursor-not-allowed opacity-40 hover:bg-transparent",
           )}
@@ -102,7 +97,7 @@ export const SaveCalcButton = ({
           {state === "saving" ? (
             <Spinner size="sm" />
           ) : saved ? (
-            <CheckIcon size={14} className="animate-check-in" />
+            <CheckIcon size={14} className="animate-check-in text-brand" />
           ) : (
             <BookmarkIcon size={14} />
           )}

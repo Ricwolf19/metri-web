@@ -263,6 +263,7 @@ export const ContactForm = () => {
         type="submit"
         disabled={remaining < 0}
         variant="brand"
+        size="lg"
         loading={isSubmitting}
         className="w-full"
       >

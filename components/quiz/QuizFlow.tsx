@@ -375,7 +375,7 @@ export const QuizFlow = ({
                 title={t("quiz.shareTitle")}
                 description={t("quiz.shareDesc")}
                 links={shareLinks(scores)}
-                triggerClassName="h-11 px-4 text-sm"
+                size="md"
               />
               <span className="ml-auto font-mono text-[11px] tracking-wide text-ink-400 uppercase">
                 {saveState === "saved"

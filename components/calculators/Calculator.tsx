@@ -18,6 +18,7 @@ import { UnitsToggle } from "@/components/calculators/UnitsToggle";
 import { XIcon } from "@/components/icons";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { StableLabel } from "@/components/ui/StableLabel";
+import { buttonVariants } from "@/components/ui/button";
 import { track } from "@/lib/analytics/track";
 import { useSession } from "@/lib/auth/client";
 import { useI18n, useT } from "@/lib/i18n";
@@ -301,13 +302,10 @@ export const Calculator = ({ id }: { id: CalcId }) => {
           <button
             type="button"
             onClick={toggleCompare}
-            className={cn(
-              "inline-flex h-9 items-center gap-2 rounded-field border px-3.5 text-xs font-medium transition-colors",
-              "focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none",
-              compare
-                ? "border-transparent bg-brand text-brand-contrast hover:bg-brand/90"
-                : "border-brand/40 text-brand hover:bg-brand/10",
-            )}
+            className={buttonVariants({
+              variant: compare ? "brand" : "secondary",
+              size: "sm",
+            })}
           >
             <StableLabel
               labels={[t("calc.compare"), t("calc.compareExit")]}

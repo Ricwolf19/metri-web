@@ -78,12 +78,9 @@ export const DownloadButtons = ({
             onClick={() =>
               track("apk_download_clicked", { platform: "android" })
             }
-            className={cn(
-              buttonVariants({ variant: "brand", size: "lg" }),
-              "transition-transform hover:scale-[1.02]",
-            )}
+            className={cn(buttonVariants({ variant: "brand", size: "lg" }))}
           >
-            <DownloadIcon size={18} />
+            <DownloadIcon size={16} />
             {t("download.androidDownload")}
           </a>
         }
@@ -94,7 +91,7 @@ export const DownloadButtons = ({
             "pointer-events-none opacity-50",
           )}
         >
-          <AppleIcon size={18} />
+          <AppleIcon size={16} />
           {t("download.iosBeta")}
         </span>
       </div>

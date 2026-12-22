@@ -14,7 +14,7 @@ import {
   useFileShare,
   useNativeShare,
 } from "@/components/shared/share";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -97,6 +97,7 @@ export const ShareResultDialog = ({
   title,
   description,
   variant = "button",
+  size = "sm",
   triggerClassName,
 }: {
   links: () => { url: string; imageUrl: string };
@@ -107,6 +108,9 @@ export const ShareResultDialog = ({
   title: string;
   description: string;
   variant?: "button" | "icon";
+  /** The labelled trigger's size on the button scale: `sm` (32 px) beside
+   * other row actions, `md` beside a default-size button. */
+  size?: "sm" | "md";
   triggerClassName?: string;
 }) => {
   const t = useT();
@@ -207,9 +211,7 @@ export const ShareResultDialog = ({
       ) : (
         <DialogTrigger
           className={cn(
-            "inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors",
-            "border-brand/40 text-brand hover:bg-brand/10",
-            "focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none",
+            buttonVariants({ variant: "secondary", size }),
             triggerClassName,
           )}
         >

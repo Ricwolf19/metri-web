@@ -83,7 +83,12 @@ export const SignInForm = () => {
           </div>
         </div>
         <FormError message={error} />
-        <Button type="submit" loading={isSubmitting} className="w-full">
+        <Button
+          type="submit"
+          size="lg"
+          loading={isSubmitting}
+          className="w-full"
+        >
           {isSubmitting ? t("common.loading") : t("auth.signIn")}
         </Button>
       </form>

@@ -60,7 +60,8 @@ export const SocialButtons = ({ callbackURL }: { callbackURL: string }) => {
         variant="secondary"
         disabled={loading !== null}
         onClick={() => go("google")}
-        className="w-full font-medium"
+        size="lg"
+        className="w-full"
       >
         {loading === "google" ? <Spinner size="sm" /> : <GoogleMark />}
         {t("auth.continueGoogle")}
@@ -70,7 +71,8 @@ export const SocialButtons = ({ callbackURL }: { callbackURL: string }) => {
         variant="secondary"
         disabled={loading !== null}
         onClick={() => go("github")}
-        className="w-full font-medium"
+        size="lg"
+        className="w-full"
       >
         {loading === "github" ? (
           <Spinner size="sm" />

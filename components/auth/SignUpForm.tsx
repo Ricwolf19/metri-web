@@ -147,7 +147,12 @@ export const SignUpForm = () => {
           {...register("password", newPasswordRules(t))}
         />
         <FormError message={error} />
-        <Button type="submit" loading={isSubmitting} className="w-full">
+        <Button
+          type="submit"
+          size="lg"
+          loading={isSubmitting}
+          className="w-full"
+        >
           {isSubmitting ? t("common.loading") : t("auth.signUp")}
         </Button>
       </form>

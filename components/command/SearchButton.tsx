@@ -20,7 +20,8 @@ export const SearchButton = () => {
       aria-label={t("cmd.open")}
       className={cn(
         buttonVariants({ variant: "secondary", size: "icon" }),
-        "relative before:absolute before:-inset-1 lg:hidden",
+        // 32 px like the header's other controls, a 44 px tap area around it.
+        "relative size-8 before:absolute before:-inset-1.5 lg:hidden",
       )}
     >
       <SearchIcon size={18} />

@@ -95,7 +95,7 @@ export const ResetPasswordForm = () => {
         })}
       />
       <FormError message={errors.root?.server?.message} />
-      <Button type="submit" loading={isSubmitting} className="w-full">
+      <Button type="submit" size="lg" loading={isSubmitting} className="w-full">
         {isSubmitting ? t("common.loading") : t("auth.resetSubmit")}
       </Button>
     </form>
