@@ -587,7 +587,6 @@ export const en = {
   "start.calc.tab.protein": "Protein",
   "start.calc.tab.bmi": "BMI",
   "start.calc.tab.onerm": "1RM",
-  "start.calc.tab.idealweight": "Ideal weight",
   "start.calc.cta": "Open the full calculator",
   "evidence.eyebrow": "Evidence over hype",
   "evidence.title": "What the research",

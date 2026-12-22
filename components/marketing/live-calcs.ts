@@ -9,7 +9,7 @@ import type { CalcConfig, CalcValues } from "@/lib/calculators/types";
  * units, kg and cm). A field left out keeps the calculator's own default, and
  * the full page, which a link opens with these numbers, has it. Quick values
  * live here, not in the configs, which the app mirrors field for field. The
- * ids, in this order, are `LIVE_CALC_IDS`, which the site menu reads.
+ * ids, in this order, are `LIVE_CALC_IDS`.
  */
 export const LIVE_CALCS = [
   {
@@ -38,11 +38,6 @@ export const LIVE_CALCS = [
     id: "onerm",
     fields: ["weight", "reps"],
     quick: { weight: [60, 80, 100, 120, 140], reps: [1, 3, 5, 8, 10] },
-  },
-  {
-    id: "idealweight",
-    fields: ["sex", "height"],
-    quick: { height: [155, 165, 175, 185, 195] },
   },
 ] as const satisfies readonly {
   id: (typeof LIVE_CALC_IDS)[number];

@@ -604,7 +604,6 @@ export const es: Record<TranslationKey, string> = {
   "start.calc.tab.protein": "Proteína",
   "start.calc.tab.bmi": "IMC",
   "start.calc.tab.onerm": "1RM",
-  "start.calc.tab.idealweight": "Peso ideal",
   "start.calc.cta": "Abrir la calculadora completa",
   "evidence.eyebrow": "Evidencia, no modas",
   "evidence.title": "Lo que la investigación",
