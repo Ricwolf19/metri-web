@@ -289,19 +289,21 @@ export const HeroWeekMap = ({
   const setsTitle = t("hero.map.setsPer");
   const legendTitle = t("body.view.balance");
 
-  // From xl the map reaches into the page margin (`-mr-*`, more as it grows) and the figure's
-  // height (`--fig`) is the smaller of the screen's room under the header
-  // and strips and the width the sets card leaves: its right edge stops at
-  // the front figure's hand (13rem in, the figure 1.06 times as wide as
-  // tall). The balance legend sits between the legs, under the hands.
+  // From xl the map is two columns: the figure, centred in its own, and a
+  // rail of the two cards on the right (15rem and a 1rem gap). It reaches
+  // into the page margin but keeps 4rem off the screen's edge (a negative
+  // right margin, capped at 16rem), so the cards rest clear of the copy, the
+  // hands and the edge. The figure's height (`--fig`) is the smaller of the
+  // screen's room under the header and strips and the width the rail leaves
+  // (the figure is 1.06 times as wide as tall).
   return (
     <div
       ref={root}
       data-motion-paused={paused || reduce ? "true" : undefined}
       onPointerMove={onPointerMove}
-      className="@container relative mx-auto w-full max-w-xl xl:-mr-14 xl:w-auto xl:max-w-none xl:[--fig:clamp(22rem,min(100svh_-_22rem,(100cqi_-_13rem)*0.943),34rem)] 2xl:-mr-28 min-[110rem]:-mr-48"
+      className="@container relative mx-auto w-full max-w-xl xl:-mr-[clamp(0px,(100vw_-_72rem)/2_-_2.5rem,16rem)] xl:grid xl:w-auto xl:max-w-none xl:grid-cols-[minmax(0,1fr)_15rem] xl:items-center xl:gap-x-4 xl:[--fig:clamp(20rem,min(100svh_-_22rem,(100cqi_-_16rem)*0.943),34rem)]"
     >
-      <div className="relative mx-auto w-full max-w-[26rem] xl:mr-0 xl:w-fit xl:max-w-none">
+      <div className="relative mx-auto w-full max-w-[26rem] xl:w-fit xl:max-w-none">
         <div ref={stack} className="grid">
           {SEXES.map((s) =>
             s === sex || hydrated ? drawFigure(s, s === sex) : null,
@@ -349,13 +351,14 @@ export const HeroWeekMap = ({
         )}
       </div>
 
-      <div className="mt-4 grid items-start gap-3 sm:grid-cols-[minmax(0,1fr)_auto] xl:contents">
+      {/* Below xl, under the figure; from xl, the rail beside it. */}
+      <div className="mt-4 grid items-start gap-3 sm:grid-cols-[minmax(0,1fr)_auto] xl:mt-0 xl:grid-cols-1">
         <DragCard
           title={setsTitle}
           hintOpen={hint?.card === "sets" && hint.open}
           onHint={() => showHint("sets")}
           onMoved={setAnnounce}
-          className="xl:absolute xl:bottom-0 xl:-left-8 xl:z-20 xl:w-[15rem]"
+          className="xl:relative xl:z-20"
         >
           <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 pr-7 font-mono text-[10.5px] font-medium tracking-[0.12em] text-ink-400 uppercase">
             <span>{setsTitle}</span>
@@ -422,7 +425,7 @@ export const HeroWeekMap = ({
           hintOpen={hint?.card === "legend" && hint.open}
           onHint={() => showHint("legend")}
           onMoved={setAnnounce}
-          className="xl:absolute xl:top-[calc(var(--fig)*0.65)] xl:right-[calc(var(--fig)*0.53_-_4.25rem)] xl:z-20 xl:w-[8.5rem]"
+          className="xl:relative xl:z-20"
         >
           <p className="pr-7 font-mono text-[10.5px] font-medium tracking-[0.12em] text-ink-400 uppercase">
             {legendTitle}
