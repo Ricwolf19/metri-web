@@ -96,9 +96,12 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
   stops the alternation until reload. Reduced motion, the pause, or a muscle under the pointer or
   focus never switch on their own; the toggle always works. The app draws the profile's sex,
   never a toggle: the hero shows both because it has no profile.
-- **A muscle** lights on hover with a card at the cursor, on focus with the card beside it (each
-  muscle a focusable button with a visible ring); below `xl` a tap docks its card under the
-  figure. A hidden list carries Sunday's numbers for screen readers.
+- **A muscle** lights on hover with a card at the cursor, on keyboard focus with the card beside
+  it (each muscle a focusable button with a visible ring); below `xl` a tap docks its card under
+  the figure. One at a time: a click or tap pins its card and a second one unpins it, and
+  reaching another muscle (pointer or keyboard) lets the pin go, so the card never jumps back to
+  a muscle the reader left. A click's own focus never anchors the card (only `:focus-visible`
+  does), or it would outlive the pin. A hidden list carries Sunday's numbers for screen readers.
 - **The glass cards sit in a rail beside the body** (from `xl`, owner's call 2026-12-21): the
   map is two columns, the figure centred in its own and the sets card over the balance legend in
   a 15rem rail on the right, so neither card rests on the copy, a hand or the screen's edge. The
