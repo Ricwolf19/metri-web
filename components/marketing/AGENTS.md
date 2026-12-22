@@ -57,6 +57,15 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
   `muscleFatigue` and `muscleStrength`, so the Balance colours, sets against the 10–20 target,
   fatigue % and last trained are what the Metrics tab would show. Labelled "Sample week"
   everywhere. Front and back come from `heroFigure` as a prop, like `tourFigure`.
+- **It alternates the app's two figures** (owner's call, 2026-12-21): each loop, after Sunday's
+  hold, the other sex cross-fades in (CSS opacity, instant under reduced motion) and the week
+  replays on it. The server HTML draws the male figure alone; the female paths come as a prop and
+  mount hidden and `inert` after hydration. Both figures share the region slugs, so one week
+  paints either; the female keeps her hair as silhouette (her back view's only head). A
+  Male / Female toggle (`Segmented`; Hombre / Mujer, the app's words) picks one and
+  stops the alternation until reload. Reduced motion, the pause, or a muscle under the pointer or
+  focus never switch on their own; the toggle always works. The app draws the profile's sex,
+  never a toggle: the hero shows both because it has no profile.
 - **A muscle** lights on hover with a card at the cursor, on focus with the card beside it (each
   muscle a focusable button with a visible ring); below `xl` a tap docks its card under the
   figure. A hidden list carries Sunday's numbers for screen readers.
