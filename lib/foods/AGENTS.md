@@ -38,6 +38,9 @@ rules: [root](../../AGENTS.md); pages: [`app/AGENTS.md`](../../app/AGENTS.md).
 
 `GET /api/foods/search` and `/api/foods/<fdcId>`: public, no session (owner's call, 2026-12-21).
 
+- **The app searches `/api/foods/catalog` too**, words and locale only, so `CatalogSearch`
+  (`catalog-search.ts`) is a contract as well: a hit's `id` and a product's `code` open the phone's own
+  copy of that food.
 - **Its shapes (`normalize.ts`) are a contract**: the app reads them. Add fields, never rename one;
   when they change, copy `fixtures/app-*.json` to the app.
 - **The app reads its error codes** (`access.ts`): 503 `food_search_off` hides the section, 502
