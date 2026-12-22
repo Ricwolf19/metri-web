@@ -120,10 +120,10 @@ food search", and `src/features/AGENTS.md`, "Online features".
 
 USDA FoodData Central (FDC) is the US Department of Agriculture's public food database:
 Foundation, SR Legacy, Survey (FNDDS) and Branded foods (hundreds of thousands of US products),
-public domain (CC0). The routes are public: this site's online section works for anyone. The app
-keeps its own gate (owner's call): its online search is an opt-in, it asks Open Food Facts
-straight from the phone, and it reaches these routes only for account holders, so a local,
-no-account lifter never reaches this server. The FDC key never leaves this server.
+public domain (CC0). The routes are public, for anyone with or without an account (owner's call,
+2026-12-21): this site's online section and the app's online search, which stays an opt-in and
+also asks Open Food Facts straight from the phone. Both privacy policies say so in the same words
+(`lib/legal/content.ts`, "Online features in the app"). The FDC key never leaves this server.
 
 It replaced FatSecret on 2026-12-21: FatSecret's OAuth tokens are allow-listed by IP on every
 tier, free included, so Vercel would have needed paid static IPs.
