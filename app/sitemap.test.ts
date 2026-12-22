@@ -4,7 +4,13 @@ import { CALC_IDS, ROUTES } from "@/lib/i18n/routes";
 import { LEGAL_UPDATED_ON } from "@/lib/legal/content";
 import { EXERCISE_CATALOG } from "@/lib/training/catalog";
 import { catalogFoods } from "@/lib/foods/catalog";
-import { categoryPath, FOOD_CATEGORIES, foodPath } from "@/lib/foods/library";
+import {
+  categoryPath,
+  FOOD_CATEGORIES,
+  foodPath,
+  PACKAGED_INDEXABLE,
+  PACKAGED_SEGMENT,
+} from "@/lib/foods/library";
 import { exercisePath } from "@/lib/training/library";
 import { absoluteUrl } from "@/lib/utils";
 
@@ -73,6 +79,13 @@ describe("sitemap", () => {
       ]),
     ])
       expect(urls.has(absoluteUrl(path)), path).toBe(true);
+  });
+
+  it("keeps the packaged products out while their pages are noindex", () => {
+    const packaged = [...urls].filter((u) =>
+      u.includes(`/${PACKAGED_SEGMENT}/`),
+    );
+    expect(packaged.length > 0).toBe(PACKAGED_INDEXABLE);
   });
 
   it("dates pages by their content, never by the build", async () => {

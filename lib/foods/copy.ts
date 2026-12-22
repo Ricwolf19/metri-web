@@ -17,18 +17,20 @@ import { kilojoules, scale, scaleExtras } from "./amounts";
  *
  * A nutrient nobody measured reads "unknown", never 0. The app's importer
  * reads a missing `fiber_100g` as 0, so the JSON leaves an unknown fiber out
- * rather than write that 0 itself.
+ * rather than write that 0 itself; a partial packaged label's unknown macro
+ * is left out the same way, never written as 0.
  */
 
 export const COPY_FORMATS = ["markdown", "text", "json"] as const;
 export type CopyFormat = (typeof COPY_FORMATS)[number];
 
-/** Per 100 g; null where the source doesn't list it. */
+/** Per 100 g; null where the source doesn't list it (a packaged food's
+ * partial label may lack a macro too). */
 export type CopyPer100 = {
   kcal: number;
-  proteinG: number;
-  carbsG: number;
-  fatG: number;
+  proteinG: number | null;
+  carbsG: number | null;
+  fatG: number | null;
   fiberG: number | null;
   sugarsG: number | null;
   satFatG: number | null;
@@ -70,10 +72,23 @@ const ROWS: Row[] = [
 
 /** The amount's values, rounded as the label rounds them. */
 export const scaleCopy = (per100: CopyPer100, grams: number): CopyPer100 => {
-  const main = scale({ ...per100, fiberG: per100.fiberG ?? 0 }, grams);
+  const main = scale(
+    {
+      kcal: per100.kcal,
+      proteinG: per100.proteinG ?? 0,
+      carbsG: per100.carbsG ?? 0,
+      fatG: per100.fatG ?? 0,
+      fiberG: per100.fiberG ?? 0,
+    },
+    grams,
+  );
+  const known = (v: number | null, n: number) => (v == null ? null : n);
   return {
-    ...main,
-    fiberG: per100.fiberG == null ? null : main.fiberG,
+    kcal: main.kcal,
+    proteinG: known(per100.proteinG, main.proteinG),
+    carbsG: known(per100.carbsG, main.carbsG),
+    fatG: known(per100.fatG, main.fatG),
+    fiberG: known(per100.fiberG, main.fiberG),
     ...scaleExtras(per100, grams),
   };
 };
@@ -143,6 +158,10 @@ export const toText = (
   return lines.join("\n");
 };
 
+/** A field the JSON carries only when the value is known. */
+const known = (key: string, v: number | null) =>
+  v == null ? {} : { [key]: v };
+
 export const toJson = (food: CopyFood): string =>
   JSON.stringify(
     {
@@ -153,12 +172,10 @@ export const toJson = (food: CopyFood): string =>
           name: food.name,
           serving_g: food.grams,
           kcal_100g: food.per100.kcal,
-          protein_100g: food.per100.proteinG,
-          carbs_100g: food.per100.carbsG,
-          fat_100g: food.per100.fatG,
-          ...(food.per100.fiberG == null
-            ? {}
-            : { fiber_100g: food.per100.fiberG }),
+          ...known("protein_100g", food.per100.proteinG),
+          ...known("carbs_100g", food.per100.carbsG),
+          ...known("fat_100g", food.per100.fatG),
+          ...known("fiber_100g", food.per100.fiberG),
         },
       ],
     },

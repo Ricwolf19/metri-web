@@ -13,7 +13,10 @@ import {
   FOOD_CATEGORIES,
   FOODS_UPDATED_ON,
   foodPath,
+  PACKAGED_INDEXABLE,
+  packagedPath,
 } from "@/lib/foods/library";
+import { packagedEntries } from "@/lib/foods/packaged";
 import { EXERCISE_CATALOG } from "@/lib/training/catalog";
 import { EXERCISES_UPDATED_ON, exercisePath } from "@/lib/training/library";
 import { absoluteUrl } from "@/lib/utils";
@@ -93,6 +96,18 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   const foodEntries = catalogFoods().flatMap(({ id }) =>
     entry(foodPath(id, "en"), foodPath(id, "es"), 0.5, "monthly", foodsUpdated),
   );
+  // The packaged products (Open Food Facts) only once their pages are indexed.
+  const packagedFoodEntries = PACKAGED_INDEXABLE
+    ? packagedEntries().flatMap(({ row }) =>
+        entry(
+          packagedPath(row.code, "en"),
+          packagedPath(row.code, "es"),
+          0.3,
+          "monthly",
+          foodsUpdated,
+        ),
+      )
+    : [];
   const foodCategoryEntries = FOOD_CATEGORIES.flatMap((category) =>
     Array.from(
       { length: categoryPages(foodsInCategory(category).length) },
@@ -158,6 +173,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     ...exerciseEntries,
     ...foodCategoryEntries,
     ...foodEntries,
+    ...packagedFoodEntries,
     ...legalEntries,
   ];
 };

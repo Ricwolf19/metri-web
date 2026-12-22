@@ -2,9 +2,13 @@ import {
   type Amount,
   GRAM_UNIT,
   MAX_GRAMS,
+  type PortionLabel,
   sameWeight,
+  type Serving,
+  servingsFor,
   tenth,
   type UnitChoice,
+  unitChoices,
 } from "./amounts";
 
 /**
@@ -21,6 +25,22 @@ import {
  * labels change language. A `u` the food doesn't list reads as grams of the
  * same weight, so the amount survives.
  */
+
+/**
+ * The units a food's amount can take. A packaged product whose label states
+ * no serving (`servingG` null) counts only in grams, so it opens at 100 g
+ * rather than at a made-up "serving" of 100 g.
+ */
+export const choicesFor = (
+  servingG: number | null,
+  portions: readonly PortionLabel[],
+): UnitChoice[] => unitChoices(servingG ?? GRAM_UNIT, portions);
+
+/** The chips over the label: a food without a serving offers 100 g. */
+export const chipsFor = (
+  servingG: number | null,
+  portions: readonly PortionLabel[],
+): Serving[] => servingsFor(servingG ?? 100, portions);
 
 /** The unit an amount opens in: the first choice that isn't grams. */
 export const defaultUnit = (choices: readonly UnitChoice[]): UnitChoice =>

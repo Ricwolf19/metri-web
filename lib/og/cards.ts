@@ -20,7 +20,9 @@ import {
   FOOD_COUNT,
   foodPath,
   isFoodCategory,
+  packagedPath,
 } from "@/lib/foods/library";
+import { packagedPageProduct } from "@/lib/foods/packaged-view";
 import { LEGAL_CONTENT } from "@/lib/legal/content";
 import { AREA_KEY, QUIZ_AREAS } from "@/lib/quiz/areas";
 import { STAGES } from "@/lib/roadmap/steps";
@@ -282,6 +284,37 @@ export const foodCard = (id: string, locale: Locale): OgCard | null => {
         { value: g(food.proteinG), label: t("foods.protein") },
         { value: g(food.carbsG), label: t("foods.carbs") },
         { value: g(food.fatG), label: t("foods.fat") },
+      ],
+    },
+  };
+};
+
+/** A packaged product (Open Food Facts): its name and brand, per 100 g or
+ * ml, an unknown macro "—", the ODbL credit as its note. */
+export const packagedCard = (code: string, locale: Locale): OgCard | null => {
+  const row = packagedPageProduct(code);
+  if (!row) return null;
+  const t = createT(locale);
+  const unit = row.perMl ? "ml" : "g";
+  const g = (n: number | null) =>
+    n == null ? "—" : `${formatNumber(n, locale, 1)} g`;
+  const kcal = formatNumber(row.kcal ?? 0, locale, 0);
+  return {
+    url: ogUrl(packagedPath(code, locale)),
+    note: t("foods.packaged.credit"),
+    eyebrow: t("foods.packaged.eyebrow"),
+    title: row.name,
+    description:
+      [row.brand, row.quantity].filter(Boolean).join(" · ") ||
+      t("foods.packaged.labelNote"),
+    chips: [`${kcal} kcal · 100 ${unit}`],
+    panel: {
+      title: `100 ${unit}`,
+      items: [
+        { value: kcal, label: t("foods.kcal") },
+        { value: g(row.proteinG), label: t("foods.protein") },
+        { value: g(row.carbsG), label: t("foods.carbs") },
+        { value: g(row.fatG), label: t("foods.fat") },
       ],
     },
   };

@@ -3,7 +3,8 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { FoodList } from "@/components/foods/FoodList";
+import { FoodList, type FoodRow } from "@/components/foods/FoodList";
+import { OffCredit } from "@/components/foods/OffCredit";
 import { OnlineFoods } from "@/components/foods/OnlineFoods";
 import {
   type ActiveFilter,
@@ -23,18 +24,22 @@ import {
   DEFAULT_BROWSE,
   FOOD_SORT_KEY,
   FOOD_SORTS,
+  FOOD_SOURCE_KEY,
+  FOOD_SOURCES,
   type FoodBrowse,
   type FoodSort,
+  type FoodSource,
   isDefaultBrowse,
   SORT_COLUMN,
 } from "@/lib/foods/browse";
-import type { CatalogBrowse } from "@/lib/foods/catalog-search";
+import type { CatalogBrowse, PackagedHit } from "@/lib/foods/catalog-search";
 import {
   CATEGORY_PAGE_SIZE,
   categoryPath,
   FOOD_CATEGORIES,
   FOOD_CATEGORY_KEY,
   foodPath,
+  packagedPath,
 } from "@/lib/foods/library";
 import type { FoodCategory } from "@/lib/foods/types";
 import { useI18n } from "@/lib/i18n";
@@ -70,12 +75,16 @@ type Answer = { key: string; result: CatalogBrowse | "failed" };
 export const FoodBrowser = ({
   category,
   counts,
+  packagedCount = 0,
   initial,
   children,
 }: {
   /** The category page's shelf; null on the index. */
   category: FoodCategory | null;
   counts: CategoryCounts;
+  /** How many packaged products the extract lists: the index's Source
+   * filter. A category page is a USDA shelf and has none. */
+  packagedCount?: number;
   initial?: FoodBrowse;
   children: React.ReactNode;
 }) => {
@@ -94,6 +103,7 @@ export const FoodBrowser = ({
   if (category) params.set("category", category);
   if (state.sort !== "default") params.set("sort", state.sort);
   if (state.staples) params.set("staples", "1");
+  if (state.source !== "all") params.set("source", state.source);
   const key = params.toString();
 
   // Each answer is filed under the request it answers, so a stale one never
@@ -153,6 +163,9 @@ export const FoodBrowser = ({
     current && current !== "failed" ? current : last;
 
   const qs = browseQuery({ ...state, q });
+  // A shelf is the USDA catalogue's: its links leave the source behind.
+  const shelfQs = browseQuery({ ...state, q, source: "all" });
+  const packagedOnly = state.source === "packaged";
   const indexPath = routePath("foods", locale);
   const count = (c: FoodCategory) =>
     browsing && shown
@@ -161,6 +174,16 @@ export const FoodBrowser = ({
         ? counts[c].staples
         : counts[c].all;
   const allCount = FOOD_CATEGORIES.reduce((n, c) => n + count(c), 0);
+  const sourceCount: Record<FoodSource, number> = (() => {
+    const usda = browsing && shown ? shown.sources.usda : allCount;
+    const packaged =
+      browsing && shown
+        ? shown.sources.packaged
+        : state.staples
+          ? 0
+          : packagedCount;
+    return { all: usda + packaged, usda, packaged };
+  })();
   const scopeCount = category ? count(category) : allCount;
   const n = (v: number) => formatNumber(v, locale, 0);
 
@@ -179,10 +202,32 @@ export const FoodBrowser = ({
             label={t(FOOD_CATEGORY_KEY[c])}
             count={n(count(c))}
             selected={c === category}
-            href={`${categoryPath(c, locale)}${qs}`}
+            href={`${categoryPath(c, locale)}${shelfQs}`}
           />
         ))}
       </FilterGroup>
+      {!category && (
+        <FilterGroup
+          label={t("foods.filterSource")}
+          active={state.source === "all" ? 0 : 1}
+        >
+          {FOOD_SOURCES.map((source) => (
+            <FilterOption
+              key={source}
+              label={t(FOOD_SOURCE_KEY[source])}
+              count={n(sourceCount[source])}
+              selected={state.source === source}
+              onSelect={() =>
+                update({
+                  source,
+                  // Packaged products are no staples.
+                  staples: source === "packaged" ? false : state.staples,
+                })
+              }
+            />
+          ))}
+        </FilterGroup>
+      )}
       <FilterGroup label={t("foods.filterShow")} active={state.staples ? 1 : 0}>
         <FilterOption
           kind="check"
@@ -193,7 +238,12 @@ export const FoodBrowser = ({
               : FOOD_CATEGORIES.reduce((s, c) => s + counts[c].staples, 0),
           )}
           selected={state.staples}
-          onSelect={() => update({ staples: !state.staples })}
+          onSelect={() =>
+            update({
+              staples: !state.staples,
+              source: !state.staples && packagedOnly ? "all" : state.source,
+            })
+          }
         />
       </FilterGroup>
     </>
@@ -215,6 +265,15 @@ export const FoodBrowser = ({
             id: "q",
             label: t("foods.searchChip", { q }),
             onRemove: () => update({ q: "" }),
+          },
+        ]
+      : []),
+    ...(state.source !== "all"
+      ? [
+          {
+            id: "source",
+            label: t(FOOD_SOURCE_KEY[state.source]),
+            onRemove: () => update({ source: "all" }),
           },
         ]
       : []),
@@ -262,6 +321,57 @@ export const FoodBrowser = ({
     ? null
     : (c: FoodCategory) => t(FOOD_CATEGORY_KEY[c]);
 
+  const packagedRows = (hits: PackagedHit[]): FoodRow[] =>
+    hits.map((f) => ({
+      id: `off:${f.code}`,
+      href: packagedPath(f.code, locale),
+      name: f.name,
+      kcal: f.kcal,
+      proteinG: f.proteinG,
+      carbsG: f.carbsG,
+      fatG: f.fatG,
+      tag:
+        [f.brand, f.perMl ? t("foods.per100ml") : null]
+          .filter(Boolean)
+          .join(" · ") || undefined,
+    }));
+
+  // With a query, the products it finds sit under the catalogue's list, a
+  // group of their own with their credit.
+  const packagedGroup =
+    browsing && shown && !packagedOnly && shown.packaged.length > 0 ? (
+      <section aria-labelledby="packaged-foods" className="mt-10 scroll-mt-24">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2
+            id="packaged-foods"
+            className="text-sm font-semibold tracking-wide text-ink-200 uppercase"
+          >
+            {t("foods.packaged.title")}
+          </h2>
+          <OffCredit t={t} />
+        </div>
+        <div className="mt-3" aria-busy={current == null}>
+          <FoodList rows={packagedRows(shown.packaged)} t={t} locale={locale} />
+        </div>
+        {shown.packagedTotal > shown.packaged.length && (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="mt-3"
+            onClick={() => {
+              update({ source: "packaged", staples: false });
+              top.current?.scrollIntoView({
+                block: "start",
+                behavior: "smooth",
+              });
+            }}
+          >
+            {t("foods.packaged.seeAll", { n: n(shown.packagedTotal) })}
+          </Button>
+        )}
+      </section>
+    ) : null;
+
   const results = !browsing ? (
     children
   ) : failed ? (
@@ -269,14 +379,23 @@ export const FoodBrowser = ({
       {t("foods.searchFailed")}
     </p>
   ) : shown ? (
-    shown.foods.length ? (
+    shown.foods.length || (packagedOnly && shown.packaged.length) ? (
       <div aria-busy={current == null}>
+        {packagedOnly && (
+          <div className="mb-3 flex justify-end">
+            <OffCredit t={t} />
+          </div>
+        )}
         <FoodList
-          rows={shown.foods.map((f) => ({
-            ...f,
-            href: foodPath(f.id, locale),
-            tag: categoryNames?.(f.category),
-          }))}
+          rows={
+            packagedOnly
+              ? packagedRows(shown.packaged)
+              : shown.foods.map((f) => ({
+                  ...f,
+                  href: foodPath(f.id, locale),
+                  tag: categoryNames?.(f.category),
+                }))
+          }
           t={t}
           locale={locale}
           highlight={SORT_COLUMN[state.sort]}
@@ -293,13 +412,13 @@ export const FoodBrowser = ({
       <div className="flex flex-col items-center gap-4 py-12 text-center">
         <p className="text-base text-ink-400">
           {q
-            ? t("foods.noResults", { q })
+            ? t(packagedOnly ? "foods.packaged.none" : "foods.noResults", { q })
             : t("common.resultsCount", { count: 0 })}
         </p>
         <Button
           variant="secondary"
           size="sm"
-          onClick={() => update({ q: "", staples: false })}
+          onClick={() => update({ q: "", staples: false, source: "all" })}
         >
           {t("exercises.clearFilters")}
         </Button>
@@ -346,7 +465,8 @@ export const FoodBrowser = ({
             : ""}
         </p>
         {results}
-        {!category && q && <OnlineFoods query={q} />}
+        {packagedGroup}
+        {!category && q && !packagedOnly && <OnlineFoods query={q} />}
       </LibraryShell>
     </div>
   );
@@ -358,5 +478,12 @@ export const FoodBrowserFromUrl = (
   props: Omit<React.ComponentProps<typeof FoodBrowser>, "initial">,
 ) => {
   const params = useSearchParams();
-  return <FoodBrowser {...props} initial={browseFromParams(params)} />;
+  const initial = browseFromParams(params);
+  // A shelf is the USDA catalogue's: a source in its URL means nothing there.
+  return (
+    <FoodBrowser
+      {...props}
+      initial={props.category ? { ...initial, source: "all" } : initial}
+    />
+  );
 };

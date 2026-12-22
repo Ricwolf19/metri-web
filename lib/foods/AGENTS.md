@@ -21,14 +21,59 @@ the pages' routes, metadata and cards follow [`app/AGENTS.md`](../../app/AGENTS.
   skips that part.
 - **Ids are a stored format** (the app's `food_logs.foodId`, and these pages' URLs): never rename
   one.
-- **The data never reaches a client bundle.** Only `catalog.ts` (`server-only`) imports
-  `lib/foods/data` (held by `catalog.test.ts`); pages hand the client only what they draw
+- **The data never reaches a client bundle.** Only `catalog.ts` and `packaged.ts` (both
+  `server-only`) import `lib/foods/data` (held by `catalog.test.ts`); pages hand the client only what they draw
   (`panelFood` in `view.ts`: one food's numbers, serving and portions, the portions already in the
   page's language). The copies are out of Prettier and ESLint (their style is the app's).
 - **Credit**, on every food page, category page, the index and the shared page:
   `foods.credit` ("Food data: USDA FoodData Central (FNDDS 2021–2023 and SR Legacy)." / "…Nombres
   en español: traducción de metri."), the app's own words. A food page also links its USDA record
   (`fdcUrl`).
+
+### Packaged foods (Open Food Facts)
+
+- **The app's barcode extract, copied**: `lib/foods/data/packaged.data.ts` (15,492 products sold
+  in Mexico, ~1.3 MB, one row each: `code|name|brand|quantity|serving|unit|kcal|protein|carbs|
+  fat|fiber|sugars|satFat|sodium mg`, sorted by code) and the app's `ATTRIBUTION.md` as
+  `lib/foods/data/ATTRIBUTION.md`, the data's licence notice, under a "copied" note (its relative
+  links are the app repo's). `scripts/sync-foods.ts` copies both with the catalogue, and
+  `catalog.test.ts` holds them byte for byte to the app's checkout. Never edit them: the app
+  builds the extract (`scripts/build-off-mx.ts`).
+- **`packaged.ts` (`server-only`) is the app's decoder and barcodes, ported** (app `packaged.ts`
+  `decodeRow`/`findRow`, `barcode.ts` `canonicalCode`/`expandUpcE`/`lookupCodes`): a binary
+  search by canonical code (EAN-13, a UPC-A with its leading 0, a UPC-E as its UPC-A, an EAN-8
+  as itself). An empty field is unknown, never 0. `unit` `ml` means per 100 ml, and metri counts
+  1 ml as 1 g (`foods.packaged.perMl` on the page, the app's words). About 536 rows lack a macro:
+  they are PARTIAL, shown, their unknowns read "—" (list, label, headline, card) and "unknown"
+  in Copy; the JSON leaves an unknown out, and the energy split is hidden. The app logs a product
+  as `off:<code>`; the share links here use the same id.
+- **Search** (`catalog-search.ts`): `GET /api/foods/catalog` also searches the products by name,
+  then by name and brand together, through `search.ts` (the same folding, plurals and tiers);
+  a query of 8–14 digits is a barcode, looked up directly (canonicalised). They come back as a
+  group apart (`packaged`, `packagedTotal`; top `PACKAGED_LIMIT` = 12 under the catalogue's
+  list, with brand and per-100 numbers), headed "Packaged foods (Mexico) · Open Food Facts".
+  The index's filters gain **Source** (`?source=usda|packaged`, `browse.ts`): all, the USDA
+  catalogue, or the products alone, paged 60 at a time and sorted (an unknown sorts last). A
+  category page and "staples only" list no product (they sit on no shelf), so the category
+  links drop the source and a category page has no Source group.
+- **`/foods/p/<code>`** (`/es/alimentos/p/<code>`, `PACKAGED_SEGMENT`, the same in both
+  languages, so the language switch maps it): `PackagedArticle`, the same `FoodPanel` (the
+  package's serving when it states one, else 100 g; `servingG` null counts only in grams), the
+  label, Copy and Share (`/s/food/off:<code>`, `/og/food?id=off:<code>`), the brand and the
+  package's size under the name. Rendered on demand and kept (one sample in
+  `packagedStaticParams`, so the build doesn't grow by 15,000 pages); an unknown or non-canonical
+  code is a 404. Its metadata never reads the query.
+- **`PACKAGED_INDEXABLE`** (`library.ts`, off): while off the pages are `noindex, follow`
+  (`PACKAGED_ROBOTS`) and out of the sitemap (`app/sitemap.test.ts`); flipping it indexes them
+  and lists them. Thin content was the reason to wait (owner's call, 2026-12-21).
+- **Licence: ODbL.** The web's copy is a derivative database of Open Food Facts', so it is
+  available under the Open Database License 1.0 (its contents under the DbCL 1.0), as the app's
+  is: `lib/foods/data/packaged.data.ts` and its notice, public in this repository, are that
+  database. The repo's MIT licence covers its code, not this data. **Credit** wherever a product
+  shows (`OffCredit`): "Product data: Open Food Facts contributors (ODbL)" / "Datos de productos:
+  colaboradores de Open Food Facts (ODbL)", linking the product's own page
+  (`https://world.openfoodfacts.org/product/<code>`) or the site under a list, plus the licence
+  sentence on the product page and the index. No product image: those are CC BY-SA.
 
 ### The app's math and rules
 

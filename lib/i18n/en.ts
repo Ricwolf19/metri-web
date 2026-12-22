@@ -2252,6 +2252,30 @@ export const en = {
   "foods.category.fats": "Fats, nuts and seeds",
   "foods.category.other": "Other",
   "foods.macroLine": "P {p} · C {c} · F {f}",
+  "foods.filterSource": "Source",
+  "foods.source.all": "All sources",
+  "foods.source.usda": "USDA catalogue",
+  "foods.source.packaged": "Packaged (Mexico)",
+  "foods.packaged.title": "Packaged foods (Mexico) · Open Food Facts",
+  "foods.packaged.seeAll": "All {n} packaged products",
+  "foods.packaged.none": "No packaged product matches “{q}”.",
+  "foods.packaged.eyebrow": "Packaged food · Mexico",
+  "foods.packaged.barcode": "Barcode {code}",
+  "foods.packaged.size": "Package: {quantity}",
+  "foods.packaged.pageTitle": "{name}: calories and nutrition facts",
+  "foods.packaged.pageDescription":
+    "{name} per 100 {unit}: {kcal} kcal, from its label as Open Food Facts lists it.",
+  "foods.packaged.labelNote":
+    "Values are from the package's label, as Open Food Facts contributors entered it.",
+  "foods.packaged.perMl": "This label is per 100 ml: metri counts 1 ml as 1 g.",
+  "foods.packaged.partial":
+    "This label doesn't state every macro: what it leaves out reads “—”, never 0.",
+  "foods.packaged.credit": "Product data: Open Food Facts contributors (ODbL)",
+  "foods.packaged.licence":
+    "This product's data comes from the Open Food Facts database, under the Open Database License (ODbL 1.0); metri's copy is a derivative database under the same licence.",
+  "foods.per100ml": "per 100 ml",
+  "foods.packaged.indexLicence":
+    "Packaged foods (Mexico): the Open Food Facts database, under the Open Database License (ODbL 1.0); metri's copy is a derivative database under the same licence.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

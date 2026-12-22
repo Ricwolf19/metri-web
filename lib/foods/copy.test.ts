@@ -81,4 +81,30 @@ describe("copy nutrition", () => {
     );
     expect(noFiber.foods[0]).not.toHaveProperty("fiber_100g");
   });
+
+  it("leaves a partial label's unknown macros unknown, and out of the JSON", () => {
+    const salsa: CopyFood = {
+      name: "Salsa de Chile Morita",
+      amountText: "100 g",
+      grams: 100,
+      per100: {
+        kcal: 520,
+        proteinG: null,
+        carbsG: 11.1,
+        fatG: 0.5,
+        fiberG: 1,
+        sugarsG: 9.5,
+        satFatG: 0,
+        sodiumMg: 663,
+      },
+      source: "Open Food Facts (ODbL)",
+      sourceRecord: "0005604060382",
+    };
+    expect(toMarkdown(salsa, en, "en")).toContain(
+      "| Protein | unknown | unknown |",
+    );
+    const food = JSON.parse(toJson(salsa)).foods[0];
+    expect(food).not.toHaveProperty("protein_100g");
+    expect(food.carbs_100g).toBe(11.1);
+  });
 });

@@ -11,10 +11,12 @@ export type FoodRow = {
   href: string;
   name: string;
   kcal: number;
-  proteinG: number;
-  carbsG: number;
-  fatG: number;
-  /** A quiet word after the variant (the category, in a list across them). */
+  /** Null where a packaged label doesn't state it: reads "—". */
+  proteinG: number | null;
+  carbsG: number | null;
+  fatG: number | null;
+  /** A quiet word after the variant (the category, in a list across them;
+   * a packaged product's brand). */
   tag?: string;
 };
 
@@ -51,6 +53,7 @@ export const FoodList = ({
         ? "font-semibold text-ink-50"
         : "text-ink-300",
     );
+  const unit = (v: string) => (v === "—" ? t("foods.copy.unknown") : `${v} g`);
   return (
     <div className="overflow-hidden rounded-card border border-ink-600 bg-ink-800">
       {head && (
@@ -78,9 +81,11 @@ export const FoodList = ({
       <ul className="divide-y divide-ink-700">
         {rows.map((row) => {
           const title = foodTitle(row.name);
-          const p = formatNumber(row.proteinG, locale, 1);
-          const c = formatNumber(row.carbsG, locale, 1);
-          const f = formatNumber(row.fatG, locale, 1);
+          const g = (v: number | null) =>
+            v == null ? "—" : formatNumber(v, locale, 1);
+          const p = g(row.proteinG);
+          const c = g(row.carbsG);
+          const f = g(row.fatG);
           const sub = [title.variant, row.tag].filter(Boolean).join(" · ");
           return (
             <li
@@ -110,7 +115,8 @@ export const FoodList = ({
                 </span>
                 <span className="sr-only">
                   {formatNumber(row.kcal, locale, 0)} kcal, {t("foods.protein")}{" "}
-                  {p} g, {t("foods.carbs")} {c} g, {t("foods.fat")} {f} g
+                  {unit(p)}, {t("foods.carbs")} {unit(c)}, {t("foods.fat")}{" "}
+                  {unit(f)}
                 </span>
               </span>
               <span

@@ -13,6 +13,7 @@ import {
   exerciseCard,
   foodCard,
   foodCategoryCard,
+  packagedCard,
   type OgPage,
   pageCard,
 } from "./cards";
@@ -90,6 +91,18 @@ describe("Open Graph cards", () => {
       expect(foodCategoryCard("no-such-shelf", locale)).toBeNull();
     },
   );
+
+  it.each(LOCALES)("a packaged product has a card in %s", (locale) => {
+    const card = packagedCard("7501055300075", locale);
+    expect(card?.title).toBe("Coca-Cola Sabor Original");
+    expect(card?.panel?.items).toHaveLength(4);
+    expect(card?.url).toMatch(/\/p\/7501055300075$/);
+    // A partial label: its unknown protein reads "—".
+    expect(packagedCard("0005604060382", locale)?.panel?.items[1].value).toBe(
+      "—",
+    );
+    expect(packagedCard("7501055300076", locale)).toBeNull();
+  });
 
   it("lists a guide's sections, not its sub-sections", () => {
     const items = docCard("tdee", "en")?.panel?.items ?? [];

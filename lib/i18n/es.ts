@@ -2304,4 +2304,30 @@ export const es: Record<TranslationKey, string> = {
   "foods.category.fats": "Grasas, frutos secos y semillas",
   "foods.category.other": "Otros",
   "foods.macroLine": "P {p} · C {c} · G {f}",
+  "foods.filterSource": "Fuente",
+  "foods.source.all": "Todas las fuentes",
+  "foods.source.usda": "Catálogo USDA",
+  "foods.source.packaged": "Empacados (México)",
+  "foods.packaged.title": "Alimentos empacados (México) · Open Food Facts",
+  "foods.packaged.seeAll": "Los {n} productos empacados",
+  "foods.packaged.none": "Ningún producto empacado coincide con «{q}».",
+  "foods.packaged.eyebrow": "Alimento empacado · México",
+  "foods.packaged.barcode": "Código de barras {code}",
+  "foods.packaged.size": "Empaque: {quantity}",
+  "foods.packaged.pageTitle": "{name}: calorías e información nutrimental",
+  "foods.packaged.pageDescription":
+    "{name} por 100 {unit}: {kcal} kcal, de su etiqueta según Open Food Facts.",
+  "foods.packaged.labelNote":
+    "Los valores son los de la etiqueta del empaque, como la capturaron los colaboradores de Open Food Facts.",
+  "foods.packaged.perMl":
+    "Esta etiqueta es por 100 ml: metri cuenta 1 ml como 1 g.",
+  "foods.packaged.partial":
+    "Esta etiqueta no indica todos los macros: lo que falta se lee «—», nunca 0.",
+  "foods.packaged.credit":
+    "Datos de productos: colaboradores de Open Food Facts (ODbL)",
+  "foods.packaged.licence":
+    "Los datos de este producto vienen de la base de datos de Open Food Facts, bajo la Open Database License (ODbL 1.0); la copia de metri es una base de datos derivada bajo la misma licencia.",
+  "foods.per100ml": "por 100 ml",
+  "foods.packaged.indexLicence":
+    "Alimentos empacados (México): la base de datos de Open Food Facts, bajo la Open Database License (ODbL 1.0); la copia de metri es una base de datos derivada bajo la misma licencia.",
 };
