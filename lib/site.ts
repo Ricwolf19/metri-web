@@ -16,7 +16,7 @@ export const mobileAppRepo = repos.app;
 
 export type AppStatus = "development" | "beta" | "live";
 
-/** @see AGENTS.md#mobile-app-distribution */
+/** @see lib/releases/AGENTS.md */
 export const appDistribution = {
   status: "beta" as AppStatus,
   ios: {
@@ -27,7 +27,7 @@ export const appDistribution = {
   },
   android: {
     /** Play Store URL once published. The APK has no fixed URL —
-     * @see AGENTS.md#mobile-app-distribution */
+     * @see lib/releases/AGENTS.md */
     url: null as string | null,
   },
 } as const;

@@ -5,7 +5,7 @@
  * engines learn the move from its redirects. So its pages move to `siteUrl`
  * (`proxy.ts`), its API and files keep answering where they are, and Better
  * Auth still trusts its origin (`lib/auth/server.ts`). It expires on 2027-06-13
- * unrenewed: this module goes before then (AGENTS.md, "The old domain").
+ * unrenewed: this module goes before then (docs/old-domain.md).
  */
 export const LEGACY_HOSTS: ReadonlySet<string> = new Set([
   "metri.info",

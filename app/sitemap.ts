@@ -49,7 +49,7 @@ const entry = (
 
 // Cached at build (cacheComponents' replacement for `force-static`): rendered
 // per request, the sitemap risked cold-start 5xx right when Google fetched it.
-// See AGENTS.md → Invariants.
+// See app/AGENTS.md, "Metadata".
 //
 // Every <lastmod> is the day that page's content last changed, never the build
 // time: a sitemap whose dates move on every deploy is one Google learns to

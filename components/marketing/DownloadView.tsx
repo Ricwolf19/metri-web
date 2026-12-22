@@ -119,7 +119,7 @@ const Requirements = ({
 /**
  * Download page body — shared by /download (EN) and /es/descargar (ES).
  * In beta it links the newest release's versioned APK (or the GitHub releases
- * list when none is known — @see AGENTS.md#mobile-app-distribution); when that
+ * list when none is known — @see lib/releases/AGENTS.md); when that
  * release is an OTA update, the APK is the earlier build it rides on, and a
  * line says the update installs on first open. It builds the whole page
  * around that release: QR, notes, install steps, checksum, requirements and
