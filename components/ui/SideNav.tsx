@@ -5,7 +5,19 @@ import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { ChevronRightIcon, type IconProps } from "@/components/icons";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ScrollHint } from "@/components/ui/ScrollHint";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 export type SideNavItem = {
@@ -51,6 +63,32 @@ export const findRoute = (pathname: string, items: SideNavItem[]) => {
   );
   const sub = section?.items?.find((c) => isOnRoute(pathname, c));
   return { section: section ?? null, sub: sub ?? null };
+};
+
+/**
+ * A name beside an icon-only control in a collapsible rail, on hover or
+ * keyboard focus, only while `show` (the rail is collapsed): expanded, the
+ * label is on screen already. Always rendered, so toggling the rail never
+ * remounts the control (focus stays put). Needs a `TooltipProvider` above.
+ */
+export const RailTooltip = ({
+  show,
+  label,
+  children,
+}: {
+  show: boolean;
+  label: React.ReactNode;
+  children: React.ReactElement;
+}) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <Tooltip open={show && open} onOpenChange={setOpen}>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="right" className="flex items-center gap-2 py-1.5">
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  );
 };
 
 /** The id of the section currently nearest the top of the viewport. */
@@ -101,6 +139,14 @@ const useAnchorActive = (ids: string[], enabled: boolean) => {
  * positioned by measuring the active link and writing the transform straight
  * to the DOM, so it moves on navigation and resize without a React state
  * round-trip.
+ *
+ * `rail` (vertical route mode, optional) makes it collapsible to an icon
+ * rail: inside an element the `rail:` variant matches (`globals.css`), the
+ * labels go to screen readers only, group labels become hairlines, the
+ * subsections hide and the pill sits on the current section. `rail` itself
+ * says whether the rail is on screen now: then each section names itself in
+ * a tooltip, and a section with several subsections opens them in a flyout
+ * menu instead of linking to its first. Without it nothing changes.
  */
 export const SideNav = ({
   groups,
@@ -109,6 +155,7 @@ export const SideNav = ({
   onNavigate,
   className,
   ariaLabel,
+  rail,
 }: {
   groups: SideNavGroup[];
   mode?: "route" | "anchor";
@@ -116,7 +163,9 @@ export const SideNav = ({
   onNavigate?: () => void;
   className?: string;
   ariaLabel?: string;
+  rail?: boolean;
 }) => {
+  const collapsible = rail !== undefined;
   const pathname = usePathname() ?? "/";
   const items = groups.flatMap((g) => g.items);
   const anchorActive = useAnchorActive(
@@ -141,10 +190,13 @@ export const SideNav = ({
     const pill = pillRef.current;
     if (!nav || !pill) return;
 
+    const find = (id: string | null) =>
+      id ? nav.querySelector<HTMLElement>(`[data-nav-id="${id}"]`) : null;
     const place = () => {
-      const link = activeId
-        ? nav.querySelector<HTMLElement>(`[data-nav-id="${activeId}"]`)
-        : null;
+      let link = find(activeId);
+      // In the icon rail the subsections are hidden: the pill marks their
+      // section.
+      if (link && link.getClientRects().length === 0) link = find(sectionId);
       if (!link) {
         pill.style.opacity = "0";
         return;
@@ -161,7 +213,7 @@ export const SideNav = ({
     const ro = new ResizeObserver(place);
     ro.observe(nav);
     return () => ro.disconnect();
-  }, [activeId]);
+  }, [activeId, sectionId]);
 
   const vertical = layout === "vertical";
 
@@ -182,7 +234,9 @@ export const SideNav = ({
             )}
           />
         )}
-        <span className="flex min-w-0 flex-col">
+        <span
+          className={cn("flex min-w-0 flex-col", collapsible && "rail:sr-only")}
+        >
           <span className="truncate text-sm font-medium">{item.label}</span>
           {item.description && (
             <span
@@ -210,6 +264,7 @@ export const SideNav = ({
               !item.tag && "ml-auto",
               item.id === sectionId && "rotate-90",
               !vertical && "hidden lg:block",
+              collapsible && "rail:hidden",
             )}
           />
         ) : null}
@@ -219,8 +274,68 @@ export const SideNav = ({
       "flex shrink-0 items-center gap-3 rounded-lg py-2 whitespace-nowrap transition-colors",
       "focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none",
       nested ? (vertical ? "pr-3 pl-4" : "px-3 lg:pr-3 lg:pl-4") : "px-3",
+      // In the rail the icon keeps its place, centred in the 4.5rem column.
+      collapsible && !nested && "rail:pl-[11px]",
       lit ? "text-ink-50" : "text-ink-300 hover:text-ink-50",
     );
+    if (collapsible && !nested && mode === "route") {
+      const subs = item.items ?? [];
+      // In the rail a section with several subsections opens them in a
+      // flyout, so each is one click away without expanding the sidebar.
+      if (rail && subs.length > 1) {
+        return (
+          <DropdownMenu key={item.id}>
+            <RailTooltip show label={item.label}>
+              <DropdownMenuTrigger
+                data-nav-id={item.id}
+                aria-label={item.label}
+                className={cn(cls, "data-[state=open]:bg-ink-800")}
+              >
+                {content}
+              </DropdownMenuTrigger>
+            </RailTooltip>
+            <DropdownMenuContent side="right" align="start" sideOffset={12}>
+              <DropdownMenuLabel className="font-mono text-[11px] font-medium tracking-widest text-ink-500 uppercase">
+                {item.label}
+              </DropdownMenuLabel>
+              {subs.map((sub) => {
+                const current = sub.id === activeId;
+                return (
+                  <DropdownMenuItem key={sub.id} asChild>
+                    <Link
+                      href={sub.href}
+                      aria-current={current ? "page" : undefined}
+                      onClick={onNavigate}
+                      className={cn(current && "bg-ink-800 text-ink-50")}
+                    >
+                      <span className="flex-1">{sub.label}</span>
+                      {sub.tag ? (
+                        <span className="font-mono text-[10px] tracking-wide text-ink-500 uppercase">
+                          {sub.tag}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </DropdownMenuItem>
+                );
+              })}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        );
+      }
+      return (
+        <RailTooltip key={item.id} show={rail} label={item.label}>
+          <Link
+            href={item.href}
+            data-nav-id={item.id}
+            aria-current={active ? "page" : undefined}
+            onClick={onNavigate}
+            className={cls}
+          >
+            {content}
+          </Link>
+        </RailTooltip>
+      );
+    }
     return mode === "anchor" ? (
       <a
         key={item.id}
@@ -285,6 +400,14 @@ export const SideNav = ({
               className={cn(
                 "px-3 pb-1.5 font-mono text-[11px] font-medium tracking-widest text-ink-500 uppercase",
                 vertical ? "block" : "hidden lg:block",
+                // In the rail the label keeps its height (the icons never
+                // move up or down) but reads as a hairline; screen readers
+                // still hear it.
+                collapsible &&
+                  "relative rail:overflow-hidden rail:whitespace-nowrap rail:text-transparent rail:select-none",
+                collapsible &&
+                  gi > 0 &&
+                  "rail:after:absolute rail:after:inset-x-3 rail:after:top-2 rail:after:h-px rail:after:bg-ink-700",
               )}
             >
               {group.label}
@@ -299,6 +422,7 @@ export const SideNav = ({
                   <div
                     className={cn(
                       "flex gap-1",
+                      collapsible && "rail:hidden",
                       vertical
                         ? "ml-[1.3rem] flex-col border-l border-ink-700"
                         : "shrink-0 lg:ml-[1.3rem] lg:flex-col lg:border-l lg:border-ink-700",

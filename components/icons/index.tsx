@@ -28,6 +28,9 @@ import {
   Compass,
   Copy,
   Cutlery,
+  FilterList,
+  SidebarCollapse,
+  SidebarExpand,
   Database,
   DataTransferBoth,
   Download,
@@ -201,3 +204,9 @@ export const CutleryIcon = sized(Cutlery, "CutleryIcon");
 export const SkipNextIcon = sized(SkipNext, "SkipNextIcon");
 export const AlarmIcon = sized(Alarm, "AlarmIcon");
 export const MoreIcon = sized(MoreHoriz, "MoreIcon");
+export const FilterIcon = sized(FilterList, "FilterIcon");
+export const SidebarCollapseIcon = sized(
+  SidebarCollapse,
+  "SidebarCollapseIcon",
+);
+export const SidebarExpandIcon = sized(SidebarExpand, "SidebarExpandIcon");

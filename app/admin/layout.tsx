@@ -10,16 +10,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const FRAME = "mx-auto w-full max-w-6xl px-6 py-8 lg:py-10";
-
 /**
  * Admin gate for the shell: requireAdmin() before the sidebar renders. It is
  * not the only gate: a client navigation between admin pages fetches just the
  * page segment, so this layout doesn't run for it, and every page checks
  * requireAdmin() again where it reads data (held by `admin-gate.test.ts`).
- * It frames children in the admin shell: the sidebar (`components/admin/nav.ts`)
- * beside the page. The site header stays the public one, lean (no locale
- * switch: the admin is English only).
+ * It frames children in the admin shell: a full-height sidebar
+ * (`components/admin/nav.ts`) beside the page, in place of the public site
+ * header, which the root layout leaves out on /admin.
  *
  * Split from `AdminLayout` so the session read (which touches `headers()`) sits
  * inside a Suspense boundary; a layout awaiting runtime data would otherwise
@@ -33,11 +31,9 @@ const AdminGate = async ({ children }: { children: React.ReactNode }) => {
 };
 
 const AdminLayout = ({ children }: { children: React.ReactNode }) => (
-  <div className={FRAME}>
-    <Suspense fallback={<AdminShellSkeleton />}>
-      <AdminGate>{children}</AdminGate>
-    </Suspense>
-  </div>
+  <Suspense fallback={<AdminShellSkeleton />}>
+    <AdminGate>{children}</AdminGate>
+  </Suspense>
 );
 
 export default AdminLayout;

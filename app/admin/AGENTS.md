@@ -6,17 +6,39 @@ lists (`lib/lists`), which the account history shares. Repo-wide rules: [root `A
 
 ## Shell
 
-- **EN-only, gated by `requireAdmin`.** The site header stays public and lean (it keeps the site
-  menu, with an Admin badge, no search button and no locale switch; ⌘K still opens the
-  palette); the footer stays off (`isChromelessPath`).
+- **EN-only, gated by `requireAdmin`.** A dashboard: no public header, footer or search corner
+  (`isChromelessPath`); the admin's shell is the whole frame.
 - **One model, `components/admin/nav.ts`**: `ADMIN_PAGES` (each page's kicker, title and
   description, printed by its `PageHeader` and its `loading.tsx`) and `ADMIN_NAV_GROUPS` (groups →
   sections → subsections). Monitor holds Overview and Analytics → Behavior, Heatmaps, Traffic,
   Search, Errors; Manage holds People → Users, Data → Saved calculations, App → Releases and
   Outreach → Social.
-- **`AdminShell` draws it on the shared `SideNav`**: a sticky column from `lg` up, a "Section ›
-  Subsection" sheet button below. The current section opens and is lit, the pill marks the
-  subsection, and `SECTION_PARAMS` carries the date window between analytics tabs.
+- **`AdminShell` draws it on the shared `SideNav`.** From `lg` up a sidebar the screen's height
+  on its left edge (sticky, its sections scrolling on their own): the logo and the Admin badge
+  (→ `/admin`), the groups, then Search (the ⌘K palette, `searchTrigger`), Back to site and the
+  admin (`UserMenu variant="row"`, so sign-out stays one place), all in `AdminSidebar`. Below `lg`
+  a slim sticky bar: the logo and a "Section › Subsection" button (truncating) that opens the same
+  `AdminSidebar` in a left sheet, closed by any link. The current section opens and is lit, the
+  pill marks the subsection, and `SECTION_PARAMS` carries the date window between analytics tabs.
+- **From `lg` up the sidebar collapses to a 4.5rem icon rail** (the foot's first row, or ⌘B /
+  Ctrl+B outside a field; the button has `aria-expanded`). In the rail: the logo's mark, each
+  section's icon named in a tooltip (tooltips only there), the current one lit under the pill, group
+  labels as hairlines that keep their height (icons never move up or down), and the foot as icons.
+  A section with several subsections (Analytics) opens them in a flyout menu to its right, so each
+  tab stays one click away without expanding; a single-page section stays a link.
+- **The choice is the `admin-sidebar` cookie** (`components/admin/shell.ts`, path `/admin`), read
+  by `AdminShell` on the server (the shell is per request behind the gate), so the first paint is
+  right. `AdminFrame` writes it to `data-rail` and every rail style is the `rail:` variant
+  (`globals.css`), so nothing waits for JS. No cookie is `auto`: the rail between `lg` and `xl`
+  (a 16rem column leaves a 1024 px page about 690 px, four stat cards of 160 px), the full sidebar
+  from `xl`; a toggle stores the explicit opposite of what is on screen. The width eases in 0.2 s
+  (instant under reduced motion) and the page column, `flex-1`, takes the freed room. The sheet's
+  copy is portaled outside `data-rail`, so phones never get the rail.
+- **The page column** is `min-w-0`, framed by `ADMIN_PAGE_FRAME` (`max-w-7xl`), and is the skip
+  link's target (`CONTENT_ID`), so Tab skips the sidebar. `AdminShellSkeleton` mirrors the
+  sidebar (rail or full: it is prerendered, so `SkeletonRailFrame` reads the cookie in the
+  browser, `auto` until hydration on a full load), the bar and the frame; the header's Suspense placeholder hides under the shell
+  (`data-admin-shell`, `globals.css`), so a request-time route never shows a gap.
 - **A new admin feature** (rules for the app or the web) is a subsection of the section it belongs
   to, a page entry and a route; never a placeholder.
 - **The shell renders only after `requireAdmin` passes**, inside the layout's Suspense

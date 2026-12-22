@@ -1,3 +1,5 @@
+import { SkeletonRailFrame } from "@/components/admin/AdminFrame";
+import { ADMIN_PAGE_FRAME } from "@/components/admin/shell";
 import { PageHeader } from "@/components/admin/ui";
 import { ADMIN_PAGES, type AdminPageId } from "@/components/admin/nav";
 import {
@@ -201,26 +203,57 @@ export const AdminSkeleton = ({
   </>
 );
 
-/** The admin shell while the gate checks the session: the sidebar's place
- * in grey (a phone's menu button below `lg`), then a page. Mirrors
- * `AdminShell`'s grid so the real one lands on top of it. */
+/** The admin shell while the gate checks the session: the sidebar in grey
+ * from `lg` up (logo and badge, the sections, the foot's toggle, search,
+ * back to site and the admin), in the rail or expanded as the cookie says
+ * (`SkeletonRailFrame`), the slim top bar below `lg`, then a page in the
+ * same frame. Mirrors `AdminShell`, so the real one lands on top of it. */
 export const AdminShellSkeleton = () => (
   <SkeletonScreen label="Loading admin…">
-    <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
-      <div aria-hidden className="hidden space-y-2 lg:block">
-        {Array.from({ length: 5 }, (_, i) => (
-          <Skeleton key={i} className="h-9 rounded-lg" />
-        ))}
-      </div>
-      <div className="min-w-0">
-        <Skeleton className="mb-6 h-[2.875rem] rounded-card lg:hidden" />
-        <div aria-hidden className="mb-8">
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="mt-3 h-7 w-48" />
-          <Skeleton className="mt-2.5 h-3 w-96 max-w-full" />
+    <SkeletonRailFrame>
+      <div
+        aria-hidden
+        className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col self-start overflow-hidden border-r border-ink-600/60 bg-ink-900 px-3 pb-4 lg:flex rail:w-[4.5rem]"
+      >
+        <div className="flex h-16 shrink-0 items-center gap-2 px-3 rail:px-[10px]">
+          <Skeleton className="size-7 shrink-0 rounded-lg" />
+          <Skeleton className="h-4 w-14 rail:hidden" />
+          <Skeleton className="h-4 w-12 rail:hidden" />
         </div>
-        <StatFrames count={4} />
+        <div className="flex-1 space-y-1 p-1">
+          <Skeleton className="mb-2 ml-3 h-2.5 w-16 rail:invisible" />
+          {Array.from({ length: 2 }, (_, i) => (
+            <Skeleton key={i} className="h-9 rounded-lg" />
+          ))}
+          <Skeleton className="mt-5 mb-2 ml-3 h-2.5 w-16 rail:invisible" />
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="h-9 rounded-lg" />
+          ))}
+        </div>
+        <div className="mt-3 space-y-1 border-t border-ink-700 pt-3">
+          <Skeleton className="h-9 rounded-lg" />
+          <Skeleton className="h-9 rounded-lg" />
+          <Skeleton className="h-9 rounded-lg" />
+          <Skeleton className="h-[3.25rem] rounded-lg" />
+        </div>
       </div>
-    </div>
+      <div
+        aria-hidden
+        className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-ink-600/60 bg-ink-900/80 px-3 lg:hidden"
+      >
+        <Skeleton className="m-1 size-7 shrink-0 rounded-lg" />
+        <Skeleton className="h-4 w-40 min-w-0 flex-1 sm:flex-none" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className={ADMIN_PAGE_FRAME}>
+          <div aria-hidden className="mb-8">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="mt-3 h-7 w-48" />
+            <Skeleton className="mt-2.5 h-3 w-96 max-w-full" />
+          </div>
+          <StatFrames count={4} />
+        </div>
+      </div>
+    </SkeletonRailFrame>
   </SkeletonScreen>
 );

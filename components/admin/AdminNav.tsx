@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
+import { useAdminRail } from "@/components/admin/AdminFrame";
 import { ADMIN_NAV_GROUPS, SECTION_PARAMS } from "@/components/admin/nav";
 import { SideNav, type SideNavGroup } from "@/components/ui/SideNav";
 
@@ -34,32 +35,42 @@ const withParams = (search: Search): SideNavGroup[] =>
     }),
   }));
 
+type Props = {
+  onNavigate?: () => void;
+  /** The desktop sidebar, which collapses to the icon rail (the sheet's
+   * copy never does). */
+  collapsible?: boolean;
+};
+
 const Links = ({
   search,
   onNavigate,
-}: {
-  search: Search;
-  onNavigate?: () => void;
-}) => (
-  <SideNav
-    groups={withParams(search)}
-    layout="vertical"
-    ariaLabel="Admin sections"
-    onNavigate={onNavigate}
-  />
-);
+  collapsible,
+}: Props & { search: Search }) => {
+  const { rail } = useAdminRail();
+  return (
+    <SideNav
+      groups={withParams(search)}
+      layout="vertical"
+      ariaLabel="Admin sections"
+      onNavigate={onNavigate}
+      rail={collapsible ? rail : undefined}
+    />
+  );
+};
 
-const LinksWithParams = ({ onNavigate }: { onNavigate?: () => void }) => (
-  <Links search={useSearchParams()} onNavigate={onNavigate} />
+const LinksWithParams = (props: Props) => (
+  <Links search={useSearchParams()} {...props} />
 );
 
 /**
  * The admin sidebar: `ADMIN_NAV_GROUPS` on the shared `SideNav`, sections
  * with their subsections. Reading the URL's params needs a Suspense of its
  * own; until they're read the same links render without the date window.
+ * `collapsible` hands `SideNav` the rail's state (`AdminFrame`).
  */
-export const AdminNav = ({ onNavigate }: { onNavigate?: () => void }) => (
-  <Suspense fallback={<Links search={null} onNavigate={onNavigate} />}>
-    <LinksWithParams onNavigate={onNavigate} />
+export const AdminNav = (props: Props) => (
+  <Suspense fallback={<Links search={null} {...props} />}>
+    <LinksWithParams {...props} />
   </Suspense>
 );

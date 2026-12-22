@@ -180,6 +180,22 @@ body {
  * a cross. */
 @custom-variant touch (@media (hover: none) and (pointer: coarse));
 
+/* Inside a side navigation shown as its icon rail (the admin's sidebar,
+ * `components/admin/AdminFrame.tsx`): `data-rail="collapsed"` is the
+ * admin's choice, `auto` is a rail only below `xl` (80rem, the same as
+ * `SIDEBAR_WIDE_QUERY`). Pure CSS, so the first paint already matches the
+ * cookie the server read. */
+@custom-variant rail {
+  [data-rail="collapsed"] & {
+    @slot;
+  }
+  @media (width < 80rem) {
+    [data-rail="auto"] & {
+      @slot;
+    }
+  }
+}
+
 /* Long-form copy (guides, calculator explainers, legal pages): a 1.7 line
  * height (WCAG 1.4.12's floor is 1.5), a long URL or term breaks instead of
  * spilling, and on phones long words hyphenate by `<html lang>`, so a narrow
@@ -199,19 +215,22 @@ body {
 }
 
 /*
- * Scrollbars in the brand lime, like the selection below: a slim pill on a
- * clear track that brightens under the pointer. Chromium and Safari draw the
- * `::-webkit-scrollbar` parts (Chromium drops them for any box that sets
- * `scrollbar-color`, so that property is kept to Firefox, which has no
- * pseudo-elements and no hover state). Drawn bars are for a mouse or
- * trackpad only: on a touch screen a sized `::-webkit-scrollbar` would turn
- * the thin overlay bar into a fixed gutter, so phones keep their own. Base
- * layer, so `scrollbar-none` (a utility) still hides a row's bar.
+ * Scrollbars in a quiet grey from the ink scale: a slim pill on a clear track
+ * that lightens a step under the pointer and again while dragged, so a bar
+ * never pulls the eye from the content (the lime stays for actions). Chromium
+ * and Safari draw the `::-webkit-scrollbar` parts (Chromium drops them for
+ * any box that sets `scrollbar-color`, so that property and `scrollbar-width`
+ * are kept to Firefox, which has no pseudo-elements and no hover state).
+ * Drawn bars are for a mouse or trackpad only: on a touch screen a sized
+ * `::-webkit-scrollbar` would turn the thin overlay bar into a fixed gutter,
+ * so phones keep their own. Base layer, so `scrollbar-none` (a utility) still
+ * hides a row's bar.
  */
 @layer base {
   @supports not selector(::-webkit-scrollbar) {
-    :root {
-      scrollbar-color: rgb(var(--brand) / 0.5) transparent;
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgb(var(--ink-500) / 0.55) transparent;
     }
   }
   @media (hover: hover) and (pointer: fine) {
@@ -227,15 +246,34 @@ body {
       border: 2px solid transparent;
       border-radius: 9999px;
       background-clip: content-box;
-      background-color: rgb(var(--brand) / 0.4);
+      background-color: rgb(var(--ink-500) / 0.45);
     }
     ::-webkit-scrollbar-thumb:hover {
-      background-color: rgb(var(--brand) / 0.75);
+      background-color: rgb(var(--ink-500) / 0.75);
     }
     ::-webkit-scrollbar-thumb:active {
-      background-color: rgb(var(--brand));
+      background-color: rgb(var(--ink-400));
     }
   }
+}
+
+/* A select or a dropdown menu keeps the page's scrollbar. Radix locks scroll
+ * for both (react-remove-scroll sets `body[data-scroll-locked]` to
+ * `overflow: hidden !important`), which takes the bar away and back on every
+ * open and close. Their lists are anchored to the trigger and the lock still
+ * stops wheel and touch scrolling, so only the hiding goes: the body gets its
+ * own overflow back (`overflow-x: clip`, above) while one of them is open. A
+ * dialog or sheet is no such list, so its lock still hides the bar. */
+html
+  body[data-scroll-locked]:has(
+    [data-radix-select-viewport],
+    [data-radix-menu-content]
+  ) {
+  overflow: visible !important;
+  overflow-x: clip !important;
+  /* The lock makes room for the bar it hid; the bar stays, so no room. */
+  margin-right: 0 !important;
+  padding-right: 0 !important;
 }
 
 /* Selection matches the app: a lime wash under the primary text colour
@@ -615,7 +653,8 @@ summary {
  *   animate-panel-swap  the next desktop nav panel sliding in from the side
  *                       its trigger is on (Radix's `data-motion`). The one it
  *                       replaces can't leave gracefully: inside a Viewport,
- *                       Radix unmounts it at once whatever its animation.
+ *                       Radix unmounts it at once whatever its animation (its
+ *                       viewport item overrides the ref Presence watches).
  *   animate-toast-out   a corner card leaving (toasts, the cookie banner, the
  *                       install prompt); no Radix here, so its owner unmounts
  *                       it on `animationend`, which reduced motion still fires.
@@ -657,6 +696,55 @@ summary {
   }
   &[data-motion="from-end"] {
     animation: metri-swap-in-end 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/*
+ * The desktop menu's one frame (`components/layout/DesktopNav.tsx`), placed
+ * from the bar's left edge by the variables the menu sets on its root: under
+ * the open trigger's centre (`--nav-center`), kept 1rem off both page edges
+ * (`--nav-root-left`, `--nav-page`), at the open panel's width (Radix's
+ * `--radix-navigation-menu-viewport-width`). It always eases to the next
+ * panel's size; it glides to the next trigger, and the caret rides with it,
+ * only between two open panels (`data-glide`), so a first open lands in place.
+ * The caret fades in and out with the frame. Reduced motion makes all of it
+ * instant (the rule near the end of this file).
+ */
+@utility nav-panel {
+  --nav-w: var(--radix-navigation-menu-viewport-width, 0px);
+  --nav-left: var(--nav-root-left, 0px);
+  translate: clamp(
+      calc(1rem - var(--nav-left)),
+      calc(var(--nav-center, 0px) - var(--nav-w) / 2),
+      calc(var(--nav-page, 100vw) - 1rem - var(--nav-left) - var(--nav-w))
+    )
+    0;
+  transition:
+    width 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  [data-glide] & {
+    transition-property: width, height, translate;
+  }
+}
+@keyframes metri-caret-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes metri-caret-out {
+  to {
+    opacity: 0;
+  }
+}
+@utility nav-caret {
+  &[data-state="visible"] {
+    animation: metri-caret-in 0.18s ease-out;
+  }
+  &[data-state="hidden"] {
+    animation: metri-caret-out 0.12s ease-in forwards;
+  }
+  [data-glide] & {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
@@ -883,6 +971,14 @@ summary {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* The header's Suspense placeholder, where the header is still to resolve
+   (a route whose path is only known at request time): the admin renders no
+   header, so its shell (or that shell's skeleton) takes the space back
+   before the header resolves to nothing. */
+body:has([data-admin-shell]) [data-header-slot] {
+  display: none;
 }
 
 /*

@@ -23,8 +23,15 @@ import { cn } from "@/lib/utils";
 
 /** Header account menu — shown when a session exists. Surfaces the admin link
  * for admins and a sign-out action. The session is read client-side so pages
- * stay statically generated. */
-export const UserMenu = ({ className }: { className?: string }) => {
+ * stay statically generated. `variant="row"` is the admin sidebar's foot: the
+ * avatar beside the name and email, the menu opening above it. */
+export const UserMenu = ({
+  className,
+  variant = "avatar",
+}: {
+  className?: string;
+  variant?: "avatar" | "row";
+}) => {
   const { data } = useSession();
   const { t, locale } = useI18n();
   const router = useRouter();
@@ -34,6 +41,7 @@ export const UserMenu = ({ className }: { className?: string }) => {
   const user = data.user;
   const role = (user as { role?: string }).role;
   const verifiedLabel = user.emailVerified ? t("account.verified") : null;
+  const row = variant === "row";
 
   const handleSignOut = (e: Event) => {
     e.preventDefault();
@@ -50,7 +58,10 @@ export const UserMenu = ({ className }: { className?: string }) => {
           .filter(Boolean)
           .join(", ")}
         className={cn(
-          "group inline-flex rounded-full focus-visible:ring-2 focus-visible:ring-brand/55 focus-visible:outline-none",
+          "group inline-flex focus-visible:ring-2 focus-visible:ring-brand/55 focus-visible:outline-none",
+          row
+            ? "w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-ink-800 data-[state=open]:bg-ink-800"
+            : "rounded-full",
           className,
         )}
       >
@@ -59,11 +70,24 @@ export const UserMenu = ({ className }: { className?: string }) => {
           email={user.email}
           image={user.image}
           verifiedLabel={verifiedLabel}
-          className="border-ink-600 bg-ink-800 text-ink-100 transition-colors group-hover:bg-ink-700 group-hover:text-ink-50"
+          className="shrink-0 border-ink-600 bg-ink-800 text-ink-100 transition-colors group-hover:bg-ink-700 group-hover:text-ink-50"
         />
+        {row ? (
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-medium text-ink-50">
+              {user.name}
+            </span>
+            <span className="block truncate text-xs text-ink-400">
+              {user.email}
+            </span>
+          </span>
+        ) : null}
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent>
+      <DropdownMenuContent
+        side={row ? "top" : "bottom"}
+        align={row ? "start" : "end"}
+      >
         <DropdownMenuLabel>
           <p className="truncate text-sm font-medium text-ink-50">
             {user.name}

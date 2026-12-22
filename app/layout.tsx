@@ -11,7 +11,8 @@ import { SearchCorner } from "@/components/command/SearchCorner";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import type { ToolNames } from "@/components/layout/site-nav";
-import { MAIN_ID, SkipLink } from "@/components/layout/SkipLink";
+import { MAIN_ID } from "@/components/layout/skip-targets";
+import { SkipLink } from "@/components/layout/SkipLink";
 import { CookieConsent } from "@/components/legal/CookieConsent";
 import { Providers } from "@/components/providers";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
@@ -140,8 +141,11 @@ const RootLayout = async ({ children }: { children: React.ReactNode }) => {
                 the locale switch). On routes whose path is known at build time
                 PPR resolves it into the static shell; on a fully dynamic route
                 like /s/[id] it can't, so the boundary keeps that one route from
-                blocking instead of failing the prerender. */}
-            <Suspense fallback={<div className="h-16 shrink-0" />}>
+                blocking instead of failing the prerender. The admin has no
+                header, so its shell hides the placeholder (`globals.css`). */}
+            <Suspense
+              fallback={<div data-header-slot className="h-16 shrink-0" />}
+            >
               <Header
                 toolNames={TOOL_NAMES}
                 docTitles={featuredDocTitles(docsIndex)}

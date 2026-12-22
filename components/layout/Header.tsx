@@ -7,8 +7,6 @@ import { useEffect, useState } from "react";
 
 import { SearchButton } from "@/components/command/SearchButton";
 import {
-  ArrowLeftIcon,
-  BookmarkIcon,
   GearIcon,
   GithubIcon,
   InfoIcon,
@@ -36,11 +34,15 @@ import { Spinner } from "@/components/ui/Spinner";
 import { signOut, useSession } from "@/lib/auth/client";
 import type { DocTitles } from "@/lib/docs/featured";
 import { useI18n } from "@/lib/i18n";
-import { isAdminPath, isAuthPath, routePath } from "@/lib/i18n/routes";
-import { mobileAppReleases, webAppRepo } from "@/lib/site";
+import { isChromelessPath, routePath } from "@/lib/i18n/routes";
+import { webAppRepo } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-const iconButtonClass = buttonVariants({ variant: "secondary", size: "icon" });
+// Header controls share the 32 px of its Sign in button (`size: "sm"`).
+const iconButtonClass = cn(
+  buttonVariants({ variant: "secondary", size: "icon" }),
+  "size-8",
+);
 
 const sheetRowClass =
   "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-200 transition-colors hover:bg-ink-800 hover:text-ink-50";
@@ -49,13 +51,12 @@ const chipClass =
   "inline-flex items-center gap-2 rounded-full border border-ink-600 bg-ink-800 px-3 py-1.5 text-sm text-ink-200 transition-colors hover:border-ink-500/50 hover:text-ink-50";
 
 /**
- * The site header. Every page gets the grouped menu (`site-nav.ts`: a
- * dropdown bar from `md` up, accordions in the phone drawer). On `/admin` it
- * stays the same, kept lean: an Admin badge, no locale switch (the area is
- * English only); the admin's own sections live in its sidebar
- * (`components/admin/nav.ts`). `toolNames` and `docTitles` come from the root
- * layout, read on the server so the calculator and guide content never ship
- * to the browser.
+ * The site header. Every public page gets the grouped menu (`site-nav.ts`: a
+ * dropdown bar from `md` up, accordions in the phone drawer). The auth
+ * screens and `/admin` render without it (`isChromelessPath`): the admin
+ * shell has its own sidebar (`components/admin/AdminShell.tsx`).
+ * `toolNames` and `docTitles` come from the root layout, read on the server
+ * so the calculator and guide content never ship to the browser.
  */
 export const Header = ({
   toolNames,
@@ -79,11 +80,8 @@ export const Header = ({
     setMenuOpen(false);
   }, [pathname]);
 
-  if (isAuthPath(pathname)) return null;
+  if (isChromelessPath(pathname)) return null;
 
-  // On /admin the menu stays the public one (a way back to the site); the
-  // area's sections are its sidebar's.
-  const adminArea = isAdminPath(pathname);
   const sections = buildSiteNav(t, locale, toolNames, docTitles);
 
   const signInHref = routePath("signIn", locale);
@@ -99,11 +97,6 @@ export const Header = ({
       <Container className="flex h-16 items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
         <div className="flex items-center gap-2 md:justify-self-start">
           <Logo />
-          {adminArea && (
-            <span className="rounded-md border border-brand/30 bg-brand/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-brand uppercase">
-              Admin
-            </span>
-          )}
         </div>
 
         <DesktopNav
@@ -113,9 +106,8 @@ export const Header = ({
         />
 
         <div className="flex items-center gap-2 md:justify-self-end">
-          {/* Off on /admin like the locale switch; ⌘K still opens it there. */}
-          {!adminArea && <SearchButton />}
-          {!adminArea && <LocaleToggle />}
+          <SearchButton />
+          <LocaleToggle />
 
           {session ? (
             <UserMenu className="hidden sm:inline-flex" />
@@ -165,42 +157,12 @@ export const Header = ({
                 {t("nav.links")}
               </p>
               <div className="mt-2 flex flex-wrap gap-2 px-1">
-                {adminArea ? (
-                  <>
-                    <SheetClose asChild>
-                      <Link
-                        href={routePath("home", locale)}
-                        className={chipClass}
-                      >
-                        <ArrowLeftIcon size={15} />
-                        {t("nav.home")}
-                      </Link>
-                    </SheetClose>
-                    <SheetClose asChild>
-                      <a
-                        href={mobileAppReleases}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={chipClass}
-                      >
-                        <BookmarkIcon size={15} className="text-brand" />
-                        {t("nav.changelog")}
-                      </a>
-                    </SheetClose>
-                  </>
-                ) : (
-                  <>
-                    <SheetClose asChild>
-                      <Link
-                        href={routePath("about", locale)}
-                        className={chipClass}
-                      >
-                        <InfoIcon size={15} />
-                        {t("footer.about")}
-                      </Link>
-                    </SheetClose>
-                  </>
-                )}
+                <SheetClose asChild>
+                  <Link href={routePath("about", locale)} className={chipClass}>
+                    <InfoIcon size={15} />
+                    {t("footer.about")}
+                  </Link>
+                </SheetClose>
                 <SheetClose asChild>
                   <a
                     href={webAppRepo}
