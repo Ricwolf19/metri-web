@@ -260,6 +260,91 @@ export const EXERCISE_NAMES: Record<string, Record<Locale, string>> = {
     es: "Elevación de rodillas colgado",
     en: "Hanging Knee Raise",
   },
+  // Variants (seed v22)
+  "smith-machine-shoulder-press": {
+    es: "Press militar en Smith",
+    en: "Smith Machine Shoulder Press",
+  },
+  "single-arm-dumbbell-shoulder-press": {
+    es: "Press militar a una mano con mancuerna",
+    en: "Single-Arm Dumbbell Shoulder Press",
+  },
+  "smith-machine-incline-press": {
+    es: "Press inclinado en Smith",
+    en: "Smith Machine Incline Press",
+  },
+  "machine-incline-press": {
+    es: "Press inclinado en máquina",
+    en: "Machine Incline Press",
+  },
+  "incline-push-up": {
+    es: "Lagartijas inclinadas (manos elevadas)",
+    en: "Incline Push-Up (Hands Elevated)",
+  },
+  "cable-rear-delt-fly": {
+    es: "Hombro posterior en polea",
+    en: "Cable Rear Delt Fly",
+  },
+  "cable-face-pull": { es: "Face pull en polea", en: "Cable Face Pull" },
+  "single-arm-cable-row": {
+    es: "Remo en polea a una mano",
+    en: "Single-Arm Cable Row",
+  },
+  "inverted-row": { es: "Remo invertido", en: "Inverted Row" },
+  "single-arm-lat-pulldown": {
+    es: "Jalón al pecho a una mano",
+    en: "Single-Arm Lat Pulldown",
+  },
+  "single-leg-press": { es: "Prensa a una pierna", en: "Single-Leg Press" },
+  "machine-hip-thrust": {
+    es: "Hip thrust en máquina",
+    en: "Machine Hip Thrust",
+  },
+  "smith-machine-hip-thrust": {
+    es: "Hip thrust en Smith",
+    en: "Smith Machine Hip Thrust",
+  },
+  "single-leg-hip-thrust": {
+    es: "Hip thrust a una pierna",
+    en: "Single-Leg Hip Thrust",
+  },
+  "glute-bridge": { es: "Puente de glúteo", en: "Glute Bridge" },
+  "seated-leg-curl": { es: "Curl femoral sentado", en: "Seated Leg Curl" },
+  "single-leg-extension": {
+    es: "Extensión de cuádriceps a una pierna",
+    en: "Single-Leg Extension",
+  },
+  "calf-press": { es: "Pantorrillas en prensa", en: "Calf Press (Leg Press)" },
+  "concentration-curl": { es: "Curl concentrado", en: "Concentration Curl" },
+  "dumbbell-preacher-curl": {
+    es: "Curl Scott a una mano con mancuerna",
+    en: "Single-Arm Dumbbell Preacher Curl",
+  },
+  "bayesian-cable-curl": {
+    es: "Curl bayesiano en polea",
+    en: "Bayesian Cable Curl",
+  },
+  "band-curl": { es: "Curl de bíceps con banda", en: "Band Bicep Curl" },
+  "single-arm-dumbbell-overhead-extension": {
+    es: "Tríceps tras nuca a una mano con mancuerna",
+    en: "Single-Arm Dumbbell Overhead Extension",
+  },
+  "single-arm-cable-overhead-extension": {
+    es: "Tríceps tras nuca en polea a una mano",
+    en: "Single-Arm Cable Overhead Extension",
+  },
+  "rope-pushdown": {
+    es: "Extensiones de tríceps en polea con cuerda",
+    en: "Rope Pushdown",
+  },
+  "single-arm-cable-pushdown": {
+    es: "Extensión de tríceps en polea a una mano",
+    en: "Single-Arm Cable Pushdown",
+  },
+  "band-pushdown": {
+    es: "Extensiones de tríceps con banda",
+    en: "Band Pushdown",
+  },
 };
 
 const CATALOG_NAMES = new Map(EXERCISE_CATALOG.map((e) => [e.id, e.name]));
