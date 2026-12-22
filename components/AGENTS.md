@@ -6,8 +6,11 @@ and the app phones have [their own guide](marketing/AGENTS.md).
 
 ## Motion
 
-- **Hero copy and anything above the fold stay CSS-only** (`animate-rise`). The hero's only
-  script is the decorative `HeroField` canvas ([marketing guide](marketing/AGENTS.md)).
+- **Hero copy and anything above the fold stay CSS-only** (`animate-rise`), the rotating
+  headline included. The hero's one script is its sample-week map (`HeroWeekMap`, owner's call
+  2026-12-21): server-rendered first frame, plays only on screen and unpaused, still under
+  reduced motion, its cards draggable from `xl` but never by touch
+  ([marketing guide](marketing/AGENTS.md)).
 - **Below the fold**, reveal with `Reveal` (`components/motion/Reveal.tsx`) inside a
   `MotionProvider` (`components/motion/MotionProvider.tsx`); today the landing and the knowledge
   check's session load one. Animate with `m`; never import `motion` (the full component):
