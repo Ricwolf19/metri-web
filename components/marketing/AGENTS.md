@@ -30,12 +30,16 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
   one, CSS only; below `sm`, one pull-down button naming the current calculator, opening a
   non-modal `DropdownMenu` of radio items (the page keeps its scrollbar), the same bar under the
   name and the active row.
-- **The landing leads with what Metri gives; the plans close it** (owner's calls, 2026-12-10):
-  the ownership beat lists the promise a line each (offline, export, MIT), then the three ways to
-  use Metri as the app's Plan screen names them (`BenefitsPanel brief`: name, price, tagline, no
-  feature lists, linking the About page's full `PlansSection` at `#plans`) and `PlansNote short`,
-  Premium a work in progress (a label and a dashed card, never a link), then Download and sign-up.
-  The hero says nothing about Premium.
+- **The landing leads with what Metri gives; the plans close it** (owner's calls, 2026-12-10 and
+  2026-12-21): the ownership beat lists the promise a line each (offline, export, MIT), then two
+  cards (`OwnershipSection`). The free one holds Local and the free account as the app's Plan
+  screen names them (name, price, tagline, two lines of its feature list) and the two ways to
+  start, Download and sign-up. Premium, a work in progress (a dashed card and a label, never a
+  link), lists what it will add: sync, the web views and the monthly report (built, waiting on
+  sync, so `SyncPausedNote` sits under them), then the planned perks, each tagged "Planned"
+  (requests and questions first, future apps), and `PlansNote short`. A link row closes it: the
+  About page's full comparison (`PlansSection`, `#plans`, where `BenefitsPanel` lists the same
+  perk) and the source. The hero says nothing about Premium.
 - **The hero says what the site is**: a mobile app and a website, built on published research
   (owner's call, 2026-12-21, the prototype's "week replay"). Copy on the left, a sample week on
   the body on the right; below `xl` the copy comes first (headline, lead, ways in, stats) and

@@ -628,8 +628,29 @@ export const es: Record<TranslationKey, string> = {
   "own.title": "Gratis para usar.",
   "own.highlight": "Tuyo de verdad.",
   "own.subtitle":
-    "Todo en la app y en esta web es gratis. Hoy nada en Metri es de pago: las tres formas de usar Metri solo cambian en qué guardas fuera de tu teléfono.",
+    "Todo en la app y en esta web es gratis. Hoy nada en Metri es de pago; Premium, aún en construcción, suma sincronización y algunas ventajas.",
   "own.compare": "Compara los planes",
+  "own.freeKicker": "Todas las funciones, gratis",
+  "own.premium.kicker": "Lo que va a sumar",
+  "own.premium.planned": "Planeado",
+  "own.premium.sync": "Sincronización y respaldo",
+  "own.premium.syncBody":
+    "Entrenamiento, cuerpo y comida, iguales en cada teléfono donde inicies sesión.",
+  "own.premium.web": "Tus datos en la web",
+  "own.premium.webBody":
+    "Tu página de actividad y el mapa corporal y de entrenamiento, exportables en CSV, Excel o PDF.",
+  "own.premium.report": "Un reporte mensual",
+  "own.premium.reportBody":
+    "Un veredicto, qué cambió y tu siguiente paso, con el reporte completo en PDF.",
+  "own.premium.ideas": "Tus ideas primero",
+  "own.premium.ideasBody":
+    "Las propuestas de los miembros Premium suben en la lista.",
+  "own.premium.answers": "Respuestas primero",
+  "own.premium.answersBody":
+    "Las preguntas de los miembros Premium se responden primero.",
+  "own.premium.apps": "Apps futuras",
+  "own.premium.appsBody":
+    "Incluidas cuando lleguen; hay una app para reloj en desarrollo.",
   "plans.own1": "Funciona sin conexión",
   "plans.own2": "Exporta e importa en JSON",
   "plans.own3": "Licencia MIT · sin anuncios ni rastreo",
@@ -663,6 +684,7 @@ export const es: Record<TranslationKey, string> = {
   "plans.premium.f2": "Dispositivos ilimitados, siempre sincronizados",
   "plans.premium.f3": "Vistas de actividad sincronizada en la web",
   "plans.premium.f4": "Apps futuras incluidas (versión para reloj en progreso)",
+  "plans.premium.f5": "Prioridad en tus propuestas y preguntas (planeado)",
   // Mientras los puentes del sync están en pausa (lib/sync/paused.ts).
   "sync.paused":
     "La sincronización está pausada temporalmente por mantenimiento.",
