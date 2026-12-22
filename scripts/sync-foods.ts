@@ -1,12 +1,13 @@
 /**
  * Copies the app's food catalogue into `lib/foods/data/` (root AGENTS.md, Two repos): the
- * curated staples, the FNDDS foods and the Spanish portion rules, their type-only imports
- * pointed at `lib/foods/types.ts`. The app is the source: change it there, then run
+ * curated staples, the FNDDS foods, the Spanish portion rules and the Open Food Facts Mexico
+ * extract (`packaged.data.ts`, ODbL), their type-only imports pointed at `lib/foods/types.ts`,
+ * and the data's licence notice (`ATTRIBUTION.md`). The app is the source: change it there, then run
  *
  *   bun scripts/sync-foods.ts                      # the checkout at ../metri-mobile
  *   METRI_MOBILE=/path/to/metri-mobile bun scripts/sync-foods.ts
  *
- * `lib/foods/data.test.ts` fails when the copies drift from the app's checkout.
+ * `lib/foods/catalog.test.ts` fails when the copies drift from the app's checkout.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";

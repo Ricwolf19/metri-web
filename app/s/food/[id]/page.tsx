@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ArrowRightIcon } from "@/components/icons";
+import { OffCredit } from "@/components/foods/OffCredit";
 import { Container } from "@/components/shared/Container";
 import { ShareSkeleton } from "@/components/skeletons/ShareSkeleton";
 import { formatNumber } from "@/lib/foods/amount-text";
@@ -39,7 +40,9 @@ export const generateMetadata = async ({
   const data = sharedFood(id, getter(await searchParams));
   if (!data) return {};
   const title = `${data.name} · ${data.amount}: ${data.values.kcal} kcal`;
-  const description = data.t("foods.rawNote");
+  const description = data.t(
+    data.kind === "catalog" ? "foods.rawNote" : "foods.packaged.labelNote",
+  );
   const image = absoluteUrl(data.ogImage);
   return {
     title,
@@ -66,7 +69,8 @@ const SharedFood = async ({
   const data = sharedFood(id, getter(await searchParams));
   if (!data) notFound();
   const { t, locale, values } = data;
-  const n = (v: number) => formatNumber(v, locale, 1);
+  const n = (v: number | null) =>
+    v == null ? "—" : `${formatNumber(v, locale, 1)} g`;
 
   return (
     <Container className="py-16 sm:py-24">
@@ -81,8 +85,8 @@ const SharedFood = async ({
         </p>
         <p className="mt-2 text-ink-300">{data.amount}</p>
         <p className="mt-1 font-mono text-sm text-ink-400">
-          {t("foods.protein")} {n(values.proteinG)} g · {t("foods.carbsShort")}{" "}
-          {n(values.carbsG)} g · {t("foods.fat")} {n(values.fatG)} g
+          {t("foods.protein")} {n(values.proteinG)} · {t("foods.carbsShort")}{" "}
+          {n(values.carbsG)} · {t("foods.fat")} {n(values.fatG)}
         </p>
 
         <div className="mt-8 overflow-hidden rounded-card border border-ink-600">
@@ -103,7 +107,13 @@ const SharedFood = async ({
           {t("foods.shareOpen")}
           <ArrowRightIcon size={18} />
         </Link>
-        <p className="mt-4 text-sm text-ink-400">{t("foods.credit")}</p>
+        {data.kind === "catalog" ? (
+          <p className="mt-4 text-sm text-ink-400">{t("foods.credit")}</p>
+        ) : (
+          <p className="mt-4">
+            <OffCredit t={t} code={data.code} className="text-sm" />
+          </p>
+        )}
       </div>
     </Container>
   );

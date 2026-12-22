@@ -210,6 +210,11 @@ la [página de privacidad](https://metrifitness.com/es/privacidad).
 
 [MIT](./LICENSE) © 2026 Ricardo Tapia.
 
+La licencia MIT cubre el código. Los datos de alimentos empacados en
+`lib/foods/data/packaged.data.ts` derivan de Open Food Facts, © colaboradores de Open Food Facts,
+bajo la [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
+(`lib/foods/data/ATTRIBUTION.md`).
+
 ---
 
 <p align="center">

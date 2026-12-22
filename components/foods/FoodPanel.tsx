@@ -23,6 +23,8 @@ import {
 } from "@/lib/foods/amount-text";
 import {
   amountSearch,
+  chipsFor,
+  choicesFor,
   defaultAmount,
   readAmount,
 } from "@/lib/foods/amount-url";
@@ -34,11 +36,8 @@ import {
   MAX_GRAMS,
   type PortionLabel,
   sameWeight,
-  scale,
-  servingsFor,
-  unitChoices,
 } from "@/lib/foods/amounts";
-import type { CopyPer100 } from "@/lib/foods/copy";
+import { type CopyPer100, scaleCopy } from "@/lib/foods/copy";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -46,10 +45,11 @@ import { cn } from "@/lib/utils";
 export type PanelFood = {
   name: string;
   per100: CopyPer100;
-  servingG: number;
+  /** The serving in g; null for a packaged label that states none (100 g). */
+  servingG: number | null;
   /** Household portions in the page's language, lightest first. */
   portions: PortionLabel[];
-  /** "USDA FoodData Central (SR Legacy)". */
+  /** "USDA FoodData Central (SR Legacy)", "Open Food Facts (ODbL)". */
   source: string;
   sourceRecord?: string;
 };
@@ -85,11 +85,11 @@ export const FoodPanel = ({
 }) => {
   const { t, locale } = useI18n();
   const choices = useMemo(
-    () => unitChoices(food.servingG, food.portions),
+    () => choicesFor(food.servingG, food.portions),
     [food.servingG, food.portions],
   );
   const chips = useMemo(
-    () => servingsFor(food.servingG, food.portions),
+    () => chipsFor(food.servingG, food.portions),
     [food.servingG, food.portions],
   );
   const [amount, setAmountState] = useState<Amount>(
@@ -97,7 +97,8 @@ export const FoodPanel = ({
   );
   const [field, setField] = useState(String(amount.count));
   const grams = gramsOf(amount) ?? 0;
-  const values = scale({ ...food.per100, fiberG: 0 }, grams);
+  // A partial packaged label's unknown macro stays null, read "—".
+  const values = scaleCopy(food.per100, grams);
   const search = amountSearch(amount, choices);
   const unitValue =
     choices.find((c) => sameWeight(c.unitG, amount.unitG))?.unitG ?? GRAM_UNIT;
@@ -281,8 +282,8 @@ export const FoodPanel = ({
               {stat.label}
             </dt>
             <dd className="mt-1 font-mono text-2xl font-semibold text-ink-50">
-              {formatNumber(stat.value, locale, 1)}
-              {stat.unit && (
+              {stat.value == null ? "—" : formatNumber(stat.value, locale, 1)}
+              {stat.value != null && stat.unit && (
                 <span className="ml-1 text-sm text-ink-400">{stat.unit}</span>
               )}
             </dd>
@@ -302,7 +303,19 @@ export const FoodPanel = ({
         />
       </div>
 
-      <EnergySplit per100={food.per100} t={t} className="mt-8" />
+      {food.per100.proteinG != null &&
+        food.per100.carbsG != null &&
+        food.per100.fatG != null && (
+          <EnergySplit
+            per100={{
+              proteinG: food.per100.proteinG,
+              carbsG: food.per100.carbsG,
+              fatG: food.per100.fatG,
+            }}
+            t={t}
+            className="mt-8"
+          />
+        )}
     </section>
   );
 };
@@ -315,7 +328,7 @@ export const FoodPanelFromUrl = (props: {
   copySubject: string;
 }) => {
   const params = useSearchParams();
-  const choices = unitChoices(props.food.servingG, props.food.portions);
+  const choices = choicesFor(props.food.servingG, props.food.portions);
   return (
     <FoodPanel {...props} initial={readAmount((k) => params.get(k), choices)} />
   );

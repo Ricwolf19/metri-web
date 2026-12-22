@@ -90,7 +90,7 @@ The app signs in here and shares these contracts; change both sides together (th
 | Design tokens          | `app/globals.css`                                                               | `src/theme/tokens.ts`                                                                      |
 | Entitlements           | `lib/entitlements.ts` (`history` is web-only)                                   | `src/features/auth/entitlements.ts`                                                        |
 | Muscle model, catalog  | `lib/training/{muscles,muscle-load,catalog}.ts`                                 | `src/features/training/{muscles,muscle-load,exercises.seed}.ts`                            |
-| Food catalogue         | `lib/foods/data` (copied by `scripts/sync-foods.ts`), `lib/foods/amounts.ts`    | `src/features/nutrition/{foods,fndds}.data.ts`, `portions.ts`, `amounts.ts`, `diary.ts`    |
+| Food catalogue         | `lib/foods/data` (copied by `scripts/sync-foods.ts`), `lib/foods/amounts.ts`, `lib/foods/packaged.ts` | `src/features/nutrition/{foods,fndds,packaged}.data.ts`, `ATTRIBUTION.md`, `portions.ts`, `amounts.ts`, `diary.ts`, `packaged.ts`, `barcode.ts` |
 | Exercise library       | `lib/training/{exercise-names,exercise-content,catalog-rest}.ts`                | `src/features/training/{exercise-content,catalog-rest}.ts`                                 |
 | Body math, map colours | `lib/body/{sites,weekly,map}.ts`                                                | `src/features/body/{sites,weekly}.ts`, `src/features/training/muscle-colors.ts`            |
 | Near you               | `lib/nearby.ts`                                                                 | `src/features/nearby/nearby.ts`                                                            |

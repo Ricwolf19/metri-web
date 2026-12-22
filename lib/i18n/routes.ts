@@ -239,10 +239,15 @@ const routeIdForPath = (pathname: string): RouteId | null => {
  * path only gains `/es` (`/docs`) needs no entry. */
 const NESTED: RouteId[] = ["exercises", "foods"];
 
-/** A nested index's own translated sub-segments (`/foods/category/…` ↔
- * `/es/alimentos/categoria/…`), swapped after the index's path. */
+/** A nested index's own sub-segments (`/foods/category/…` ↔
+ * `/es/alimentos/categoria/…`), swapped after the index's path. A packaged
+ * product's page (`/foods/p/<code>` ↔ `/es/alimentos/p/<code>`) keeps its
+ * segment in both languages (`PACKAGED_SEGMENT`, `lib/foods/library.ts`). */
 const NESTED_SEGMENTS: Partial<Record<RouteId, Record<Locale, string>[]>> = {
-  foods: [{ en: "category", es: "categoria" }],
+  foods: [
+    { en: "category", es: "categoria" },
+    { en: "p", es: "p" },
+  ],
 };
 
 const swapSegments = (

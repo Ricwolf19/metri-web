@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 import { formatNumber } from "@/lib/foods/amount-text";
 import { energyShares, kilojoules } from "@/lib/foods/amounts";
-import { FOOD_CATEGORY_KEY, foodPath } from "@/lib/foods/library";
+import { FOOD_CATEGORY_KEY } from "@/lib/foods/library";
 import { sharedFood } from "@/lib/foods/shared";
 import {
   clip,
@@ -16,7 +16,8 @@ import {
 } from "@/lib/og/render";
 
 /**
- * GET /og/food?id=<food>&locale=<en|es>[&g=|&n=&u=] — a shared food's card:
+ * GET /og/food?id=<food>&locale=<en|es>[&g=|&n=&u=] — a shared food's card
+ * (a catalogue food, or a packaged product by `off:<code>`):
  * its name and amount, the kcal, and protein, carbs and fat in their colours,
  * drawn with the share images' frame (`lib/og/render`). Noindex; cached at the
  * CDN, since a food's numbers only change with a deploy.
@@ -28,24 +29,29 @@ export const GET = (req: Request) => {
   );
   if (!data) return new Response("Unknown food", { status: 400 });
   const { t, locale, values } = data;
-  const shares = energyShares(data.food);
+  const { proteinG, carbsG, fatG } = data.per100;
+  // A partial packaged label's split can't be known: no percentages then.
+  const shares =
+    proteinG != null && carbsG != null && fatG != null
+      ? energyShares({ proteinG, carbsG, fatG })
+      : null;
   const macros = [
     {
       label: t("foods.protein"),
       g: values.proteinG,
-      pct: shares.protein,
+      pct: shares?.protein,
       color: OG_COLOR.protein,
     },
     {
       label: t("foods.carbs"),
       g: values.carbsG,
-      pct: shares.carbs,
+      pct: shares?.carbs,
       color: OG_COLOR.carbs,
     },
     {
       label: t("foods.fat"),
       g: values.fatG,
-      pct: shares.fat,
+      pct: shares?.fat,
       color: OG_COLOR.fat,
     },
   ];
@@ -63,7 +69,14 @@ export const GET = (req: Request) => {
             color: OG_COLOR.brand,
           }}
         >
-          {clip(t(FOOD_CATEGORY_KEY[data.category]), 60)}
+          {clip(
+            data.kind === "catalog"
+              ? t(FOOD_CATEGORY_KEY[data.category])
+              : [t("foods.packaged.eyebrow"), data.brand]
+                  .filter(Boolean)
+                  .join(" · "),
+            60,
+          )}
         </span>
         <span
           style={{
@@ -104,7 +117,7 @@ export const GET = (req: Request) => {
               }}
             >
               <span style={{ fontSize: "20px", color: OG_COLOR.muted }}>
-                {m.label} · {m.pct}%
+                {m.pct == null ? m.label : `${m.label} · ${m.pct}%`}
               </span>
               <span
                 style={{
@@ -113,15 +126,19 @@ export const GET = (req: Request) => {
                   color: OG_COLOR.text,
                 }}
               >
-                {formatNumber(m.g, locale, 1)} g
+                {m.g == null ? "—" : `${formatNumber(m.g, locale, 1)} g`}
               </span>
             </div>
           ))}
         </div>
       </div>
       <OgFooter
-        url={ogUrl(foodPath(data.food.id, locale))}
-        note="USDA FoodData Central"
+        url={ogUrl(data.path)}
+        note={
+          data.kind === "catalog"
+            ? "USDA FoodData Central"
+            : "Open Food Facts (ODbL)"
+        }
       />
     </OgFrame>,
     {

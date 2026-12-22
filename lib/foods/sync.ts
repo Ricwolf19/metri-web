@@ -9,6 +9,8 @@ export const FOOD_FILES = [
   "foods.data.ts",
   "fndds.data.ts",
   "portions.ts",
+  "packaged.data.ts",
+  "ATTRIBUTION.md",
 ] as const;
 
 /** Where the copies' types live, from `lib/foods/data/`. */
@@ -17,11 +19,18 @@ const TYPES = "../types";
 const HEADER =
   "// COPIED from the app (metri-mobile src/features/nutrition) by scripts/sync-foods.ts: do not edit.\n";
 
+/** The data's licence notice (the app's `ATTRIBUTION.md`) is copied whole, under a note. Its
+ * relative links are the app's: they point into metri-mobile, where the rows are built. */
+const MD_HEADER =
+  "<!-- COPIED from the app (metri-mobile src/features/nutrition/ATTRIBUTION.md) by scripts/sync-foods.ts: do not edit. Its relative links are the app repo's. -->\n\n";
+
 /**
  * A copy of one of the app's files: its type-only imports pointed at `lib/foods/types.ts`,
- * nothing else touched. A value import would pull the app's modules in, so it throws.
+ * nothing else touched. A value import would pull the app's modules in, so it throws. A
+ * Markdown file (the licence notice) only gains a note at its top.
  */
 export const rewriteFoodFile = (name: string, source: string): string => {
+  if (name.endsWith(".md")) return MD_HEADER + source;
   const lines = source.split("\n").map((line) => {
     if (!/^import\s/.test(line)) return line;
     const typeOnly = /^import type \{[^}]+\} from '[^']+';$/.exec(line);

@@ -21,6 +21,7 @@ import {
   FOOD_CATEGORIES,
   FOOD_COUNT,
   foodLinks,
+  packagedPath,
 } from "./library";
 import { appNutritionDir, FOOD_FILES, rewriteFoodFile } from "./sync";
 
@@ -93,6 +94,12 @@ describe("the food catalogue", () => {
     expect(alternatePathname("/foods/category/dairy", "es")).toBe(
       "/es/alimentos/categoria/dairy",
     );
+    expect(alternatePathname(packagedPath("7501055300075", "en"), "es")).toBe(
+      "/es/alimentos/p/7501055300075",
+    );
+    expect(alternatePathname("/es/alimentos/p/7501055300075", "en")).toBe(
+      packagedPath("7501055300075", "en"),
+    );
   });
 
   it("links only guides that exist in both languages", () => {
@@ -113,7 +120,7 @@ const filesIn = (dir: string): string[] =>
   });
 
 describe("the copied data", () => {
-  it("is read only by the server-only catalogue", () => {
+  it("is read only by the server-only catalogue and packaged foods", () => {
     const importers = ["app", "components", "lib", "scripts"]
       .flatMap((dir) => filesIn(path.join(ROOT, dir)))
       .filter((f) => /\.tsx?$/.test(f) && !f.includes("lib/foods/data/"))
@@ -124,10 +131,23 @@ describe("the copied data", () => {
         ),
       )
       .map((f) => path.relative(ROOT, f));
-    expect(importers).toEqual(["lib/foods/catalog.ts"]);
+    expect(importers.sort()).toEqual([
+      "lib/foods/catalog.ts",
+      "lib/foods/packaged.ts",
+    ]);
+    for (const f of importers)
+      expect(readFileSync(path.join(ROOT, f), "utf8"), f).toMatch(
+        /^import "server-only";/,
+      );
+  });
+
+  it("copies the licence notice whole, under a note", () => {
+    const md = rewriteFoodFile("ATTRIBUTION.md", "# Food data\n");
+    expect(md.startsWith("<!-- COPIED")).toBe(true);
+    expect(md.endsWith("# Food data\n")).toBe(true);
     expect(
-      readFileSync(path.join(ROOT, "lib/foods/catalog.ts"), "utf8"),
-    ).toMatch(/^import "server-only";/);
+      readFileSync(path.join(ROOT, "lib/foods/data/ATTRIBUTION.md"), "utf8"),
+    ).toMatch(/Open Database License/);
   });
 
   it("points only its type imports at lib/foods/types.ts", () => {
@@ -145,7 +165,8 @@ describe("the copied data", () => {
 
 /**
  * The copies against the app's own files, when its checkout sits beside this
- * one (or `METRI_MOBILE` names it). CI has none and skips this; run
+ * one (or `METRI_MOBILE` names it), byte for byte: the catalogue, the Open
+ * Food Facts extract and its licence notice. CI has none and skips this; run
  * `bun run test` locally after the app's catalogue moves, then
  * `bun scripts/sync-foods.ts`.
  */

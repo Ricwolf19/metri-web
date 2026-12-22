@@ -203,6 +203,11 @@ cookies, and the sync server stores your rows as data it never reads. Details on
 
 [MIT](./LICENSE) © 2026 Ricardo Tapia.
 
+The MIT licence covers the code. The packaged food data in `lib/foods/data/packaged.data.ts`
+is a derivative of Open Food Facts, © Open Food Facts contributors, under the
+[Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
+(`lib/foods/data/ATTRIBUTION.md`).
+
 ---
 
 <p align="center">

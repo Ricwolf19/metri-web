@@ -24,7 +24,7 @@ export const FoodShareDialog = ({
   return (
     <ShareResultDialog
       analyticsId={`food-${id}`}
-      fileName={`metri-${id}.png`}
+      fileName={`metri-${id.replace(/[^a-z0-9-]/gi, "-")}.png`}
       triggerLabel={t("foods.shareCta")}
       title={t("foods.shareTitle")}
       description={t("foods.shareDesc")}

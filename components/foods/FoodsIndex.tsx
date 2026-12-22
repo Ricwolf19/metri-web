@@ -6,6 +6,7 @@ import {
   FoodBrowserFromUrl,
 } from "@/components/foods/FoodBrowser";
 import { FoodList } from "@/components/foods/FoodList";
+import { OffCredit } from "@/components/foods/OffCredit";
 import { ChevronRightIcon } from "@/components/icons";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Container } from "@/components/shared/Container";
@@ -25,6 +26,7 @@ import {
   FOOD_COUNT,
   foodPath,
 } from "@/lib/foods/library";
+import { packagedCount } from "@/lib/foods/packaged";
 import { createT, type Locale } from "@/lib/i18n/config";
 import { routePath } from "@/lib/i18n/routes";
 import { absoluteUrl } from "@/lib/utils";
@@ -52,6 +54,7 @@ export const FoodsIndex = ({ locale }: { locale: Locale }) => {
   }));
 
   const counts = categoryCounts();
+  const packaged = packagedCount();
   const staples = (
     <div className="space-y-8">
       {sections.map((s) => (
@@ -133,18 +136,30 @@ export const FoodsIndex = ({ locale }: { locale: Locale }) => {
             staples, so the page stays prerendered and links every category. */}
         <Suspense
           fallback={
-            <FoodBrowser category={null} counts={counts}>
+            <FoodBrowser
+              category={null}
+              counts={counts}
+              packagedCount={packaged}
+            >
               {staples}
             </FoodBrowser>
           }
         >
-          <FoodBrowserFromUrl category={null} counts={counts}>
+          <FoodBrowserFromUrl
+            category={null}
+            counts={counts}
+            packagedCount={packaged}
+          >
             {staples}
           </FoodBrowserFromUrl>
         </Suspense>
 
         <div className="mt-12 text-sm text-ink-400">
           <p>{t("foods.credit")}</p>
+          <p className="mt-2">
+            {t("foods.packaged.indexLicence")}{" "}
+            <OffCredit t={t} className="text-sm" />
+          </p>
         </div>
       </Container>
     </>

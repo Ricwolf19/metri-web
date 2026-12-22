@@ -100,3 +100,28 @@ export const foodLinks = (
 /** USDA's page for a food, by its FoodData Central id. */
 export const fdcUrl = (fdcId: number): string =>
   `https://fdc.nal.usda.gov/food-details/${fdcId}/nutrients`;
+
+/**
+ * Whether search engines index the packaged products' pages
+ * (`/foods/p/<code>`). Off for now (owner's call, 2026-12-21): 15,000 labels
+ * with little text beside their numbers read as thin content. Flip it to
+ * `true` to drop their `noindex` and list them in the sitemap.
+ */
+export const PACKAGED_INDEXABLE = false;
+
+/** The segment a packaged product's page sits under, the same in both languages. */
+export const PACKAGED_SEGMENT = "p";
+
+/** A packaged product's page, by its canonical barcode (`/foods/p/7501055300075`). */
+export const packagedPath = (code: string, locale: Locale): string =>
+  `${routePath("foods", locale)}/${PACKAGED_SEGMENT}/${code}`;
+
+/** Open Food Facts, credited under a list of its products. */
+export const OFF_URL = "https://world.openfoodfacts.org";
+
+/** Open Food Facts' page for a product, its data's source and credit. */
+export const offProductUrl = (code: string): string =>
+  `${OFF_URL}/product/${code}`;
+
+/** The source a packaged product's numbers come from, as Copy names it. */
+export const PACKAGED_SOURCE = "Open Food Facts (ODbL)";
