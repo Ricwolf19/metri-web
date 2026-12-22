@@ -26,9 +26,15 @@ the pages' routes, metadata and cards follow [`app/AGENTS.md`](../../app/AGENTS.
 
 - **`library.ts` is the site's own part**: the index's category order, the labels, the related
   exercises (a shared main muscle first) and the guides and calculators an exercise links.
-- **The index filters by main muscle, as the app's library does**, and by kit; the filters live in
-  the URL (`?muscle=`, `?equipment=`, `?q=`) through the History API, and its Suspense fallback is
-  the whole list, so the HTML links every exercise.
+- **The index is the library frame the foods share** (`components/library`, described in
+  [`lib/foods/AGENTS.md`](../foods/AGENTS.md#pages-and-their-urls)): a filter column (folding away
+  on desktop, a sheet on phones) with the body part, the main muscle (as the app's library filters)
+  and the kit, each option counting what it would leave with the other filters on; the search,
+  the sort (by body part, in its sections, or one list by name or rest) and the active filters as
+  chips. The filters live in the URL (`?q=`, `?category=`, `?muscle=`, `?equipment=`, `?sort=`,
+  `exerciseFiltersFromParams` and `exerciseFiltersQuery` in `library.ts`) through the History
+  API, and its Suspense fallback is the whole list, so the HTML links every exercise. An exercise
+  page's breadcrumb opens the index on its body part (`exerciseCategoryPath`).
 - **An exercise without cues still has its page** (muscles, kit, rest, the exercises that share
   its muscles), saying its own cues are not written yet. When the app writes them, they arrive with
   the next copy.

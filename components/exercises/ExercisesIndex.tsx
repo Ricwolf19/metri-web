@@ -71,7 +71,7 @@ export const ExercisesIndex = ({ locale }: { locale: Locale }) => {
         compact
         share
       />
-      <Container className="py-12 sm:py-16">
+      <Container className="max-w-7xl py-10 sm:py-14">
         {/* Suspense isolates `useSearchParams` (shared filters) so the page
             stays statically prerendered; the fallback is the same list,
             unfiltered, so the HTML carries a link to every exercise. */}

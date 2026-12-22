@@ -23,7 +23,7 @@ import {
   exerciseLinks,
   exerciseName,
   exercisePath,
-  exerciseSectionId,
+  exerciseCategoryPath,
   getExercise,
   relatedExercises,
   REST_TIER_KEY,
@@ -190,7 +190,7 @@ export const ExerciseArticle = ({
             </li>
             <li>
               <Link
-                href={`${indexPath}#${exerciseSectionId(exercise.category)}`}
+                href={exerciseCategoryPath(exercise.category, locale)}
                 className="text-ink-300 hover:text-ink-200"
               >
                 {category}

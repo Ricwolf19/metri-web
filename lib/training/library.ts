@@ -8,7 +8,11 @@ import {
 } from "@/lib/training/catalog";
 import { CATALOG_REST_SECONDS } from "@/lib/training/catalog-rest";
 import { EXERCISE_NAMES } from "@/lib/training/exercise-names";
-import type { ExerciseCategory } from "@/lib/training/muscles";
+import {
+  type ExerciseCategory,
+  MUSCLE_HEADS,
+  type MuscleHead,
+} from "@/lib/training/muscles";
 
 /**
  * The public exercise library (`/exercises`, `/es/ejercicios`): the catalog
@@ -17,7 +21,7 @@ import type { ExerciseCategory } from "@/lib/training/muscles";
  */
 
 /** The day the library's content last changed: its sitemap `<lastmod>`. */
-export const EXERCISES_UPDATED_ON = "2026-12-10";
+export const EXERCISES_UPDATED_ON = "2026-12-21";
 
 /** The index's sections, top to bottom. */
 export const LIBRARY_CATEGORIES: readonly ExerciseCategory[] = [
@@ -72,7 +76,80 @@ export const exerciseName = (id: string, locale: Locale): string =>
 export const exercisePath = (id: string, locale: Locale): string =>
   `${routePath("exercises", locale)}/${id}`;
 
-/** A category's section on the index: its rail link and the breadcrumb's. */
+/** The index's orders: grouped by body part (its sections), or one list. */
+export const EXERCISE_SORTS = [
+  "category",
+  "name",
+  "rest-asc",
+  "rest-desc",
+] as const;
+
+export type ExerciseSort = (typeof EXERCISE_SORTS)[number];
+
+export const EXERCISE_SORT_KEY: Record<ExerciseSort, TranslationKey> = {
+  category: "exercises.sort.category",
+  name: "exercises.sort.name",
+  "rest-asc": "exercises.sort.restAsc",
+  "rest-desc": "exercises.sort.restDesc",
+};
+
+/** The index's filters, as its URL carries them (`?q=`, `?category=`,
+ * `?muscle=`, `?equipment=`, `?sort=`); `""` is "any". */
+export type ExerciseFilters = {
+  q: string;
+  category: ExerciseCategory | "";
+  muscle: MuscleHead | "";
+  equipment: Equipment | "";
+  sort: ExerciseSort;
+};
+
+export const NO_EXERCISE_FILTERS: ExerciseFilters = {
+  q: "",
+  category: "",
+  muscle: "",
+  equipment: "",
+  sort: "category",
+};
+
+const oneOf = <T extends string>(
+  list: readonly T[],
+  value: string | null,
+): T | "" => list.find((item) => item === value) ?? "";
+
+/** The filters a URL asks for; anything the catalog doesn't know reads as
+ * "any". `kits` is the equipment the index lists. */
+export const exerciseFiltersFromParams = (
+  params: { get: (name: string) => string | null },
+  kits: readonly Equipment[],
+): ExerciseFilters => ({
+  q: params.get("q") ?? "",
+  category: oneOf(LIBRARY_CATEGORIES, params.get("category")),
+  muscle: oneOf(MUSCLE_HEADS, params.get("muscle")),
+  equipment: oneOf(kits, params.get("equipment")),
+  sort: oneOf(EXERCISE_SORTS, params.get("sort")) || "category",
+});
+
+/** The query string for the filters, `""` for none (no `?`). */
+export const exerciseFiltersQuery = (f: ExerciseFilters): string => {
+  const params = new URLSearchParams();
+  const q = f.q.trim();
+  if (q) params.set("q", q);
+  if (f.category) params.set("category", f.category);
+  if (f.muscle) params.set("muscle", f.muscle);
+  if (f.equipment) params.set("equipment", f.equipment);
+  if (f.sort !== "category") params.set("sort", f.sort);
+  const qs = params.toString();
+  return qs ? `?${qs}` : "";
+};
+
+/** The index filtered to a body part (an exercise page's breadcrumb). */
+export const exerciseCategoryPath = (
+  category: ExerciseCategory,
+  locale: Locale,
+): string =>
+  `${routePath("exercises", locale)}${exerciseFiltersQuery({ ...NO_EXERCISE_FILTERS, category })}`;
+
+/** A category's section on the index (grouped by body part). */
 export const exerciseSectionId = (category: ExerciseCategory): string =>
   `exercises-${category}`;
 
