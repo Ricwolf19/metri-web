@@ -175,11 +175,11 @@ export const en = {
   "hero.lead":
     "A free app that logs your training, food and body, and a website that explains the why, built on published research.",
   "hero.phrase.1": "Train with the numbers *in view.*",
-  "hero.phrase.2": "See where every *set* lands.",
-  "hero.phrase.3": "Log it in the app. *Learn why* on the web.",
-  "hero.phrase.4": "Lift, eat and recover *by the research.*",
-  "hero.phrase.5": "Know what you trained, *and what you missed.*",
-  "hero.phrase.6": "Training, food and body, *in one free app.*",
+  "hero.phrase.2": "See which muscles *every set* hits.",
+  "hero.phrase.3": "Log it in the app, *learn why* here.",
+  "hero.phrase.4": "Lift and eat *by the research.*",
+  "hero.phrase.5": "Know what you *trained and missed.*",
+  "hero.phrase.6": "Lifts, food, body: *one free app.*",
   "hero.links": "More ways in",
   "hero.stats": "Metri in numbers",
   "hero.map.label":
