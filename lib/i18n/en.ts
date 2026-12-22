@@ -609,8 +609,29 @@ export const en = {
   "own.title": "Free to use.",
   "own.highlight": "Yours to keep.",
   "own.subtitle":
-    "Everything in the app and on this site is free. Nothing in Metri is paid today: the three ways to use it differ only in what lives beyond your phone.",
+    "Everything in the app and on this site is free. Nothing in Metri is paid today; Premium, still being built, adds sync and a few perks.",
   "own.compare": "Compare the plans",
+  "own.freeKicker": "Every feature, free",
+  "own.premium.kicker": "What it will add",
+  "own.premium.planned": "Planned",
+  "own.premium.sync": "Sync and backup",
+  "own.premium.syncBody":
+    "Training, body and food data, the same on every phone you sign in on.",
+  "own.premium.web": "Your data on the web",
+  "own.premium.webBody":
+    "Your activity page and the Body & training map, exportable as CSV, Excel or PDF.",
+  "own.premium.report": "A monthly report",
+  "own.premium.reportBody":
+    "A verdict, what changed and your next step, with the full report as a PDF.",
+  "own.premium.ideas": "Your ideas first",
+  "own.premium.ideasBody":
+    "Feature requests from Premium members move up the list.",
+  "own.premium.answers": "Answers first",
+  "own.premium.answersBody":
+    "Questions from Premium members get answered first.",
+  "own.premium.apps": "Future apps",
+  "own.premium.appsBody":
+    "Included as they arrive; a watch app is in progress.",
   "plans.own1": "Works fully offline",
   "plans.own2": "JSON export and import",
   "plans.own3": "MIT licence · no ads, no tracking",
@@ -643,6 +664,8 @@ export const en = {
   "plans.premium.f2": "Unlimited devices, always in sync",
   "plans.premium.f3": "Synced activity views on the web",
   "plans.premium.f4": "Future apps included (watch in progress)",
+  "plans.premium.f5":
+    "Priority on your feature requests and questions (planned)",
   // While the sync bridges are paused (lib/sync/paused.ts).
   "sync.paused": "Sync is temporarily paused for maintenance.",
   "sync.pausedActivity":

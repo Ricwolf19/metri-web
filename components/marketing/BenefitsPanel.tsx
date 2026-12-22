@@ -24,7 +24,7 @@ type Tier = {
 };
 
 /** Mirrors the mobile app's Plan screen (`src/app/plan.tsx`): Local, Free
- * account, Premium. Premium is sync only and a work in progress, with nothing
+ * account, Premium. Premium is sync (plus a planned perk) and a work in progress, with nothing
  * to request yet — there is no price, card or trial anywhere in the product. */
 const TIERS: Tier[] = [
   {
@@ -67,6 +67,7 @@ const TIERS: Tier[] = [
       "plans.premium.f2",
       "plans.premium.f3",
       "plans.premium.f4",
+      "plans.premium.f5",
     ],
   },
 ];
