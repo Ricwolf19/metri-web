@@ -465,19 +465,54 @@ summary {
 }
 
 /*
- * Hero backdrop — `HeroField.tsx` paints a pointer-reactive dot field on a 2D
- * canvas. The canvas is decorative only: the copy is server HTML with
- * `animate-rise`, so LCP never waits on it, and it fades in once it has drawn
- * its first frame. (An earlier WebGL version died under React's `<Activity>`
- * when a route was hidden; the 2D field keeps no GPU context and restarts its
- * loop from its effect, so a re-shown route paints again.)
+ * The hero's rotating headline (`Hero.tsx`), CSS only. Phrase 1 is the real
+ * `<h1>`; the other five are `aria-hidden` siblings in the same grid cell, so
+ * the cell is as tall as the longest and nothing below moves. Six phrases,
+ * 6 s each: a phrase eases in over the first 0.8 s of its slot, holds and
+ * eases out over the last 0.5 s. The `<h1>` starts 0.8 s into its slot, so it
+ * is already in place on the first frame. Reduced motion, or the landing's
+ * pause (`data-motion-paused` on the hero's map), shows phrase 1 alone.
  */
-.hero-field {
-  opacity: 0;
-  transition: opacity 0.9s ease-out;
+.hero-phrase {
+  grid-area: 1 / 1;
+  animation: hero-phrase 36s cubic-bezier(0.22, 1, 0.36, 1) infinite both;
+  animation-delay: calc(var(--k) * 6s - 0.8s);
 }
-.hero-field[data-ready="true"] {
-  opacity: 1;
+.hero-phrase[aria-hidden] {
+  opacity: 0;
+}
+@keyframes hero-phrase {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(0.25em);
+  }
+  2.2%,
+  15.3% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+  16.6%,
+  100% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(-0.2em);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-phrase {
+    animation: none !important;
+  }
+  .hero-phrase[aria-hidden] {
+    visibility: hidden;
+  }
+}
+[data-hero]:has([data-motion-paused="true"]) .hero-phrase {
+  animation: none;
+}
+[data-hero]:has([data-motion-paused="true"]) .hero-phrase[aria-hidden] {
+  visibility: hidden;
 }
 
 /* Soft brand orb — an ellipse that fades out on EVERY side, for glows that

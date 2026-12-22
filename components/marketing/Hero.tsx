@@ -1,58 +1,101 @@
-"use client";
+import Link from "next/link";
+import type { CSSProperties } from "react";
 
-import { HeroActions } from "@/components/marketing/HeroActions";
-import { HeroField } from "@/components/marketing/HeroField";
+import {
+  ArrowRightIcon,
+  CalculatorIcon,
+  CompassIcon,
+  DownloadIcon,
+  DumbbellIcon,
+  HeartIcon,
+} from "@/components/icons";
+import { WHY_TRAIN_SLUG } from "@/components/marketing/evidence";
+import { HeroWeekMap } from "@/components/marketing/hero/HeroWeekMap";
 import { Container } from "@/components/shared/Container";
+import { buttonVariants } from "@/components/ui/button";
+import { heroFigure, heroWeek } from "@/lib/body/hero-week";
 import { GUIDE_FLOOR } from "@/lib/docs/categories";
-import { useI18n } from "@/lib/i18n";
+import { createT, type Locale } from "@/lib/i18n/config";
 import type { TranslationKey } from "@/lib/i18n/en";
-import { CALC_IDS } from "@/lib/i18n/routes";
+import { CALC_IDS, routePath } from "@/lib/i18n/routes";
+import { cn } from "@/lib/utils";
 
-/** "Train. Understand. Thrive." — the middle beat gets the brand colour. A
- * beat is a sentence, so "Vive mejor." stays one. Falls back to the plain
- * string when a locale doesn't come in three beats. */
-const Headline = ({ title }: { title: string }) => {
-  const beats = title.split(/(?<=\.)\s+/);
-  if (beats.length !== 3) return <>{title}</>;
-  return (
-    <>
-      {beats[0]} <span className="text-brand italic">{beats[1]}</span>{" "}
-      {beats[2]}
-    </>
+const PHRASES = [
+  "hero.phrase.1",
+  "hero.phrase.2",
+  "hero.phrase.3",
+  "hero.phrase.4",
+  "hero.phrase.5",
+  "hero.phrase.6",
+] as const satisfies readonly TranslationKey[];
+
+/** "Train with the numbers *in view.*": the starred words take the brand. */
+const Phrase = ({ text }: { text: string }) =>
+  text.split(/\*([^*]+)\*/).map((part, i) =>
+    i % 2 ? (
+      <em key={i} className="text-brand">
+        {part}
+      </em>
+    ) : (
+      part
+    ),
   );
-};
+
+const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
 /**
- * Viewport-bound hero (`min-h-[100svh]` + flex centering) so the kicker,
- * headline, CTAs and trust stats all land in the first screen.
- *
- * Entrance is pure-CSS `animate-rise` from globals.css, so the copy is in the
- * server HTML and paints before hydration. `<HeroField />` is the only script
- * here and it is decorative: it fades in behind the copy once it has drawn.
+ * The landing's first beat. The copy and the ways in are server HTML that
+ * rises in with CSS (`animate-rise`), so it paints before hydration; the
+ * headline rotates in CSS (`.hero-phrase`, phrase 1 the real `<h1>`). The one
+ * script is the sample week's map beside it (`HeroWeekMap`), whose first
+ * frame (Sunday, the full week) is rendered here too. Below `xl` the copy
+ * comes first and the map follows as you scroll. As tall as its content.
  */
-export const Hero = ({ exercises }: { exercises: number }) => {
-  const { t } = useI18n();
+export const Hero = ({
+  locale,
+  exercises,
+}: {
+  locale: Locale;
+  exercises: number;
+}) => {
+  const t = createT(locale);
   const kicker = t("hero.kicker").split("·");
+  const docs = routePath("docs", locale);
   const stats: { value: string; key: TranslationKey }[] = [
     { value: String(CALC_IDS.length), key: "stats.calculators" },
     { value: String(exercises), key: "stats.exercises" },
     { value: `${GUIDE_FLOOR}+`, key: "stats.guides" },
     { value: "MIT", key: "stats.license" },
   ];
+  const links = [
+    {
+      href: routePath("roadmap", locale),
+      key: "hero.ctaRoadmap",
+      Icon: CompassIcon,
+    },
+    {
+      href: routePath("tools", locale),
+      key: "hero.ctaTools",
+      Icon: CalculatorIcon,
+    },
+    {
+      href: routePath("exercises", locale),
+      key: "nav.exercises",
+      Icon: DumbbellIcon,
+    },
+  ] as const;
 
   return (
-    <section className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-ink-900">
-      <HeroField />
+    <section data-hero className="relative isolate overflow-hidden bg-ink-900">
       <div
         aria-hidden
-        className="glow-orb pointer-events-none absolute top-[-30%] left-1/2 -z-10 h-[90vh] w-[140vw] max-w-[100rem] -translate-x-1/2 opacity-60"
+        className="glow-orb pointer-events-none absolute -top-64 -right-64 -z-10 h-[56rem] w-[56rem] opacity-60"
       />
-
-      <Container className="relative z-10 py-24 text-center sm:py-28">
-        <div className="mx-auto max-w-3xl">
-          <p className="animate-rise flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[11px] font-medium tracking-[0.18em] text-brand uppercase sm:text-xs">
+      <Container className="grid gap-12 pt-10 pb-14 sm:pt-14 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:items-center xl:gap-10 xl:py-14">
+        <div className="min-w-0">
+          <p className="animate-rise flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] font-medium tracking-[0.16em] text-brand uppercase sm:text-xs">
             {kicker.map((part, i) => (
-              <span key={part} className="flex items-center gap-3">
+              <span key={part} className="flex items-center gap-2.5">
                 {i > 0 && (
                   <span
                     aria-hidden
@@ -64,45 +107,85 @@ export const Hero = ({ exercises }: { exercises: number }) => {
             ))}
           </p>
 
-          <h1
-            className="animate-rise mt-6 text-5xl font-bold tracking-tight text-balance text-ink-50 sm:text-7xl"
-            style={{ animationDelay: "60ms" }}
+          <div
+            className="animate-rise mt-4 grid text-4xl leading-[1.06] font-bold tracking-tight text-balance text-ink-50 sm:text-5xl"
+            style={delay(60)}
           >
-            <Headline title={t("hero.title")} />
-          </h1>
+            {PHRASES.map((key, k) =>
+              k === 0 ? (
+                <h1
+                  key={key}
+                  className="hero-phrase"
+                  style={{ "--k": k } as CSSProperties}
+                >
+                  <Phrase text={t(key)} />
+                </h1>
+              ) : (
+                <p
+                  key={key}
+                  aria-hidden
+                  className="hero-phrase"
+                  style={{ "--k": k } as CSSProperties}
+                >
+                  <Phrase text={t(key)} />
+                </p>
+              ),
+            )}
+          </div>
 
           <p
-            className="animate-rise mx-auto mt-6 max-w-2xl text-base text-pretty text-ink-300 sm:text-lg"
-            style={{ animationDelay: "120ms" }}
+            className="animate-rise mt-5 max-w-xl text-base text-pretty text-ink-300 sm:text-lg"
+            style={delay(120)}
           >
-            {t("hero.subtitle")}
+            {t("hero.lead")}
           </p>
 
           <div
-            className="animate-rise mt-9"
-            style={{ animationDelay: "180ms" }}
+            className="animate-rise mt-7 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap"
+            style={delay(180)}
           >
-            <HeroActions />
+            <Link
+              href={`${docs}/${WHY_TRAIN_SLUG}`}
+              className={buttonVariants({ variant: "brand", size: "lg" })}
+            >
+              <HeartIcon size={16} />
+              {t("hero.ctaWhy")}
+              <ArrowRightIcon size={16} />
+            </Link>
+            <Link
+              href={routePath("download", locale)}
+              className={buttonVariants({ variant: "secondary", size: "lg" })}
+            >
+              <DownloadIcon size={16} />
+              {t("hero.ctaDownload")}
+            </Link>
           </div>
 
-          {/* A grid, not a wrapping row: four chips in a flex row broke
-              three-plus-one on tablets and one-per-line on phones. */}
+          <nav
+            aria-label={t("hero.links")}
+            className="animate-rise mt-4 flex flex-wrap gap-x-5 gap-y-1"
+            style={delay(220)}
+          >
+            {links.map(({ href, key, Icon }) => (
+              <Link
+                key={key}
+                href={href}
+                className="inline-flex items-center gap-1.5 rounded-sm py-1.5 text-base text-ink-300 transition-colors hover:text-ink-50 focus-visible:ring-2 focus-visible:ring-brand/55 focus-visible:outline-none lg:text-sm"
+              >
+                <Icon size={16} className="text-ink-400" />
+                {t(key)}
+              </Link>
+            ))}
+          </nav>
+
           <dl
-            className="animate-rise mx-auto mt-10 grid max-w-3xl grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-2.5"
-            style={{ animationDelay: "240ms" }}
+            aria-label={t("hero.stats")}
+            className="animate-rise mt-7 grid grid-cols-2 gap-x-5 gap-y-2 border-t border-ink-600/70 pt-5 sm:flex sm:flex-wrap"
+            style={delay(260)}
           >
             {stats.map(({ value, key }) => (
-              // `rounded-2xl` is the same pill on one line and still holds
-              // a label that wraps at 200 % zoom (it used to be truncated).
-              <div
-                key={key}
-                className="inline-flex min-w-0 items-center justify-center gap-2 rounded-2xl border border-ink-600 bg-ink-800 px-3 py-1.5"
-              >
-                <dt className="inline-flex shrink-0 items-center gap-2 font-mono text-sm font-semibold text-ink-50">
-                  <span
-                    aria-hidden
-                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand"
-                  />
+              <div key={key} className="flex min-w-0 items-baseline gap-2">
+                <dt className="shrink-0 font-mono text-sm font-semibold text-ink-50">
                   {value}
                 </dt>
                 <dd className="min-w-0 font-mono text-[11px] leading-tight tracking-wide text-ink-400 uppercase">
@@ -111,6 +194,10 @@ export const Hero = ({ exercises }: { exercises: number }) => {
               </div>
             ))}
           </dl>
+        </div>
+
+        <div className={cn("animate-rise min-w-0")} style={delay(150)}>
+          <HeroWeekMap week={heroWeek()} figure={heroFigure()} />
         </div>
       </Container>
     </section>

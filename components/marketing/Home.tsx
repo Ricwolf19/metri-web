@@ -19,7 +19,7 @@ import { EXERCISE_CATALOG } from "@/lib/training/catalog";
  * number rather than the catalog. */
 export const Home = ({ locale }: { locale: Locale }) => (
   <>
-    <Hero exercises={EXERCISE_CATALOG.length} />
+    <Hero locale={locale} exercises={EXERCISE_CATALOG.length} />
     <Marquees locale={locale} />
     <MotionProvider>
       <StartHere />

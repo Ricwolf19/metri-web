@@ -16,7 +16,7 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
   Don't add a beat or a card: link the page that has it. A beat's copy is a heading and a
   one-line subtitle; anything longer belongs on its own page. Download sits in the hero and the
   close only (the tour flows straight into the close), and every cut subject stays one click
-  away: the roadmap and the guides in the hero's menus, the nav and the strips.
+  away: the roadmap in the hero's links row, the guides in the nav and the strips.
 - **Every evidence line links a real heading** (`evidence.ts`, held by its test in both
   locales): its claim is the guide's own, and a heading renamed in a guide moves its anchor.
 - **The live calculator is the calculators' own** (`live-calcs.ts`, held by its test): the most
@@ -35,15 +35,36 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
   feature lists, linking the About page's full `PlansSection` at `#plans`) and `PlansNote short`,
   Premium a work in progress (a label and a dashed card, never a link), then Download and sign-up.
   The hero says nothing about Premium.
-- **The hero says what the site is**: a mobile app and a website, built on published research.
-  Its ways in (`HeroActions`) lead with the guide on why training matters (`WHY_TRAIN_SLUG`,
-  `evidence.ts`, held to both locales by its test) on a row of its own, then three buttons of
-  one size (the app, the roadmap, the calculators), each a link with a chevron that opens the
-  pages beside it (`DropdownMenu`). The link works before hydration. Counts come from data
-  (`CALC_IDS`, the catalog, `GUIDE_FLOOR`), never typed into copy.
-- **The hero's copy is CSS-only** (`animate-rise`). Its only script is the decorative `HeroField`
-  canvas: 2D, never WebGL, and self-contained in one effect so it restarts after React
-  `<Activity>` hides the route.
+- **The hero says what the site is**: a mobile app and a website, built on published research
+  (owner's call, 2026-12-21, the prototype's "week replay"). Copy on the left, a sample week on
+  the body on the right; below `xl` the copy comes first (headline, lead, ways in, stats) and
+  the map follows as you scroll. As tall as its content, never a forced full screen.
+- **Its ways in**: two buttons (the guide on why training matters, `WHY_TRAIN_SLUG`, lime; the
+  Download page, secondary), a quiet links row (roadmap, calculators, exercise library), then
+  one stats line. Counts come from data (`CALC_IDS`, the catalog, `GUIDE_FLOOR`), never typed
+  into copy. All server HTML, links that work before hydration.
+- **The headline rotates in CSS** (`.hero-phrase`, `globals.css`): `hero.phrase.1` is the real
+  `<h1>`, the other five `aria-hidden` siblings in the same grid cell (6 s each, an ease in and
+  out, no progress marks). Reduced motion and the landing's pause show phrase 1 alone. A
+  phrase's `*starred*` words take the brand.
+- **The map is the hero's one script** (`hero/HeroWeekMap.tsx`), and its limits are these: the
+  copy never waits on it (server HTML with `animate-rise`); its first frame, Sunday (the whole
+  week), is rendered on the server and is what reduced motion and the pause hold; it plays only
+  on screen in a visible tab, with a `MotionPauseButton`; no canvas, no WebGL, no library.
+  Monday to Sunday plays at 1.3 s a day with a hold on Sunday, the day marked in the sets card.
+- **Its numbers are the app's math on a sample week** (`lib/body/hero-week.ts`, server-only):
+  invented sessions over the catalog's attribution, graded each evening by `muscleBalance`,
+  `muscleFatigue` and `muscleStrength`, so the Balance colours, sets against the 10–20 target,
+  fatigue % and last trained are what the Metrics tab would show. Labelled "Sample week"
+  everywhere. Front and back come from `heroFigure` as a prop, like `tourFigure`.
+- **A muscle** lights on hover with a card at the cursor, on focus with the card beside it (each
+  muscle a focusable button with a visible ring); below `xl` a tap docks its card under the
+  figure. A hidden list carries Sunday's numbers for screen readers.
+- **The glass cards move** (`hero/DragCard.tsx`), from `xl` only: mouse or pen anywhere on a
+  card, or its grip from the keyboard (arrows, Shift for bigger steps, Escape puts it back,
+  each move announced). Kept inside the hero, never stored: a reload puts them back. Touch never
+  drags, so a swipe over a card scrolls the page. "Drag me" shows once, on the first hover or
+  focus.
 
 ## App tour
 

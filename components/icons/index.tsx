@@ -34,6 +34,7 @@ import {
   Database,
   DataTransferBoth,
   Download,
+  Drag,
   Droplet,
   EditPencil,
   Eye,
@@ -154,6 +155,7 @@ export const TapeIcon = sized(RulerArrows, "TapeIcon");
 export const HeartIcon = sized(Heart, "HeartIcon");
 export const SmartphoneIcon = sized(SmartphoneDevice, "SmartphoneIcon");
 export const DownloadIcon = sized(Download, "DownloadIcon");
+export const DragIcon = sized(Drag, "DragIcon");
 export const CopyIcon = sized(Copy, "CopyIcon");
 export const EyeIcon = sized(Eye, "EyeIcon");
 export const EyeOffIcon = sized(EyeClosed, "EyeOffIcon");
