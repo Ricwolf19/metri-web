@@ -197,7 +197,10 @@ export const Hero = ({
         </div>
 
         <div className={cn("animate-rise min-w-0")} style={delay(150)}>
-          <HeroWeekMap week={heroWeek()} figure={heroFigure()} />
+          <HeroWeekMap
+            week={heroWeek()}
+            figures={{ male: heroFigure("male"), female: heroFigure("female") }}
+          />
         </div>
       </Container>
     </section>

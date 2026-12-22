@@ -20,7 +20,7 @@ import { MUSCLE_HEADS, type MuscleHead } from "@/lib/training/muscles";
  * app's `muscle-load.ts`) over the catalog's muscle attribution, so every
  * number the hero prints is one the Metrics tab would print for the same
  * sets. Labelled "Sample week" wherever it shows. Server-only: the client
- * gets the seven computed days (numbers only) and the figure as props.
+ * gets the seven computed days (numbers only) and both figures as props.
  */
 
 /** Sessions by weekday (0 = Monday): exercise id and working sets, each
@@ -189,20 +189,36 @@ export const heroWeek = (): HeroWeek => ({
 });
 
 export type HeroFigureRegion = { slug: string; d: string[]; muscle: boolean };
+export type HeroFigure = { viewBox: string; regions: HeroFigureRegion[] };
+export type HeroSex = "male" | "female";
 
 /**
- * Front and back of the app's male figure in one drawing: the back's paths
- * already sit 724 units to the right, so one viewBox frames both side by
- * side. Head, hands and feet stay as the silhouette; every other region is a
- * muscle the map paints.
+ * One frame per figure that fits front and back side by side at the same
+ * rendered size and spacing: the back's paths already sit to the right of the
+ * front's, and the female drawing is taller (0–1428 against 96–1341), so its
+ * frame is wider and taller in the same 1368:1290 shape. Both centre their two
+ * sides at about 24 % and 76 % of the width, under the Front and Back labels.
  */
-export const heroFigure = (): {
-  viewBox: string;
-  regions: HeroFigureRegion[];
-} => ({
-  viewBox: "40 80 1368 1290",
-  regions: [...FIGURES.male_front.regions, ...FIGURES.male_back.regions]
-    .filter((r) => r.slug !== "hair")
+const VIEW_BOX: Record<HeroSex, string> = {
+  male: "40 80 1368 1290",
+  female: "-53 -26 1569 1480",
+};
+
+/**
+ * Front and back of one of the app's two figures (the Metrics map draws the
+ * profile's sex, `react-native-body-highlighter`'s male or female) in one
+ * drawing. Head, hands and feet stay as the silhouette; every other region is
+ * a muscle the map paints. Both figures name their regions with the same
+ * slugs, so one `HeroWeek` paints either. The male hair is dropped, as before;
+ * the female figure keeps hers, the only head its back view has.
+ */
+export const heroFigure = (sex: HeroSex): HeroFigure => ({
+  viewBox: VIEW_BOX[sex],
+  regions: [
+    ...FIGURES[`${sex}_front`].regions,
+    ...FIGURES[`${sex}_back`].regions,
+  ]
+    .filter((r) => sex === "female" || r.slug !== "hair")
     .map((r) => ({
       slug: r.slug,
       d: r.d,

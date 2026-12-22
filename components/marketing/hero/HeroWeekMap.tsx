@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 
 import { MotionPauseButton } from "@/components/marketing/MotionPauseButton";
@@ -23,7 +24,8 @@ import {
   STATUS_FILL,
   STATUS_KEY,
 } from "@/components/marketing/hero/paint";
-import type { HeroFigureRegion, HeroWeek } from "@/lib/body/hero-week";
+import { Segmented } from "@/components/ui/segmented";
+import type { HeroFigure, HeroSex, HeroWeek } from "@/lib/body/hero-week";
 import { useI18n } from "@/lib/i18n";
 import { useMotionPaused, usePrefersReducedMotion } from "@/lib/motion-prefs";
 import { WEEKLY_SET_TARGET } from "@/lib/training/muscle-load";
@@ -37,6 +39,20 @@ const SUNDAY_MS = 3200;
 const FIRST_MS = 1400;
 const SUNDAY = 6;
 const HINT_MS = 2600;
+const SEXES: readonly HeroSex[] = ["male", "female"];
+const SEX_KEY = {
+  male: "hero.map.male",
+  female: "hero.map.female",
+} as const;
+
+const noSubscribe = () => () => {};
+/** False on the server and the hydrating render, true after. */
+const useHydrated = () =>
+  useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
 
 /** Plays while the map is on screen and the tab is visible. */
 const useOnScreen = (ref: React.RefObject<HTMLElement | null>) => {
@@ -70,19 +86,27 @@ const useOnScreen = (ref: React.RefObject<HTMLElement | null>) => {
  * (`DragCard`). The server renders Sunday, the full week, which is also what
  * reduced motion and the pause hold. A list carries the same numbers for
  * screen readers.
+ *
+ * Each loop alternates the app's two figures: after Sunday's hold the other
+ * sex cross-fades in and Monday starts on it. The server renders the male one
+ * alone; the female paths arrive as a prop and mount, hidden, after
+ * hydration. The Male / Female toggle picks one and stops the alternation
+ * until reload; reduced motion and the pause never switch on their own, and a
+ * muscle under the pointer or focus holds the figure it is on.
  */
 export const HeroWeekMap = ({
   week,
-  figure,
+  figures,
 }: {
   week: HeroWeek;
-  figure: { viewBox: string; regions: HeroFigureRegion[] };
+  figures: Record<HeroSex, HeroFigure>;
 }) => {
   const { t } = useI18n();
   const last = useLastTrained();
   const num = useSetsFormat();
   const root = useRef<HTMLDivElement>(null);
-  const svg = useRef<SVGSVGElement>(null);
+  const stack = useRef<HTMLDivElement>(null);
+  const hydrated = useHydrated();
   const float = useRef<HTMLDivElement>(null);
 
   const reduce = usePrefersReducedMotion();
@@ -91,17 +115,24 @@ export const HeroWeekMap = ({
   const playing = onScreen && !reduce && !paused;
 
   const [day, setDay] = useState(SUNDAY);
+  const [sex, setSex] = useState<HeroSex>("male");
+  const [picked, setPicked] = useState(false);
+  /** A muscle under the pointer or focus: the figure stays put. */
+  const holding = useRef(false);
   const started = useRef(false);
   useEffect(() => {
     if (!playing) return;
     const wait =
       day === SUNDAY ? (started.current ? SUNDAY_MS : FIRST_MS) : DAY_MS;
     const id = setTimeout(() => {
+      // A loop ends: the week replays on the other figure.
+      if (day === SUNDAY && started.current && !picked && !holding.current)
+        setSex((s) => (s === "male" ? "female" : "male"));
       started.current = true;
-      setDay((d) => (d + 1) % 7);
+      setDay((day + 1) % 7);
     }, wait);
     return () => clearTimeout(id);
-  }, [playing, day]);
+  }, [playing, day, picked]);
   // Reduced motion and the pause show the whole week.
   const shown = reduce || paused ? SUNDAY : day;
   const frame = week.days[shown];
@@ -110,14 +141,19 @@ export const HeroWeekMap = ({
   const [focused, setFocused] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const active = hovered ?? focused ?? selected;
+  useEffect(() => {
+    holding.current = Boolean(hovered ?? focused);
+  }, [hovered, focused]);
 
   // The floating card: at the cursor while hovering, else beside the region.
   const anchor = hovered ? null : (focused ?? selected);
   useLayoutEffect(() => {
     const card = float.current;
     const box = root.current?.getBoundingClientRect();
-    if (!anchor || !card || !box || !svg.current) return;
-    const shapes = svg.current.querySelectorAll(`[data-region="${anchor}"]`);
+    if (!anchor || !card || !box || !stack.current) return;
+    const shapes = stack.current.querySelectorAll(
+      `[data-sex="${sex}"] [data-region="${anchor}"]`,
+    );
     let right = -Infinity;
     let top = Infinity;
     shapes.forEach((s) => {
@@ -126,7 +162,7 @@ export const HeroWeekMap = ({
       top = Math.min(top, r.top);
     });
     place(card, right - box.left, top - box.top, box.width);
-  }, [anchor]);
+  }, [anchor, sex]);
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const card = float.current;
@@ -157,8 +193,10 @@ export const HeroWeekMap = ({
   const daysShort = t("hero.map.daysShort").split(",");
   const sunday = week.days[SUNDAY];
   const slugs = Object.keys(REGION_KEY);
-  const firstOfSlug = new Set<number>();
-  {
+  /** One figure, front and back; only the shown one takes focus and pointer. */
+  const drawFigure = (s: HeroSex, on: boolean) => {
+    const figure = figures[s];
+    const firstOfSlug = new Set<number>();
     const seen = new Set<string>();
     figure.regions.forEach((r, i) => {
       if (r.muscle && !seen.has(r.slug)) {
@@ -166,20 +204,18 @@ export const HeroWeekMap = ({
         firstOfSlug.add(i);
       }
     });
-  }
-  const setsTitle = t("hero.map.setsPer");
-  const legendTitle = t("body.view.balance");
-
-  return (
-    <div
-      ref={root}
-      data-motion-paused={paused || reduce ? "true" : undefined}
-      onPointerMove={onPointerMove}
-      className="relative mx-auto w-full max-w-xl xl:max-w-none"
-    >
-      <div className="relative mx-auto w-full max-w-[26rem] xl:mr-0 xl:w-fit xl:max-w-none">
+    return (
+      <div
+        key={s}
+        data-sex={s}
+        inert={!on}
+        aria-hidden={on ? undefined : true}
+        className={cn(
+          "transition-opacity duration-500 ease-out [grid-area:1/1] motion-reduce:transition-none",
+          on ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+      >
         <svg
-          ref={svg}
           viewBox={figure.viewBox}
           role="group"
           aria-label={t("hero.map.label")}
@@ -242,12 +278,50 @@ export const HeroWeekMap = ({
             ),
           )}
         </svg>
+      </div>
+    );
+  };
+  const pick = (next: HeroSex) => {
+    setPicked(true);
+    setSex(next);
+  };
+
+  const setsTitle = t("hero.map.setsPer");
+  const legendTitle = t("body.view.balance");
+
+  return (
+    <div
+      ref={root}
+      data-motion-paused={paused || reduce ? "true" : undefined}
+      onPointerMove={onPointerMove}
+      className="relative mx-auto w-full max-w-xl xl:max-w-none"
+    >
+      <div className="relative mx-auto w-full max-w-[26rem] xl:mr-0 xl:w-fit xl:max-w-none">
+        <div ref={stack} className="grid">
+          {SEXES.map((s) =>
+            s === sex || hydrated ? drawFigure(s, s === sex) : null,
+          )}
+        </div>
         <div
           aria-hidden
           className="mt-1 grid grid-cols-2 text-center font-mono text-[10px] tracking-[0.14em] text-ink-400 uppercase xl:max-w-none"
         >
           <span>{t("body.side.front")}</span>
           <span>{t("body.side.back")}</span>
+        </div>
+        <div className="mt-2 flex justify-center">
+          <Segmented
+            size="sm"
+            value={sex}
+            onValueChange={pick}
+            // Picking the figure already shown keeps it too: Radix skips
+            // onValueChange for the pressed item, so the click says it.
+            onClick={(e) => {
+              if ((e.target as Element).closest("button")) setPicked(true);
+            }}
+            options={SEXES.map((v) => ({ value: v, label: t(SEX_KEY[v]) }))}
+            aria-label={t("hero.map.figure")}
+          />
         </div>
         {!reduce && (
           <MotionPauseButton className="absolute right-0 bottom-0 xl:-right-6" />
