@@ -42,8 +42,8 @@
 ## Qué es Metri
 
 Metri es un kit de fitness de código abierto en dos mitades. **[metrifitness.com](https://metrifitness.com/es)**
-es para aprender y planear: 17 calculadoras, guías breves con fuentes, un test de conocimientos y
-una ruta, todo gratis, sin registro y sin publicidad. **La app de Metri** es para hacer: un
+es para aprender y planear: calculadoras, guías breves con fuentes, bibliotecas de ejercicios y
+alimentos, un test de conocimientos y una ruta, todo gratis, sin registro y sin publicidad. **La app de Metri** es para hacer: un
 registro offline-first para Android de tu programa, cada serie, tu comida y tus check-ins
 corporales. Una sola cuenta, opcional y gratis, sirve para las dos.
 
@@ -54,34 +54,24 @@ corporales. Una sola cuenta, opcional y gratis, sirve para las dos.
 | **[metrifitness.com](https://github.com/Ricwolf19/metri-web)** (este) | El sitio web (calculadoras, guías, glosario, test de conocimientos, ruta), la base de conocimiento de la que se generan las guías de la app, las cuentas, la API de sync Premium, el feed de versiones y sus correos |
 | **[metri](https://github.com/Ricwolf19/metri-mobile)**                  | La app offline-first para Android (Expo, React Native): programas, registro, métricas, diario de comidas y registro corporal en SQLite en el teléfono, exportar e importar, y el pipeline de versiones               |
 
-Se encuentran en unos pocos contratos. Si cambias un lado, cambia el otro:
-
-| Contrato     | Aquí                                                                      | En la app                                                                             |
-| ------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Cuentas      | Better Auth en `/api/auth`, perfil en `/api/profile`                      | Inicia sesión contra metrifitness.com                                                       |
-| Sync Premium | `app/api/sync/*`, `SYNC_TABLES` · [`docs/sync.md`](./docs/sync.md)        | [`src/features/sync/tables.ts`][app-sync]                                             |
-| Versiones    | `/api/releases/notify`, `/api/latest-version` · [AGENTS.md][distribution] | [Releases](https://github.com/Ricwolf19/metri-mobile/releases) `metri-v<versión>`, un APK o una actualización OTA |
-| Fórmulas     | `lib/calculations` · [AGENTS.md][calc-math]                               | [`src/features/calculators/math`][app-math]                                           |
-| Guías        | `content/docs/{en,es}` (MDX)                                              | Generadas por `scripts/sync-docs.ts`                                                  |
-
-[distribution]: ./AGENTS.md#mobile-app-distribution
-[calc-math]: ./lib/calculators/AGENTS.md#mirrored-with-the-app
-[app-sync]: https://github.com/Ricwolf19/metri-mobile/blob/main/src/features/sync/tables.ts
-[app-math]: https://github.com/Ricwolf19/metri-mobile/tree/main/src/features/calculators/math
+La app inicia sesión aquí y comparte con este repo el protocolo de sync, el feed de versiones, las
+fórmulas y las guías: [docs/two-repos.md](./docs/two-repos.md) (en inglés) lista cada contrato.
 
 ## Funciones
 
 ### En la web
 
-- **17 calculadoras**: TDEE, macros, 1RM, grasa corporal, FFMI, discos, zonas de frecuencia
+- **Calculadoras**: TDEE, macros, 1RM, grasa corporal, FFMI, discos, zonas de frecuencia
   cardiaca y más. Métrico o imperial, un modo para comparar lado a lado, y los datos viven en la
   URL, así que cada resultado es un enlace que puedes compartir. Las mismas fórmulas que la app,
   así que las dos dan el mismo número.
-- **Guías y glosario**: guías breves en ocho secciones, cada una con sus fuentes y un enlace a la
+- **Guías y glosario**: guías breves, cada una con sus fuentes y un enlace a la
   calculadora que la pone en práctica. Los términos resaltados abren el glosario.
-- **Test de conocimientos**: 32 preguntas de nutrición, entrenamiento, composición corporal y
-  fundamentos, dos por nivel, cada respuesta explicada, y al final un mapa de qué leer después.
-- **Ruta**: diez preguntas te dan tu fase (definición, mantenimiento, recomposición o volumen),
+- **Bibliotecas de ejercicios y alimentos**: cada ejercicio que conoce la app con sus músculos y
+  claves de técnica, y miles de alimentos de USDA y Open Food Facts con su etiqueta.
+- **Test de conocimientos**: preguntas de nutrición, entrenamiento, composición corporal y
+  fundamentos, cada respuesta explicada, y al final un mapa de qué leer después.
+- **Ruta**: un diagnóstico breve te da tu fase (definición, mantenimiento, recomposición o volumen),
   tu ritmo y los pasos en orden, cada uno con la guía o calculadora que hace el trabajo.
 - **Cuenta gratis y opcional**: correo y contraseña, o Google o GitHub. Guarda tus cálculos, tus
   favoritos, tus intentos del test y tu ruta, y llena las calculadoras con tus datos.
@@ -159,31 +149,22 @@ Drizzle + Neon Postgres · Better Auth · Bun · desplegado en Vercel.
 
 ```bash
 git clone https://github.com/Ricwolf19/metri-web.git
-cd metrifitness.com
+cd metri-web
 bun install
 cp .env.example .env   # opcional: las calculadoras y guías no necesitan claves
 bun run dev            # http://localhost:3000
 bun run verify         # formato, lint, tipos, tests, dependencias circulares, build
 ```
 
-Las calculadoras y las guías son contenido incluido en el build, así que el sitio funciona sin
-base de datos. Cada capa se activa con sus claves:
+Las calculadoras, las guías y las bibliotecas son contenido incluido en el build, así que el sitio
+funciona sin base de datos. Cada otra capa se activa con sus claves, documentadas en
+[`.env.example`](./.env.example). La documentación técnica está en inglés:
 
-| Para activar                         | Define                                                     |
-| ------------------------------------ | ---------------------------------------------------------- |
-| Cuentas, historial, favoritos        | `DATABASE_URL`, `BETTER_AUTH_SECRET`                       |
-| Inicio de sesión con Google o GitHub | `GOOGLE_CLIENT_ID`/`_SECRET`, `GITHUB_CLIENT_ID`/`_SECRET` |
-| Correo (cuenta, contacto, versiones) | `RESEND_API_KEY`, `AUTH_FROM_EMAIL`                        |
-| Webhook de versiones de la app       | `RELEASE_WEBHOOK_SECRET`                                   |
-| Búsqueda de alimentos (USDA)         | `FDC_API_KEY`                                              |
-| Analítica                            | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_GA_ID`             |
-
-Todo lo demás (scripts, cada variable, base de datos, crons, despliegue, tests en navegadores)
-está en **[docs/development.md](./docs/development.md)** (en inglés). Las convenciones viven en
-[AGENTS.md](./AGENTS.md) y el protocolo de sync en [docs/sync.md](./docs/sync.md).
-
-**Despliegue**: Vercel. Las migraciones se generan en local (`bun run db:generate`), se suben en
-`drizzle/` y el script `vercel-build` las aplica en cada despliegue.
+- **[docs/development.md](./docs/development.md)**: almacenamiento, base de datos, tests en
+  navegadores y despliegue.
+- **[AGENTS.md](./AGENTS.md)**: las convenciones y el mapa a la guía de cada área.
+- **[docs/two-repos.md](./docs/two-repos.md)** y **[docs/sync.md](./docs/sync.md)**: lo que este repo
+  comparte con la app.
 
 ## Contribuir
 
