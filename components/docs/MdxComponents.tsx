@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { MDXComponents } from "mdx/types";
 
 import { AppCallout } from "@/components/docs/AppCallout";
+import { AppDemo } from "@/components/docs/AppDemo";
 import { autoLinkTerms } from "@/components/docs/autoLinkTerms";
 import { Callout } from "@/components/docs/Callout";
 import { MuscleBadge } from "@/components/docs/MuscleBadge";
@@ -110,6 +111,9 @@ export const getMdxComponents = (
   AppCallout: (
     props: Omit<React.ComponentProps<typeof AppCallout>, "locale">,
   ) => <AppCallout {...props} locale={locale} />,
+  // <AppDemo id="set-row" />: a still figure here, the live component in the
+  // app. An unknown id throws (`lib/docs/app-demos.test.ts` catches it first).
+  AppDemo: ({ id }: { id: string }) => <AppDemo id={id} locale={locale} />,
   // <NearbyLinks place="gym" /> at the end of a section the reader acts on in
   // person. An unknown place throws, like an unknown AppCallout feature
   // (`lib/docs/nearby-links.test.ts` catches it first).

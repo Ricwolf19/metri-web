@@ -1,0 +1,135 @@
+---
+title: "Sets, load and effort"
+description: "Weight and reps in the Metri app, the load sheet for plates, stacks and dumbbells, units and rounding, RIR against RPE, how close to failure to train and what the effort check tells you."
+category: "getting-started"
+tags: ["app", "sets", "load", "plates", "dumbbells", "stack", "units", "rir", "rpe", "effort", "effort check"]
+order: 12
+updatedAt: "2026-12-21"
+---
+
+Every set you log holds three numbers. They are the reps, the load and how
+hard it was. The reps you type. The load you pick from what your gym holds. The effort you
+rate in one tap. This guide covers each one and what the app reads from them.
+
+## Weight and reps
+
+On the live row, the reps sit on the left and the load on the right. The reps
+are what you type after every set. The load mostly carries over from the set
+before, so it opens a sheet instead of a keyboard.
+
+The bar at the bottom steps both without opening anything. On a bar the
+weight's **−** and **+** step one side, and the total follows. On dumbbells
+they step one dumbbell along your rack. Everywhere else they step the total.
+
+Under the fields, one line says how the load is built. "Bar · 20 kg" sits over
+"Each side: 20 × 2 + 2.5 kg", for example. Tap the kit to change it.
+
+## The load sheet
+
+Tap the load to open the sheet. It opens on what the exercise uses.
+
+- **A bar** shows the bar and one row of plates. Tap a plate's number to load
+  one. A loaded plate turns lime with its count on its corner, and the **−**
+  under it takes one off. The bar chips under the plates, **No bar** among
+  them, change the bar.
+- **A machine** asks once whether it takes plates or has a pin stack, and for
+  plates, per side or on one post. Your answer is kept for that exercise.
+- **A stack** shows its pins. Tap one to pick it.
+- **Dumbbells** show your rack. **Edit rack** sets how it climbs, and **Add a
+  dumbbell** adds an odd one your gym has.
+- **Added weight**, a band or a kettlebell is a number you type. Under it the
+  sheet shows the plates that make it, and tapping plates adds them up.
+
+**Exact weight** sits at the top for when no pick makes the number. Tapping a
+pick again clears it. The check in the bottom-right corner applies, right
+under your thumb, and the X at the top cancels.
+
+<AppDemo id="plates" />
+
+A dumbbell row's number is always one dumbbell. The app knows whether the lift
+uses one or a pair, and volume counts a pair twice. Tap a logged weight to see
+how that set was loaded.
+
+<AppCallout feature="plates" />
+
+## Units and rounding
+
+The app keeps two units, both under **Units** in Settings. **App-wide** covers
+your body weight and goals. **Equipment** covers sets, plates, bars, dumbbells
+and every number worked out from them. The small kg/lb switch at the top of the
+session changes the equipment unit only.
+
+A side stepped with **−** and **+** snaps to 0.25 kg, or 0.5 lb. Nothing else
+snaps. A number you type, or one the sheet builds, is logged exactly as it
+reads, so 101.3 stays 101.3. A suggested load rounds down to what your gym
+holds.
+
+The [plate calculator](/tools/plate-calculator) on metrifitness.com works out
+the same plates.
+
+## RIR and RPE
+
+Effort measures how close a set came to failure. The app logs it as
+<Term id="rir">reps in reserve</Term>, the reps you could still have done.
+RPE counts the same thing from the other end, out of 10.
+
+| Reps in reserve | RPE | Feels like                      |
+| --------------- | --- | ------------------------------- |
+| 0 (failure)     | 10  | Not one more rep                |
+| 1               | 9   | One more, maybe                 |
+| 2               | 8   | Two more, clean                 |
+| 3–4             | 6–7 | Moderate                        |
+| 5+              | 5 or less | Comfortable, far from failure |
+
+Each program logs effort its own way, set under **Effort logging** on its page.
+**Professional** picks failure, 1 to 4 or 5+. **Simple** picks failure, hard
+(1–2 left), moderate (3–4) or easy (5+). **Free** asks only when you want.
+A week the plan writes in RPE shows its target as "RPE 8", and you still rate
+the set in reserve.
+
+<AppDemo id="effort" />
+
+## How close to failure
+
+Most growth comes from the last hard reps of a set. So most working sets
+belong 1 to 3 reps short of <Term id="failure">failure</Term>. A set that ends
+with 4 or more left does little, unless the plan asked for an easy week.
+
+Beginners misjudge their reserve by a lot. That's why Foundations and the 3-
+and 4-day home plans send every working set to failure and log effort in
+Simple. Rate a set by the clean reps you could really have done, not by how it
+felt. [Intensity & proximity to failure](/docs/training-intensity) has the
+evidence.
+
+<Callout type="tip">
+  Rate every set you can. A set with no effort is read as if it went to
+  failure, so it can only pull your numbers down.
+</Callout>
+
+## The effort check
+
+The effort check looks for ratings that don't add up with the load and the
+reps. It speaks of patterns, never verdicts, and it never colours them.
+
+| Pattern                              | What it saw                                                        | What to do                                     |
+| ------------------------------------ | ------------------------------------------------------------------ | ---------------------------------------------- |
+| **Your reserve may be called low**   | More load at as many reps, and the effort stayed the same or eased | Take a bigger step next time                   |
+| **Sessions are going harder**        | Fewer reps with less in reserve at the same load or less           | Keep the load and look at sleep, food and rest |
+| **The sets may be too light**        | Every working set 4 or more from failure, for 3 sessions           | Add weight until the hardest sets leave 1 to 3 |
+| **Every set to failure**             | Every working set to failure, for 4 sessions                       | Leave 1 or 2 in reserve on most sets           |
+
+<AppDemo id="effort-check" />
+
+It shows in three places. In the session, one line under an exercise's sets
+compares today with **Last training**. On the summary, the **Effort check**
+section lists the patterns this session closed. On the Metrics tab, under the
+exercise trends, it lists the ones still standing. A plan that asks for
+failure on purpose never reads as "every set to failure".
+
+## Related
+
+- [Intensity & proximity to failure](/docs/training-intensity) explains RIR
+  and failure.
+- [Suggestions, records and trends](/docs/how-progression) covers what the app
+  reads from these numbers.
+- [The session](/docs/how-the-session) covers logging a set.

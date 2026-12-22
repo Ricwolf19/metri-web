@@ -1,0 +1,116 @@
+---
+title: "Suggestions, records and trends"
+description: "How the Metri app works out a suggested load and when to take it, what counts as a record, how the estimated max and the trends read, and what to do when a lift stops moving."
+category: "getting-started"
+tags: ["app", "suggestion", "progression", "records", "pr", "e1rm", "trends", "most improved", "stall"]
+order: 13
+updatedAt: "2026-12-21"
+---
+
+Progress is a trend over weeks, not one good day. The Metri app reads every
+set you log through one number, an estimated max, and uses it for three
+things. It suggests the next load, it stars your records and it draws your
+trends. [Records, progress and suggested loads](/docs/records-and-suggestions)
+has every rule and number. This guide is where to find each one and how to use
+it.
+
+## The suggested load
+
+The suggestion shows only on a program of your own. Turn on **Suggest weights**
+on the program's page. It starts off, and the choice is kept per program. The
+ready-made plans never show it, because they progress by reps and effort and
+the load is your call.
+
+When it's on, the live row shows one line, such as "≈ 62.5 kg × 8 @ RIR 2 ·
+from set 1 today". **Use** fills in the weight and the reps. It never fills
+the effort, and it never fills a set by itself.
+
+- **Set 1** reads your most recent sessions of the exercise at similar reps.
+- **Set 2 onwards** reads the set you just logged. On target, the weight
+  stays. Easier than asked, it climbs. Harder, it drops.
+- **The load rounds down** to what your gym holds, so it's always a weight you
+  can load.
+
+<AppDemo id="suggestion" />
+
+## When to take it
+
+Take it when the line reads plain and your warm-up felt normal. Skip it when
+today is off, after a bad night, a long gap or a new setup. "Rough estimate"
+marks a number that had to stretch, so treat it as a starting point. "Start
+lighter" means it's been a long time.
+
+The line can't see sleep, food or stress. That's why set 2 listens to set 1.
+If set 1 lands harder than its target, the next suggestion comes down, and
+that's the system working.
+
+## Records
+
+A set is a record when no earlier set of the exercise matched it on both weight
+and reps. The star says which kind it is.
+
+| Record                    | When                                                |
+| ------------------------- | --------------------------------------------------- |
+| **Heaviest ever**         | More weight than any earlier set                    |
+| **Most reps at a weight** | More reps than ever at that weight or heavier       |
+| **Best estimated max**    | Also the strongest set ever, by estimate            |
+
+An exercise's first two sessions are its **Baseline**, and records start from
+the third. A better rating of the same set is no record, and neither is more
+volume. The same star shows on the summary, the share card and the exercise's
+page.
+
+<AppCallout feature="strength" />
+
+## The estimated max
+
+The <Term id="one-rep-max">estimated max</Term> counts the reps you had left.
+
+```
+e1RM = weight × (1 + (reps + RIR) / 30)
+```
+
+100 kg × 5 with 2 in reserve reads like a 7-rep max, about 123 kg. A set
+logged without its effort is read as if it went to failure, so it can only
+read low. The [1RM calculator](/tools/1rm-calculator) uses the same formula.
+
+## Trends
+
+The Metrics tab's **Exercise trends** counts the exercises and sessions of the
+last 30 days. **Most improved · 90 days** lists the lifts whose estimated max
+rose the most, comparing the first two sessions with the last two at similar
+reps. An exercise needs 4 or more sessions there to be compared.
+
+Tap an exercise to open its page. **Exercise history** draws its top set or its
+volume per session, with each record marked, then **Records**, **By week** and
+every session.
+
+<AppDemo id="trend" />
+
+A change under 3% is normal day-to-day variation, so the app never calls it
+progress or a step back. Judge a lift over 3 to 4 weeks, never on one session.
+
+## When a lift stops moving
+
+A flat line for a week or two is normal. A lift that hasn't moved for 3 to 4
+weeks is worth a look. Before you change the plan, check these in order.
+
+1. **Are the sets hard enough?** If the effort check says "The sets may be too
+   light", add weight until the hardest sets leave 1 to 3 in reserve.
+2. **Are you rating honestly?** "Your reserve may be called low" means you can
+   probably add weight faster.
+3. **Are you recovering?** "Sessions are going harder" points at sleep, food,
+   stress or short rests. Keep the load and fix those first.
+4. **Is the setup the same?** A longer range of motion, a pause or a slower
+   tempo lowers the weight on purpose. A lower number isn't always a step back.
+
+If all four check out, the plan needs to change. Add a set a week for the
+muscle, or move to the next phase. [Progressive overload](/docs/progressive-overload)
+explains how.
+
+## Related
+
+- [Records, progress and suggested loads](/docs/records-and-suggestions) has
+  every rule, with examples.
+- [When to test a max](/docs/when-to-test-rm) covers where a real test fits.
+- [Sets, load and effort](/docs/how-sets-load-effort) covers the effort check.

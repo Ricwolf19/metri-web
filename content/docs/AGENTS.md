@@ -33,6 +33,13 @@ Only these, written as shown (the app's converter matches them line by line):
   Never hand-write a `<Callout>` that pitches the app: that is `<AppCallout>`.
 - `<AppCallout feature="…" />` on a line of its own ([App tie-ins](#app-tie-ins)).
 - `<NearbyLinks place="…" />` on a line of its own ([Near you](#near-you)).
+- `<AppDemo id="…" />` on a line of its own: a live example the app draws with its real
+  component (the app's converter turns it into a `metri-demo` block); the web draws a still
+  figure that names it, labelled as interactive in the app, with no download link (that is
+  `<AppCallout>`'s). The ids and their copy in both languages are `APP_DEMO_IDS` /
+  `APP_DEMO_COPY` (`lib/docs/app-demos.ts`), a contract with the app's `DEMO_IDS`: an unknown
+  id throws, and `lib/docs/app-demos.test.ts` holds the list, each guide's ids and the same
+  demos in EN and ES.
 - `<Term id="…">word</Term>` ([Glossary](#glossary)).
 - `<MuscleBadge>word</MuscleBadge>`.
 
@@ -112,8 +119,10 @@ App `src/features/docs/docs.test.ts` and `app-links.test.ts` hold:
   never rename one.
 - **`app-guide`'s headings name the app's four tabs**, and "(X tab)" anywhere names only those
   tabs. A tab's header row is the title, the inbox's bell, the book and the gear (the app,
-  2026-12-02: the avatar and the beta flask left it), so no guide sends anyone to an avatar:
-  settings, Search, Sync and the Beta program sit behind the gear.
+  2026-12-02: the avatar and the beta flask left it), so no guide sends anyone to an avatar.
+  The gear's menu is Settings, Account & sync (sync, the plan and the Beta program in one
+  sheet), Notifications, Terms & Privacy and Sign out. Search is the pull at the top of a tab
+  (the gear also carries a Search action for screen readers), never a menu entry.
 - **While the app's `SYNC_PAUSED` is on**, `app-faq` and `metri-app` say Premium sync is "paused
   for now" and never read out the sync line's colours (no line shows while it is paused).
 
