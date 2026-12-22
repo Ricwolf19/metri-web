@@ -33,6 +33,7 @@ are from this repo's root; a path marked **app** is in the mobile repo, `Ricwolf
 | app releases, the Download page, release emails                    | [`lib/releases/AGENTS.md`](lib/releases/AGENTS.md)                 |
 | the monthly email and its PDF                                      | [`lib/reports/AGENTS.md`](lib/reports/AGENTS.md)                   |
 | sync (`app/api/sync/*`, `lib/sync/*`)                              | [`docs/sync.md`](docs/sync.md)                                     |
+| the app's online food search (`app/api/foods/*`, `lib/foods`)      | [`lib/foods/AGENTS.md`](lib/foods/AGENTS.md)                       |
 | anything the app has too                                           | [Two repos, one product](#two-repos-one-product), below            |
 
 ## Stack
@@ -93,6 +94,8 @@ The app signs in here and shares these contracts; change both sides together (th
 | Exercise library       | `lib/training/{exercise-names,exercise-content,catalog-rest}.ts`                | `src/features/training/{exercise-content,catalog-rest}.ts`                                 |
 | Body math, map colours | `lib/body/{sites,weekly,map}.ts`                                                | `src/features/body/{sites,weekly}.ts`, `src/features/training/muscle-colors.ts`            |
 | Near you               | `lib/nearby.ts`                                                                 | `src/features/nearby/nearby.ts`                                                            |
+| Online food search     | `GET /api/foods/*`, the shapes in `lib/foods/normalize.ts`                      | `src/features/nutrition/online/fatsecret.ts` and its fixtures (that module's output)       |
+| Online features policy | "Online features in the app" in `lib/legal/content.ts`                          | "Online features" in `src/features/legal/content.ts`, `src/features/online/features.ts`    |
 | Quiz areas             | `lib/quiz/areas.ts`, a stored format here only                                  | none: the in-app quiz was removed on 2026-10-20                                            |
 
 - **A new synced table deploys here first**: the server rejects a whole push that names an
