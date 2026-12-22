@@ -80,10 +80,12 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
 - **A muscle** lights on hover with a card at the cursor, on focus with the card beside it (each
   muscle a focusable button with a visible ring); below `xl` a tap docks its card under the
   figure. A hidden list carries Sunday's numbers for screen readers.
-- **The glass cards sit where the body isn't** (from `xl`): the map reaches into the page margin,
-  and the figure's height (`--fig`) is the smaller of the screen's room and the width the sets
-  card leaves, so the card (bottom left) stops at the front figure's hand; the balance legend
-  sits between the legs, under the hands.
+- **The glass cards sit in a rail beside the body** (from `xl`, owner's call 2026-12-21): the
+  map is two columns, the figure centred in its own and the sets card over the balance legend in
+  a 15rem rail on the right, so neither card rests on the copy, a hand or the screen's edge. The
+  map reaches into the page margin but stops 4rem from the screen's edge (a capped negative
+  margin), and the figure's height (`--fig`) is the smaller of the screen's room and the width
+  the rail leaves.
 - **The glass cards move** (`hero/DragCard.tsx`), from `xl` only: mouse or pen anywhere on a
   card, or its grip from the keyboard (arrows, Shift for bigger steps, Escape puts it back,
   each move announced). Kept inside the hero, never stored: a reload puts them back. Touch never
