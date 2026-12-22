@@ -171,8 +171,13 @@ export const HeroWeekMap = ({
     place(card, e.clientX - box.left, e.clientY - box.top, box.width);
   };
 
+  // One muscle at a time: a click pins its card (a second click unpins it),
+  // and reaching another muscle by pointer or keyboard lets the pin go, so the
+  // card never jumps back to a muscle the reader has left.
   const toggle = (slug: string) =>
     setSelected((s) => (s === slug ? null : slug));
+  const reach = (slug: string) =>
+    setSelected((s) => (s && s !== slug ? null : s));
 
   // "Drag me", once per page: on the first card a pointer or focus reaches.
   const [hint, setHint] = useState<{ card: string; open: boolean } | null>(
@@ -235,6 +240,7 @@ export const HeroWeekMap = ({
                 onPointerEnter={(e) => {
                   if (e.pointerType === "touch") return;
                   setHovered(r.slug);
+                  reach(r.slug);
                   const box = root.current?.getBoundingClientRect();
                   if (float.current && box)
                     place(
@@ -245,7 +251,13 @@ export const HeroWeekMap = ({
                     );
                 }}
                 onPointerLeave={() => setHovered(null)}
-                onFocus={() => setFocused(r.slug)}
+                // Keyboard focus only: a click focuses the muscle too, and
+                // that focus would hold its card after the pin is gone.
+                onFocus={(e) => {
+                  if (!e.currentTarget.matches(":focus-visible")) return;
+                  setFocused(r.slug);
+                  reach(r.slug);
+                }}
                 onBlur={() => setFocused(null)}
                 onClick={() => toggle(r.slug)}
                 onKeyDown={(e) => {
