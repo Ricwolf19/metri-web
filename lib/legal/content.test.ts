@@ -118,3 +118,30 @@ describe("the privacy policy and the unconfirmed-account purge", () => {
     },
   );
 });
+
+/**
+ * The app's online food search (`lib/foods`) is an opt-in, and the policy says
+ * what it reaches and what it sends, in both languages, with FatSecret's
+ * attribution snippet as its policy words it for the app's website.
+ */
+describe("the privacy policy and the app's online features", () => {
+  it.each([
+    ["en", /Open Food Facts/, /FatSecret/, /only the words you search/],
+    ["es", /Open Food Facts/, /FatSecret/, /solo las palabras que buscas/],
+  ] as const)(
+    "names the services and what is sent, in %s",
+    async (locale, off, fatsecret, sent) => {
+      vi.resetModules();
+      const { LEGAL_CONTENT } = await import("./content");
+      const text = paragraphs(LEGAL_CONTENT.privacy[locale].sections).join(" ");
+      expect(text).toMatch(off);
+      expect(text).toMatch(fatsecret);
+      expect(text).toMatch(sent);
+      const credit = LEGAL_CONTENT.privacy[locale].sections.find((s) => s.link);
+      expect(credit?.link).toEqual({
+        label: "Powered by fatsecret Platform API",
+        href: "https://platform.fatsecret.com",
+      });
+    },
+  );
+});

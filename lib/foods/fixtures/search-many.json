@@ -1,0 +1,47 @@
+{
+  "foods": {
+    "food": [
+      {
+        "brand_name": "McDonald's",
+        "food_description": "Per 1 sandwich - Calories: 590kcal | Fat: 34.00g | Carbs: 46.00g | Protein: 25.00g",
+        "food_id": "6779",
+        "food_name": "Big Mac",
+        "food_type": "Brand",
+        "food_url": "https://foods.fatsecret.com/calories-nutrition/mcdonalds/big-mac"
+      },
+      {
+        "food_description": "Per 100g - Calories: 195kcal | Fat: 7.72g | Carbs: 0.00g | Protein: 29.55g",
+        "food_id": "1641",
+        "food_name": "Chicken Breast",
+        "food_type": "Generic",
+        "food_url": "https://foods.fatsecret.com/calories-nutrition/generic/chicken-breast-ns-as-to-skin-eaten"
+      },
+      {
+        "brand_name": "Domino's Pizza",
+        "food_description": "Per 1 slice - Calories: 290kcal | Fat: 11.00g | Carbs: 35.00g | Protein: 12.00g",
+        "food_id": "4096132",
+        "food_name": "Hand Tossed Pepperoni Pizza (Large)",
+        "food_type": "Brand",
+        "food_url": "https://foods.fatsecret.com/calories-nutrition/dominos-pizza/hand-tossed-pepperoni-pizza-(large)"
+      },
+      {
+        "brand_name": "Great Value",
+        "food_description": "Per 250ml - Calories: 120kcal | Fat: 5.00g | Carbs: 12.00g | Protein: 8.00g",
+        "food_id": "777001",
+        "food_name": "2% Reduced Fat Milk",
+        "food_type": "Brand",
+        "food_url": "https://foods.fatsecret.com/calories-nutrition/great-value/2%25-reduced-fat-milk"
+      },
+      {
+        "food_description": "A description FatSecret never writes",
+        "food_id": "9",
+        "food_name": "Unreadable",
+        "food_type": "Generic",
+        "food_url": "https://foods.fatsecret.com/x"
+      }
+    ],
+    "max_results": "20",
+    "page_number": "0",
+    "total_results": "220"
+  }
+}
