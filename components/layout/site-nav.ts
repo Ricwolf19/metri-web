@@ -1,7 +1,7 @@
+import { POPULAR_CALC_IDS } from "@/lib/calculators/popular";
 import type { ComponentType } from "react";
 
 import { CALC_ICONS } from "@/components/calculators/calcIcons";
-import { LIVE_CALC_IDS } from "@/components/marketing/live-calc-ids";
 import {
   AppleIcon,
   BookIcon,
@@ -34,7 +34,7 @@ import { mobileAppReleases } from "@/lib/site";
  * column of "recommended" picks: the most used entries carry `popular`
  * instead, drawn as the same mark everywhere (`PopularMark`): the libraries,
  * the glossary, the knowledge check, and in Tools the landing's live
- * calculators (`LIVE_CALC_IDS`). Contact sits in App, next to the download and
+ * calculators (`POPULAR_CALC_IDS`). Contact sits in App, next to the download and
  * the changelog; About and GitHub live in the footer and the drawer's chips.
  */
 
@@ -69,7 +69,7 @@ export type MenuSection = {
 type T = (key: TranslationKey) => string;
 
 /** The most used calculators: the ones the landing runs live. */
-const POPULAR_CALCS: ReadonlySet<CalcRouteId> = new Set(LIVE_CALC_IDS);
+const POPULAR_CALCS: ReadonlySet<CalcRouteId> = new Set(POPULAR_CALC_IDS);
 
 export const buildSiteNav = (
   t: T,

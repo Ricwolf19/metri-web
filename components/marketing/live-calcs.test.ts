@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import { POPULAR_CALC_IDS } from "@/lib/calculators/popular";
 import { CALCULATORS } from "@/lib/calculators/registry";
 
 import { LIVE_CALC_IDS } from "./live-calc-ids";
 import { LIVE_CALCS, LIVE_CONFIGS, LIVE_DEFAULTS } from "./live-calcs";
 
 describe("live calculators", () => {
-  it("are the ids the site menu marks popular, in order", () => {
+  it("are LIVE_CALC_IDS, in order, every one of them popular", () => {
     expect(LIVE_CALCS.map((c) => c.id)).toEqual([...LIVE_CALC_IDS]);
+    for (const id of LIVE_CALC_IDS) expect(POPULAR_CALC_IDS).toContain(id);
   });
 
   it.each(LIVE_CALCS.map((c) => [c.id, c] as const))(

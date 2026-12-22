@@ -94,7 +94,7 @@ The knowledge check and the roadmap's questions. Their own rules: [quiz](../lib/
 - **No "recommended" column: the most used entries are marked** (`popular` on a link, the
   `PopularMark` star, named "Popular" for screen readers, the same in the panels and the drawer):
   the two libraries, the glossary, the knowledge check, and in Tools the landing's live
-  calculators (`LIVE_CALC_IDS`, ids only so the header never ships the calculator registry).
+  calculators: `POPULAR_CALC_IDS` (`lib/calculators/popular.ts`, the one popular list, also the tools index's and a calculator page's badge; ids only so the header never ships the calculator registry).
 - **The desktop panel glides, as on stripe.com**: one frame for every section that moves under
   the hovered trigger (kept 1rem off the page edges) while it eases to the next panel's size, the
   next panel sliding in from the side you moved toward, a caret (`Nav.Indicator`) riding along.
