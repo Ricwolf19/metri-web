@@ -1,0 +1,358 @@
+{
+  "totalHits": 457,
+  "currentPage": 1,
+  "totalPages": 115,
+  "pageList": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  "foodSearchCriteria": {
+    "dataType": ["Foundation", "SR Legacy", "Survey (FNDDS)"],
+    "query": "greek yogurt plain",
+    "generalSearchInput": "greek yogurt plain",
+    "pageNumber": 1,
+    "numberOfResultsPerPage": 50,
+    "pageSize": 4,
+    "requireAllWords": false,
+    "foodTypes": ["Foundation", "SR Legacy", "Survey (FNDDS)"]
+  },
+  "foods": [
+    {
+      "fdcId": 170903,
+      "description": "Yogurt, Greek, plain, lowfat",
+      "commonNames": "",
+      "additionalDescriptions": "",
+      "dataType": "SR Legacy",
+      "ndbNumber": 1287,
+      "publishedDate": "2019-04-01",
+      "foodCategory": "Dairy and Egg Products",
+      "score": 852.2293,
+      "foodNutrients": [
+        {
+          "nutrientId": 1004,
+          "nutrientName": "Total lipid (fat)",
+          "nutrientNumber": "204",
+          "unitName": "G",
+          "value": 1.92
+        },
+        {
+          "nutrientId": 1005,
+          "nutrientName": "Carbohydrate, by difference",
+          "nutrientNumber": "205",
+          "unitName": "G",
+          "value": 3.94
+        },
+        {
+          "nutrientId": 1008,
+          "nutrientName": "Energy",
+          "nutrientNumber": "208",
+          "unitName": "KCAL",
+          "value": 73.0
+        },
+        {
+          "nutrientId": 2000,
+          "nutrientName": "Total Sugars",
+          "nutrientNumber": "269",
+          "unitName": "G",
+          "value": 3.56
+        },
+        {
+          "nutrientId": 1003,
+          "nutrientName": "Protein",
+          "nutrientNumber": "203",
+          "unitName": "G",
+          "value": 9.95
+        },
+        {
+          "nutrientId": 1062,
+          "nutrientName": "Energy",
+          "nutrientNumber": "268",
+          "unitName": "kJ",
+          "value": 305
+        },
+        {
+          "nutrientId": 1079,
+          "nutrientName": "Fiber, total dietary",
+          "nutrientNumber": "291",
+          "unitName": "G",
+          "value": 0.0
+        },
+        {
+          "nutrientId": 1093,
+          "nutrientName": "Sodium, Na",
+          "nutrientNumber": "307",
+          "unitName": "MG",
+          "value": 34.0
+        },
+        {
+          "nutrientId": 1258,
+          "nutrientName": "Fatty acids, total saturated",
+          "nutrientNumber": "606",
+          "unitName": "G",
+          "value": 1.23
+        }
+      ],
+      "foodMeasures": []
+    },
+    {
+      "fdcId": 330137,
+      "description": "Yogurt, Greek, plain, nonfat",
+      "commonNames": "",
+      "additionalDescriptions": "",
+      "dataType": "Foundation",
+      "ndbNumber": 1256,
+      "publishedDate": "2019-04-01",
+      "foodCategory": "Dairy and Egg Products",
+      "mostRecentAcquisitionDate": "2012-04-30",
+      "score": 852.2293,
+      "foodNutrients": [
+        {
+          "nutrientId": 1003,
+          "nutrientName": "Protein",
+          "nutrientNumber": "203",
+          "unitName": "G",
+          "value": 10.3
+        },
+        {
+          "nutrientId": 1062,
+          "nutrientName": "Energy",
+          "nutrientNumber": "268",
+          "unitName": "kJ",
+          "value": 256
+        },
+        {
+          "nutrientId": 1258,
+          "nutrientName": "Fatty acids, total saturated",
+          "nutrientNumber": "606",
+          "unitName": "G",
+          "value": 0.108
+        },
+        {
+          "nutrientId": 1093,
+          "nutrientName": "Sodium, Na",
+          "nutrientNumber": "307",
+          "unitName": "MG",
+          "value": 36.0
+        },
+        {
+          "nutrientId": 1004,
+          "nutrientName": "Total lipid (fat)",
+          "nutrientNumber": "204",
+          "unitName": "G",
+          "value": 0.37
+        },
+        {
+          "nutrientId": 1005,
+          "nutrientName": "Carbohydrate, by difference",
+          "nutrientNumber": "205",
+          "unitName": "G",
+          "value": 3.64
+        },
+        {
+          "nutrientId": 1008,
+          "nutrientName": "Energy",
+          "nutrientNumber": "208",
+          "unitName": "KCAL",
+          "value": 61.0
+        },
+        {
+          "nutrientId": 1085,
+          "nutrientName": "Total fat (NLEA)",
+          "nutrientNumber": "298",
+          "unitName": "G",
+          "value": 0.17
+        }
+      ],
+      "foodMeasures": []
+    },
+    {
+      "fdcId": 2705424,
+      "description": "Yogurt, Greek, nonfat milk, plain",
+      "commonNames": "",
+      "additionalDescriptions": "fat free;0% fat;light",
+      "dataType": "Survey (FNDDS)",
+      "foodCode": 11411420,
+      "publishedDate": "2024-10-31",
+      "foodCategory": "Yogurt, Greek",
+      "foodCategoryId": 3298396,
+      "score": 789.3385,
+      "foodNutrients": [
+        {
+          "nutrientId": 1003,
+          "nutrientName": "Protein",
+          "nutrientNumber": "203",
+          "unitName": "G",
+          "value": 10.3
+        },
+        {
+          "nutrientId": 1004,
+          "nutrientName": "Total lipid (fat)",
+          "nutrientNumber": "204",
+          "unitName": "G",
+          "value": 0.37
+        },
+        {
+          "nutrientId": 1005,
+          "nutrientName": "Carbohydrate, by difference",
+          "nutrientNumber": "205",
+          "unitName": "G",
+          "value": 3.64
+        },
+        {
+          "nutrientId": 1008,
+          "nutrientName": "Energy",
+          "nutrientNumber": "208",
+          "unitName": "KCAL",
+          "value": 59
+        },
+        {
+          "nutrientId": 2000,
+          "nutrientName": "Total Sugars",
+          "nutrientNumber": "269",
+          "unitName": "G",
+          "value": 3.27
+        },
+        {
+          "nutrientId": 1079,
+          "nutrientName": "Fiber, total dietary",
+          "nutrientNumber": "291",
+          "unitName": "G",
+          "value": 0
+        },
+        {
+          "nutrientId": 1093,
+          "nutrientName": "Sodium, Na",
+          "nutrientNumber": "307",
+          "unitName": "MG",
+          "value": 36
+        },
+        {
+          "nutrientId": 1258,
+          "nutrientName": "Fatty acids, total saturated",
+          "nutrientNumber": "606",
+          "unitName": "G",
+          "value": 0.108
+        }
+      ],
+      "foodMeasures": [
+        {
+          "disseminationText": "1 container, NFS",
+          "gramWeight": 150,
+          "id": 290705,
+          "modifier": "60598",
+          "rank": 3,
+          "measureUnitAbbreviation": "undetermined",
+          "measureUnitName": "undetermined",
+          "measureUnitId": 9999
+        },
+        {
+          "disseminationText": "1 5.3 oz container",
+          "gramWeight": 150,
+          "id": 290703,
+          "modifier": "64562",
+          "rank": 1,
+          "measureUnitAbbreviation": "undetermined",
+          "measureUnitName": "undetermined",
+          "measureUnitId": 9999
+        },
+        {
+          "disseminationText": "Quantity not specified",
+          "gramWeight": 150,
+          "id": 290707,
+          "modifier": "90000",
+          "rank": 5,
+          "measureUnitAbbreviation": "undetermined",
+          "measureUnitName": "undetermined",
+          "measureUnitId": 9999
+        },
+        {
+          "disseminationText": "1 6 oz container",
+          "gramWeight": 170,
+          "id": 290704,
+          "modifier": "60039",
+          "rank": 2,
+          "measureUnitAbbreviation": "undetermined",
+          "measureUnitName": "undetermined",
+          "measureUnitId": 9999
+        },
+        {
+          "disseminationText": "1 cup",
+          "gramWeight": 245,
+          "id": 290706,
+          "modifier": "10205",
+          "rank": 4,
+          "measureUnitAbbreviation": "undetermined",
+          "measureUnitName": "undetermined",
+          "measureUnitId": 9999
+        }
+      ]
+    },
+    {
+      "fdcId": 171312,
+      "description": "Yogurt, Greek, nonfat, plain, CHOBANI",
+      "commonNames": "",
+      "additionalDescriptions": "",
+      "dataType": "SR Legacy",
+      "ndbNumber": 1314,
+      "publishedDate": "2019-04-01",
+      "foodCategory": "Dairy and Egg Products",
+      "score": 789.3385,
+      "foodNutrients": [
+        {
+          "nutrientId": 1258,
+          "nutrientName": "Fatty acids, total saturated",
+          "nutrientNumber": "606",
+          "unitName": "G",
+          "value": 0.145
+        },
+        {
+          "nutrientId": 1003,
+          "nutrientName": "Protein",
+          "nutrientNumber": "203",
+          "unitName": "G",
+          "value": 9.53
+        },
+        {
+          "nutrientId": 1062,
+          "nutrientName": "Energy",
+          "nutrientNumber": "268",
+          "unitName": "kJ",
+          "value": 226
+        },
+        {
+          "nutrientId": 1079,
+          "nutrientName": "Fiber, total dietary",
+          "nutrientNumber": "291",
+          "unitName": "G",
+          "value": 0.2
+        },
+        {
+          "nutrientId": 1093,
+          "nutrientName": "Sodium, Na",
+          "nutrientNumber": "307",
+          "unitName": "MG",
+          "value": 37.0
+        },
+        {
+          "nutrientId": 1004,
+          "nutrientName": "Total lipid (fat)",
+          "nutrientNumber": "204",
+          "unitName": "G",
+          "value": 0.24
+        },
+        {
+          "nutrientId": 1005,
+          "nutrientName": "Carbohydrate, by difference",
+          "nutrientNumber": "205",
+          "unitName": "G",
+          "value": 3.43
+        },
+        {
+          "nutrientId": 1008,
+          "nutrientName": "Energy",
+          "nutrientNumber": "208",
+          "unitName": "KCAL",
+          "value": 54.0
+        }
+      ],
+      "foodMeasures": []
+    }
+  ]
+}

@@ -175,7 +175,7 @@ base de datos. Cada capa se activa con sus claves:
 | Inicio de sesión con Google o GitHub | `GOOGLE_CLIENT_ID`/`_SECRET`, `GITHUB_CLIENT_ID`/`_SECRET` |
 | Correo (cuenta, contacto, versiones) | `RESEND_API_KEY`, `AUTH_FROM_EMAIL`                        |
 | Webhook de versiones de la app       | `RELEASE_WEBHOOK_SECRET`                                   |
-| Búsqueda de alimentos en línea (app) | `FATSECRET_CLIENT_ID`, `FATSECRET_CLIENT_SECRET`           |
+| Búsqueda de alimentos (USDA)         | `FDC_API_KEY`                                              |
 | Analítica                            | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_GA_ID`             |
 
 Todo lo demás (scripts, cada variable, base de datos, crons, despliegue, tests en navegadores)

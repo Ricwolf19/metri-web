@@ -2257,10 +2257,8 @@ export const es: Record<TranslationKey, string> = {
     "Un enlace que abre este alimento en esta cantidad, y una tarjeta con sus números.",
   "foods.shareOpen": "Abrir el alimento",
   "foods.notFound": "Ese alimento no está en el catálogo.",
-  "foods.online.title": "Más alimentos en línea",
-  "foods.online.signIn":
-    "Inicia sesión para sumar resultados en línea, con marcas y restaurantes.",
-  "foods.online.signInCta": "Iniciar sesión",
+  "foods.online.title": "Más alimentos del USDA",
+  "foods.online.credit": "Datos de alimentos: USDA FoodData Central",
   "foods.online.unavailable":
     "La búsqueda en línea no está disponible por ahora.",
   "foods.online.empty": "Ningún alimento en línea coincide con «{q}».",
@@ -2269,8 +2267,8 @@ export const es: Record<TranslationKey, string> = {
     "Los alimentos en línea no se guardan aquí ni se comparten: abre uno para leer su etiqueta o copiarla.",
   "foods.online.perServing": "por {serving}",
   "foods.online.loadingFood": "Cargando el alimento…",
-  "foods.online.restaurant": "Restaurante",
-  "foods.online.noWeight": "Este alimento no trae un peso para calcularlo.",
+  "foods.online.noWeight":
+    "El USDA no trae la energía y los macros de este alimento.",
   "foods.online.more": "Más resultados",
   "foods.category.protein": "Carne, pescado y huevo",
   "foods.category.dairy": "Lácteos",

@@ -1,7 +1,7 @@
 # Foods (`lib/foods`, `components/foods`) — agent guide
 
 The public food library (`/foods`, `/es/alimentos`) and its online section, which reads the
-app's FatSecret proxy (`app/api/foods/*`). Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md);
+USDA FoodData Central proxy (`app/api/foods/search`, `app/api/foods/[id]`) the app uses too. Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md);
 the pages' routes, metadata and cards follow [`app/AGENTS.md`](../../app/AGENTS.md).
 
 ## Library
@@ -99,69 +99,99 @@ the pages' routes, metadata and cards follow [`app/AGENTS.md`](../../app/AGENTS.
 
 ### The online section
 
-- **Signed in, under the catalogue's hits**: "More foods online" from `/api/foods/search` (3
-  letters or more, 500 ms after the typing stops, the last question aborted), each hit opening a
-  dialog over `/api/foods/<id>` with the same panel and Copy, never Share (FatSecret's data isn't
-  stored). `online-types.ts` is the proxy's answers as this client reads them (the proxy's own
-  shapes are `normalize.ts` and `access.ts`): change it when they change. Every error reads
-  "isn't available right now"; `food_search_off` (no FatSecret keys) hides the section, and a
-  food's `not_found` says it has no weight to scale. Signed out, one line says what signing in
-  adds. `readOnline` (`online.ts`) never rejects.
-- **FatSecret's credit** ("Powered by fatsecret Platform API", never translated, linking
-  https://platform.fatsecret.com) shows wherever its data does, and once on the index always.
+- **For everyone, under the catalogue's hits**: "More foods from USDA" from `/api/foods/search`
+  (3 letters or more, 500 ms after the typing stops, the last question aborted), each hit opening
+  a dialog over `/api/foods/<fdcId>` with the same panel and Copy (its source "USDA FoodData
+  Central (Branded)" and its FDC ID), never Share (an online food has no page here). A Branded
+  hit shows its brand. `online-types.ts` is the proxy's answers as this client reads them (the
+  proxy's own shapes are `normalize.ts` and `access.ts`): change it when they change. Every error
+  reads "isn't available right now"; `food_search_off` (no `FDC_API_KEY`) hides the section, and
+  a food's `not_found` says USDA lists no energy and macros for it. `readOnline` (`online.ts`)
+  never rejects, and sends no cookies: the answers are public.
+- **The credit** "Food data: USDA FoodData Central" (`foods.online.credit`, linking
+  https://fdc.nal.usda.gov, `UsdaCredit`) shows wherever its results do. The data is CC0, so it
+  is a courtesy USDA asks for, not a licence term.
 
-## The online food search proxy (`app/api/foods/*`)
+## The online food search proxy (`app/api/foods/search`, `app/api/foods/[id]`)
 
 Read with the root [`AGENTS.md`](../../AGENTS.md). The app's half (the opt-in, the search, saving
 a pick as the lifter's own food) is in the app repo's `src/features/nutrition/AGENTS.md`, "Online
 food search", and `src/features/AGENTS.md`, "Online features".
 
-The app is offline-first, and its online food search is an OPT-IN convenience (owner's call,
-2026-12-10): the lifter turns it on after reading what it reaches and what it sends. It reaches
-Open Food Facts straight from the phone, and FatSecret through these routes, for account holders
-only. The FatSecret key never leaves this server.
+USDA FoodData Central (FDC) is the US Department of Agriculture's public food database:
+Foundation, SR Legacy, Survey (FNDDS) and Branded foods (hundreds of thousands of US products),
+public domain (CC0). The routes are public: this site's online section works for anyone. The app
+keeps its own gate (owner's call): its online search is an opt-in, it asks Open Food Facts
+straight from the phone, and it reaches these routes only for account holders, so a local,
+no-account lifter never reaches this server. The FDC key never leaves this server.
+
+It replaced FatSecret on 2026-12-21: FatSecret's OAuth tokens are allow-listed by IP on every
+tier, free included, so Vercel would have needed paid static IPs.
 
 ### The endpoints
 
-| Method and path                        | Answers                                                                         |
-| -------------------------------------- | ------------------------------------------------------------------------------- |
-| `GET /api/foods/search?q=<words>&page` | 200 `{ foods: FoodSummary[], page, hasMore }`; 400 `bad_request` (under 2 chars) |
-| `GET /api/foods/<food id>`             | 200 `{ food: FoodDetail }`; 404 `not_found` (no such food, or no serving weighed) |
+| Method and path                           | Answers                                                                      |
+| ----------------------------------------- | ---------------------------------------------------------------------------- |
+| `GET /api/foods/search?q=<words>&page=0…9` | 200 `{ foods: FoodSummary[], page, hasMore }` (20 a page)                    |
+| `GET /api/foods/<fdcId>`                  | 200 `{ food: FoodDetail }`; 404 `not_found` (no such food, or no energy and macros) |
 
-Both: 401 `unauthorized` without a session, 429 `rate_limited` with `Retry-After` past
-`FOOD_SEARCH_LIMIT` (200 an hour per account, searches and reads together, counted in the
-`rate_limit` table like the photo uploads), 502 `upstream` when FatSecret fails, 503
-`food_search_off` until both keys are set. Every answer is `private, no-store`. The shapes are
-`lib/foods/normalize.ts`: a search hit is its serving's numbers as FatSecret's summary line states
-them (`serving.grams` only when that line is a weight); a food is per 100 g (a millilitre counts
-as a gram, as the app counts it), the sugars, saturated fat and sodium null when unknown — never
-0 — and every serving FatSecret weighs. `restaurant` is a brand that starts with one of
-`RESTAURANT_CHAINS` (FatSecret's search has no restaurant type).
+Both: 400 `bad_request` (under 2 characters, a page past 9, an id that isn't an fdcId), 429
+`rate_limited` with `Retry-After`, 502 `upstream` when FDC fails (its own 429 included: the key's
+hour is spent), 503 `food_search_off` without a key. A success is `public, s-maxage=86400,
+stale-while-revalidate=604800`; every error `no-store`.
 
-- **The session is the app's**: the same cookie its profile and sync calls send
-  (`authClient.getCookie()`). The account id counts the allowance and nothing else: never logged,
-  and never beside a query. A failure is logged as `foods.fatsecret-failed` with FatSecret's status
-  and code only.
-- **FatSecret's terms** (platform.fatsecret.com/terms, /attribution): content may be kept 24 hours
-  (ids for good), so the caches here are minutes (`fatsecret.ts`); FatSecret staff allow keeping
-  it on the user's device, which is what the app does with a pick. Wherever its content shows, the
-  app credits "Powered by fatsecret Platform API" linking to platform.fatsecret.com, the privacy
-  page here carries the same snippet, and the store listing must say "Powered by fatsecret
-  nutrition API". The free tier is US data in English, 5,000 calls a day.
+- **The shapes are `normalize.ts`** and a stored contract (the app reads them): add fields, never
+  rename one. A hit and a food carry `source: "usda"` and `dataType` (`"Branded"`,
+  `"Foundation"`, `"SR Legacy"`, `"Survey (FNDDS)"`); `restaurant` stays, always false. A hit is
+  its serving's numbers: a Branded label's serving (`householdServingFullText` at `servingSize`
+  g or ml), else 100 g; kcal whole, macros to 0.1 g, null when FDC doesn't state one. A food is
+  per 100 g as FDC states it (a Branded food's too; a gap is filled from its `labelNutrients`),
+  kcal, grams and sodium to 0.1, the fiber, sugars, saturated fat and sodium null when unknown,
+  never 0; its servings are the label's serving or FDC's `foodPortions` with a `gramWeight` (not
+  RACC), `servingG` the first, else 100. No energy or no macro is 404: nothing is guessed.
+- **Nutrients by id**: energy 1008, else Atwater 2048 then 2047, else kJ 1062 / 4.184; protein
+  1003; fat 1004, else 1085; carbs 1005, else 1050; fiber 1079; sugars 2000, else 1063;
+  saturated fat 1258; sodium 1093. FDC writes names and brands of Branded foods in capitals;
+  they read in sentence and title case.
+- **The app's fixtures** are `fixtures/app-*.json`: the routes' bodies for the real FDC answers
+  in `fixtures/fdc-*.json` (`normalize.test.ts` holds them equal), and `app-fixtures.test.ts`
+  runs the app's reader on them. Copy them to the app when the shapes change.
+- **Logs** carry outcome codes and FDC's status only (`foods.usda-failed`, `foods.usda`): never
+  the words, the id or the address.
+
+### Caching
+
+Three layers, each keyed by what the answer depends on, so FDC's 1,000 requests an hour go a
+long way:
+
+1. **The CDN** (`s-maxage` a day, stale a week): a repeated URL never reaches the function.
+2. **`"use cache: remote"`** in `fdc.ts` (`cacheLife`: revalidate a day, expire 30 days;
+   `cacheTag` `foods:usda`, `foods:usda:search`, `foods:usda:food:<id>`), keyed by the
+   lower-cased words and page, or the id. Remote rather than plain `use cache`: these routes run
+   on request, where the in-memory cache is one instance's and short-lived, and the upstream is
+   rate-limited, which is the case Next's guide gives for a shared remote cache (as Search
+   Console's reads here). The cost is a remote lookup on each call that reaches the function, and
+   Vercel's runtime cache storage. FDC's data changes with its releases, a few a year, and is CC0,
+   so long lives are fine. A failure throws inside the scope and is never cached; an id FDC
+   answers 404 is cached as null.
+3. Nothing else: the old in-memory TTL cache went with FatSecret.
+
+### The per-address allowance
+
+`FOOD_SEARCH_LIMIT` (`access.ts`): 100 requests an hour per address, searches and foods
+together, counted in the shared `rate_limit` table (`createRateLimitStore`, like the photo
+uploads) under a SHA-256 of the address, never the address itself. It counts what reaches the
+function (the CDN's hits are free); the server cache can't tell the route a hit from a miss before
+the call, so a server-cache hit counts too. The address is `x-vercel-forwarded-for`, else
+`x-real-ip`, else the first `x-forwarded-for` (Vercel sets them). A bad request and a search
+that is off are refused before counting. The app's requests come from each phone's address, so a
+lifter's searching counts apart from everyone else's.
 
 ### Configuring it
 
-- **Keys**: `FATSECRET_CLIENT_ID` and `FATSECRET_CLIENT_SECRET` (platform.fatsecret.com → My
-  Account → API keys, OAuth 2.0). Both or neither (`lib/env.ts`); without them the routes answer
-  503 and the app says the search is unavailable.
-- **The IP allow-list**: FatSecret hands an OAuth token only to the addresses listed on the key
-  (code 21 in the logs: the address is missing). Vercel Functions leave from changing addresses
-  and Vercel publishes no range, so production needs fixed ones: Vercel's **Static IPs** (Pro or
-  Enterprise, $100 a month per project in Vercel's mid-2026 pricing; project Settings →
-  Networking → Advanced Networking → Static IPs → Configure Regions), then list the two addresses
-  of the functions' region on the key and redeploy. The other way is a fixed-IP egress proxy
-  service, which needs code here (the FatSecret calls sent through it): not built. Premier keys
-  may list ranges in CIDR. `next dev` calls from your own address: list it too while testing.
-- **Scope**: the token asks for `basic` (`foods.search` v1 and `food.get` v4). With Premier, newer
-  versions add servings to the search and Mexico's data (`region=MX`): change both here and in the
-  tests.
+- **`FDC_API_KEY`**: a free data.gov key (https://fdc.nal.usda.gov/api-key-signup), 1,000
+  requests an hour per key, sent in the `X-Api-Key` header, never in a URL. Without it the routes
+  answer 503, the site hides its section and the app says the search is unavailable. In `next
+  dev` without one, `DEMO_KEY` is used (30 an hour per address); never in production.
+- **Privacy**: the policy's "Online features in the app" (`lib/legal/content.ts`) says what each
+  search sends, the app's and the site's; the app copies it word for word. Change both together.

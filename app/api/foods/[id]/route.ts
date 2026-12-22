@@ -1,42 +1,41 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 
 import {
-  PRIVATE,
+  PUBLIC,
   badRequest,
   foodSearchOff,
+  notFound,
   refuseFoodAccess,
   upstreamFailed,
 } from "@/lib/foods/access";
-import { getFood } from "@/lib/foods/fatsecret";
+import { fdcKey, getFood } from "@/lib/foods/fdc";
 import { foodId } from "@/lib/foods/query";
 
 /**
- * GET /api/foods/<FatSecret food id> — one food per 100 g with its weighed
- * servings, what the app saves when a lifter picks an online result
- * (`lib/foods/AGENTS.md`). Account holders only.
+ * GET /api/foods/<fdcId> — one USDA FoodData Central food per 100 g with its
+ * weighed portions: what the app saves when a lifter picks an online result,
+ * and the site's dialog (`lib/foods/AGENTS.md`). Public, no session.
  *
- * 200 `{ food: FoodDetail }` · 400 `bad_request` · 401 `unauthorized` · 404
- * `not_found` (no such food, or no serving with a weight) · 429 `rate_limited`
- * with `Retry-After` · 502 `upstream` · 503 `food_search_off`.
+ * 200 `{ food: FoodDetail }`, a day at the CDN · 400 `bad_request` · 404
+ * `not_found` (no such food, or no energy and macros to save) · 429
+ * `rate_limited` with `Retry-After` · 502 `upstream` · 503 `food_search_off`.
+ * Errors are `no-store`.
  */
 export const GET = async (
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  const refused = await refuseFoodAccess();
-  if (refused) return refused;
+  await connection();
   const id = foodId((await params).id);
   if (!id) return badRequest();
+  if (!fdcKey()) return foodSearchOff();
+  const refused = await refuseFoodAccess(req);
+  if (refused) return refused;
   try {
     const found = await getFood(id);
     if (found.status === "off") return foodSearchOff();
-    if (!found.value) {
-      return NextResponse.json(
-        { error: "not_found" },
-        { status: 404, headers: PRIVATE },
-      );
-    }
-    return NextResponse.json({ food: found.value }, { headers: PRIVATE });
+    if (!found.value) return notFound();
+    return NextResponse.json({ food: found.value }, { headers: PUBLIC });
   } catch (error) {
     return upstreamFailed(error);
   }

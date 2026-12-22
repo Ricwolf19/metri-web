@@ -41,7 +41,7 @@ export type CopyFood = {
   amountText: string;
   grams: number;
   per100: CopyPer100;
-  /** "USDA FoodData Central (SR Legacy)", "FatSecret Platform API". */
+  /** "USDA FoodData Central (SR Legacy)", "USDA FoodData Central (Branded)". */
   source: string;
   /** The source's record ("FDC ID 169756"), when it has one. */
   sourceRecord?: string;

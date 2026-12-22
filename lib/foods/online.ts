@@ -3,7 +3,7 @@ import type { CopyPer100 } from "./copy";
 import type { OnlineFoodDetail, OnlineFoodErrorCode } from "./online-types";
 
 /**
- * The library's side of the online search (FatSecret, through this site's
+ * The library's side of the online search (USDA FoodData Central, through this site's
  * `/api/foods/search` and `/api/foods/<id>`; their contract is
  * `online-types.ts`, the proxy's shapes as read here). Pure and client-safe.
  */
@@ -14,9 +14,8 @@ export const ONLINE_MIN_CHARS = 3;
 /** And waits this long after the typing stops: never faster. */
 export const ONLINE_DEBOUNCE_MS = 500;
 
-/** FatSecret's attribution, never translated (its terms). */
-export const FATSECRET_CREDIT = "Powered by fatsecret Platform API";
-export const FATSECRET_URL = "https://platform.fatsecret.com";
+/** Where the online section's credit links ("Food data: USDA FoodData Central"). */
+export const USDA_FDC_URL = "https://fdc.nal.usda.gov";
 
 export type OnlineRead<T> =
   | { ok: true; data: T }
@@ -24,7 +23,6 @@ export type OnlineRead<T> =
 
 const CODES: readonly string[] = [
   "bad_request",
-  "unauthorized",
   "not_found",
   "rate_limited",
   "upstream",
@@ -48,7 +46,7 @@ export const readOnline = async <T>(
   signal?: AbortSignal,
 ): Promise<OnlineRead<T>> => {
   try {
-    const res = await fetch(url, { signal, credentials: "same-origin" });
+    const res = await fetch(url, { signal, credentials: "omit" });
     const body: unknown = await res.json().catch(() => null);
     return res.ok && body
       ? { ok: true, data: body as T }
@@ -73,6 +71,7 @@ export const onlinePanelFood = (food: OnlineFoodDetail) => {
     per100,
     servingG: food.servingG ?? food.servings[0]?.grams ?? 100 * GRAM_UNIT,
     portions,
-    source: "FatSecret Platform API",
+    source: `USDA FoodData Central (${food.dataType})`,
+    sourceRecord: `FDC ID ${food.id}`,
   };
 };

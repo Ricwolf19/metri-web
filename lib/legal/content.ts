@@ -8,15 +8,20 @@ import { SYNC_PAUSED } from "@/lib/sync/paused";
  */
 export type LegalDoc = "about" | "privacy" | "terms";
 
-/** A link a section must carry as written: a credit whose words and target a
- * provider's terms fix (FatSecret's attribution snippet). */
+/** A link a section carries under its text: a data source's credit. */
 type SectionLink = { label: string; href: string };
 type Section = { heading: string; body: string[]; link?: SectionLink };
 
-/** FatSecret's attribution snippet, unmodified, as its policy asks of the app's website. */
-const FATSECRET_CREDIT: SectionLink = {
-  label: "Powered by fatsecret Platform API",
-  href: "https://platform.fatsecret.com",
+/** USDA FoodData Central's credit, in each language, linking its site. */
+const USDA_CREDIT: Record<Locale, SectionLink> = {
+  en: {
+    label: "Food data: USDA FoodData Central",
+    href: "https://fdc.nal.usda.gov",
+  },
+  es: {
+    label: "Datos de alimentos: USDA FoodData Central",
+    href: "https://fdc.nal.usda.gov",
+  },
 };
 export type LegalContent = {
   title: string;
@@ -41,7 +46,7 @@ const syncPausedTerms: Record<Locale, string[]> = SYNC_PAUSED
 /** The day the privacy policy and the terms last changed. Their `updated` lines
  * name its month and year (held by the test), and the sitemap gives both pages
  * it as `<lastmod>`: move it with any material change to either. */
-export const LEGAL_UPDATED_ON = "2026-12-10";
+export const LEGAL_UPDATED_ON = "2026-12-21";
 
 export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
   about: {
@@ -137,9 +142,10 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
           heading: "Online features in the app (optional)",
           body: [
             "The app works fully offline, and everything it records stays on your phone. A few conveniences use the internet, each off until you turn it on after reading what it reaches and what it sends, and each can be turned off again in the app's settings. While one is off, nothing of it leaves your phone.",
-            "Today there is one: online food search, which looks up packaged and restaurant foods the app's own catalogue does not hold. It sends only the words you search for, never your food diary, your body data, your name or your email; like any website, each service also sees your phone's internet address, and Open Food Facts sees the app's name and version. It asks Open Food Facts directly from your phone. With an account, it also asks FatSecret through our server, which passes on only the words, keeps FatSecret's key to itself and checks that you are signed in by your session (never logged beside your search). A food you pick is saved on your phone as one of your own foods, so it works offline afterwards.",
+            "Today there is one: online food search, which looks up packaged and branded foods the app's own catalogue does not hold. It sends only the words you search for, never your food diary, your body data, your name or your email; like any website, each service also sees your phone's internet address, and Open Food Facts sees the app's name and version. It asks Open Food Facts directly from your phone. If you are signed in, it also asks USDA FoodData Central, the US Department of Agriculture's public food database, through our server: the words go to metrifitness.com, which passes on only the words to USDA with our own key. Nothing of your search is kept with your account or your identity, and the words are never logged. Without an account, the app never reaches our server to search. A food you pick is saved on your phone as one of your own foods, so it works offline afterwards.",
+            "The food library on this website searches USDA FoodData Central the same way for anyone, with or without an account: the words you type go to our server and on to USDA, and nothing of the search is kept with your identity. To share USDA's hourly allowance fairly, our server counts the searches from each internet address over an hour, keeping the count at most a day, under an irreversible form of the address (a hash) and never beside the words.",
           ],
-          link: FATSECRET_CREDIT,
+          link: USDA_CREDIT.en,
         },
         {
           heading: "Analytics",
@@ -196,9 +202,10 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<Locale, LegalContent>> = {
           heading: "Funciones en línea de la app (opcionales)",
           body: [
             "La app funciona completamente sin conexión, y todo lo que registra se queda en tu teléfono. Algunas comodidades usan internet, cada una apagada hasta que la activas después de leer a qué se conecta y qué envía, y cada una se puede volver a apagar en los ajustes de la app. Mientras una está apagada, nada de ella sale de tu teléfono.",
-            "Hoy hay una: la búsqueda de alimentos en línea, que busca alimentos empacados y de restaurantes que el catálogo propio de la app no tiene. Envía solo las palabras que buscas, nunca tu diario de comidas, tus datos corporales, tu nombre ni tu correo; como cualquier sitio web, cada servicio también ve la dirección de internet de tu teléfono, y Open Food Facts ve el nombre y la versión de la app. Consulta Open Food Facts directamente desde tu teléfono. Con una cuenta, también consulta FatSecret a través de nuestro servidor, que solo reenvía las palabras, se guarda la clave de FatSecret y comprueba con tu sesión que iniciaste sesión (nunca se registra junto a tu búsqueda). Un alimento que eliges se guarda en tu teléfono como uno de tus propios alimentos, así que después funciona sin conexión.",
+            "Hoy hay una: la búsqueda de alimentos en línea, que busca alimentos empacados y de marca que el catálogo propio de la app no tiene. Envía solo las palabras que buscas, nunca tu diario de comidas, tus datos corporales, tu nombre ni tu correo; como cualquier sitio web, cada servicio también ve la dirección de internet de tu teléfono, y Open Food Facts ve el nombre y la versión de la app. Consulta Open Food Facts directamente desde tu teléfono. Si iniciaste sesión, también consulta USDA FoodData Central, la base de datos pública de alimentos del Departamento de Agricultura de EE. UU., a través de nuestro servidor: las palabras van a metrifitness.com, que solo reenvía las palabras al USDA con nuestra propia clave. Nada de tu búsqueda se guarda con tu cuenta ni con tu identidad, y las palabras nunca se registran. Sin cuenta, la app nunca llega a nuestro servidor para buscar. Un alimento que eliges se guarda en tu teléfono como uno de tus propios alimentos, así que después funciona sin conexión.",
+            "La biblioteca de alimentos de este sitio web busca en USDA FoodData Central de la misma forma para cualquiera, con o sin cuenta: las palabras que escribes van a nuestro servidor y de ahí al USDA, y nada de la búsqueda se guarda con tu identidad. Para repartir con justicia el límite por hora del USDA, nuestro servidor cuenta las búsquedas de cada dirección de internet durante una hora, guarda la cuenta como mucho un día, bajo una forma irreversible de la dirección (un hash) y nunca junto a las palabras.",
           ],
-          link: FATSECRET_CREDIT,
+          link: USDA_CREDIT.es,
         },
         {
           heading: "Analítica",

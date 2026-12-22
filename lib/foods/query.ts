@@ -17,6 +17,6 @@ export const searchPage = (raw: string | null): number | null => {
   return page <= MAX_PAGE ? page : null;
 };
 
-/** A FatSecret `food_id` (digits only); null for anything else. */
+/** A USDA FoodData Central `fdcId` (digits only, no leading zero); null for anything else. */
 export const foodId = (raw: string): string | null =>
-  /^\d{1,15}$/.test(raw) ? raw : null;
+  /^[1-9]\d{0,9}$/.test(raw) ? raw : null;
