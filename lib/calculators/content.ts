@@ -100,7 +100,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
         "Enter your stats and activity level. Mifflin-St Jeor is the modern default; Harris-Benedict is the classic; Katch-McArdle uses your body-fat % (most accurate if you know it). Your BMR is multiplied by an activity factor from 1.2 (sedentary) to 1.9 (very active).",
       ],
       interpret: [
-        "Maintenance is a starting estimate, not a fixed truth: track weight for 2–3 weeks and adjust. The result also shows a ~500 kcal deficit (mild fat loss) and a ~300 kcal surplus (lean gain). Feed your target into the macro calculator to split it.",
+        "Maintenance is a starting estimate, not a fixed truth. Track your weight for 2–3 weeks and adjust. The result also shows a cut 10% under maintenance and a lean bulk 10% over it. Feed your target into the macro calculator to split it.",
       ],
       faq: [
         {
@@ -133,7 +133,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
         "Ingresa tus datos y nivel de actividad. Mifflin-St Jeor es la opción moderna por defecto; Harris-Benedict la clásica; Katch-McArdle usa tu % de grasa (la más precisa si lo conoces). Tu TMB se multiplica por un factor de 1.2 (sedentario) a 1.9 (muy activo).",
       ],
       interpret: [
-        "El mantenimiento es una estimación inicial, no una verdad fija: sigue tu peso 2–3 semanas y ajusta. El resultado también muestra un déficit de ~500 kcal (pérdida suave) y un superávit de ~300 kcal (ganancia limpia). Pasa tu meta a la calculadora de macros.",
+        "El mantenimiento es una estimación inicial, no una verdad fija. Sigue tu peso 2–3 semanas y ajusta. El resultado también muestra una definición 10% por debajo del mantenimiento y un volumen limpio 10% por encima. Pasa tu meta a la calculadora de macros.",
       ],
       faq: [
         {
