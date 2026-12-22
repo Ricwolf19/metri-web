@@ -19,7 +19,6 @@ import { GUIDE_FLOOR } from "@/lib/docs/categories";
 import { createT, type Locale } from "@/lib/i18n/config";
 import type { TranslationKey } from "@/lib/i18n/en";
 import { CALC_IDS, routePath } from "@/lib/i18n/routes";
-import { cn } from "@/lib/utils";
 
 /** "Train with the numbers *in view.*": the starred words take the brand. */
 const Phrase = ({ text }: { text: string }) =>
@@ -41,7 +40,8 @@ const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
  * headline rotates in CSS (`.hero-phrase`, phrase 1 the real `<h1>`). The one
  * script is the sample week's map beside it (`HeroWeekMap`), whose first
  * frame (Sunday, the full week) is rendered here too. Below `xl` the copy
- * comes first and the map follows as you scroll. From `xl` it fills the
+ * comes first and the map follows as you scroll; on a phone the copy fills
+ * the first screen and the map rises in as it scrolls into view. From `xl` it fills the
  * first screen above the link strips (a min-height: content wins).
  */
 export const Hero = ({
@@ -79,7 +79,9 @@ export const Hero = ({
   ] as const;
 
   return (
-    <section data-hero className="relative isolate overflow-hidden bg-ink-900">
+    // `overflow-clip`, not `hidden`: a scroll container would become the
+    // phone map's view timeline (`.hero-map`), and it never scrolls.
+    <section data-hero className="relative isolate overflow-clip bg-ink-900">
       <div
         aria-hidden
         className="glow-orb pointer-events-none absolute -top-64 -right-64 -z-10 h-[56rem] w-[56rem] opacity-60"
@@ -87,8 +89,11 @@ export const Hero = ({
       {/* From xl the hero fills the first screen but for the header (4rem)
           and the two link strips under it (about 8rem), content centred; a
           min-height, so a short screen lets the content win. */}
-      <Container className="grid gap-14 pt-12 pb-16 sm:pt-16 sm:pb-20 xl:min-h-[calc(100svh-12rem)] xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:content-center xl:items-center xl:gap-10 xl:py-10">
-        <div className="min-w-0">
+      <Container className="grid gap-8 pt-12 pb-16 sm:pt-16 sm:pb-20 md:gap-14 xl:min-h-[calc(100svh-12rem)] xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:content-center xl:items-center xl:gap-10 xl:py-10">
+        {/* On a phone the copy fills the first screen (but for the header
+            and the top padding), centred a little high (the bottom padding),
+            so the map waits under it. */}
+        <div className="min-w-0 max-md:flex max-md:min-h-[calc(100svh-7rem)] max-md:flex-col max-md:justify-center max-md:pb-[7svh]">
           <p className="animate-rise flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] font-medium tracking-[0.16em] text-brand uppercase sm:text-xs">
             {kicker.map((part, i) => (
               <span key={part} className="flex items-center gap-2.5">
@@ -197,7 +202,9 @@ export const Hero = ({
           </dl>
         </div>
 
-        <div className={cn("animate-rise min-w-0")} style={delay(150)}>
+        {/* `.hero-map`: rises with the copy from md; on a phone, as it
+            scrolls into view (globals.css). */}
+        <div className="hero-map min-w-0">
           <HeroWeekMap
             week={heroWeek()}
             figures={{ male: heroFigure("male"), female: heroFigure("female") }}

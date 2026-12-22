@@ -56,7 +56,12 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
   the map follows as you scroll. From `xl` it fills the first screen but for the header and the
   two strips (a `min-height` of `100svh - 12rem`, content centred), so both strips stay in view
   from 1280×800 up; a min-height, never a height: on a short screen the content wins. Below
-  `xl`, as tall as its content.
+  `xl`, as tall as its content, but for phones (owner's call, 2026-12-21): below `md` the copy
+  alone fills the first screen (a min-height of `100svh - 7rem`, centred a little high), so the
+  map waits under it and rises in as it scrolls into view (`.hero-map` in `globals.css`, a CSS
+  scroll-driven animation, never a script; static without support, under reduced motion or the
+  pause). The section clips with `overflow-clip`, never `hidden`: a scroll container would
+  become that animation's view timeline, and it never scrolls.
 - **Its ways in**: two buttons (the guide on why training matters, `WHY_TRAIN_SLUG`, lime; the
   Download page, secondary), a quiet links row (roadmap, calculators, exercise library), then
   one stats line. Counts come from data (`CALC_IDS`, the catalog, `GUIDE_FLOOR`), never typed

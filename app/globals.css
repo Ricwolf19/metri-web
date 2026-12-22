@@ -516,6 +516,37 @@ summary {
   visibility: hidden;
 }
 
+/*
+ * The hero's map. From `md` it rises with the copy (`metri-rise`, a beat
+ * after it). On a phone the copy fills the first screen, so the map waits
+ * under it and rises in as it scrolls into view: a scroll-driven animation
+ * (CSS only, done once it is 16rem in). Without support, under reduced motion
+ * or the landing's pause (`data-motion-paused` on the map), it is simply there.
+ */
+.hero-map {
+  animation: metri-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+}
+@media (width < 48rem) {
+  .hero-map {
+    animation: none;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      [data-hero]:not(:has([data-motion-paused="true"])) .hero-map {
+        animation: hero-map-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 16rem;
+      }
+    }
+  }
+}
+@keyframes hero-map-in {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem) scale(0.96);
+  }
+}
+
 /* Soft brand orb — an ellipse that fades out on EVERY side, for glows that
  * sit behind a centred object (the tour phone). Unlike `.glow-brand`, which is
  * anchored to the top edge of its box and so shows a hard line wherever that
