@@ -187,11 +187,11 @@ export const es: Record<TranslationKey, string> = {
   "hero.lead":
     "Una app gratuita que registra tu entrenamiento, tu comida y tu cuerpo, y una web que explica el porqué, con base en investigación publicada.",
   "hero.phrase.1": "Entrena con los números *a la vista.*",
-  "hero.phrase.2": "Mira en qué músculo cae *cada serie.*",
-  "hero.phrase.3": "Regístralo en la app. *Entiende el porqué* en la web.",
-  "hero.phrase.4": "Entrena, come y recupérate *con respaldo científico.*",
-  "hero.phrase.5": "Descubre qué entrenaste *y qué te faltó.*",
-  "hero.phrase.6": "Entrenamiento, comida y cuerpo, *en una app gratis.*",
+  "hero.phrase.2": "Mira qué músculo trabaja *cada serie.*",
+  "hero.phrase.3": "Anótalo en la app, *entiéndelo aquí.*",
+  "hero.phrase.4": "Entrena y come *según la ciencia.*",
+  "hero.phrase.5": "Ve qué entrenaste *y qué te faltó.*",
+  "hero.phrase.6": "Pesas, comida y cuerpo *en una app.*",
   "hero.links": "Más formas de empezar",
   "hero.stats": "Metri en números",
   "hero.map.label":

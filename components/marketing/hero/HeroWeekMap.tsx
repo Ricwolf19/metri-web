@@ -220,7 +220,7 @@ export const HeroWeekMap = ({
           role="group"
           aria-label={t("hero.map.label")}
           data-active={active ? "" : undefined}
-          className="group/map block aspect-[1368/1290] h-auto w-full overflow-visible xl:h-[23rem] xl:w-auto"
+          className="group/map block aspect-[1368/1290] h-auto w-full overflow-visible xl:h-(--fig) xl:w-auto"
         >
           {figure.regions.map((r, i) =>
             r.muscle ? (
@@ -289,12 +289,17 @@ export const HeroWeekMap = ({
   const setsTitle = t("hero.map.setsPer");
   const legendTitle = t("body.view.balance");
 
+  // From xl the map reaches into the page margin (`-mr-*`, more as it grows) and the figure's
+  // height (`--fig`) is the smaller of the screen's room under the header
+  // and strips and the width the sets card leaves: its right edge stops at
+  // the front figure's hand (13rem in, the figure 1.06 times as wide as
+  // tall). The balance legend sits between the legs, under the hands.
   return (
     <div
       ref={root}
       data-motion-paused={paused || reduce ? "true" : undefined}
       onPointerMove={onPointerMove}
-      className="relative mx-auto w-full max-w-xl xl:max-w-none"
+      className="@container relative mx-auto w-full max-w-xl xl:-mr-14 xl:w-auto xl:max-w-none xl:[--fig:clamp(22rem,min(100svh_-_22rem,(100cqi_-_13rem)*0.943),34rem)] 2xl:-mr-28 min-[110rem]:-mr-48"
     >
       <div className="relative mx-auto w-full max-w-[26rem] xl:mr-0 xl:w-fit xl:max-w-none">
         <div ref={stack} className="grid">
@@ -317,9 +322,7 @@ export const HeroWeekMap = ({
             label={t("hero.map.figure")}
           />
         </div>
-        {!reduce && (
-          <MotionPauseButton className="absolute right-0 bottom-0 xl:-right-6" />
-        )}
+        {!reduce && <MotionPauseButton className="absolute right-0 bottom-0" />}
       </div>
 
       {/* The floating card (lg, pointer or focus): decoration, the list below
@@ -352,7 +355,7 @@ export const HeroWeekMap = ({
           hintOpen={hint?.card === "sets" && hint.open}
           onHint={() => showHint("sets")}
           onMoved={setAnnounce}
-          className="xl:absolute xl:bottom-0 xl:-left-8 xl:z-20 xl:w-[16.5rem]"
+          className="xl:absolute xl:bottom-0 xl:-left-8 xl:z-20 xl:w-[15rem]"
         >
           <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 pr-7 font-mono text-[10.5px] font-medium tracking-[0.12em] text-ink-400 uppercase">
             <span>{setsTitle}</span>
@@ -419,7 +422,7 @@ export const HeroWeekMap = ({
           hintOpen={hint?.card === "legend" && hint.open}
           onHint={() => showHint("legend")}
           onMoved={setAnnounce}
-          className="xl:absolute xl:top-0 xl:right-0 xl:z-20 xl:w-auto"
+          className="xl:absolute xl:top-[calc(var(--fig)*0.65)] xl:right-[calc(var(--fig)*0.53_-_4.25rem)] xl:z-20 xl:w-[8.5rem]"
         >
           <p className="pr-7 font-mono text-[10.5px] font-medium tracking-[0.12em] text-ink-400 uppercase">
             {legendTitle}

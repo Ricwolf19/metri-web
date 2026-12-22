@@ -11,6 +11,7 @@ import {
 } from "@/components/icons";
 import { WHY_TRAIN_SLUG } from "@/components/marketing/evidence";
 import { HeroWeekMap } from "@/components/marketing/hero/HeroWeekMap";
+import { PHRASES } from "@/components/marketing/hero/phrases";
 import { Container } from "@/components/shared/Container";
 import { buttonVariants } from "@/components/ui/button";
 import { heroFigure, heroWeek } from "@/lib/body/hero-week";
@@ -19,15 +20,6 @@ import { createT, type Locale } from "@/lib/i18n/config";
 import type { TranslationKey } from "@/lib/i18n/en";
 import { CALC_IDS, routePath } from "@/lib/i18n/routes";
 import { cn } from "@/lib/utils";
-
-const PHRASES = [
-  "hero.phrase.1",
-  "hero.phrase.2",
-  "hero.phrase.3",
-  "hero.phrase.4",
-  "hero.phrase.5",
-  "hero.phrase.6",
-] as const satisfies readonly TranslationKey[];
 
 /** "Train with the numbers *in view.*": the starred words take the brand. */
 const Phrase = ({ text }: { text: string }) =>
@@ -49,7 +41,8 @@ const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
  * headline rotates in CSS (`.hero-phrase`, phrase 1 the real `<h1>`). The one
  * script is the sample week's map beside it (`HeroWeekMap`), whose first
  * frame (Sunday, the full week) is rendered here too. Below `xl` the copy
- * comes first and the map follows as you scroll. As tall as its content.
+ * comes first and the map follows as you scroll. From `xl` it fills the
+ * first screen above the link strips (a min-height: content wins).
  */
 export const Hero = ({
   locale,
@@ -91,7 +84,10 @@ export const Hero = ({
         aria-hidden
         className="glow-orb pointer-events-none absolute -top-64 -right-64 -z-10 h-[56rem] w-[56rem] opacity-60"
       />
-      <Container className="grid gap-12 pt-10 pb-14 sm:pt-14 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:items-center xl:gap-10 xl:py-14">
+      {/* From xl the hero fills the first screen but for the header (4rem)
+          and the two link strips under it (about 8rem), content centred; a
+          min-height, so a short screen lets the content win. */}
+      <Container className="grid gap-14 pt-12 pb-16 sm:pt-16 sm:pb-20 xl:min-h-[calc(100svh-12rem)] xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:content-center xl:items-center xl:gap-10 xl:py-10">
         <div className="min-w-0">
           <p className="animate-rise flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] font-medium tracking-[0.16em] text-brand uppercase sm:text-xs">
             {kicker.map((part, i) => (
@@ -107,30 +103,35 @@ export const Hero = ({
             ))}
           </p>
 
-          <div
-            className="animate-rise mt-4 grid text-4xl leading-[1.06] font-bold tracking-tight text-balance text-ink-50 sm:text-5xl"
-            style={delay(60)}
-          >
-            {PHRASES.map((key, k) =>
-              k === 0 ? (
-                <h1
-                  key={key}
-                  className="hero-phrase"
-                  style={{ "--k": k } as CSSProperties}
-                >
-                  <Phrase text={t(key)} />
-                </h1>
-              ) : (
-                <p
-                  key={key}
-                  aria-hidden
-                  className="hero-phrase"
-                  style={{ "--k": k } as CSSProperties}
-                >
-                  <Phrase text={t(key)} />
-                </p>
-              ),
-            )}
+          {/* The size follows the column (10cqi: a line holds about 10em), so
+              every phrase (`PHRASE_LENGTH`) takes two lines at any width and
+              the shared cell leaves no void under the shorter. */}
+          <div className="@container mt-4 max-w-xl">
+            <div
+              className="animate-rise grid text-[clamp(1.625rem,10cqi,3.5rem)] leading-[1.06] font-bold tracking-tight text-balance text-ink-50"
+              style={delay(60)}
+            >
+              {PHRASES.map((key, k) =>
+                k === 0 ? (
+                  <h1
+                    key={key}
+                    className="hero-phrase"
+                    style={{ "--k": k } as CSSProperties}
+                  >
+                    <Phrase text={t(key)} />
+                  </h1>
+                ) : (
+                  <p
+                    key={key}
+                    aria-hidden
+                    className="hero-phrase"
+                    style={{ "--k": k } as CSSProperties}
+                  >
+                    <Phrase text={t(key)} />
+                  </p>
+                ),
+              )}
+            </div>
           </div>
 
           <p

@@ -39,7 +39,10 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
 - **The hero says what the site is**: a mobile app and a website, built on published research
   (owner's call, 2026-12-21, the prototype's "week replay"). Copy on the left, a sample week on
   the body on the right; below `xl` the copy comes first (headline, lead, ways in, stats) and
-  the map follows as you scroll. As tall as its content, never a forced full screen.
+  the map follows as you scroll. From `xl` it fills the first screen but for the header and the
+  two strips (a `min-height` of `100svh - 12rem`, content centred), so both strips stay in view
+  from 1280×800 up; a min-height, never a height: on a short screen the content wins. Below
+  `xl`, as tall as its content.
 - **Its ways in**: two buttons (the guide on why training matters, `WHY_TRAIN_SLUG`, lime; the
   Download page, secondary), a quiet links row (roadmap, calculators, exercise library), then
   one stats line. Counts come from data (`CALC_IDS`, the catalog, `GUIDE_FLOOR`), never typed
@@ -47,7 +50,13 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
 - **The headline rotates in CSS** (`.hero-phrase`, `globals.css`): `hero.phrase.1` is the real
   `<h1>`, the other five `aria-hidden` siblings in the same grid cell (6 s each, an ease in and
   out, no progress marks). Reduced motion and the landing's pause show phrase 1 alone. A
-  phrase's `*starred*` words take the brand.
+  phrase's `*starred*` words take the brand, one part each.
+- **Every phrase takes the same lines** (two, at every width, EN and ES), or the shared cell
+  leaves a void under the shorter. The headline's size follows its column (`10cqi` in an
+  `@container`, a line about 10em), and each phrase stays within `PHRASE_LENGTH`
+  (`hero/phrases.ts`, 29–36 characters, held by its test). The band is the guard, not the
+  proof: after changing a phrase or the size, measure every phrase's lines (Playwright, each
+  forced visible) at 320 to 1920 px in both locales.
 - **The map is the hero's one script** (`hero/HeroWeekMap.tsx`), and its limits are these: the
   copy never waits on it (server HTML with `animate-rise`); its first frame, Sunday (the whole
   week), is rendered on the server and is what reduced motion and the pause hold; it plays only
@@ -71,6 +80,10 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
 - **A muscle** lights on hover with a card at the cursor, on focus with the card beside it (each
   muscle a focusable button with a visible ring); below `xl` a tap docks its card under the
   figure. A hidden list carries Sunday's numbers for screen readers.
+- **The glass cards sit where the body isn't** (from `xl`): the map reaches into the page margin,
+  and the figure's height (`--fig`) is the smaller of the screen's room and the width the sets
+  card leaves, so the card (bottom left) stops at the front figure's hand; the balance legend
+  sits between the legs, under the hands.
 - **The glass cards move** (`hero/DragCard.tsx`), from `xl` only: mouse or pen anywhere on a
   card, or its grip from the keyboard (arrows, Shift for bigger steps, Escape puts it back,
   each move announced). Kept inside the hero, never stored: a reload puts them back. Touch never
