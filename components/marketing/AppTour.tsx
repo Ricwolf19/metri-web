@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { AnimatePresence, m } from "motion/react";
 import { useRef } from "react";
 
-import { ArrowRightIcon } from "@/components/icons";
 import {
   TOUR_PIN_QUERY,
   TOUR_WIDE_QUERY,
@@ -18,14 +16,11 @@ import { LiveProvider } from "@/components/marketing/tour/live";
 import { TourScreen } from "@/components/marketing/tour/TourScreen";
 import { TourCards } from "@/components/marketing/TourCards";
 import { TourStage } from "@/components/marketing/TourStage";
-import { Reveal } from "@/components/motion/Reveal";
 import { Section, SectionHeading } from "@/components/shared/Section";
-import { buttonVariants } from "@/components/ui/button";
 import { DeviceFrame } from "@/components/ui/DeviceFrame";
 import { TOUR_STEPS } from "@/lib/app-tour";
 import type { Figure } from "@/lib/body/figure";
 import { useI18n } from "@/lib/i18n";
-import { routePath } from "@/lib/i18n/routes";
 import { useMotionPaused, usePrefersReducedMotion } from "@/lib/motion-prefs";
 import { appDistribution } from "@/lib/site";
 
@@ -52,7 +47,7 @@ const STEPS = TOUR_STEPS.length;
  * server-only), handed down rather than bundled.
  */
 export const AppTour = ({ figure }: { figure: Figure }) => {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const paused = useMotionPaused();
   const reduced = usePrefersReducedMotion();
   const wide = useMediaQuery(TOUR_WIDE_QUERY);
@@ -145,17 +140,6 @@ export const AppTour = ({ figure }: { figure: Figure }) => {
         phone={phone}
         fx={deskFx}
       />
-
-      <Reveal className="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <Link
-          href={routePath("download", locale)}
-          className={buttonVariants({ variant: "brand", size: "lg" })}
-        >
-          {t("tour.ctaDownload")}
-          <ArrowRightIcon size={18} />
-        </Link>
-        <p className="text-sm text-ink-400">{t("tour.ctaNote")}</p>
-      </Reveal>
     </Section>
   );
 };

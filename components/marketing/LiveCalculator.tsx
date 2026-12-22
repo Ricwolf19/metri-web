@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 
 import { CALC_ICONS } from "@/components/calculators/calcIcons";
 import { FieldInputs } from "@/components/calculators/FieldInputs";
 import { ResultPanel } from "@/components/calculators/ResultPanel";
 import { ShareDialog } from "@/components/calculators/ShareDialog";
 import { UnitsToggle } from "@/components/calculators/UnitsToggle";
-import { ArrowRightIcon, CalculatorIcon } from "@/components/icons";
-import { CardHead } from "@/components/marketing/CardHead";
+import { ArrowRightIcon } from "@/components/icons";
+import { CalcPicker, pickerTabId } from "@/components/marketing/CalcPicker";
 import {
   LIVE_CALCS,
   LIVE_CONFIGS,
@@ -17,7 +17,6 @@ import {
   type LiveCalcId,
 } from "@/components/marketing/live-calcs";
 import { buttonVariants } from "@/components/ui/button";
-import { Segmented } from "@/components/ui/segmented";
 import {
   readStoredUnits,
   storeUnits,
@@ -33,7 +32,8 @@ const noSubscribe = () => () => {};
 const serverUnits = (): Units => "metric";
 
 /**
- * The most used calculators, live on the landing (`LIVE_CALCS`): a tab each,
+ * The most used calculators, live on the landing (`LIVE_CALCS`), picked with
+ * `CalcPicker` (icon tiles from `sm`, a pull-down button on phones): a tab each,
  * its choices as one-tap chips and its numbers with quick values, and the
  * calculator's own result panel. Share hands the numbers to the calculator's
  * share dialog (card image, QR code, link); the full page opens with them.
@@ -41,6 +41,8 @@ const serverUnits = (): Units => "metric";
  */
 export const LiveCalculator = () => {
   const { t, locale } = useI18n();
+  const idBase = useId();
+  const panelId = `${idBase}-panel`;
   const [active, setActive] = useState<LiveCalcId>(LIVE_CALCS[0].id);
   const [edits, setEdits] = useState<Partial<Record<LiveCalcId, CalcValues>>>(
     {},
@@ -71,40 +73,31 @@ export const LiveCalculator = () => {
   return (
     // `overflow-clip`, not `hidden`: a scroll container would keep the
     // result from sticking beside the fields.
-    <div className="relative overflow-clip rounded-card border border-ink-600 bg-ink-800 p-6 sm:p-7">
+    <div className="relative overflow-clip rounded-card border border-ink-600 bg-ink-800 p-5 sm:p-7">
       <div
         aria-hidden
         className="glow-brand pointer-events-none absolute inset-x-0 top-0 h-32 opacity-60"
       />
-      <div className="relative max-w-2xl">
-        <CardHead
-          icon={CalculatorIcon}
-          eyebrow={t("start.calc.kicker")}
-          title={t("start.calc.title")}
-          body={t("start.calc.body")}
-        />
-      </div>
-
-      <Segmented
-        aria-label={t("start.calc.pick")}
+      <CalcPicker
+        label={t("start.calc.pick")}
         value={active}
         onValueChange={setActive}
-        options={LIVE_CALCS.map(({ id }) => {
-          const Icon = CALC_ICONS[id];
-          return {
-            value: id,
-            label: (
-              <span className="inline-flex items-center gap-2">
-                <Icon size={16} className="shrink-0" />
-                {t(`start.calc.tab.${id}`)}
-              </span>
-            ),
-          };
-        })}
-        className="relative mt-6"
+        idBase={idBase}
+        panelId={panelId}
+        options={LIVE_CALCS.map(({ id }) => ({
+          value: id,
+          label: t(`start.calc.tab.${id}`),
+          Icon: CALC_ICONS[id],
+        }))}
+        className="relative"
       />
 
-      <div className="relative mt-6 grid gap-6 lg:grid-cols-2 lg:gap-8">
+      <div
+        role="tabpanel"
+        id={panelId}
+        aria-labelledby={pickerTabId(idBase, active)}
+        className="relative mt-6 grid gap-6 lg:grid-cols-2 lg:gap-8"
+      >
         <div className="min-w-0 space-y-5">
           <UnitsToggle value={units} onChange={changeUnits} />
           <FieldInputs
@@ -132,7 +125,7 @@ export const LiveCalculator = () => {
               calcId={active}
               locale={locale}
               search={search}
-              className="h-11 px-4 text-sm"
+              size="md"
             />
             <Link
               href={fullHref}
@@ -142,9 +135,6 @@ export const LiveCalculator = () => {
               <ArrowRightIcon size={16} />
             </Link>
           </div>
-          <p className="text-pretty text-ink-400 sm:text-sm">
-            {t("start.calc.shareHint")}
-          </p>
         </div>
       </div>
     </div>

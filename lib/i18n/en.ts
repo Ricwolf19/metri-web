@@ -155,7 +155,7 @@ export const en = {
   "hero.kicker": "Mobile app · Web tools · Guides backed by research",
   "hero.title": "Train. Understand. Thrive.",
   "hero.subtitle":
-    "Metri is a free mobile app to plan and log your training, food and body, and a website that explains the why: calculators, an exercise library and guides built on published research, so you can train safely and live healthier.",
+    "A free app to log your training, food and body, and a website that explains the why: calculators, an exercise library and guides built on published research.",
   "hero.ctaWhy": "Why training matters",
   "hero.ctaDownload": "Download App",
   "hero.ctaRoadmap": "Free roadmap",
@@ -218,8 +218,6 @@ export const en = {
   "tour.guides.p1": "17 calculators with the same math as the web",
   "tour.guides.p2": "metrifitness.com's guides in English and Spanish, offline",
   "tour.guides.p3": "The knowledge check and your roadmap, on metrifitness.com",
-  "tour.ctaDownload": "Download for Android",
-  "tour.ctaNote": "Free, open source, no account required. iOS is next.",
   "tour.liveAlt":
     "The Metri app, showing Home, a workout, Metrics, Nutrition and Guides & tools in turn",
 
@@ -544,39 +542,11 @@ export const en = {
   "tour.mock.guides.tool.lbkgBody":
     "Convert pounds to kilograms and back: exact, both directions.",
 
-  "web.eyebrow": "On the web",
-  "web.title": "The app tracks it.",
-  "web.highlight": "The web explains it.",
-  "web.subtitle":
-    "Calculators, an exercise library and a bilingual knowledge base, free and open, built on the same formulas and research as the app.",
-  "web.more.why.eyebrow": "Start here",
-  "web.more.why.title": "Why train at all?",
-  "web.more.why.body":
-    "What strength and cardio protect you from, from heart disease and several cancers to back pain and low mood, and the habits that undo it.",
-  "web.more.why.cta": "Read the guide",
-  "web.more.exercises.eyebrow": "{n} · Exercises",
-  "web.more.exercises.title": "Every lift, explained.",
-  "web.more.exercises.body":
-    "What each exercise trains, how long to rest and the mistakes to avoid: the app's own library, open to read.",
-  "web.more.exercises.cta": "Open the library",
-  "web.more.roadmap.eyebrow": "Free plan",
-  "web.more.roadmap.title": "A plan from ten answers.",
-  "web.more.roadmap.body":
-    "The roadmap turns your goal, time and experience into steps, and the knowledge check shows what to learn next.",
-  "web.more.roadmap.cta": "Build your roadmap",
-  "start.eyebrow": "Your first step",
-  "start.title": "Where do you",
-  "start.highlight": "want to go?",
+  "start.eyebrow": "Try it now",
+  "start.title": "The most used calculators,",
+  "start.highlight": "right here.",
   "start.subtitle":
-    "Pick a goal and the free roadmap builds your steps, or try a calculator right here. No account needed.",
-  "start.goal.kicker": "Roadmap",
-  "start.goal.title": "What's your goal?",
-  "start.goal.body":
-    "Pick one. The roadmap opens with it answered and asks {n} more quick questions.",
-  "start.calc.kicker": "Live calculator",
-  "start.calc.title": "The most used calculators, right here.",
-  "start.calc.body":
-    "Tap a value or type your own: the same math as the full calculators. Share the result or open it with your numbers.",
+    "Tap a value or type your own: the same math as the full calculators and the app. No account needed.",
   "start.calc.pick": "Calculator",
   "start.calc.tab.tdee": "Calories",
   "start.calc.tab.protein": "Protein",
@@ -584,13 +554,11 @@ export const en = {
   "start.calc.tab.onerm": "1RM",
   "start.calc.tab.idealweight": "Ideal weight",
   "start.calc.cta": "Open the full calculator",
-  "start.calc.shareHint":
-    "Share it as an image card, a QR code or a link: whoever opens it sees the same numbers.",
   "evidence.eyebrow": "Evidence over hype",
   "evidence.title": "What the research",
   "evidence.highlight": "actually says",
   "evidence.subtitle":
-    "Common advice, checked against the studies our guides cite. Then five quick questions on the habits that matter most.",
+    "The site explains what the app tracks, with calculators, an exercise library and guides that cite their sources. Three myths they settle:",
   "evidence.myth": "Myth",
   "evidence.fact": "Evidence",
   "evidence.read": "Read the evidence",
@@ -600,81 +568,18 @@ export const en = {
   "evidence.myth.nightCarbs.claim": "Carbs at night turn into fat.",
   "evidence.myth.nightCarbs.fact":
     "The clock doesn't change the 24-hour balance: fat loss tracks the daily deficit.",
-  "evidence.myth.oneNutrient.claim":
-    "One nutrient is to blame for weight gain.",
-  "evidence.myth.oneNutrient.fact":
-    "Excess weight has many causes that show up together: inactivity, ultra-processed food, stress, poor sleep and a calorie surplus.",
-  "evidence.myth.starvation.claim":
-    "Eat too little and your body stops losing fat.",
-  "evidence.myth.starvation.fact":
-    "Metabolism adapts but doesn't break: adaptation narrows a deficit, it doesn't reverse it.",
-  "evidence.myth.bodyType.claim":
-    "Your body type decides how you should train.",
-  "evidence.myth.bodyType.fact":
-    "Ectomorph, mesomorph and endomorph describe a snapshot, not a cause. The label changes as you train and eat.",
   "evidence.myth.heavyBones.claim": "Heavy lifting is risky for weak bones.",
   "evidence.myth.heavyBones.fact":
     "In a supervised trial, women with low bone mass who lifted heavy raised their spine's bone density.",
-  "habits.kicker": "Habit check",
-  "habits.title": "Five questions, one minute.",
-  "habits.body":
-    "Nothing is saved or sent. You'll see which parts of the guide on why training matters are worth a read.",
-  "habits.q.sleep": "How long do you usually sleep?",
-  "habits.q.sleep.under6": "Under 6 h",
-  "habits.q.sleep.six_seven": "6–7 h",
-  "habits.q.sleep.seven_plus": "7 h or more",
-  "habits.q.sitting": "How long do you sit on a usual day?",
-  "habits.q.sitting.under8": "Under 8 h",
-  "habits.q.sitting.over8": "8 h or more",
-  "habits.q.alcohol": "How often do you drink alcohol?",
-  "habits.q.alcohol.none": "Never",
-  "habits.q.alcohol.monthly": "A few times a month",
-  "habits.q.alcohol.weekly": "Every week",
-  "habits.q.tobacco": "Do you smoke or vape?",
-  "habits.q.tobacco.no": "No",
-  "habits.q.tobacco.sometimes": "Sometimes",
-  "habits.q.tobacco.daily": "Every day",
-  "habits.q.strength": "Strength training days a week?",
-  "habits.q.strength.zero": "None",
-  "habits.q.strength.one": "1",
-  "habits.q.strength.two_plus": "2 or more",
-  "habits.progress": "{n} of {total} answered",
-  "habits.waiting": "Answer all five to see where to look.",
-  "habits.found": "Worth a look",
-  "habits.result.sleep":
-    "Adults need 7 hours or more, and short sleepers had a 12% higher risk of dying early.",
-  "habits.result.sitting":
-    "About 60–75 minutes of moderate activity a day appeared to cancel the extra risk of long sitting.",
-  "habits.result.alcohol":
-    "The WHO finds no level of drinking that is safe for health, and alcohol gets in the way of recovery.",
-  "habits.result.tobacco":
-    "Quitting pays at any age, and vapes are not a safe swap. A doctor can help with treatments that work.",
-  "habits.result.enough":
-    "The WHO asks for strength work on 2 or more days a week, for all the major muscles.",
-  "habits.result.start":
-    "Two full-body sessions a week, stopping each set with 2–3 reps left, is enough to improve for months.",
-  "habits.clear":
-    "You already meet the guide's marks on all five. The guide shows what that protects you from.",
-  "habits.read": "Read this part",
-  "habits.readAll": "Read the guide",
-  "habits.reset": "Start over",
   "own.eyebrow": "Free and open",
   "own.title": "Free to use.",
   "own.highlight": "Yours to keep.",
   "own.subtitle":
-    "Everything in the app and on this site is free to use. The app works offline, exports your data whenever you want, and its code is open for anyone to read.",
-  "own.plansTitle": "Three ways to use Metri",
-  "own.plansLead":
-    "Nothing in Metri is paid today. The difference is what lives beyond your phone.",
+    "Everything in the app and on this site is free. Nothing in Metri is paid today: the three ways to use it differ only in what lives beyond your phone.",
+  "own.compare": "Compare the plans",
   "plans.own1": "Works fully offline",
   "plans.own2": "JSON export and import",
   "plans.own3": "MIT licence · no ads, no tracking",
-  "plans.own1.body":
-    "Your data lives on your phone, so the app works with no signal and no account.",
-  "plans.own2.body":
-    "Take everything out as a file whenever you want, and bring it back in.",
-  "plans.own3.body":
-    "The app's code is public, so anyone can read what it does with your data.",
   "plans.repo": "Read the source on GitHub",
   "plans.eyebrow": "Plans",
   "plans.title": "Free is the plan.",
@@ -720,6 +625,8 @@ export const en = {
   "quiz.seoDescription":
     "A free diagnostic across nutrition, training, body composition and the fundamentals: {n} questions, {levels} levels per area, and a map of what to study next.",
   "quiz.intro.kicker": "Free diagnostic",
+  "plans.noteShort":
+    "Premium is still being built: nothing to request yet, and no payment, card or trial. Details in the",
   "quiz.fact.areas": "areas",
   "quiz.fact.explained": "Every answer explained",
   "quiz.intro.step1":
@@ -814,14 +721,6 @@ export const en = {
   "tools.searchPlaceholder": "Search calculators…",
   "tools.noResults": "No calculators match your search.",
   "tools.popular": "Popular",
-  "tools.example.title": "See it the moment you type.",
-  "tools.example.body":
-    "Every input recalculates instantly, no submit button. Results are colour-coded against healthy ranges and shareable in one tap.",
-  "tools.example.p1": "Instant: runs on every keystroke",
-  "tools.example.p2": "Colour-coded ranges and goals",
-  "tools.example.p3": "Share or save any result",
-  "tools.example.caption":
-    "Example: maintenance calories, with cut / maintain / bulk targets.",
   "tools.popularAria": "Popular calculator",
   "tools.bmr.title": "BMR & TDEE",
   "tools.macros.title": "Macro Splitter",
@@ -1082,14 +981,6 @@ export const en = {
   "docs.subtitle":
     "Evidence-based guides on nutrition, training and recovery, written for lifters, not clickbait.",
   "docs.searchPlaceholder": "Search the docs…",
-  "docs.example.title": "Plain-English, evidence-based.",
-  "docs.example.body":
-    "Every guide explains the why (formulas, ranges and trade-offs) with sources you can check.",
-  "docs.example.p1": "Written for humans, not textbooks",
-  "docs.example.p2": "Cited, reviewed and kept current",
-  "docs.example.snippetTitle": "How to read your BMI",
-  "docs.example.snippetBody":
-    "BMI is a screening tool, not a diagnosis: it can't tell muscle from fat, which is why many athletes read as “overweight”.",
   "glossary.search": "Search terms…",
   "glossary.empty": "No terms match.",
   "glossary.relatedLabel": "Guides",
@@ -1170,8 +1061,6 @@ export const en = {
   "docs.category.progress": "Progress",
   "docs.category.glossary": "Glossary",
 
-  "home.toolsCta": "See all {n} calculators",
-  "home.docsCta": "Browse the knowledge base",
   "stats.calculators": "Free calculators",
   "stats.guides": "Evidence-based guides",
   "stats.exercises": "Exercises explained",

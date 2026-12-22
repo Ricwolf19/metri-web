@@ -17,7 +17,7 @@ import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /** Scroll that pins each step of the phone layout. */
-const PHONE_STEP = "70svh";
+const PHONE_STEP = "50svh";
 
 /**
  * The tour on phones and tablets (below `lg`): a stage under the header (the

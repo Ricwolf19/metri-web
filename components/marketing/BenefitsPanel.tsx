@@ -71,7 +71,15 @@ const TIERS: Tier[] = [
   },
 ];
 
-const TierCard = ({ tier, compact }: { tier: Tier; compact: boolean }) => {
+const TierCard = ({
+  tier,
+  compact,
+  brief,
+}: {
+  tier: Tier;
+  compact: boolean;
+  brief: boolean;
+}) => {
   const t = useT();
   const Icon = tier.icon;
   return (
@@ -143,29 +151,33 @@ const TierCard = ({ tier, compact }: { tier: Tier; compact: boolean }) => {
         {t(tier.taglineKey)}
       </p>
 
-      <div
-        className={cn(
-          "border-t border-ink-700",
-          compact ? "mt-3 pt-3" : "mt-5 pt-5",
-        )}
-      />
+      {!brief && (
+        <>
+          <div
+            className={cn(
+              "border-t border-ink-700",
+              compact ? "mt-3 pt-3" : "mt-5 pt-5",
+            )}
+          />
 
-      <ul className="relative flex flex-1 flex-col gap-2.5">
-        {tier.featureKeys.map((key) => (
-          <li key={key} className="flex items-start gap-2 text-ink-200">
-            <CheckIcon
-              size={16}
-              className={cn(
-                "mt-0.5 shrink-0",
-                tier.highlight ? "text-brand" : "text-ink-400",
-              )}
-            />
-            <span className={compact ? "text-xs leading-snug" : "text-sm"}>
-              {t(key)}
-            </span>
-          </li>
-        ))}
-      </ul>
+          <ul className="relative flex flex-1 flex-col gap-2.5">
+            {tier.featureKeys.map((key) => (
+              <li key={key} className="flex items-start gap-2 text-ink-200">
+                <CheckIcon
+                  size={16}
+                  className={cn(
+                    "mt-0.5 shrink-0",
+                    tier.highlight ? "text-brand" : "text-ink-400",
+                  )}
+                />
+                <span className={compact ? "text-xs leading-snug" : "text-sm"}>
+                  {t(key)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {/* The plan stays listed; its sync is paused (`lib/sync/paused.ts`). */}
       {tier.id === "premium" && (
         <SyncPausedNote
@@ -184,10 +196,17 @@ const TierCard = ({ tier, compact }: { tier: Tier; compact: boolean }) => {
  * The three ways to use Metri, as the app's own Plan screen states them. Not
  * billing: nothing in the product is paid, so Local and the free account read
  * "free" and Premium, still being built, reads "not yet".
- * `compact` fits the save-prompt modal; the full variant is the landing page's
- * plans section.
+ * `compact` fits the save-prompt modal; the full variant is the About page's
+ * plans section. `brief` drops the feature lists (the landing's close, which
+ * links the About page's full comparison).
  */
-export const BenefitsPanel = ({ compact = false }: { compact?: boolean }) => (
+export const BenefitsPanel = ({
+  compact = false,
+  brief = false,
+}: {
+  compact?: boolean;
+  brief?: boolean;
+}) => (
   <div
     className={cn(
       "grid items-stretch gap-3",
@@ -195,7 +214,7 @@ export const BenefitsPanel = ({ compact = false }: { compact?: boolean }) => (
     )}
   >
     {TIERS.map((tier) => (
-      <TierCard key={tier.id} tier={tier} compact={compact} />
+      <TierCard key={tier.id} tier={tier} compact={compact} brief={brief} />
     ))}
   </div>
 );

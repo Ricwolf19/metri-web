@@ -81,7 +81,7 @@ export const TourCards = ({
             <li
               key={s.id}
               className={cn(
-                "min-h-[60vh] scroll-mt-28 rounded-card border p-8 transition-colors duration-300",
+                "min-h-[45vh] scroll-mt-28 rounded-card border p-8 transition-colors duration-300",
                 current
                   ? "border-brand/30 bg-ink-800"
                   : "border-ink-600/50 bg-ink-800/40",

@@ -167,7 +167,7 @@ export const es: Record<TranslationKey, string> = {
   "hero.kicker": "App móvil · Herramientas web · Guías con respaldo científico",
   "hero.title": "Entrena. Entiende. Vive mejor.",
   "hero.subtitle":
-    "Metri es una app móvil gratuita para planear y registrar tu entrenamiento, tu comida y tu cuerpo, y una web que explica el porqué: calculadoras, una biblioteca de ejercicios y guías basadas en investigación publicada, para entrenar con seguridad y vivir más sano.",
+    "Una app gratuita para registrar tu entrenamiento, tu comida y tu cuerpo, y una web que explica el porqué: calculadoras, una biblioteca de ejercicios y guías basadas en investigación publicada.",
   "hero.ctaWhy": "Por qué importa entrenar",
   "hero.ctaDownload": "Descargar app",
   "hero.ctaRoadmap": "Tu ruta gratis",
@@ -233,9 +233,6 @@ export const es: Record<TranslationKey, string> = {
   "tour.guides.p2":
     "Las guías de metrifitness.com en español e inglés, sin conexión",
   "tour.guides.p3": "El test de conocimientos y tu ruta, en metrifitness.com",
-  "tour.ctaDownload": "Descargar para Android",
-  "tour.ctaNote":
-    "Gratis, de código abierto y sin cuenta. iOS es lo siguiente.",
   "tour.liveAlt":
     "La app Metri mostrando por turnos Inicio, un entrenamiento, Métricas, Nutrición y Guías y herramientas",
 
@@ -561,37 +558,11 @@ export const es: Record<TranslationKey, string> = {
   "tour.mock.guides.tool.lbkgBody":
     "Convierte libras a kilos y al revés: exacto, en ambos sentidos.",
 
-  "web.eyebrow": "En la web",
-  "web.title": "La app lo registra.",
-  "web.highlight": "La web lo explica.",
-  "web.more.why.eyebrow": "Empieza aquí",
-  "web.more.why.title": "¿Para qué entrenar?",
-  "web.more.why.body":
-    "De qué te protegen la fuerza y el cardio, de las enfermedades del corazón y varios cánceres al dolor de espalda y el ánimo bajo, y los hábitos que lo deshacen.",
-  "web.more.why.cta": "Leer la guía",
-  "web.more.exercises.eyebrow": "{n} · Ejercicios",
-  "web.more.exercises.title": "Cada ejercicio, explicado.",
-  "web.more.exercises.body":
-    "Qué trabaja cada ejercicio, cuánto descansar y los errores que evitar: la biblioteca de la propia app, abierta para leer.",
-  "web.more.exercises.cta": "Abrir la biblioteca",
-  "web.more.roadmap.eyebrow": "Plan gratis",
-  "web.more.roadmap.title": "Un plan con diez respuestas.",
-  "web.more.roadmap.body":
-    "La ruta convierte tu objetivo, tu tiempo y tu experiencia en pasos, y el test de conocimientos te dice qué aprender después.",
-  "web.more.roadmap.cta": "Arma tu ruta",
-  "start.eyebrow": "Tu primer paso",
-  "start.title": "¿A dónde",
-  "start.highlight": "quieres llegar?",
+  "start.eyebrow": "Pruébalo ya",
+  "start.title": "Las calculadoras más usadas,",
+  "start.highlight": "aquí mismo.",
   "start.subtitle":
-    "Elige un objetivo y la ruta gratuita arma tus pasos, o prueba una calculadora aquí mismo. Sin cuenta.",
-  "start.goal.kicker": "Ruta",
-  "start.goal.title": "¿Cuál es tu objetivo?",
-  "start.goal.body":
-    "Elige uno. La ruta se abre con esa respuesta y te hace {n} preguntas rápidas más.",
-  "start.calc.kicker": "Calculadora en vivo",
-  "start.calc.title": "Las calculadoras más usadas, aquí mismo.",
-  "start.calc.body":
-    "Toca un valor o escribe el tuyo: la misma fórmula que las calculadoras completas. Comparte el resultado o ábrelo con tus números.",
+    "Toca un valor o escribe el tuyo: la misma fórmula que las calculadoras completas y la app. Sin cuenta.",
   "start.calc.pick": "Calculadora",
   "start.calc.tab.tdee": "Calorías",
   "start.calc.tab.protein": "Proteína",
@@ -599,13 +570,11 @@ export const es: Record<TranslationKey, string> = {
   "start.calc.tab.onerm": "1RM",
   "start.calc.tab.idealweight": "Peso ideal",
   "start.calc.cta": "Abrir la calculadora completa",
-  "start.calc.shareHint":
-    "Compártelo como imagen, código QR o enlace: quien lo abra ve los mismos números.",
   "evidence.eyebrow": "Evidencia, no modas",
   "evidence.title": "Lo que la investigación",
   "evidence.highlight": "dice de verdad",
   "evidence.subtitle":
-    "Consejos comunes, contrastados con los estudios que citan nuestras guías. Después, cinco preguntas rápidas sobre los hábitos que más pesan.",
+    "La web explica lo que la app registra, con calculadoras, una biblioteca de ejercicios y guías que citan sus fuentes. Tres mitos que desmienten:",
   "evidence.myth": "Mito",
   "evidence.fact": "Evidencia",
   "evidence.read": "Ver la evidencia",
@@ -616,84 +585,19 @@ export const es: Record<TranslationKey, string> = {
     "Los carbohidratos de noche se vuelven grasa.",
   "evidence.myth.nightCarbs.fact":
     "La hora no cambia el balance de 24 horas: la pérdida de grasa sigue al déficit diario.",
-  "evidence.myth.oneNutrient.claim":
-    "Un solo nutriente tiene la culpa de subir de peso.",
-  "evidence.myth.oneNutrient.fact":
-    "El exceso de peso tiene varias causas que aparecen juntas: sedentarismo, ultraprocesados, estrés, mal sueño y un exceso de calorías.",
-  "evidence.myth.starvation.claim":
-    "Si comes muy poco, el cuerpo deja de perder grasa.",
-  "evidence.myth.starvation.fact":
-    "El metabolismo se adapta, pero no se rompe: la adaptación achica el déficit, no lo invierte.",
-  "evidence.myth.bodyType.claim":
-    "Tu tipo de cuerpo decide cómo debes entrenar.",
-  "evidence.myth.bodyType.fact":
-    "Ectomorfo, mesomorfo y endomorfo describen una foto, no una causa. La etiqueta cambia cuando entrenas y comes.",
   "evidence.myth.heavyBones.claim":
     "Levantar pesado es arriesgado si tus huesos son débiles.",
   "evidence.myth.heavyBones.fact":
     "En un ensayo supervisado, mujeres con baja masa ósea que levantaron pesado aumentaron la densidad ósea de su columna.",
-  "habits.kicker": "Revisión de hábitos",
-  "habits.title": "Cinco preguntas, un minuto.",
-  "habits.body":
-    "No se guarda ni se envía nada. Verás qué partes de la guía sobre por qué entrenar vale la pena leer.",
-  "habits.q.sleep": "¿Cuánto duermes normalmente?",
-  "habits.q.sleep.under6": "Menos de 6 h",
-  "habits.q.sleep.six_seven": "6–7 h",
-  "habits.q.sleep.seven_plus": "7 h o más",
-  "habits.q.sitting": "¿Cuánto tiempo pasas sentado en un día normal?",
-  "habits.q.sitting.under8": "Menos de 8 h",
-  "habits.q.sitting.over8": "8 h o más",
-  "habits.q.alcohol": "¿Con qué frecuencia tomas alcohol?",
-  "habits.q.alcohol.none": "Nunca",
-  "habits.q.alcohol.monthly": "Algunas veces al mes",
-  "habits.q.alcohol.weekly": "Cada semana",
-  "habits.q.tobacco": "¿Fumas o vapeas?",
-  "habits.q.tobacco.no": "No",
-  "habits.q.tobacco.sometimes": "A veces",
-  "habits.q.tobacco.daily": "Todos los días",
-  "habits.q.strength": "¿Cuántos días a la semana entrenas fuerza?",
-  "habits.q.strength.zero": "Ninguno",
-  "habits.q.strength.one": "1",
-  "habits.q.strength.two_plus": "2 o más",
-  "habits.progress": "{n} de {total} respondidas",
-  "habits.waiting": "Responde las cinco para ver dónde mirar.",
-  "habits.found": "Vale la pena revisar",
-  "habits.result.sleep":
-    "Los adultos necesitan 7 horas o más, y quienes dormían poco tenían un 12 % más de riesgo de morir antes.",
-  "habits.result.sitting":
-    "Unos 60–75 minutos al día de actividad moderada parecieron anular el riesgo extra de pasar mucho tiempo sentado.",
-  "habits.result.alcohol":
-    "La OMS no encuentra ningún nivel de consumo seguro para la salud, y el alcohol estorba la recuperación.",
-  "habits.result.tobacco":
-    "Dejarlo vale la pena a cualquier edad, y el vapeador no es un cambio seguro. Un médico puede ayudarte con tratamientos que funcionan.",
-  "habits.result.enough":
-    "La OMS pide trabajo de fuerza 2 o más días a la semana, para todos los músculos grandes.",
-  "habits.result.start":
-    "Dos sesiones de cuerpo completo a la semana, dejando 2–3 repeticiones en reserva en cada serie, bastan para mejorar durante meses.",
-  "habits.clear":
-    "Ya cumples las marcas de la guía en las cinco. La guía muestra de qué te protege eso.",
-  "habits.read": "Leer esta parte",
-  "habits.readAll": "Leer la guía",
-  "habits.reset": "Empezar de nuevo",
-  "web.subtitle":
-    "Calculadoras, una biblioteca de ejercicios y una base de conocimiento bilingüe, gratis y abiertas, con las mismas fórmulas e investigación que la app.",
   "own.eyebrow": "Libre y abierto",
   "own.title": "Gratis para usar.",
   "own.highlight": "Tuyo de verdad.",
   "own.subtitle":
-    "Todo en la app y en esta web es gratis. La app funciona sin conexión, exporta tus datos cuando quieras y su código está abierto para que cualquiera lo lea.",
-  "own.plansTitle": "Tres formas de usar Metri",
-  "own.plansLead":
-    "Hoy nada en Metri es de pago. La diferencia es qué guardas fuera de tu teléfono.",
+    "Todo en la app y en esta web es gratis. Hoy nada en Metri es de pago: las tres formas de usar Metri solo cambian en qué guardas fuera de tu teléfono.",
+  "own.compare": "Compara los planes",
   "plans.own1": "Funciona sin conexión",
   "plans.own2": "Exporta e importa en JSON",
   "plans.own3": "Licencia MIT · sin anuncios ni rastreo",
-  "plans.own1.body":
-    "Tus datos viven en tu teléfono, así que la app funciona sin señal y sin cuenta.",
-  "plans.own2.body":
-    "Saca todo en un archivo cuando quieras y vuelve a importarlo.",
-  "plans.own3.body":
-    "El código de la app es público: cualquiera puede leer qué hace con tus datos.",
   "plans.repo": "Lee el código en GitHub",
   "plans.eyebrow": "Planes",
   "plans.title": "Gratis es el plan.",
@@ -741,6 +645,8 @@ export const es: Record<TranslationKey, string> = {
   "quiz.seoDescription":
     "Un diagnóstico gratuito de nutrición, entrenamiento, composición corporal y fundamentos: {n} preguntas, {levels} niveles por área y un mapa de qué estudiar después.",
   "quiz.intro.kicker": "Diagnóstico gratuito",
+  "plans.noteShort":
+    "Premium todavía se está construyendo: aún no hay nada que solicitar, ni pago, tarjeta o periodo de prueba. Detalles en los",
   "quiz.fact.areas": "áreas",
   "quiz.fact.explained": "Cada respuesta explicada",
   "quiz.intro.step1":
@@ -836,14 +742,6 @@ export const es: Record<TranslationKey, string> = {
   "tools.searchPlaceholder": "Buscar calculadoras…",
   "tools.noResults": "Ninguna calculadora coincide con tu búsqueda.",
   "tools.popular": "Popular",
-  "tools.example.title": "Lo ves en cuanto escribes.",
-  "tools.example.body":
-    "Cada dato recalcula al instante, sin botón de enviar. Los resultados van codificados por color según rangos saludables y se comparten con un toque.",
-  "tools.example.p1": "Instantáneo: responde a cada tecla",
-  "tools.example.p2": "Rangos y metas codificados por color",
-  "tools.example.p3": "Comparte o guarda cualquier resultado",
-  "tools.example.caption":
-    "Ejemplo: calorías de mantenimiento, con metas de definición / mantenimiento / volumen.",
   "tools.popularAria": "Calculadora popular",
   "tools.bmr.title": "TMB y TDEE",
   "tools.macros.title": "Reparto de macros",
@@ -1104,14 +1002,6 @@ export const es: Record<TranslationKey, string> = {
   "docs.subtitle":
     "Guías basadas en evidencia sobre nutrición, entrenamiento y recuperación, escritas para lifters, no clickbait.",
   "docs.searchPlaceholder": "Buscar en la documentación…",
-  "docs.example.title": "En lenguaje claro y con evidencia.",
-  "docs.example.body":
-    "Cada guía explica el porqué (fórmulas, rangos y compensaciones) con fuentes que puedes verificar.",
-  "docs.example.p1": "Escrito para personas, no para libros de texto",
-  "docs.example.p2": "Citado, revisado y al día",
-  "docs.example.snippetTitle": "Cómo leer tu IMC",
-  "docs.example.snippetBody":
-    "El IMC es una herramienta de cribado, no un diagnóstico: no distingue músculo de grasa, por eso muchos atletas marcan «sobrepeso».",
   "glossary.search": "Buscar términos…",
   "glossary.empty": "Ningún término coincide.",
   "glossary.relatedLabel": "Guías",
@@ -1192,8 +1082,6 @@ export const es: Record<TranslationKey, string> = {
   "docs.category.progress": "Progreso",
   "docs.category.glossary": "Glosario",
 
-  "home.toolsCta": "Ver las {n} calculadoras",
-  "home.docsCta": "Explorar la base de conocimiento",
   "stats.calculators": "Calculadoras gratis",
   "stats.guides": "Guías basadas en evidencia",
   "stats.exercises": "Ejercicios explicados",

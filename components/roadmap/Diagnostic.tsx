@@ -29,7 +29,7 @@ import { type Answers, type Goal, QUESTIONS } from "@/lib/roadmap/diagnostic";
  * `RoadmapIntro`), which takes focus on a fresh start; a retake opens without
  * moving focus. Signed-in users start with their sex, body fat, weight and
  * phase filled in from their account; a retake starts from the last answers.
- * A fresh start with a `goal` (the landing's goal picker) has that question
+ * A fresh start with a `goal` (a link's `?goal=`) has that question
  * answered and opens on the next one.
  * Back, the progress and Next sit in a `FlowBar` pinned under the header,
  * Back there from the first question (disabled), so neither button moves from

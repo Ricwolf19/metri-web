@@ -7,15 +7,16 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
 
 ## Landing
 
-- **`components/marketing/Home.tsx` is seven beats and no more**: the hero, the two link strips
-  (`Marquees`), a first step (`StartHere`: the roadmap's goals, each a link that opens its
-  diagnostic answered, `?goal=`, then the live calculator (`LiveCalculator`)), the app tour
-  (`AppTour`), the web half (`WebPreview`:
-  calculators and guides, then three smaller ways in: why training matters, the exercise
-  library, the roadmap), the evidence (`EvidenceSection`: myths, each linking the guide section
-  that answers it, then a five-question habit check (`HabitCheck`) that points into the
-  why-training guide; nothing stored or sent) and the ownership promise (`OwnershipSection`).
-  Don't add a section; extend one.
+- **`components/marketing/Home.tsx` is five beats, short on purpose** (owner's call, 2026-12-21:
+  less scrolling, only what a first visit needs to decide; the detail lives in the pages it
+  links): the hero and the two link strips (`Marquees`, every calculator and guide, the crawl
+  path), try it now (`StartHere`: the live calculator), why trust it (`EvidenceSection`: three
+  myths, each linking the guide section that answers it, then four ways in: calculators, guides,
+  exercise library, knowledge check), the app (`AppTour`) and the close (`OwnershipSection`).
+  Don't add a beat or a card: link the page that has it. A beat's copy is a heading and a
+  one-line subtitle; anything longer belongs on its own page. Download sits in the hero and the
+  close only (the tour flows straight into the close), and every cut subject stays one click
+  away: the roadmap and the guides in the hero's menus, the nav and the strips.
 - **Every evidence line links a real heading** (`evidence.ts`, held by its test in both
   locales): its claim is the guide's own, and a heading renamed in a guide moves its anchor.
 - **The live calculator is the calculators' own** (`live-calcs.ts`, held by its test): the most
@@ -23,11 +24,17 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
   `FieldInputs` (`compact`: selects as chips, no sliders or hints) and `ResultPanel`, and the
   calculator's share dialog. Its quick values live there, never in a config: the app mirrors the
   configs field for field. A field it leaves out keeps its default, and "Open the full calculator"
-  carries every value.
+  carries every value. One picker chooses it (`CalcPicker`, one value, two layouts): from `sm`, a
+  tablist of icon-over-label tiles (arrows, Home, End) with a lime bar gliding under the active
+  one, CSS only; below `sm`, one pull-down button naming the current calculator, opening a
+  non-modal `DropdownMenu` of radio items (the page keeps its scrollbar), the same bar under the
+  name and the active row.
 - **The landing leads with what Metri gives; the plans close it** (owner's calls, 2026-12-10):
-  the ownership beat shows the three ways to use Metri as the app's Plan screen states them
-  (`BenefitsPanel`, `PlansNote`), Premium a work in progress (a label and a dashed card, never a
-  link). The hero says nothing about Premium. The About page keeps `PlansSection` at `#plans`.
+  the ownership beat lists the promise a line each (offline, export, MIT), then the three ways to
+  use Metri as the app's Plan screen names them (`BenefitsPanel brief`: name, price, tagline, no
+  feature lists, linking the About page's full `PlansSection` at `#plans`) and `PlansNote short`,
+  Premium a work in progress (a label and a dashed card, never a link), then Download and sign-up.
+  The hero says nothing about Premium.
 - **The hero says what the site is**: a mobile app and a website, built on published research.
   Its ways in (`HeroActions`) lead with the guide on why training matters (`WHY_TRAIN_SLUG`,
   `evidence.ts`, held to both locales by its test) on a row of its own, then three buttons of
@@ -42,7 +49,7 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
 
 - **It steps with scroll at every width** (`tour-scroll.ts`; the step and a tab's jump in
   `useTourStep`). Below `lg`, a stage of tabs, phone and copy (`TourStage`) pins under the header
-  for 70svh per step, and a tab scrolls to its step. From `lg`, the phone pins beside the step
+  for 50svh per step, and a tab scrolls to its step. From `lg`, the phone pins beside the step
   cards (`TourCards`).
 - **Its steps** (`TOUR_STEPS`, `lib/app-tour.ts`) are the app's four tabs in the app's order
   (app `src/app/(tabs)/_layout.tsx`), Train shown as a workout, then Guides & tools.

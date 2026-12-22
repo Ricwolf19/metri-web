@@ -126,7 +126,7 @@ const oneOf = <T extends string>(values: readonly T[], v: unknown): T | null =>
     ? (v as T)
     : null;
 
-/** The query param a link (the landing's goal picker) opens the diagnostic
+/** The query param a link (a shared or campaign URL) opens the diagnostic
  * with: `/roadmap?goal=lose_fat`. */
 export const GOAL_PARAM = "goal";
 

@@ -15,8 +15,8 @@ import { routePath } from "@/lib/i18n/routes";
 /** Local / Free account / Premium, with the honest footnote: Premium is cloud
  * sync, it is a work in progress with nothing to request yet (so beside the
  * free account's button it gets a label, not a link), and nothing costs money.
- * On the About page (`#plans`), not the landing: the landing leads with what
- * Metri gives, and closes on the ownership promise (`OwnershipSection`). */
+ * On the About page (`#plans`): the landing's close (`OwnershipSection`)
+ * shows the plans brief and links here for the full comparison. */
 export const PlansSection = () => {
   const { t, locale } = useI18n();
 
@@ -41,7 +41,7 @@ export const PlansSection = () => {
             className={buttonVariants({ size: "lg" })}
           >
             {t("plans.ctaCreate")}
-            <ArrowRightIcon size={18} />
+            <ArrowRightIcon size={16} />
           </Link>
           <Badge variant="outline" className="px-4 py-2 text-sm">
             <CloudSyncIcon size={16} className="shrink-0 text-ink-400" />
