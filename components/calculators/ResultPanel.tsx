@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { CalcChart } from "@/components/calculators/CalcChart";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import type { Units } from "@/lib/calculators/display-units";
+import { foldRows } from "@/lib/calculators/readout";
 import {
   type CalcConfig,
   type CalcResult,
@@ -110,27 +111,146 @@ const EmptyResultPanel = ({ compact = false }: { compact?: boolean }) => {
   );
 };
 
+/** The readout's grey shape when even the defaults give nothing: kicker,
+ * headline and chart room, and two rows. */
+const EmptyReadout = () => (
+  <div aria-hidden="true">
+    <span className="block h-3 w-28 rounded-full bg-ink-700/70" />
+    <span className="mt-3 block h-12 w-44 rounded-md bg-ink-700/70 sm:h-15" />
+    <span className="mt-6 block h-24 rounded-field bg-ink-700/30" />
+    <span className="mt-6 block h-px bg-ink-700/60" />
+    <span className="mt-3 block h-4 w-3/4 rounded-full bg-ink-700/40" />
+    <span className="mt-4 block h-4 w-1/2 rounded-full bg-ink-700/40" />
+  </div>
+);
+
+/** A ghost readout: every text transparent over a grey block (`data-ghost`),
+ * the bars' fills, the scale's colours and its marker gone. */
+const GHOST = cn(
+  "pointer-events-none select-none",
+  "[&_*]:text-transparent! [&_.chart-anim]:invisible [&_[data-seg]]:bg-ink-700/50!",
+  "[&_[data-ghost]]:rounded-sm [&_[data-ghost]]:border-transparent [&_[data-ghost]]:bg-ink-700/50 [&_[data-ghost]]:[box-decoration-break:clone]",
+);
+
+/**
+ * The landing's readout: no box of its own (it sits in the live calculator's
+ * card, beside the fields), the kicker, the headline number, its note, the
+ * chart and then the rows as a hairline list, each number said once
+ * (`foldRows`: a row a bar already shows names that bar instead). `ghost`
+ * draws a result in grey, words and all: the inputs giving none, the
+ * readout keeps the defaults' exact shape, so nothing under it moves.
+ */
+const Readout = ({
+  result,
+  units,
+  ghost = false,
+}: {
+  result: NonNullable<CalcResult>;
+  units: Units;
+  ghost?: boolean;
+}) => {
+  const t = useT();
+  const noteKey = resultNoteKey(result, units === "imperial");
+  const { chart, rows } = foldRows(result);
+  return (
+    <div
+      aria-hidden={ghost || undefined}
+      className={cn("min-w-0", ghost && GHOST)}
+    >
+      <p className="font-mono text-xs tracking-widest text-ink-400 uppercase">
+        <span data-ghost>{t(result.primaryLabelKey)}</span>
+      </p>
+      <p className="mt-2 font-mono text-5xl leading-none font-bold tracking-tight text-brand tabular-nums sm:text-6xl">
+        <span data-ghost>
+          <AnimatedNumber value={result.primaryValue} />
+          {result.primaryUnit && (
+            <span className="ml-2 text-xl font-semibold tracking-normal text-ink-300">
+              {result.primaryUnit}
+            </span>
+          )}
+        </span>
+      </p>
+      {noteKey && (
+        <span
+          data-ghost
+          className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-2.5 py-1 text-sm font-semibold text-brand"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+          {t(noteKey)}
+        </span>
+      )}
+      {chart && (
+        <div className="mt-6">
+          <CalcChart chart={chart} variant="readout" band={!noteKey} />
+        </div>
+      )}
+      {rows.length > 0 && (
+        <dl className="mt-6 divide-y divide-ink-700/60 border-t border-ink-700/60">
+          {rows.map((row, i) => (
+            <div
+              key={i}
+              className="flex items-baseline justify-between gap-4 py-2.5"
+            >
+              <dt className="min-w-0 text-base text-ink-300 sm:text-sm">
+                <span data-ghost>
+                  {row.labelKey ? t(row.labelKey) : row.label}
+                </span>
+              </dt>
+              <dd className="shrink-0 font-mono text-base text-ink-50 tabular-nums sm:text-sm">
+                <span data-ghost>
+                  <AnimatedNumber value={row.value} />
+                </span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+};
+
+/** Every field at its default: the readout's shape while the inputs give no
+ * result. */
+const defaultsOf = (config: CalcConfig): CalcValues =>
+  Object.fromEntries(config.fields.map((f) => [f.name, f.default]));
+
 /**
  * A calculator's result from its config and values: the headline value, its
  * chart and the detail rows, or a grey shell of the same shape while the
  * inputs give none. `compact` stacks it narrow (compare mode). The full panel
  * lays out by its own width (a container), not the screen's: the chart sits
  * beside the value only where both fit, as on a calculator's page, and stacks
- * under it in a narrower column (the landing's live calculator).
+ * under it in a narrower column. `readout` is the landing's live calculator:
+ * flat, no box, each number once (`Readout`).
  */
 export const ResultPanel = ({
   config,
   values,
   units,
   compact = false,
+  readout = false,
 }: {
   config: CalcConfig;
   values: CalcValues;
   units: Units;
   compact?: boolean;
+  readout?: boolean;
 }) => {
   const t = useT();
   const result = useMemo(() => config.compute(values), [config, values]);
+  const fallback = useMemo(
+    () => (readout ? config.compute(defaultsOf(config)) : null),
+    [config, readout],
+  );
+
+  if (readout) {
+    if (result) return <Readout result={result} units={units} />;
+    return fallback ? (
+      <Readout result={fallback} units={units} ghost />
+    ) : (
+      <EmptyReadout />
+    );
+  }
 
   if (!result) {
     return <EmptyResultPanel compact={compact} />;

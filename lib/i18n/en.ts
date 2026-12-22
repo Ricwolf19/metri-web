@@ -583,6 +583,7 @@ export const en = {
   "start.subtitle":
     "Tap a value or type your own: the same math as the full calculators and the app. No account needed.",
   "start.calc.pick": "Calculator",
+  "start.calc.inputs": "Your numbers",
   "start.calc.tab.tdee": "Calories",
   "start.calc.tab.protein": "Protein",
   "start.calc.tab.bmi": "BMI",

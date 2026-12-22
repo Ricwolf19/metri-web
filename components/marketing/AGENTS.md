@@ -22,10 +22,20 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
 - **The live calculator is the calculators' own** (`live-calcs.ts`, held by its test): popular
   ones (`POPULAR_CALC_IDS`, `lib/calculators/popular.ts`) with a live config, `LIVE_CALC_IDS` in
   tab order, each its registry config cut to the fields worth a tap, its `compute`, the shared
-  `FieldInputs` (`compact`: selects as chips, no sliders or hints) and `ResultPanel`, and the
-  calculator's share dialog. Its quick values live there, never in a config: the app mirrors the
-  configs field for field. A field it leaves out keeps its default, and "Open the full calculator"
-  carries every value. One picker chooses it (`CalcPicker`, one value, two layouts): from `sm`, a
+  `FieldInputs` and `ResultPanel` in their landing variants, and the calculator's share dialog.
+  Its quick values live there, never in a config: the app mirrors the configs field for field. A
+  field it leaves out keeps its default, and "Open the full calculator" carries every value.
+- **It is one card, two zones and no box inside it** (owner's call, 2026-12-21): the fields and
+  the readout, split by a hairline (side by side from `lg`, the readout held in view). The fields
+  (`FieldInputs compact`) are a hairline list, a row a field, under a kicker and a small units
+  toggle: a number's label with its quick values under it and one stepper pill (−, value, unit, +)
+  on the right, so the value shows once; a select's options are chips, beside the label when
+  there are two. The readout (`ResultPanel readout`) is flat: kicker, headline, note, chart, then
+  rows as a hairline list, each number said once (`foldRows`, `lib/calculators/readout.ts`: a row
+  a bar already shows names that bar, so TDEE's and 1RM's rows fold into their bars; a scale drops
+  its gauge, the headline being the value). Inputs that give no result keep the defaults' result
+  as a grey ghost, the same shape, so nothing moves. A calculator's own page keeps its panel.
+- **One picker chooses it** (`CalcPicker`, one value, two layouts): from `sm`, a
   tablist of icon-over-label tiles (arrows, Home, End) with a lime bar gliding under the active
   one, CSS only; below `sm`, one pull-down button naming the current calculator, opening a
   non-modal `DropdownMenu` of radio items (the page keeps its scrollbar), the same bar under the
