@@ -15,8 +15,8 @@ import type { Locale } from "@/lib/i18n/config";
 import type { TranslationKey } from "@/lib/i18n/en";
 
 /**
- * The guides the site menu's Learn panel recommends, in two topic columns
- * next to the knowledge check and the glossary. Importable from Client
+ * The guides the site menu's Learn panel features, in two topic columns, each
+ * after its library (`site-nav.ts`). Importable from Client
  * Components; every slug must exist in both locales (`featured.test.ts`).
  */
 export const FEATURED_DOCS: {

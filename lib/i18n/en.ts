@@ -76,7 +76,7 @@ export const en = {
   "nav.group.body": "Body",
   "nav.group.training": "Training",
   "nav.allDocs": "All guides",
-  "nav.recommended": "Recommended",
+  "nav.popular": "Popular",
   "og.note": "Free · open source",
   "og.homeEyebrow": "Open-source fitness tracker",
   "og.calcCount": "{n} calculators",

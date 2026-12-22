@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { ArrowRightIcon, ChevronRightIcon } from "@/components/icons";
+import { PopularMark } from "@/components/layout/PopularMark";
 import {
   isCurrentLink,
   isCurrentSection,
@@ -57,7 +58,12 @@ const SubLink = ({ link, current }: { link: MenuLink; current: boolean }) => {
         size={16}
         className={cn("shrink-0", current ? "text-brand" : "text-ink-500")}
       />
-      <span className="min-w-0 [overflow-wrap:anywhere]">{link.label}</span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        {link.label}
+        {link.popular ? (
+          <PopularMark className="ml-1.5 align-[0.05em]" />
+        ) : null}
+      </span>
     </>
   );
   return (
@@ -88,7 +94,9 @@ const SubLink = ({ link, current }: { link: MenuLink; current: boolean }) => {
  * The site menu in the phone drawer: the same sections as the desktop bar,
  * each group a native disclosure (`Disclosure`, a `<details>`: keyboard and
  * screen reader support for free, and it eases open and shut), open from the
- * start on the section you're in. The roadmap is a direct row.
+ * start on the section you're in, its quick links after its columns; the
+ * most used entries wear the same star as on desktop (`PopularMark`). The
+ * roadmap is a direct row.
  */
 export const MobileNav = ({
   sections,
@@ -133,12 +141,7 @@ export const MobileNav = ({
             {section.columns.map((column, i) => (
               <div key={column.title ?? i} className="mt-1 first:mt-0">
                 {column.title ? (
-                  <p
-                    className={cn(
-                      "px-3 pt-2 pb-1 font-mono text-[10px] tracking-widest uppercase",
-                      column.featured ? "text-brand" : "text-ink-500",
-                    )}
-                  >
+                  <p className="px-3 pt-2 pb-1 font-mono text-[10px] tracking-widest text-ink-500 uppercase">
                     {column.title}
                   </p>
                 ) : null}
@@ -156,6 +159,18 @@ export const MobileNav = ({
                 </ul>
               </div>
             ))}
+            {section.quick ? (
+              <ul className="mt-1 border-t border-ink-800 pt-1">
+                {section.quick.map((link) => (
+                  <li key={link.href}>
+                    <SubLink
+                      link={link}
+                      current={isCurrentLink(pathname, link.href)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             {section.more ? (
               <SheetClose asChild>
                 <Link

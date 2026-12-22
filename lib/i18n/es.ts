@@ -80,7 +80,7 @@ export const es: Record<TranslationKey, string> = {
   "nav.group.body": "Cuerpo",
   "nav.group.training": "Entrenamiento",
   "nav.allDocs": "Todas las guías",
-  "nav.recommended": "Recomendado",
+  "nav.popular": "Popular",
   "og.note": "Gratis · código abierto",
   "og.homeEyebrow": "Registro de fitness de código abierto",
   "og.calcCount": "{n} calculadoras",

@@ -44,7 +44,11 @@ and the app phones have [their own guide](marketing/AGENTS.md).
 ## Page frame
 
 - **One side navigation**: `components/ui/SideNav.tsx` (docs, account settings, admin; an item's
-  `items` are its subsections).
+  `items` are its subsections). Its optional `rail` makes it collapsible to an icon rail inside an
+  element the `rail:` variant matches (`data-rail`, `globals.css`): only the admin uses it, and
+  without it nothing changes. `RailTooltip` names an icon-only control while the rail is on.
+- **The skip link** lands on `<main>`, or on a page column past a navigation inside it
+  (`CONTENT_ID`, `components/layout/skip-targets.ts`; the admin shell's).
 - **Section pages open with `components/shared/PageHero.tsx`.**
 - **A person's avatar is `components/ui/Avatar.tsx`** (photo, else initial). An email-verified
   account (`user.emailVerified`, the only "verified" there is) wears its corner check badge, named
@@ -80,11 +84,22 @@ The knowledge check and the roadmap's questions. Their own rules: [quiz](../lib/
 - **Tools** lists `CALC_GROUPS` ([calculators guide](../lib/calculators/AGENTS.md)); each
   calculator's menu name is its `h1`, passed from the root layout so the content module never
   ships to the client.
-- **Learn mirrors Tools**: a recommended column (glossary, knowledge check, exercise library),
-  then the guides in `FEATURED_DOCS` (`lib/docs/featured.ts`, each held to both locales by its
-  test, titles from the docs index via the root layout), then "All guides".
-- **`/admin` keeps this menu** (an Admin badge, no locale switch); its own sections are its
-  sidebar's.
+- **Learn mirrors Tools**: its topic columns, each opened by its library (food with nutrition,
+  exercises with training), then the guides in `FEATURED_DOCS` (`lib/docs/featured.ts`, each held
+  to both locales by its test, titles from the docs index via the root layout); the glossary and
+  the knowledge check are quick links on the closing row, beside "All guides".
+- **No "recommended" column: the most used entries are marked** (`popular` on a link, the
+  `PopularMark` star, named "Popular" for screen readers, the same in the panels and the drawer):
+  the two libraries, the glossary, the knowledge check, and in Tools the landing's live
+  calculators (`LIVE_CALC_IDS`, ids only so the header never ships the calculator registry).
+- **The desktop panel glides, as on stripe.com**: one frame for every section that moves under
+  the hovered trigger (kept 1rem off the page edges) while it eases to the next panel's size, the
+  next panel sliding in from the side you moved toward, a caret (`Nav.Indicator`) riding along.
+  The glide runs only between two open panels (`data-glide`), so a first open lands in place.
+  CSS only (`nav-panel`, `nav-caret` in `globals.css`), instant under reduced motion.
+- **Public pages only**: the auth screens and `/admin` render no header, footer or search
+  corner (`isChromelessPath`); the admin's shell brings its own sidebar
+  ([admin guide](../app/admin/AGENTS.md)).
 - **Two ways into the ⌘K palette, one per width**, both through `searchTrigger`
   (`components/command/trigger.ts`). Below `lg`, a search icon in the header before the locale
   switch (`SearchButton.tsx`, a 44 px tap area). From `lg` up the bar keeps its room (Spanish

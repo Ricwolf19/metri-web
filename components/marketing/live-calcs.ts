@@ -1,3 +1,4 @@
+import type { LIVE_CALC_IDS } from "@/components/marketing/live-calc-ids";
 import { CALCULATORS } from "@/lib/calculators/registry";
 import { readValues } from "@/lib/calculators/share";
 import type { CalcConfig, CalcValues } from "@/lib/calculators/types";
@@ -7,7 +8,8 @@ import type { CalcConfig, CalcValues } from "@/lib/calculators/types";
  * fields worth a tap on a first visit and quick values for its numbers (base
  * units, kg and cm). A field left out keeps the calculator's own default, and
  * the full page, which a link opens with these numbers, has it. Quick values
- * live here, not in the configs, which the app mirrors field for field.
+ * live here, not in the configs, which the app mirrors field for field. The
+ * ids, in this order, are `LIVE_CALC_IDS`, which the site menu reads.
  */
 export const LIVE_CALCS = [
   {
@@ -43,7 +45,7 @@ export const LIVE_CALCS = [
     quick: { height: [155, 165, 175, 185, 195] },
   },
 ] as const satisfies readonly {
-  id: keyof typeof CALCULATORS;
+  id: (typeof LIVE_CALC_IDS)[number];
   fields: readonly string[];
   quick: Readonly<Record<string, readonly number[]>>;
 }[];

@@ -2,9 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { CALCULATORS } from "@/lib/calculators/registry";
 
+import { LIVE_CALC_IDS } from "./live-calc-ids";
 import { LIVE_CALCS, LIVE_CONFIGS, LIVE_DEFAULTS } from "./live-calcs";
 
 describe("live calculators", () => {
+  it("are the ids the site menu marks popular, in order", () => {
+    expect(LIVE_CALCS.map((c) => c.id)).toEqual([...LIVE_CALC_IDS]);
+  });
+
   it.each(LIVE_CALCS.map((c) => [c.id, c] as const))(
     "%s picks real fields and quick values the field accepts",
     (id, { fields, quick }) => {
