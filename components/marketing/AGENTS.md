@@ -19,8 +19,9 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
   away: the roadmap in the hero's links row, the guides in the nav and the strips.
 - **Every evidence line links a real heading** (`evidence.ts`, held by its test in both
   locales): its claim is the guide's own, and a heading renamed in a guide moves its anchor.
-- **The live calculator is the calculators' own** (`live-calcs.ts`, held by its test): the most
-  used ones, each its registry config cut to the fields worth a tap, its `compute`, the shared
+- **The live calculator is the calculators' own** (`live-calcs.ts`, held by its test): popular
+  ones (`POPULAR_CALC_IDS`, `lib/calculators/popular.ts`) with a live config, `LIVE_CALC_IDS` in
+  tab order, each its registry config cut to the fields worth a tap, its `compute`, the shared
   `FieldInputs` (`compact`: selects as chips, no sliders or hints) and `ResultPanel`, and the
   calculator's share dialog. Its quick values live there, never in a config: the app mirrors the
   configs field for field. A field it leaves out keeps its default, and "Open the full calculator"
@@ -62,7 +63,8 @@ Repo-wide rules: [root `AGENTS.md`](../../AGENTS.md); motion and open/close deta
   replays on it. The server HTML draws the male figure alone; the female paths come as a prop and
   mount hidden and `inert` after hydration. Both figures share the region slugs, so one week
   paints either; the female keeps her hair as silhouette (her back view's only head). A
-  Male / Female toggle (`Segmented`; Hombre / Mujer, the app's words) picks one and
+  Male / Female toggle (`SexTabs`, a radio group in `CalcPicker`'s look: icon over label, a lime
+  bar gliding under the choice; Hombre / Mujer, the app's words) picks one and
   stops the alternation until reload. Reduced motion, the pause, or a muscle under the pointer or
   focus never switch on their own; the toggle always works. The app draws the profile's sex,
   never a toggle: the hero shows both because it has no profile.

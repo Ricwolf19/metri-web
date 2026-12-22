@@ -24,7 +24,7 @@ import {
   STATUS_FILL,
   STATUS_KEY,
 } from "@/components/marketing/hero/paint";
-import { Segmented } from "@/components/ui/segmented";
+import { SexTabs } from "@/components/marketing/hero/SexTabs";
 import type { HeroFigure, HeroSex, HeroWeek } from "@/lib/body/hero-week";
 import { useI18n } from "@/lib/i18n";
 import { useMotionPaused, usePrefersReducedMotion } from "@/lib/motion-prefs";
@@ -310,17 +310,11 @@ export const HeroWeekMap = ({
           <span>{t("body.side.back")}</span>
         </div>
         <div className="mt-2 flex justify-center">
-          <Segmented
-            size="sm"
+          <SexTabs
             value={sex}
-            onValueChange={pick}
-            // Picking the figure already shown keeps it too: Radix skips
-            // onValueChange for the pressed item, so the click says it.
-            onClick={(e) => {
-              if ((e.target as Element).closest("button")) setPicked(true);
-            }}
+            onPick={pick}
             options={SEXES.map((v) => ({ value: v, label: t(SEX_KEY[v]) }))}
-            aria-label={t("hero.map.figure")}
+            label={t("hero.map.figure")}
           />
         </div>
         {!reduce && (
