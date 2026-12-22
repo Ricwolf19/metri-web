@@ -21,6 +21,12 @@ export const tags = {
   },
   /** `getLatestRelease` — expired by the release webhook. */
   appRelease: "app-release",
+  /** USDA FoodData Central reads (`lib/foods/fdc.ts`): all of them, its searches, one food. */
+  foods: {
+    usda: "foods:usda",
+    usdaSearch: "foods:usda:search",
+    usdaFood: (fdcId: string) => `foods:usda:food:${fdcId}`,
+  },
   /** One user's pinned list. */
   favorites: (userId: string) => `favorites:${userId}`,
 } as const;

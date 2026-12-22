@@ -1,207 +1,206 @@
 import { describe, expect, it } from "vitest";
 
-import errorIp from "./fixtures/error-ip.json";
-import foodBrand from "./fixtures/food-brand.json";
-import foodGeneric from "./fixtures/food-generic.json";
-import foodUnweighed from "./fixtures/food-unweighed.json";
-import searchMany from "./fixtures/search-many.json";
-import searchNone from "./fixtures/search-none.json";
-import searchOne from "./fixtures/search-one.json";
+import appFoodBranded from "./fixtures/app-food-branded.json";
+import appFoodFoundation from "./fixtures/app-food-foundation.json";
+import appFood from "./fixtures/app-food.json";
+import appSearchGeneric from "./fixtures/app-search-generic.json";
+import appSearch from "./fixtures/app-search.json";
+import foodBranded from "./fixtures/fdc-food-branded.json";
+import foodFoundation from "./fixtures/fdc-food-foundation.json";
+import foodSrLegacy from "./fixtures/fdc-food-sr-legacy.json";
+import searchBranded from "./fixtures/fdc-search-branded.json";
+import searchGeneric from "./fixtures/fdc-search-generic.json";
 import {
-  fatSecretErrorCode,
-  isRestaurant,
   normalizeFood,
   normalizeSearch,
-  parseDescription,
+  sentenceCase,
+  titleCase,
 } from "./normalize";
 
-describe("a search hit's summary line", () => {
-  it("reads the serving and its numbers", () => {
-    expect(
-      parseDescription(
-        "Per 1 sandwich - Calories: 590kcal | Fat: 34.00g | Carbs: 46.00g | Protein: 25.00g",
-      ),
-    ).toEqual({
-      serving: { text: "1 sandwich", grams: null },
-      kcal: 590,
-      proteinG: 25,
-      carbsG: 46,
-      fatG: 34,
-    });
-  });
+/**
+ * The `fdc-*.json` fixtures are FDC's own answers (`/v1/foods/search` for
+ * "greek yogurt", and `/v1/food/{fdcId}` for 2038865, 170903 and 330137),
+ * fetched 2026-12-21, trimmed of fields this reader never looks at
+ * (ingredients, input foods, analysis details; a search hit's nutrients to
+ * the ones read). The `app-*.json` fixtures are the routes' bodies for them,
+ * which the app's tests read.
+ */
 
-  it("knows the grams when the serving is a weight (a millilitre as a gram)", () => {
-    expect(
-      parseDescription(
-        "Per 100g - Calories: 22kcal | Fat: 0.34g | Carbs: 3.28g | Protein: 3.09g",
-      )?.serving,
-    ).toEqual({ text: "100g", grams: 100 });
-    expect(
-      parseDescription(
-        "Per 250ml - Calories: 120kcal | Fat: 5.00g | Carbs: 12.00g | Protein: 8.00g",
-      )?.serving.grams,
-    ).toBe(250);
-  });
+const clone = <T>(value: T): T => structuredClone(value);
 
-  it("reads nothing from a line FatSecret does not write", () => {
-    expect(parseDescription("A description FatSecret never writes")).toBeNull();
-    expect(parseDescription("")).toBeNull();
+describe("the app's fixtures", () => {
+  it("are this module's output for FDC's answers", () => {
+    expect(normalizeSearch(searchBranded, 0)).toEqual(appSearch);
+    expect(normalizeSearch(searchGeneric, 0)).toEqual(appSearchGeneric);
+    expect({ food: normalizeFood(foodSrLegacy) }).toEqual(appFood);
+    expect({ food: normalizeFood(foodBranded) }).toEqual(appFoodBranded);
+    expect({ food: normalizeFood(foodFoundation) }).toEqual(appFoodFoundation);
   });
 });
 
 describe("normalizeSearch", () => {
-  it("reads a page of hits, leaving out a line it cannot read", () => {
-    const page = normalizeSearch(searchMany);
-    expect(page.page).toBe(0);
-    expect(page.hasMore).toBe(true);
-    expect(page.foods.map((f) => f.id)).toEqual([
-      "6779",
-      "1641",
-      "4096132",
-      "777001",
-    ]);
-    expect(page.foods[0]).toEqual({
-      id: "6779",
-      name: "Big Mac",
-      brand: "McDonald's",
-      restaurant: true,
-      serving: { text: "1 sandwich", grams: null },
-      kcal: 590,
-      proteinG: 25,
-      carbsG: 46,
-      fatG: 34,
+  it("reads a Branded hit for its label's serving, with its brand", () => {
+    const chobani = normalizeSearch(searchBranded, 0).foods.find(
+      (f) => f.id === "2038865",
+    );
+    expect(chobani).toEqual({
+      id: "2038865",
+      source: "usda",
+      dataType: "Branded",
+      name: "Greek yogurt",
+      brand: "Chobani",
+      restaurant: false,
+      serving: { text: "1 container", grams: 150 },
+      // 80 kcal, 8.67 g protein per 100 g, for 150 g.
+      kcal: 120,
+      proteinG: 13,
+      carbsG: 16.1,
+      fatG: 0,
     });
   });
 
-  it("gives a generic food no brand and no restaurant", () => {
-    const chicken = normalizeSearch(searchMany).foods[1];
-    expect(chicken).toMatchObject({ brand: null, restaurant: false });
-    expect(chicken.serving).toEqual({ text: "100g", grams: 100 });
-  });
-
-  it("tells a chain from a store brand", () => {
-    const [, , pizza, milk] = normalizeSearch(searchMany).foods;
-    expect(pizza).toMatchObject({ brand: "Domino's Pizza", restaurant: true });
-    expect(milk).toMatchObject({ brand: "Great Value", restaurant: false });
-  });
-
-  it("reads a single hit, which FatSecret sends as an object", () => {
-    const page = normalizeSearch(searchOne);
-    expect(page.foods).toHaveLength(1);
-    expect(page.foods[0]).toMatchObject({
-      name: "Jr. Cheeseburger",
-      brand: "Wendy's",
-      restaurant: true,
+  it("reads a generic hit per 100 g, with no brand", () => {
+    const [srLegacy, foundation, fndds] = normalizeSearch(
+      searchGeneric,
+      0,
+    ).foods;
+    expect(srLegacy).toMatchObject({
+      id: "170903",
+      dataType: "SR Legacy",
+      name: "Yogurt, Greek, plain, lowfat",
+      brand: null,
+      serving: { text: "100 g", grams: 100 },
+      kcal: 73,
+      proteinG: 10,
     });
-    expect(page.hasMore).toBe(false);
+    expect(foundation?.dataType).toBe("Foundation");
+    expect(fndds?.dataType).toBe("Survey (FNDDS)");
   });
 
-  it("reads no hits, and junk, as an empty page", () => {
-    expect(normalizeSearch(searchNone)).toEqual({
+  it("says whether there is another page", () => {
+    expect(normalizeSearch(searchBranded, 0).hasMore).toBe(true);
+    expect(normalizeSearch({ totalHits: 20, foods: [] }, 0)).toEqual({
       foods: [],
       page: 0,
       hasMore: false,
     });
-    expect(normalizeSearch(null).foods).toEqual([]);
-    expect(normalizeSearch({ foods: "x" }).foods).toEqual([]);
+    expect(normalizeSearch({ totalHits: 41, foods: [] }, 1).hasMore).toBe(true);
+    expect(normalizeSearch(null, 3)).toEqual({
+      foods: [],
+      page: 3,
+      hasMore: false,
+    });
+  });
+
+  it("leaves out a hit with no energy, no id or another data type", () => {
+    const raw = clone(searchBranded);
+    const [first, second, third] = raw.foods;
+    first.foodNutrients = first.foodNutrients.filter(
+      (n) => n.nutrientId !== 1008,
+    );
+    (second as { fdcId: unknown }).fdcId = "x";
+    (third as { dataType: string }).dataType = "Experimental";
+    const ids = normalizeSearch(raw, 0).foods.map((f) => f.id);
+    expect(ids).not.toContain(first.fdcId.toString());
+    expect(ids).toHaveLength(raw.foods.length - 3);
+  });
+
+  it("leaves a missing macro null, never 0", () => {
+    const raw = clone(searchGeneric);
+    raw.foods[0].foodNutrients = raw.foods[0].foodNutrients.filter(
+      (n) => n.nutrientId !== 1003,
+    );
+    expect(normalizeSearch(raw, 0).foods[0]?.proteinG).toBeNull();
   });
 });
 
 describe("normalizeFood", () => {
-  it("scales a brand food's one serving to 100 g", () => {
-    const food = normalizeFood(foodBrand);
-    expect(food).toEqual({
-      id: "6779",
-      name: "Big Mac",
-      brand: "McDonald's",
-      restaurant: true,
+  it("reads a Branded food per 100 g with its label's serving", () => {
+    expect(normalizeFood(foodBranded)).toEqual({
+      id: "2038865",
+      source: "usda",
+      dataType: "Branded",
+      name: "Greek yogurt",
+      brand: "Chobani",
+      restaurant: false,
       per100: {
-        kcal: 269.4,
-        proteinG: 11.42,
-        carbsG: 21,
-        fatG: 15.53,
-        fiberG: 1.37,
-        sugarsG: 4.11,
-        satFatG: 5.02,
-        sodiumMg: 479.5,
+        kcal: 80,
+        proteinG: 8.7,
+        carbsG: 10.7,
+        fatG: 0,
+        fiberG: 0,
+        sugarsG: 8.7,
+        satFatG: 0,
+        sodiumMg: 43,
       },
-      servingG: 219,
-      servings: [{ text: "1 sandwich", grams: 219 }],
+      servingG: 150,
+      servings: [{ text: "1 container", grams: 150 }],
     });
   });
 
-  it("reads a generic food from its 100 g serving, and lists every weighed one", () => {
-    const food = normalizeFood(foodGeneric);
-    expect(food?.per100).toEqual({
-      kcal: 195,
-      proteinG: 29.55,
-      carbsG: 0,
-      fatG: 7.72,
-      fiberG: 0,
-      sugarsG: 0,
-      satFatG: 2.17,
-      sodiumMg: 393,
-    });
-    expect(food?.servingG).toBe(100);
-    // The piece with no weight is left out; the ounce is weighed in grams.
-    expect(food?.servings).toEqual([
-      {
-        text: "1 oz, with bone cooked (yield after bone removed)",
-        grams: 84,
-      },
-      { text: "100 g", grams: 100 },
-      { text: "1 oz boneless", grams: 32 },
-    ]);
-  });
-
-  it("keeps an unknown nutrient unknown, never 0", () => {
-    const food = normalizeFood(foodGeneric);
-    expect(food?.per100.fiberG).toBe(0);
-    const first = normalizeFood({
-      food: {
-        ...foodGeneric.food,
-        servings: { serving: [foodGeneric.food.servings.serving[0]] },
-      },
-    });
-    expect(first?.per100).toMatchObject({
-      fiberG: null,
-      sugarsG: null,
-      satFatG: null,
+  it("reads an SR Legacy food's portions in its own words", () => {
+    expect(normalizeFood(foodSrLegacy)).toMatchObject({
+      dataType: "SR Legacy",
+      brand: null,
+      per100: { kcal: 73, proteinG: 10, carbsG: 3.9, fatG: 1.9 },
+      servingG: 200,
+      servings: [{ text: "1 container (7 oz)", grams: 200 }],
     });
   });
 
-  it("reads nothing when no serving has a weight to scale from", () => {
-    expect(normalizeFood(foodUnweighed)).toBeNull();
+  it("leaves what a Foundation food doesn't state null, and skips RACC", () => {
+    const food = normalizeFood(foodFoundation);
+    expect(food?.per100.fiberG).toBeNull();
+    expect(food?.servings).toEqual([{ text: "1 container", grams: 156 }]);
   });
 
-  it("reads nothing from junk", () => {
+  it("takes Atwater energy when FDC states no plain energy", () => {
+    const raw = clone(foodFoundation);
+    raw.foodNutrients = raw.foodNutrients
+      .filter((n) => n.nutrient.id !== 1008)
+      .concat({
+        type: "FoodNutrient",
+        nutrient: {
+          id: 2047,
+          number: "957",
+          name: "Energy (Atwater General Factors)",
+          rank: 280,
+          unitName: "kcal",
+        },
+        id: 1,
+        amount: 62.4,
+      } as (typeof raw.foodNutrients)[number]);
+    expect(normalizeFood(raw)?.per100.kcal).toBe(62.4);
+  });
+
+  it("fills a Branded gap from its label, per 100 g", () => {
+    const raw = clone(foodBranded);
+    raw.foodNutrients = raw.foodNutrients.filter((n) => n.nutrient.id !== 1093);
+    // The label says 64.5 mg sodium for the 150 g serving.
+    expect(normalizeFood(raw)?.per100.sodiumMg).toBe(43);
+  });
+
+  it("is null without the energy or a macro: nothing is guessed", () => {
+    const raw = clone(foodSrLegacy);
+    raw.foodNutrients = raw.foodNutrients.filter((n) => n.nutrient.id !== 1003);
+    expect(normalizeFood(raw)).toBeNull();
     expect(normalizeFood(null)).toBeNull();
-    expect(normalizeFood({ food: { food_id: "1" } })).toBeNull();
+    expect(normalizeFood({ fdcId: 1, description: "x" })).toBeNull();
+  });
+
+  it("weighs a food with no portion by its 100 g basis", () => {
+    const raw = clone(foodSrLegacy);
+    raw.foodPortions = [];
+    expect(normalizeFood(raw)).toMatchObject({ servingG: 100, servings: [] });
   });
 });
 
-describe("isRestaurant", () => {
-  it.each([
-    ["McDonald's", true],
-    ["Wendy's", true],
-    ["Little Caesars", true],
-    ["Subway", true],
-    ["Domino's Pizza", true],
-    ["Burger King", true],
-    ["KFC", true],
-    ["Starbucks", true],
-    ["Great Value", false],
-    ["Bimbo", false],
-    [null, false],
-  ])("%s → %s", (brand, expected) => {
-    expect(isRestaurant(brand)).toBe(expected);
-  });
-});
-
-describe("fatSecretErrorCode", () => {
-  it("reads the code of a refusal FatSecret answers with a 200", () => {
-    expect(fatSecretErrorCode(errorIp)).toBe(21);
-    expect(fatSecretErrorCode(searchOne)).toBeNull();
-    expect(fatSecretErrorCode({ error: "invalid_client" })).toBeNull();
+describe("FDC's capitals", () => {
+  it("read in sentence case for a name and title case for a brand", () => {
+    expect(sentenceCase("GREEK YOGURT")).toBe("Greek yogurt");
+    expect(sentenceCase("Yogurt, Greek, plain")).toBe("Yogurt, Greek, plain");
+    expect(titleCase("TRADER JOE'S")).toBe("Trader Joe's");
+    expect(titleCase("FRESH & EASY")).toBe("Fresh & Easy");
+    expect(titleCase("Chobani, Inc.")).toBe("Chobani, Inc.");
   });
 });

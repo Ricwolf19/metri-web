@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { FatSecretCredit } from "@/components/foods/FatSecretCredit";
 import {
   FoodBrowser,
   FoodBrowserFromUrl,
@@ -144,11 +143,8 @@ export const FoodsIndex = ({ locale }: { locale: Locale }) => {
           </FoodBrowserFromUrl>
         </Suspense>
 
-        <div className="mt-12 space-y-2 text-sm text-ink-400">
+        <div className="mt-12 text-sm text-ink-400">
           <p>{t("foods.credit")}</p>
-          <p>
-            <FatSecretCredit />
-          </p>
         </div>
       </Container>
     </>

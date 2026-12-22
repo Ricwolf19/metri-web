@@ -1,0 +1,478 @@
+{
+  "totalHits": 23626,
+  "currentPage": 1,
+  "totalPages": 3938,
+  "pageList": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  "foodSearchCriteria": {
+    "dataType": ["Branded", "Foundation", "SR Legacy", "Survey (FNDDS)"],
+    "query": "greek yogurt",
+    "generalSearchInput": "greek yogurt",
+    "pageNumber": 1,
+    "numberOfResultsPerPage": 50,
+    "pageSize": 6,
+    "requireAllWords": false,
+    "foodTypes": ["Branded", "Foundation", "SR Legacy", "Survey (FNDDS)"]
+  },
+  "foods": [
+    {
+      "fdcId": 2035482,
+      "description": "GREEK YOGURT",
+      "dataType": "Branded",
+      "gtinUpc": "031200037206",
+      "publishedDate": "2021-10-28",
+      "brandOwner": "Ocean Spray Cranberries, Inc.",
+      "brandName": "OCEAN SPRAY",
+      "subbrandName": "CRAISINS DRIED CRANBERRIES",
+      "marketCountry": "United States",
+      "foodCategory": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "modifiedDate": "2018-01-19",
+      "dataSource": "LI",
+      "packageWeight": "3 oz/85 g",
+      "servingSizeUnit": "g",
+      "servingSize": 30.0,
+      "householdServingFullText": "2 Tbsp",
+      "score": 1251.0775,
+      "foodNutrients": [
+        {
+          "nutrientId": 1003,
+          "nutrientName": "Protein",
+          "nutrientNumber": "203",
+          "unitName": "G",
+          "value": 3.33
+        },
+        {
+          "nutrientId": 1004,
+          "nutrientName": "Total lipid (fat)",
+          "nutrientNumber": "204",
+          "unitName": "G",
+          "value": 20.0
+        },
+        {
+          "nutrientId": 1005,
+          "nutrientName": "Carbohydrate, by difference",
+          "nutrientNumber": "205",
+          "unitName": "G",
+          "value": 70.0
+        },
+        {
+          "nutrientId": 1008,
+          "nutrientName": "Energy",
+          "nutrientNumber": "208",
+          "unitName": "KCAL",
+          "value": 467
+        },
+        {
+          "nutrientId": 2000,
+          "nutrientName": "Total Sugars",
+          "nutrientNumber": "269",
+          "unitName": "G",
+          "value": 70.0
+        },
+        {
+          "nutrientId": 1079,
+          "nutrientName": "Fiber, total dietary",
+          "nutrientNumber": "291",
+          "unitName": "G",
+          "value": 3.3
+        },
+        {
+          "nutrientId": 1093,
+          "nutrientName": "Sodium, Na",
+          "nutrientNumber": "307",
+          "unitName": "MG",
+          "value": 33.0
+        },
+        {
+          "nutrientId": 1258,
+          "nutrientName": "Fatty acids, total saturated",
+          "nutrientNumber": "606",
+          "unitName": "G",
+          "value": 16.7
+        }
+      ],
+      "foodMeasures": []
+    },
+    {
+      "fdcId": 373595,
+      "description": "GREEK YOGURT",
+      "dataType": "Branded",
+      "gtinUpc": "00772914",
+      "publishedDate": "2019-04-01",
+      "brandOwner": "TRADER JOE'S",
+      "marketCountry": "United States",
+      "foodCategory": "Yogurt",
+      "modifiedDate": "2018-07-23",
+      "dataSource": "LI",
+      "servingSizeUnit": "g",
+      "servingSize": 227.0,
+      "householdServingFullText": "1 CONTAINER",
+      "score": 1249.1198,
+      "foodNutrients": [
+        {
+          "nutrientId": 1079,
+          "nutrientName": "Fiber, total dietary",
+          "nutrientNumber": "291",
+          "unitName": "G",
+          "value": 0.0
+        },
+        {
+          "nutrientId": 1003,
+          "nutrientName": "Protein",
+          "nutrientNumber": "203",
+          "unitName": "G",
+          "value": 4.85
+        },
+        {
+          "nutrientId": 1004,
+          "nutrientName": "Total lipid (fat)",
+          "nutrientNumber": "204",
+          "unitName": "G",
+          "value": 7.05
+        },
+        {
+          "nutrientId": 1005,
+          "nutrientName": "Carbohydrate, by difference",
+          "nutrientNumber": "205",
+          "unitName": "G",
+          "value": 12.3
+        },
+        {
+          "nutrientId": 1008,
+          "nutrientName": "Energy",
+          "nutrientNumber": "208",
+          "unitName": "KCAL",
+          "value": 132
+        },
+        {
+          "nutrientId": 2000,
+          "nutrientName": "Total Sugars",
+          "nutrientNumber": "269",
+          "unitName": "G",
+          "value": 10.1
+        },
+        {
+          "nutrientId": 1093,
+          "nutrientName": "Sodium, Na",
+          "nutrientNumber": "307",
+          "unitName": "MG",
+          "value": 59.0
+        },
+        {
+          "nutrientId": 1258,
+          "nutrientName": "Fatty acids, total saturated",
+          "nutrientNumber": "606",
+          "unitName": "G",
+          "value": 3.52
+        }
+      ],
+      "foodMeasures": []
+    },
+    {
+      "fdcId": 2038865,
+      "description": "GREEK YOGURT",
+      "dataType": "Branded",
+      "gtinUpc": "894700010038",
+      "publishedDate": "2021-10-28",
+      "brandOwner": "Chobani, Inc.",
+      "brandName": "CHOBANI",
+      "marketCountry": "United States",
+      "foodCategory": "Yogurt",
+      "modifiedDate": "2021-05-19",
+      "dataSource": "LI",
+      "packageWeight": "5.3 oz/150 g",
+      "servingSizeUnit": "g",
+      "servingSize": 150.0,
+      "householdServingFullText": "1 CONTAINER",
+      "score": 1249.1198,
+      "foodNutrients": [
+        {
+          "nutrientId": 1003,
+          "nutrientName": "Protein",
+          "nutrientNumber": "203",
+          "unitName": "G",
+          "value": 8.67
+        },
+        {
+          "nutrientId": 1004,
+          "nutrientName": "Total lipid (fat)",
+          "nutrientNumber": "204",
+          "unitName": "G",
+          "value": 0.0
+        },
+        {
+          "nutrientId": 1005,
+          "nutrientName": "Carbohydrate, by difference",
+          "nutrientNumber": "205",
+          "unitName": "G",
+          "value": 10.7
+        },
+        {
+          "nutrientId": 1008,
+          "nutrientName": "Energy",
+          "nutrientNumber": "208",
+          "unitName": "KCAL",
+          "value": 80.0
+        },
+        {
+          "nutrientId": 2000,
+          "nutrientName": "Total Sugars",
+          "nutrientNumber": "269",
+          "unitName": "G",
+          "value": 8.67
+        },
+        {
+          "nutrientId": 1079,
+          "nutrientName": "Fiber, total dietary",
+          "nutrientNumber": "291",
+          "unitName": "G",
+          "value": 0.0
+        },
+        {
+          "nutrientId": 1093,
+          "nutrientName": "Sodium, Na",
+          "nutrientNumber": "307",
+          "unitName": "MG",
+          "value": 43.0
+        },
+        {
+          "nutrientId": 1258,
+          "nutrientName": "Fatty acids, total saturated",
+          "nutrientNumber": "606",
+          "unitName": "G",
+          "value": 0.0
+        }
+      ],
+      "foodMeasures": []
+    },
+    {
+      "fdcId": 2475934,
+      "description": "GREEK YOGURT",
+      "dataType": "Branded",
+      "gtinUpc": "680569649836",
+      "publishedDate": "2023-02-16",
+      "brandOwner": "Cafe Hon, Inc.",
+      "brandName": "OLYMPIANA",
+      "marketCountry": "United States",
+      "foodCategory": "Yogurt",
+      "modifiedDate": "2021-08-31",
+      "dataSource": "LI",
+      "packageWeight": "6 oz/170 g",
+      "servingSizeUnit": "g",
+      "servingSize": 170.0,
+      "householdServingFullText": "1 CONTAINER",
+      "shortDescription": "",
+      "score": 1249.1198,
+      "foodNutrients": [
+        {
+          "nutrientId": 1003,
+          "nutrientName": "Protein",
+          "nutrientNumber": "203",
+          "unitName": "G",
+          "value": 11.8
+        },
+        {
+          "nutrientId": 1004,
+          "nutrientName": "Total lipid (fat)",
+          "nutrientNumber": "204",
+          "unitName": "G",
+          "value": 0.0
+        },
+        {
+          "nutrientId": 1005,
+          "nutrientName": "Carbohydrate, by difference",
+          "nutrientNumber": "205",
+          "unitName": "G",
+          "value": 4.12
+        },
+        {
+          "nutrientId": 1008,
+          "nutrientName": "Energy",
+          "nutrientNumber": "208",
+          "unitName": "KCAL",
+          "value": 65.0
+        },
+        {
+          "nutrientId": 2000,
+          "nutrientName": "Total Sugars",
+          "nutrientNumber": "269",
+          "unitName": "G",
+          "value": 4.12
+        },
+        {
+          "nutrientId": 1079,
+          "nutrientName": "Fiber, total dietary",
+          "nutrientNumber": "291",
+          "unitName": "G",
+          "value": 0.0
+        },
+        {
+          "nutrientId": 1093,
+          "nutrientName": "Sodium, Na",
+          "nutrientNumber": "307",
+          "unitName": "MG",
+          "value": 44.0
+        },
+        {
+          "nutrientId": 1258,
+          "nutrientName": "Fatty acids, total saturated",
+          "nutrientNumber": "606",
+          "unitName": "G",
+          "value": 0.0
+        }
+      ],
+      "foodMeasures": []
+    },
+    {
+      "fdcId": 2038866,
+      "description": "GREEK YOGURT",
+      "dataType": "Branded",
+      "gtinUpc": "894700010441",
+      "publishedDate": "2021-10-28",
+      "brandOwner": "Chobani, Inc.",
+      "brandName": "CHOBANI",
+      "marketCountry": "United States",
+      "foodCategory": "Yogurt",
+      "modifiedDate": "2021-05-19",
+      "dataSource": "LI",
+      "packageWeight": "5.3 oz/150 g",
+      "servingSizeUnit": "g",
+      "servingSize": 150.0,
+      "householdServingFullText": "1 CONTAINER",
+      "score": 1249.1198,
+      "foodNutrients": [
+        {
+          "nutrientId": 1003,
+          "nutrientName": "Protein",
+          "nutrientNumber": "203",
+          "unitName": "G",
+          "value": 7.33
+        },
+        {
+          "nutrientId": 1004,
+          "nutrientName": "Total lipid (fat)",
+          "nutrientNumber": "204",
+          "unitName": "G",
+          "value": 2.0
+        },
+        {
+          "nutrientId": 1005,
+          "nutrientName": "Carbohydrate, by difference",
+          "nutrientNumber": "205",
+          "unitName": "G",
+          "value": 12.0
+        },
+        {
+          "nutrientId": 1008,
+          "nutrientName": "Energy",
+          "nutrientNumber": "208",
+          "unitName": "KCAL",
+          "value": 93.0
+        },
+        {
+          "nutrientId": 2000,
+          "nutrientName": "Total Sugars",
+          "nutrientNumber": "269",
+          "unitName": "G",
+          "value": 10.7
+        },
+        {
+          "nutrientId": 1079,
+          "nutrientName": "Fiber, total dietary",
+          "nutrientNumber": "291",
+          "unitName": "G",
+          "value": 0.7
+        },
+        {
+          "nutrientId": 1093,
+          "nutrientName": "Sodium, Na",
+          "nutrientNumber": "307",
+          "unitName": "MG",
+          "value": 37.0
+        },
+        {
+          "nutrientId": 1258,
+          "nutrientName": "Fatty acids, total saturated",
+          "nutrientNumber": "606",
+          "unitName": "G",
+          "value": 1.33
+        }
+      ],
+      "foodMeasures": []
+    },
+    {
+      "fdcId": 468388,
+      "description": "GREEK YOGURT",
+      "dataType": "Branded",
+      "gtinUpc": "5051379079512",
+      "publishedDate": "2019-04-01",
+      "brandOwner": "FRESH & EASY",
+      "marketCountry": "United States",
+      "foodCategory": "Yogurt",
+      "modifiedDate": "2017-10-13",
+      "dataSource": "LI",
+      "servingSizeUnit": "g",
+      "servingSize": 150.0,
+      "householdServingFullText": "5.3 ONZ",
+      "score": 1249.1198,
+      "foodNutrients": [
+        {
+          "nutrientId": 1004,
+          "nutrientName": "Total lipid (fat)",
+          "nutrientNumber": "204",
+          "unitName": "G",
+          "value": 0.0
+        },
+        {
+          "nutrientId": 1079,
+          "nutrientName": "Fiber, total dietary",
+          "nutrientNumber": "291",
+          "unitName": "G",
+          "value": 0.0
+        },
+        {
+          "nutrientId": 1258,
+          "nutrientName": "Fatty acids, total saturated",
+          "nutrientNumber": "606",
+          "unitName": "G",
+          "value": 0.0
+        },
+        {
+          "nutrientId": 1003,
+          "nutrientName": "Protein",
+          "nutrientNumber": "203",
+          "unitName": "G",
+          "value": 8.0
+        },
+        {
+          "nutrientId": 1005,
+          "nutrientName": "Carbohydrate, by difference",
+          "nutrientNumber": "205",
+          "unitName": "G",
+          "value": 10.0
+        },
+        {
+          "nutrientId": 1008,
+          "nutrientName": "Energy",
+          "nutrientNumber": "208",
+          "unitName": "KCAL",
+          "value": 73.0
+        },
+        {
+          "nutrientId": 2000,
+          "nutrientName": "Total Sugars",
+          "nutrientNumber": "269",
+          "unitName": "G",
+          "value": 8.0
+        },
+        {
+          "nutrientId": 1093,
+          "nutrientName": "Sodium, Na",
+          "nutrientNumber": "307",
+          "unitName": "MG",
+          "value": 33.0
+        }
+      ],
+      "foodMeasures": []
+    }
+  ]
+}

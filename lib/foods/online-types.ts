@@ -1,7 +1,7 @@
 /**
  * The online food search's wire format, as the library's client reads it:
- * what `GET /api/foods/search` and `GET /api/foods/<id>` answer (FatSecret,
- * normalised on this server for the app; the proxy's own shapes are
+ * what `GET /api/foods/search` and `GET /api/foods/<id>` answer (USDA
+ * FoodData Central, normalised on this server; the proxy's own shapes are
  * `FoodSummary` and `FoodDetail` in `lib/foods/normalize.ts`, its refusals
  * `lib/foods/access.ts`). Read leniently: a field the proxy always sends may
  * still be typed nullable here, so a reader never trusts more than it needs.
@@ -9,12 +9,24 @@
  * Unknown is `null`, never 0 (a missing number beats a wrong zero).
  */
 
-/** One search hit. Its numbers are for its serving, as FatSecret's summary
- * states them; `serving.grams` is null when the serving names no weight. */
+/** The FDC data types the search returns. */
+export type OnlineDataType =
+  | "Branded"
+  | "Foundation"
+  | "SR Legacy"
+  | "Survey (FNDDS)";
+
+/** One search hit. Its numbers are for its serving: a Branded label's, else
+ * 100 g; `serving.grams` is null when the serving names no weight. */
 export type OnlineFoodHit = {
+  /** FDC's `fdcId`. */
   id: string;
+  source: "usda";
+  dataType: OnlineDataType;
   name: string;
+  /** A Branded food's brand; null otherwise. */
   brand: string | null;
+  /** Always false (FDC has no restaurant foods), kept for the app. */
   restaurant: boolean;
   serving: { text: string | null; grams: number | null };
   kcal: number;
@@ -30,12 +42,12 @@ export type OnlineFoodSearch = {
   hasMore: boolean;
 };
 
-/** A serving FatSecret states with its weight. */
+/** A portion FDC states with its weight. */
 export type OnlineServing = { text: string; grams: number };
 
-/** Per 100 g, worked out from a serving with a weight. Energy and the three
- * macros are always there (a food without them answers 404); the rest are
- * null when FatSecret doesn't list them. */
+/** Per 100 g, as FDC states it. Energy and the three macros are always there
+ * (a food without them answers 404); the rest are null when FDC doesn't list
+ * them. */
 export type OnlineFoodPer100 = {
   kcal: number;
   proteinG: number;
@@ -49,13 +61,15 @@ export type OnlineFoodPer100 = {
 
 export type OnlineFoodDetail = {
   id: string;
+  source: "usda";
+  dataType: OnlineDataType;
   name: string;
   brand: string | null;
   restaurant: boolean;
   per100: OnlineFoodPer100;
-  /** The default serving's weight, when it has one. */
+  /** The food's own serving: the label's, else its first portion, else 100. */
   servingG: number | null;
-  /** Every serving with a weight, the default first. */
+  /** Every portion with a weight, the serving first. */
   servings: OnlineServing[];
 };
 
@@ -65,19 +79,17 @@ export type OnlineFoodAnswer = { food: OnlineFoodDetail };
 /**
  * Every non-2xx answer's body (`lib/foods/access.ts`). Any of them reads as
  * "unavailable right now" and is never reported; `food_search_off` (no
- * FatSecret keys) hides the section, and a food's `not_found` (no such food,
- * or no serving with a weight) refuses that pick in words.
+ * `FDC_API_KEY`) hides the section, and a food's `not_found` (no such food,
+ * or no energy and macros) refuses that pick in words.
  *
  * - 400 `bad_request`: no words, or a page or id out of shape.
- * - 401 `unauthorized`: no session (account holders only).
  * - 404 `not_found`.
- * - 429 `rate_limited`: past the account's hourly allowance.
- * - 502 `upstream`: FatSecret failed.
- * - 503 `food_search_off`: the FatSecret keys aren't set.
+ * - 429 `rate_limited`: past the address's hourly allowance.
+ * - 502 `upstream`: FDC failed.
+ * - 503 `food_search_off`: `FDC_API_KEY` isn't set.
  */
 export type OnlineFoodErrorCode =
   | "bad_request"
-  | "unauthorized"
   | "not_found"
   | "rate_limited"
   | "upstream"

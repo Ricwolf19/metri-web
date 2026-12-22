@@ -33,7 +33,7 @@ export const LegalView = ({
                   {p}
                 </p>
               ))}
-              {/* A credit a provider's terms word: its label and target as written. */}
+              {/* A data source's credit: its label and link, as the section gives them. */}
               {s.link && (
                 <p className="mt-3 longform">
                   <a

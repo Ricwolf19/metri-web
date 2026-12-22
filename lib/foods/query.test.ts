@@ -31,8 +31,9 @@ describe("searchPage", () => {
 });
 
 describe("foodId", () => {
-  it("takes FatSecret's digits only", () => {
-    expect(foodId("6779")).toBe("6779");
+  it("takes an fdcId's digits only", () => {
+    expect(foodId("2038865")).toBe("2038865");
+    expect(foodId("0123")).toBeNull();
     expect(foodId("67x")).toBeNull();
     expect(foodId("../me")).toBeNull();
   });

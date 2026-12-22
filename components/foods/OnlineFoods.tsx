@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { FatSecretCredit } from "@/components/foods/FatSecretCredit";
 import { FoodPanel, type PanelFood } from "@/components/foods/FoodPanel";
+import { UsdaCredit } from "@/components/foods/UsdaCredit";
 import { ChevronRightIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,7 +13,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { useSession } from "@/lib/auth/client";
 import { formatNumber } from "@/lib/foods/amount-text";
 import {
   ONLINE_DEBOUNCE_MS,
@@ -28,7 +26,6 @@ import type {
   OnlineFoodSearch,
 } from "@/lib/foods/online-types";
 import { useI18n } from "@/lib/i18n";
-import { routePath } from "@/lib/i18n/routes";
 
 /** An answer, filed under the query it answers. */
 type Results =
@@ -44,8 +41,8 @@ type Results =
 
 const noSubscribe = () => () => {};
 
-/** False on the server and in the hydrating render, true after: the session
- * the browser already holds must not change the HTML it hydrates. */
+/** False on the server and in the hydrating render, true after: the section
+ * is the browser's own, so the HTML it hydrates never carries it. */
 const useHydrated = () =>
   useSyncExternalStore(
     noSubscribe,
@@ -62,27 +59,25 @@ const Rows = () => (
 );
 
 /**
- * "More foods online" under the catalogue's hits: FatSecret through this
- * site's own API (`/api/foods/search`, `/api/foods/<id>`, contract in
- * `lib/foods/online-types.ts`), for someone signed in. Asks only from three
- * letters, 500 ms after the typing stops, and cancels a question a new query
- * replaces. Any error reads "isn't available right now", never a crash or a
- * report; `food_search_off` hides the section. A hit opens a dialog with the
- * same panel as a catalogue food, but nothing to share: FatSecret's data
- * isn't stored. Signed out, one line says what signing in adds.
+ * "More foods from USDA" under the catalogue's hits: USDA FoodData Central
+ * through this site's own API (`/api/foods/search`, `/api/foods/<id>`,
+ * contract in `lib/foods/online-types.ts`), for everyone, signed in or not.
+ * Asks only from three letters, 500 ms after the typing stops, and cancels a
+ * question a new query replaces. Any error reads "isn't available right now",
+ * never a crash or a report; `food_search_off` hides the section. A hit opens
+ * a dialog with the same panel as a catalogue food, but nothing to share: an
+ * online food has no page here. A Branded hit shows its brand.
  */
 export const OnlineFoods = ({ query }: { query: string }) => {
   const { t, locale } = useI18n();
-  const { data: session, isPending } = useSession();
   const hydrated = useHydrated();
-  const signedIn = Boolean(session?.user);
   const [answer, setResults] = useState<Results | null>(null);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState<OnlineFoodHit | null>(null);
   const long = query.length >= ONLINE_MIN_CHARS;
 
   useEffect(() => {
-    if (!signedIn || hidden || !long) return;
+    if (hidden || !long) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       void readOnline<OnlineFoodSearch>(
@@ -107,7 +102,7 @@ export const OnlineFoods = ({ query }: { query: string }) => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, signedIn, hidden, long]);
+  }, [query, hidden, long]);
 
   // The answer to this query, or (while it loads) the last one's hits.
   const results = answer?.q === query ? answer : null;
@@ -137,20 +132,7 @@ export const OnlineFoods = ({ query }: { query: string }) => {
     );
   };
 
-  if (!hydrated || isPending || hidden) return null;
-
-  if (!signedIn)
-    return (
-      <p className="mt-6 text-base text-ink-400">
-        {t("foods.online.signIn")}{" "}
-        <Link
-          href={routePath("signIn", locale)}
-          className="font-medium text-accent hover:underline"
-        >
-          {t("foods.online.signInCta")}
-        </Link>
-      </p>
-    );
+  if (!hydrated || hidden) return null;
 
   return (
     <section className="mt-8" aria-busy={long && loading}>
@@ -158,7 +140,7 @@ export const OnlineFoods = ({ query }: { query: string }) => {
         <h2 className="text-sm font-semibold tracking-wide text-ink-200 uppercase">
           {t("foods.online.title")}
         </h2>
-        <FatSecretCredit />
+        <UsdaCredit />
       </div>
       <div className="mt-3">
         {!long ? (
@@ -190,7 +172,6 @@ export const OnlineFoods = ({ query }: { query: string }) => {
                       <span className="mt-0.5 block truncate text-sm text-ink-400">
                         {[
                           hit.brand,
-                          hit.restaurant ? t("foods.online.restaurant") : null,
                           hit.serving.text
                             ? t("foods.online.perServing", {
                                 serving: hit.serving.text,
@@ -275,9 +256,7 @@ const OnlineFoodDialog = ({
           {hit?.name}
         </DialogTitle>
         <DialogDescription className="mt-1">
-          {[hit?.brand, hit?.restaurant ? t("foods.online.restaurant") : null]
-            .filter(Boolean)
-            .join(" · ") || t("foods.online.title")}
+          {hit?.brand ?? t("foods.online.title")}
         </DialogDescription>
         <div className="mt-5">
           {detail == null ? (
@@ -303,7 +282,7 @@ const OnlineFoodDialog = ({
           )}
         </div>
         <div className="mt-5">
-          <FatSecretCredit />
+          <UsdaCredit />
         </div>
       </DialogContent>
     </Dialog>

@@ -94,7 +94,7 @@ The app signs in here and shares these contracts; change both sides together (th
 | Exercise library       | `lib/training/{exercise-names,exercise-content,catalog-rest}.ts`                | `src/features/training/{exercise-content,catalog-rest}.ts`                                 |
 | Body math, map colours | `lib/body/{sites,weekly,map}.ts`                                                | `src/features/body/{sites,weekly}.ts`, `src/features/training/muscle-colors.ts`            |
 | Near you               | `lib/nearby.ts`                                                                 | `src/features/nearby/nearby.ts`                                                            |
-| Online food search     | `GET /api/foods/*`, the shapes in `lib/foods/normalize.ts`                      | `src/features/nutrition/online/fatsecret.ts` and its fixtures (that module's output)       |
+| Online food search     | `GET /api/foods/search`, `/api/foods/<fdcId>` (USDA, public), `lib/foods/normalize.ts`, `lib/foods/fixtures/app-*.json` | `src/features/nutrition/online/usda.ts` and its fixtures (copies of `app-*.json`)           |
 | Online features policy | "Online features in the app" in `lib/legal/content.ts`                          | "Online features" in `src/features/legal/content.ts`, `src/features/online/features.ts`    |
 | Quiz areas             | `lib/quiz/areas.ts`, a stored format here only                                  | none: the in-app quiz was removed on 2026-10-20                                            |
 

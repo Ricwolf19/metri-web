@@ -17,7 +17,7 @@ import { isLocale } from "@/lib/i18n/config";
  * page of the filtered foods and every category's count. Each answer is
  * cached on the server (`use cache`, keyed by the folded query and the
  * filters) and at the CDN for a day: the catalogue only changes with a
- * deploy. `/api/foods/search` is the online (FatSecret) search, apart.
+ * deploy. `/api/foods/search` is the online (USDA FoodData Central) search, apart.
  */
 export const GET = async (request: Request) => {
   await connection();
