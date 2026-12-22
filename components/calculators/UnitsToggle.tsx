@@ -5,13 +5,17 @@ import type { Units } from "@/lib/calculators/display-units";
 import { useT } from "@/lib/i18n";
 
 /** Metric / Imperial over a calculator's fields: a two-option `Segmented`.
- * The caller stores the choice (`storeUnits`), so every calculator shares it. */
+ * The caller stores the choice (`storeUnits`), so every calculator shares it.
+ * `size="sm"` is the landing's live calculator: small and as wide as its
+ * labels, beside the fields' kicker. */
 export const UnitsToggle = ({
   value,
   onChange,
+  size = "md",
 }: {
   value: Units;
   onChange: (units: Units) => void;
+  size?: "sm" | "md";
 }) => {
   const t = useT();
   return (
@@ -23,7 +27,8 @@ export const UnitsToggle = ({
         { value: "imperial", label: t("calc.imperial") },
       ]}
       aria-label={t("settings.units")}
-      className="w-full max-w-xs"
+      size={size}
+      className={size === "sm" ? "shrink-0" : "w-full max-w-xs"}
     />
   );
 };

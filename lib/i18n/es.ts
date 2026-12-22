@@ -600,6 +600,7 @@ export const es: Record<TranslationKey, string> = {
   "start.subtitle":
     "Toca un valor o escribe el tuyo: la misma fórmula que las calculadoras completas y la app. Sin cuenta.",
   "start.calc.pick": "Calculadora",
+  "start.calc.inputs": "Tus datos",
   "start.calc.tab.tdee": "Calorías",
   "start.calc.tab.protein": "Proteína",
   "start.calc.tab.bmi": "IMC",

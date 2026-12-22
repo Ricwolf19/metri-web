@@ -1,5 +1,7 @@
 "use client";
 
+import { Fragment } from "react";
+
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { useT } from "@/lib/i18n";
 import type { CalcChart as Chart } from "@/lib/calculators/types";
@@ -141,14 +143,149 @@ const plateHeight = (p: number, unit: "kg" | "lb") => {
   return 22 + (Math.min(p, max) / max) * 42;
 };
 
+/** Bars as the landing's readout draws them: a label column as wide as its
+ * longest label (up to 45%, wrapping past it), thin tracks, the highlighted
+ * bar's value brighter. */
+const ReadoutBars = ({
+  chart,
+}: {
+  chart: Extract<Chart, { kind: "bars" }>;
+}) => {
+  const t = useT();
+  return (
+    <div className="grid w-full grid-cols-[fit-content(45%)_minmax(3rem,1fr)_auto] items-center gap-x-3 gap-y-3">
+      {chart.bars.map((b, i) => (
+        <Fragment key={i}>
+          <span className="min-w-0 text-sm leading-tight break-words text-ink-300">
+            <span data-ghost>{b.labelKey ? t(b.labelKey) : b.label}</span>
+          </span>
+          <span className="h-2 min-w-0 overflow-hidden rounded-full bg-ink-700">
+            <span
+              className="chart-anim block h-full rounded-full"
+              style={{
+                width: `${clamp((b.value / (chart.max || 1)) * 100, 0, 100)}%`,
+                background: b.color,
+                opacity: b.highlight ? 1 : 0.55,
+              }}
+            />
+          </span>
+          <span
+            className={cn(
+              "text-right font-mono text-sm whitespace-nowrap tabular-nums",
+              b.highlight ? "font-semibold text-ink-50" : "text-ink-200",
+            )}
+          >
+            <span data-ghost>
+              <AnimatedNumber value={b.display} />
+            </span>
+          </span>
+        </Fragment>
+      ))}
+    </div>
+  );
+};
+
+/** A scale as the readout draws it: no gauge (the readout's headline is the
+ * value), the bands as one bar with the value's marker and each band's edge
+ * written under it. `band` adds the active band's pill, for a result with no
+ * note of its own to name it. */
+const ReadoutScale = ({
+  chart,
+  band,
+}: {
+  chart: Extract<Chart, { kind: "scale" }>;
+  band: boolean;
+}) => {
+  const t = useT();
+  const { value, min, max, segments } = chart;
+  const span = max - min || 1;
+  const activeIndex = segments.findIndex((s) => value < s.upto);
+  const active =
+    segments[activeIndex === -1 ? segments.length - 1 : activeIndex];
+  const pct = (v: number) => clamp(((v - min) / span) * 100, 0, 100);
+  const edges = segments.slice(0, -1).map((s) => s.upto);
+  return (
+    <div className="w-full">
+      {band && (
+        <p
+          data-ghost
+          className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-ink-50"
+        >
+          <span
+            className="h-2 w-2 rounded-full"
+            style={{ background: active.color }}
+          />
+          {t(active.labelKey)}
+        </p>
+      )}
+      <div className="relative h-2.5 w-full">
+        <div className="flex h-full w-full gap-0.5 overflow-hidden rounded-full">
+          {segments.map((s, i) => {
+            const from = i === 0 ? min : segments[i - 1].upto;
+            return (
+              <div
+                key={s.labelKey}
+                data-seg
+                title={t(s.labelKey)}
+                className="h-full transition-opacity duration-300"
+                style={{
+                  width: `${((s.upto - from) / span) * 100}%`,
+                  background: s.color,
+                  opacity: s === active ? 1 : 0.3,
+                }}
+              />
+            );
+          })}
+        </div>
+        <span
+          className="chart-anim absolute -top-1 h-4.5 w-1 -translate-x-1/2 rounded-full bg-ink-50 shadow-[0_0_0_2px_rgb(var(--ink-800))]"
+          style={{ left: `${pct(value)}%` }}
+        />
+      </div>
+      <div
+        aria-hidden
+        className="relative mt-2 h-4 font-mono text-[11px] text-ink-400 tabular-nums"
+      >
+        <span className="absolute left-0">{min}</span>
+        {edges.map((e) => (
+          <span
+            key={e}
+            className="absolute -translate-x-1/2"
+            style={{ left: `${pct(e)}%` }}
+          >
+            {e}
+          </span>
+        ))}
+        <span className="absolute right-0">{max}</span>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * A result's chart. `variant="readout"` is the landing's live calculator:
+ * bars with a label column that fits its labels (`ReadoutBars`) and a scale
+ * without its gauge (`ReadoutScale`, its band pill only with `band`); any
+ * other chart draws as at `md`.
+ */
 export const CalcChart = ({
   chart,
   size = "md",
+  variant = "panel",
+  band = true,
 }: {
   chart: Chart;
   size?: "sm" | "md" | "lg";
+  variant?: "panel" | "readout";
+  /** In a readout scale: name the band the value is in. */
+  band?: boolean;
 }) => {
   const t = useT();
+
+  if (variant === "readout" && chart.kind === "bars")
+    return <ReadoutBars chart={chart} />;
+  if (variant === "readout" && chart.kind === "scale")
+    return <ReadoutScale chart={chart} band={band} />;
 
   if (chart.kind === "bars") {
     // Labels wrap and values size to their text: fixed truncating columns
