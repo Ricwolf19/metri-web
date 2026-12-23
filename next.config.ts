@@ -9,6 +9,12 @@ const OG_FONTS = [
   "./node_modules/geist/dist/fonts/geist-mono/GeistMono-Medium.ttf",
 ];
 
+/** The fonts `lib/pdf/fonts.ts` gives every PDF. */
+const PDF_FONTS = [
+  "./node_modules/geist/dist/fonts/geist-sans/Geist-{Regular,SemiBold,Bold}.ttf",
+  "./node_modules/geist/dist/fonts/geist-mono/GeistMono-{Regular,Bold}.ttf",
+];
+
 const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
@@ -20,15 +26,12 @@ const nextConfig: NextConfig = {
   // Native gRPC/protobuf deps — keep them external instead of bundling them into
   // the server build (Next's recommended handling for such packages).
   serverExternalPackages: ["@google-analytics/data"],
-  // The monthly PDF and every Open Graph image read these TTFs from disk at
-  // runtime (`lib/og/render.tsx`), and a guide's card reads its MDX.
+  // The PDFs and every Open Graph image read these TTFs from disk at runtime
+  // (`lib/pdf/fonts.ts`, `lib/og/render.tsx`), and a guide's card reads its MDX.
   // Turbopack traces the font folder from the computed path today; this pins
   // the files so a change in tracing can't ship a route without them.
   outputFileTracingIncludes: {
-    "/api/cron/monthly-report": [
-      "./node_modules/geist/dist/fonts/geist-sans/Geist-{Regular,SemiBold,Bold}.ttf",
-      "./node_modules/geist/dist/fonts/geist-mono/GeistMono-{Regular,Bold}.ttf",
-    ],
+    "/api/cron/monthly-report": PDF_FONTS,
     "/og/*": OG_FONTS,
     "/**/opengraph-image*": [...OG_FONTS, "./content/docs/**/*.mdx"],
   },
