@@ -1,8 +1,5 @@
-import path from "node:path";
-
 import {
   Document,
-  Font,
   G,
   Link,
   Page,
@@ -20,6 +17,7 @@ import { MARK_PATHS, MARK_TRANSFORM, MARK_VIEWBOX } from "@/lib/brand/mark";
 import { displayLength, displayWeight, signed } from "@/lib/body/units";
 import { emailTheme as c } from "@/lib/emails/templates/BaseLayout";
 import { createT, type Locale, type TFunction } from "@/lib/i18n/config";
+import { registerPdfFonts } from "@/lib/pdf/fonts";
 import { exerciseLabel } from "@/lib/training/exercise-names";
 import { WEEKLY_SET_TARGET } from "@/lib/training/muscle-load";
 import { muscleHeadKey } from "@/lib/training/muscles";
@@ -38,32 +36,9 @@ import type { MonthlyReport, MuscleRow } from "./monthly";
  * The monthly report as an A4 PDF, in the same dark tokens as the emails.
  * This is the full version: absolute body numbers live here and on the body
  * page, never in the email body.
- *
- * The fonts come from the `geist` package. `outputFileTracingIncludes` in
- * `next.config.ts` ships them with the cron function; `geist` has the TTFs,
- * which the renderer needs (it can't read the WOFF2 the site serves).
  */
 
-const fontFile = (dir: string, file: string) =>
-  path.join(process.cwd(), "node_modules/geist/dist/fonts", dir, file);
-
-Font.register({
-  family: "Geist",
-  fonts: [
-    { src: fontFile("geist-sans", "Geist-Regular.ttf"), fontWeight: 400 },
-    { src: fontFile("geist-sans", "Geist-SemiBold.ttf"), fontWeight: 600 },
-    { src: fontFile("geist-sans", "Geist-Bold.ttf"), fontWeight: 700 },
-  ],
-});
-Font.register({
-  family: "GeistMono",
-  fonts: [
-    { src: fontFile("geist-mono", "GeistMono-Regular.ttf"), fontWeight: 400 },
-    { src: fontFile("geist-mono", "GeistMono-Bold.ttf"), fontWeight: 700 },
-  ],
-});
-// Whole words only: mid-word hyphens read as errors in numbers and names.
-Font.registerHyphenationCallback((word) => [word]);
+registerPdfFonts();
 
 const s = StyleSheet.create({
   page: {
