@@ -126,9 +126,11 @@ describe("the copied data", () => {
       .filter((f) => /\.tsx?$/.test(f) && !f.includes("lib/foods/data/"))
       .filter((f) => !f.endsWith(".test.ts"))
       .filter((f) =>
-        /from ["'](@\/lib\/foods\/data|\.\/data|\.\.\/data)\//.test(
-          readFileSync(f, "utf8"),
-        ),
+        // `./data/` is these foods only from their own folder.
+        (f.includes("lib/foods/")
+          ? /from ["'](@\/lib\/foods|\.|\.\.)\/data\//
+          : /from ["']@\/lib\/foods\/data\//
+        ).test(readFileSync(f, "utf8")),
       )
       .map((f) => path.relative(ROOT, f));
     expect(importers.sort()).toEqual([

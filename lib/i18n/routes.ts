@@ -13,6 +13,7 @@ export type RouteId =
   | "tools"
   | "docs"
   | "exercises"
+  | "programs"
   | "foods"
   | "download"
   | "about"
@@ -56,6 +57,7 @@ export const ROUTES: Record<RouteId, RouteEntry> = {
   tools: { en: "/tools", es: "/es/herramientas" },
   docs: { en: "/docs", es: "/es/docs" },
   exercises: { en: "/exercises", es: "/es/ejercicios" },
+  programs: { en: "/programs", es: "/es/programas" },
   foods: { en: "/foods", es: "/es/alimentos" },
   download: { en: "/download", es: "/es/descargar" },
   about: { en: "/about", es: "/es/acerca" },
@@ -237,7 +239,7 @@ const routeIdForPath = (pathname: string): RouteId | null => {
 /** Indexes whose pages nest under a translated path with the same slug in
  * both languages (`/exercises/squat` ↔ `/es/ejercicios/squat`). An index whose
  * path only gains `/es` (`/docs`) needs no entry. */
-const NESTED: RouteId[] = ["exercises", "foods"];
+const NESTED: RouteId[] = ["exercises", "programs", "foods"];
 
 /** A nested index's own sub-segments (`/foods/category/…` ↔
  * `/es/alimentos/categoria/…`), swapped after the index's path. A packaged

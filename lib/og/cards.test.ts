@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { CALC_IDS } from "@/lib/i18n/routes";
 import { STAPLES } from "@/lib/foods/catalog";
 import { FOOD_CATEGORIES } from "@/lib/foods/library";
+import { PROGRAM_PAGE_IDS } from "@/lib/programs/catalog";
 import { EXERCISE_CATALOG } from "@/lib/training/catalog";
 
 import {
@@ -16,6 +17,7 @@ import {
   packagedCard,
   type OgPage,
   pageCard,
+  programCard,
 } from "./cards";
 import { clip } from "./render";
 
@@ -25,6 +27,7 @@ const PAGES: OgPage[] = [
   "tools",
   "docs",
   "exercises",
+  "programs",
   "foods",
   "download",
   "contact",
@@ -91,6 +94,15 @@ describe("Open Graph cards", () => {
       expect(foodCategoryCard("no-such-shelf", locale)).toBeNull();
     },
   );
+
+  it.each(LOCALES)("every program and warm-up has a card in %s", (locale) => {
+    for (const id of PROGRAM_PAGE_IDS) {
+      const card = programCard(id, locale);
+      expect(card?.title, id).toBeTruthy();
+      expect(card?.url, id).toMatch(new RegExp(`/${id}$`));
+    }
+    expect(programCard("no-such-program", locale)).toBeNull();
+  });
 
   it.each(LOCALES)("a packaged product has a card in %s", (locale) => {
     const card = packagedCard("7501055300075", locale);

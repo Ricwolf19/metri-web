@@ -24,6 +24,7 @@ const SECTIONS: SectionId[] = [
   "tools",
   "docs",
   "exercises",
+  "programs",
   "download",
   "contact",
   "quiz",
