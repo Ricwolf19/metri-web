@@ -76,6 +76,7 @@ vi.mock("@/lib/db", async () => {
       "plan" text default 'free' not null,
       "release_emails" boolean default true not null,
       "monthly_report_emails" boolean,
+      "news_emails" boolean,
       "created_at" timestamp default now() not null,
       "updated_at" timestamp default now() not null
     );

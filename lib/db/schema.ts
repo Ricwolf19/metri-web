@@ -32,6 +32,9 @@ export const user = pgTable(
     // answered (the account pages prompt once), false = declined or
     // unsubscribed, true = on.
     monthlyReportEmails: boolean("monthly_report_emails"),
+    // News from Metri (the admin's messages, `lib/messages`), opt-in: null =
+    // never answered, false = declined or unsubscribed, true = on.
+    newsEmails: boolean("news_emails"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
@@ -294,6 +297,63 @@ export const monthlyReport = pgTable(
     sentAt: timestamp("sent_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.period] })],
+);
+
+/**
+ * An email the admin writes to the accounts that want Metri's news
+ * (`lib/messages`): its words per language, who gets it and what sets it off.
+ * `status` is draft → active (due, or waiting for its day) → sent; a yearly or
+ * after-sign-up message stays active until it is stopped.
+ */
+export const message = pgTable("message", {
+  id: text("id").primaryKey(),
+  /** `Record<Locale, MessageContent>`. */
+  content: jsonb("content").notNull(),
+  /** `MessageAudience`. */
+  audience: jsonb("audience").notNull(),
+  trigger: text("trigger").notNull(), // now | date | yearly | signup
+  /** The day it goes out, `YYYY-MM-DD` on the operator's clock. */
+  sendOn: text("send_on"),
+  /** Days after sign-up. */
+  delayDays: integer("delay_days"),
+  status: text("status").default("draft").notNull(),
+  activatedAt: timestamp("activated_at", { withTimezone: true }),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+/**
+ * One row per account per message per period: what keeps anyone from getting
+ * a message twice. Claimed before the send (`sentAt` null) and stamped once
+ * Resend accepted its batch; `batch` is that send's idempotency key, so a run
+ * that died in between is retried without a second email.
+ */
+export const messageDelivery = pgTable(
+  "message_delivery",
+  {
+    messageId: text("message_id")
+      .notNull()
+      .references(() => message.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** "once", or the year of a yearly message. */
+    period: text("period").notNull(),
+    batch: text("batch").notNull(),
+    claimedAt: timestamp("claimed_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.messageId, t.userId, t.period] }),
+    index("message_delivery_user_idx").on(t.userId),
+  ],
 );
 
 /**
