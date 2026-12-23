@@ -79,21 +79,19 @@ describe("the FDC client", () => {
     const { searchFoods } = await load();
     const found = await searchFoods("Greek Yogurt", 2);
     expect(found.status).toBe("ok");
-    const url = new URL(calls[0]!.url);
-    expect(url.origin + url.pathname).toBe(
-      "https://api.nal.usda.gov/fdc/v1/foods/search",
-    );
-    expect(url.searchParams.get("query")).toBe("greek yogurt");
-    expect(url.searchParams.get("pageNumber")).toBe("3");
-    expect(url.searchParams.get("pageSize")).toBe("20");
-    expect(url.searchParams.getAll("dataType")).toEqual([
-      "Branded",
-      "Foundation",
-      "SR Legacy",
-      "Survey (FNDDS)",
-    ]);
-    expect(calls[0]!.url).not.toContain("k1");
-    expect(new Headers(calls[0]!.init?.headers).get("x-api-key")).toBe("k1");
+    // A GET search with `dataType` is refused at random by FDC's gateway.
+    const { url, init } = calls[0]!;
+    expect(url).toBe("https://api.nal.usda.gov/fdc/v1/foods/search");
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(String(init?.body))).toEqual({
+      query: "greek yogurt",
+      pageNumber: 3,
+      pageSize: 20,
+      dataType: ["Branded", "Foundation", "SR Legacy", "Survey (FNDDS)"],
+    });
+    const headers = new Headers(init?.headers);
+    expect(headers.get("x-api-key")).toBe("k1");
+    expect(headers.get("content-type")).toBe("application/json");
     expect(cache.tags).toEqual(["foods:usda", "foods:usda:search"]);
     expect(cache.lives[0]).toMatchObject({
       revalidate: 86_400,
@@ -107,6 +105,7 @@ describe("the FDC client", () => {
     const found = await getFood("2038865");
     expect(found.status === "ok" && found.value?.brand).toBe("Chobani");
     expect(calls[0]!.url).toBe("https://api.nal.usda.gov/fdc/v1/food/2038865");
+    expect(calls[0]!.init?.method).toBe("GET");
     expect(cache.tags).toContain("foods:usda:food:2038865");
     answer = () => new Response("", { status: 404 });
     expect(await getFood("999999999")).toEqual({ status: "ok", value: null });
