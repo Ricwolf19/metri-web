@@ -4,6 +4,7 @@ import {
   account,
   calculationLog,
   favorite,
+  messageDelivery,
   monthlyReport,
   quizAttempt,
   roadmap,
@@ -39,6 +40,7 @@ export const OWNED_DATA = [
   userProfile.id,
   subscription.userId,
   monthlyReport.userId,
+  messageDelivery.userId,
 ] as const;
 
 /** An email account (`role` user) whose address was never confirmed. */
