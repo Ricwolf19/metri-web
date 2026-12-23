@@ -9,6 +9,7 @@
 export const PROGRAM_FILES = [
   "programs/types.ts",
   "programs/index.ts",
+  "programs/program-fit.ts",
   "programs/metri-foundations.ts",
   "programs/metri-progression.ts",
   "programs/metri-home.ts",

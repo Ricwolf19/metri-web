@@ -7,6 +7,8 @@ import { describe, expect, it } from "vitest";
 import { GET } from "@/app/api/programs/[id]/export/route";
 import { getDoc } from "@/lib/docs";
 import type { Locale } from "@/lib/i18n/config";
+import { en } from "@/lib/i18n/en";
+import { es } from "@/lib/i18n/es";
 import { alternatePathname } from "@/lib/i18n/routes";
 import { getExercise } from "@/lib/training/library";
 
@@ -17,6 +19,7 @@ import {
   programGuides,
   WARMUP_GUIDES,
 } from "./catalog";
+import { FIT_ORDER, FIT_QUESTIONS, programFit } from "./data/program-fit";
 import { EXPORT_FORMATS, exportPath } from "./library";
 import {
   appTrainingDir,
@@ -91,6 +94,37 @@ describe("the built-in programs", () => {
       { role: "Back-off", scheme: "3 × 6", effort: "RIR 3-4" },
     ]);
   });
+});
+
+describe("find your plan", () => {
+  it.each(LOCALES)(
+    "has its words and a page for every answer in %s",
+    (locale) => {
+      const said: Record<string, string> = locale === "en" ? en : es;
+      const ids = new Set(getPrograms(locale).map((p) => p.id));
+      for (const question of FIT_ORDER) {
+        expect(said[`programs.fit.q.${question}`], question).toBeTruthy();
+        for (const option of FIT_QUESTIONS[question])
+          expect(
+            said[`programs.fit.a.${question}.${option}`],
+            `${question}.${option}`,
+          ).toBeTruthy();
+      }
+      for (const place of FIT_QUESTIONS.place)
+        for (const days of FIT_QUESTIONS.days)
+          for (const reserve of FIT_QUESTIONS.reserve) {
+            const fit = programFit({
+              place,
+              days,
+              reserve,
+              trained: "years",
+              pause: "none",
+              lifts: "solid",
+            });
+            expect(ids.has(fit.programId), fit.programId).toBe(true);
+          }
+    },
+  );
 });
 
 describe("the library", () => {

@@ -2308,6 +2308,70 @@ export const en = {
     "The {n} programs and {w} warm-ups built into the Metri app, whole: every phase, set, rep and rest. Print one, take it to a spreadsheet, or run it in the app.",
   "programs.seoDescription":
     "Free training programs for the gym and for home, beginner to intermediate, with every set, rep and rest, plus warm-up routines. Download as PDF, Excel, CSV or Markdown.",
+  "programs.fit.title": "Find your plan",
+  "programs.fit.lead":
+    "Six questions about the training behind you. You get your level, why, and the program that fits it. Nothing you answer is stored or sent.",
+  "programs.fit.q.place": "Where do you train?",
+  "programs.fit.a.place.gym": "A gym",
+  "programs.fit.a.place.home": "At home",
+  "programs.fit.q.days": "Days a week you can train",
+  "programs.fit.a.days.3": "3",
+  "programs.fit.a.days.4": "4",
+  "programs.fit.a.days.5": "5 or more",
+  "programs.fit.q.trained": "Steady training behind you",
+  "programs.fit.a.trained.never": "None",
+  "programs.fit.a.trained.months": "Under 6 months",
+  "programs.fit.a.trained.year": "6 months to 2 years",
+  "programs.fit.a.trained.years": "Over 2 years",
+  "programs.fit.q.pause": "Since your last steady weeks",
+  "programs.fit.a.pause.none": "I train now",
+  "programs.fit.a.pause.weeks": "Under 3 months",
+  "programs.fit.a.pause.months": "3 months or more",
+  "programs.fit.q.lifts": "Squat, bench press and deadlift",
+  "programs.fit.a.lifts.new": "New to me",
+  "programs.fit.a.lifts.some": "I know the basics",
+  "programs.fit.a.lifts.solid": "Solid technique",
+  "programs.fit.q.reserve": "Can you tell how many reps you had left?",
+  "programs.fit.a.reserve.no": "Not yet",
+  "programs.fit.a.reserve.roughly": "Roughly",
+  "programs.fit.a.reserve.yes": "Yes, within one",
+  "programs.fit.yourLevel": "Your level",
+  "programs.fit.level.beginner": "Beginner",
+  "programs.fit.level.intermediate": "Intermediate",
+  "programs.fit.level.advanced": "Advanced",
+  "programs.fit.why.never":
+    "You are starting out. Almost any steady plan makes you stronger now, so the simplest one you can keep is the best one.",
+  "programs.fit.why.short":
+    "You are in your first months. You still get stronger from one session to the next, and a simple plan makes the most of it.",
+  "programs.fit.why.pause":
+    "You trained before, and a long pause takes some of it back. It returns faster than it came, so expect to move up soon.",
+  "programs.fit.why.lifts":
+    "You have trained for a while, but the big lifts are new to you. Learning them well now is worth more than a harder plan.",
+  "programs.fit.why.steady":
+    "You have months of steady work and you know your way around the lifts. Progress now comes week by week, with a plan that waves the effort.",
+  "programs.fit.why.advanced":
+    "You have years behind you, solid lifts and a good read of your effort. Progress is slow here, and small details decide it.",
+  "programs.fit.yourPlan": "The plan that fits",
+  "programs.fit.plan.failure":
+    "It asks for no guessing. Every working set goes to technical failure, on loads and exercises chosen for it, so you learn what hard means.",
+  "programs.fit.plan.reserve":
+    "It sets the effort by reps in reserve, which you can already judge, and builds up over blocks of four weeks.",
+  "programs.fit.plan.reserveFirst":
+    "You are past the basics, but the next plans set the effort by reps in reserve. This one teaches it without asking you to judge it.",
+  "programs.fit.plan.noAdvanced":
+    "No ready-made plan here is written for advanced lifters. This is the closest one, and your own program may suit you better.",
+  "programs.fit.needsDays":
+    "It takes {n} days a week, more than you have. It still works over a longer week: do its sessions in order.",
+  "programs.fit.first": "Work on this first",
+  "programs.fit.tip.pause": "Come back lighter",
+  "programs.fit.tipBody.pause":
+    "Start under the weights you remember and add a little each week. Your strength returns quickly, so there is no rush.",
+  "programs.fit.tip.lifts": "Learn the big lifts",
+  "programs.fit.tipBody.lifts":
+    "Film a set from the side, keep the weight light and repeat the same movement every time.",
+  "programs.fit.tip.reserve": "Learn to read your effort",
+  "programs.fit.tipBody.reserve":
+    "After each set, say how many clean reps you had left. Now and then, take a safe exercise to failure and see how close you were.",
   "programs.gym": "For the gym",
   "programs.gymHint": "Built around a barbell, machines and cables.",
   "programs.home": "Train at home",

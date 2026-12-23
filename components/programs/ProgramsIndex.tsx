@@ -1,14 +1,16 @@
 import { PlanCards } from "@/components/programs/PlanCards";
+import { ProgramFit } from "@/components/programs/ProgramFit";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Container } from "@/components/shared/Container";
 import { PageHero } from "@/components/shared/PageHero";
 import { createT, type Locale } from "@/lib/i18n/config";
 import { getPrograms, getWarmups } from "@/lib/programs/catalog";
+import { fitGuides } from "@/lib/programs/fit";
 import { programPath } from "@/lib/programs/library";
 import { absoluteUrl } from "@/lib/utils";
 
-/** The programs library's index: the gym's programs, the home ones (the app's
- * own split), then the warm-ups. */
+/** The programs library's index: which one fits the reader (`ProgramFit`), the
+ * gym's programs, the home ones (the app's own split), then the warm-ups. */
 export const ProgramsIndex = ({ locale }: { locale: Locale }) => {
   const t = createT(locale);
   const programs = getPrograms(locale);
@@ -55,6 +57,17 @@ export const ProgramsIndex = ({ locale }: { locale: Locale }) => {
         share
       />
       <Container className="max-w-5xl py-10 sm:py-14">
+        <div className="mb-12">
+          <ProgramFit
+            plans={Object.fromEntries(
+              programs.map((p) => [
+                p.id,
+                { href: programPath(p.id, locale), label: p.name },
+              ]),
+            )}
+            guides={fitGuides(locale)}
+          />
+        </div>
         {sections.map((section) => (
           <section
             key={section.id}
