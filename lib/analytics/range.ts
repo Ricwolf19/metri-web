@@ -53,10 +53,12 @@ const first = (v: string | string[] | undefined) =>
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** A real calendar day (rejects `2026-02-30`). */
-const isDay = (v: unknown): v is string =>
-  typeof v === "string" &&
-  DAY_RE.test(v) &&
-  new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
+export const isDay = (v: unknown): v is string => {
+  if (typeof v !== "string" || !DAY_RE.test(v)) return false;
+  const date = new Date(`${v}T00:00:00Z`);
+  // A month 13 is no date at all, and `toISOString` throws on one.
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === v;
+};
 
 export const shiftDay = (day: string, n: number): string => {
   const d = new Date(`${day}T00:00:00Z`);

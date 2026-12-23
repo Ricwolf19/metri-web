@@ -47,7 +47,8 @@ describe("parseRange", () => {
     expect(parseRange({ to: "2026-10-31" }, TODAY).startDate).toBe(
       "2026-10-02",
     );
-    expect(parseRange({ from: "2026-02-30" }, TODAY).preset).toBe("30d");
+    for (const from of ["2026-02-30", "2026-13-01"])
+      expect(parseRange({ from }, TODAY).preset).toBe("30d");
   });
 
   it("cuts an over-long span at its start", () => {
