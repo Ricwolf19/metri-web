@@ -68,6 +68,8 @@ guides with this repo: [docs/two-repos.md](./docs/two-repos.md) lists every cont
   the calculator that puts it to work. Highlighted terms open the glossary.
 - **Exercise and food libraries**: every exercise the app knows with its muscles and cues, and
   thousands of foods from USDA and Open Food Facts with their labels.
+- **Training programs and warm-ups**: the app's built-in plans for the gym and for home, whole, to
+  read or keep as a PDF, a spreadsheet, CSV or Markdown.
 - **Knowledge check**: questions across nutrition, training, body composition and the fundamentals,
   every answer explained, then a map of what to read next.
 - **Roadmap**: a short diagnostic returns your phase (cut, maintain, recomp or bulk), your pace and
@@ -77,8 +79,9 @@ guides with this repo: [docs/two-repos.md](./docs/two-repos.md) lists every cont
 - **Premium body and training map**: your weight trend, tape and a muscle map, exportable as
   CSV, Excel or PDF, read from what the app synced. Sync is a Premium feature and a work in
   progress, **paused for now**; Premium itself is free and not open to requests yet.
-- **Emails, only these**: account emails, one email per app release (one-click opt-out), and an
-  opt-in monthly email: a report with a PDF for Premium, tips for everyone else.
+- **Emails, only these**: account emails, one email per app release (one-click opt-out), and two you
+  turn on yourself: a monthly one (a report with a PDF for Premium, tips for everyone else) and
+  occasional news about Metri.
 - **Everywhere**: English and Spanish with localized URLs, installable as a PWA, `⌘K` / `Ctrl K` search.
 
 ### In the app
