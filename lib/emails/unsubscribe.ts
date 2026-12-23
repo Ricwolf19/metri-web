@@ -74,6 +74,11 @@ export const verifyUnsubscribeToken = (
   return timingSafeEqual(given, expected) ? userId : null;
 };
 
+const OPTED_OUT: Record<EmailList, Partial<typeof user.$inferInsert>> = {
+  release: { releaseEmails: false },
+  monthly: { monthlyReportEmails: false },
+};
+
 /** Opt a user out of one list. Idempotent; unknown ids are a no-op. */
 export const optOutOfEmails = async (
   userId: string,
@@ -81,12 +86,7 @@ export const optOutOfEmails = async (
 ): Promise<void> => {
   await db
     .update(user)
-    .set({
-      ...(list === "monthly"
-        ? { monthlyReportEmails: false }
-        : { releaseEmails: false }),
-      updatedAt: new Date(),
-    })
+    .set({ ...OPTED_OUT[list], updatedAt: new Date() })
     .where(eq(user.id, userId));
 };
 
@@ -101,6 +101,10 @@ export const unsubscribePageUrl = (
 ): string =>
   `${absoluteUrl(routePath("unsubscribe", locale))}?token=${token}${listParam(list)}`;
 
+/** Stands for a recipient's own unsubscribe link while an email is rendered
+ * once per language, then swapped for each of them. */
+export const UNSUBSCRIBE_PLACEHOLDER = "__METRI_UNSUBSCRIBE_URL__";
+
 /** RFC 8058 one-click target (the `List-Unsubscribe` header). */
 export const unsubscribeApiUrl = (
   token: string,
@@ -108,3 +112,13 @@ export const unsubscribeApiUrl = (
   list: EmailList = "release",
 ): string =>
   `${absoluteUrl("/api/releases/unsubscribe")}?token=${token}&lang=${locale}${listParam(list)}`;
+
+/** The headers that put an "Unsubscribe" button beside the sender. */
+export const unsubscribeHeaders = (
+  token: string,
+  locale: Locale,
+  list: EmailList = "release",
+): Record<string, string> => ({
+  "List-Unsubscribe": `<${unsubscribeApiUrl(token, locale, list)}>`,
+  "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+});

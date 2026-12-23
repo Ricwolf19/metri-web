@@ -7,6 +7,7 @@ import { Resend } from "resend";
 import { tags } from "@/lib/cache/tags";
 import { db } from "@/lib/db";
 import { user, userProfile } from "@/lib/db/schema";
+import { BATCH_SIZE, pauseBetweenBatches, sendBatch } from "@/lib/emails/batch";
 import { renderReleaseEmail } from "@/lib/emails/render";
 import { senderAddress } from "@/lib/emails/sender";
 import { type Locale, localeFromTag } from "@/lib/i18n/config";
@@ -30,18 +31,10 @@ import {
 import type { AppRelease } from "./types";
 import {
   signUnsubscribeToken,
-  unsubscribeApiUrl,
+  UNSUBSCRIBE_PLACEHOLDER,
+  unsubscribeHeaders,
   unsubscribePageUrl,
 } from "@/lib/emails/unsubscribe";
-
-/** Resend's batch endpoint accepts at most 100 messages per call. */
-const BATCH_SIZE = 100;
-/** Resend's default rate limit is ~2 requests/s; stay under it between batches. */
-const BATCH_GAP_MS = 600;
-/** One wait-and-retry when a batch is rate limited anyway (shared account). */
-const RATE_LIMIT_BACKOFF_MS = 1500;
-/** Swapped for each recipient's own link after rendering once per locale. */
-const UNSUBSCRIBE_PLACEHOLDER = "__METRI_UNSUBSCRIBE_URL__";
 
 /** What a run did about the email, once the release was stored. */
 type EmailOutcome =
@@ -82,12 +75,6 @@ const readRecipients = async (
   return rows.map((r) => ({ ...r, locale: localeFromTag(r.locale) }));
 };
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-type BatchResult =
-  | { ok: true; accepted: number }
-  | { ok: false; error: unknown };
-
 const renderFor = (release: AppRelease, locale: Locale) =>
   renderReleaseEmail({
     locale,
@@ -98,29 +85,6 @@ const renderFor = (release: AppRelease, locale: Locale) =>
     releaseUrl: release.releaseUrl,
     unsubscribeUrl: UNSUBSCRIBE_PLACEHOLDER,
   });
-
-/** One Resend batch call; a 429 waits once and retries before giving up. */
-const sendBatch = async (
-  resend: Resend,
-  chunk: Parameters<Resend["batch"]["send"]>[0],
-  idempotencyKey: string,
-): Promise<BatchResult> => {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const { data, error } = await resend.batch.send(chunk, {
-        idempotencyKey,
-      });
-      if (!error)
-        return { ok: true, accepted: data?.data.length ?? chunk.length };
-      const limited = error.name === "rate_limit_exceeded";
-      if (!limited || attempt === 1) return { ok: false, error: error.message };
-      await sleep(RATE_LIMIT_BACKOFF_MS);
-    } catch (error) {
-      return { ok: false, error };
-    }
-  }
-  return { ok: false, error: "unreachable" };
-};
 
 /**
  * Send the announcement to every eligible recipient not reached yet. Returns
@@ -177,10 +141,7 @@ const sendAnnouncement = async (
       subject: tpl.subject,
       html: tpl.html.replaceAll(UNSUBSCRIBE_PLACEHOLDER, page),
       text: tpl.text.replaceAll(UNSUBSCRIBE_PLACEHOLDER, page),
-      headers: {
-        "List-Unsubscribe": `<${unsubscribeApiUrl(token, r.locale)}>`,
-        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-      },
+      headers: unsubscribeHeaders(token, r.locale),
     };
   };
 
@@ -189,7 +150,7 @@ const sendAnnouncement = async (
   let emailed = 0;
   let complete = true;
   for (let i = 0; i < recipients.length; i += BATCH_SIZE) {
-    if (i > 0) await sleep(BATCH_GAP_MS);
+    if (i > 0) await pauseBetweenBatches();
     const chunk = recipients.slice(i, i + BATCH_SIZE);
     const key = `release-${release.tag}-after-${cursor ?? "start"}`;
     const result = await sendBatch(resend, chunk.map(toMessage), key);
