@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/toast";
 import { track } from "@/lib/analytics/track";
 import {
   setMonthlyReportEmails,
+  setNewsEmails,
   setReleaseEmails,
 } from "@/app/account/settings/actions";
 import { useT } from "@/lib/i18n";
@@ -75,9 +76,9 @@ const EmailSwitch = ({
 };
 
 /**
- * Notifications panel: the two emails an account can get. The release switch
- * is the same flag the app's profile switch and that email's unsubscribe link
- * write; the monthly one is opt-in. Push reminders are configured on the
+ * Notifications panel: the emails an account can get. The release switch is
+ * the same flag the app's profile switch and that email's unsubscribe link
+ * write; the monthly one and the news are opt-in. Push reminders are configured on the
  * device and never leave it, which the panel says plainly instead of offering
  * a switch that does nothing.
  */
@@ -85,10 +86,12 @@ export const NotificationsSection = ({
   id,
   initialReleaseEmails,
   initialMonthlyReportEmails,
+  initialNewsEmails,
 }: {
   id: string;
   initialReleaseEmails: boolean;
   initialMonthlyReportEmails: boolean;
+  initialNewsEmails: boolean;
 }) => {
   const t = useT();
   return (
@@ -120,6 +123,15 @@ export const NotificationsSection = ({
           event="monthly_emails_toggled"
           onToast={t("notifications.monthlyOnToast")}
           offToast={t("notifications.monthlyOffToast")}
+        />
+        <EmailSwitch
+          title={t("notifications.newsTitle")}
+          description={t("notifications.newsDesc")}
+          initial={initialNewsEmails}
+          save={setNewsEmails}
+          event="news_emails_toggled"
+          onToast={t("notifications.newsOnToast")}
+          offToast={t("notifications.newsOffToast")}
         />
 
         <div className="flex items-start gap-3 rounded-field border border-ink-600/70 bg-ink-850 px-4 py-3 text-sm text-ink-300">

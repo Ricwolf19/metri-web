@@ -36,6 +36,8 @@ export type AccountNotificationPrefs = {
   releaseEmails: boolean;
   /** Null until the account has answered the opt-in. */
   monthlyReportEmails: boolean | null;
+  /** Null until the account has answered the opt-in. */
+  newsEmails: boolean | null;
 };
 
 /** Connected providers for a user, by `providerId` (e.g. `credential`,
@@ -94,6 +96,7 @@ export const getUserNotificationPrefs = async (
       .select({
         releaseEmails: user.releaseEmails,
         monthlyReportEmails: user.monthlyReportEmails,
+        newsEmails: user.newsEmails,
       })
       .from(user)
       .where(eq(user.id, userId))
@@ -101,10 +104,15 @@ export const getUserNotificationPrefs = async (
     return {
       releaseEmails: row?.releaseEmails ?? true,
       monthlyReportEmails: row?.monthlyReportEmails ?? null,
+      newsEmails: row?.newsEmails ?? null,
     };
   } catch {
     // `false`, not null: a failed read must not re-ask someone who answered.
-    return { releaseEmails: true, monthlyReportEmails: false };
+    return {
+      releaseEmails: true,
+      monthlyReportEmails: false,
+      newsEmails: false,
+    };
   }
 };
 

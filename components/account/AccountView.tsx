@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { AccountIdentity } from "@/components/account/AccountIdentity";
-import { MonthlyReportPrompt } from "@/components/account/MonthlyReportPrompt";
+import { EmailOptInPrompt } from "@/components/account/EmailOptInPrompt";
 import { ConnectionsSection } from "@/components/account/settings/ConnectionsSection";
 import { NotificationsSection } from "@/components/account/settings/NotificationsSection";
 import { PictureSection } from "@/components/account/settings/PictureSection";
@@ -86,8 +86,13 @@ export const AccountView = ({
       </PageHero>
 
       <Container className="py-10 sm:py-14">
-        {prefs.monthlyReportEmails === null && (
-          <MonthlyReportPrompt className="mb-8" />
+        {/* One question at a time: the news only once the month is answered. */}
+        {prefs.monthlyReportEmails === null ? (
+          <EmailOptInPrompt key="monthly" ask="monthly" className="mb-8" />
+        ) : (
+          prefs.newsEmails === null && (
+            <EmailOptInPrompt key="news" ask="news" className="mb-8" />
+          )
         )}
         <AccountIdentity
           name={user.name}
@@ -126,6 +131,7 @@ export const AccountView = ({
               id="notifications"
               initialReleaseEmails={prefs.releaseEmails}
               initialMonthlyReportEmails={prefs.monthlyReportEmails === true}
+              initialNewsEmails={prefs.newsEmails === true}
             />
             <SecuritySection id="security" hasPassword={userHasPassword} />
             <ConnectionsSection

@@ -2418,4 +2418,20 @@ export const es: Record<TranslationKey, string> = {
   "programs.otherPrograms": "Otros programas",
   "programs.otherWarmups": "Otras rutinas",
   "programs.pairWarmup": "Calienta primero",
+  "notifications.newsTitle": "Novedades de Metri",
+  "notifications.newsDesc":
+    "Un correo de vez en cuando sobre funciones nuevas y cambios en el sitio y en la app. Nunca de nadie más.",
+  "notifications.newsOnToast": "Novedades activadas",
+  "notifications.newsOffToast": "Novedades desactivadas",
+  "newsPrompt.title": "¿Quieres enterarte de lo nuevo en Metri?",
+  "newsPrompt.body":
+    "Un correo de vez en cuando, cuando sale algo que vale la pena: una función, un programa, un cambio. Queda apagado hasta que digas que sí.",
+  "newsEmail.footer":
+    "Recibes esto porque activaste las novedades de Metri en tu cuenta.",
+  "newsEmail.unsubscribe": "Dejar de recibir novedades",
+  "unsubscribe.newsTitle": "¿Dejar de recibir las novedades de Metri?",
+  "unsubscribe.newsBody":
+    "Te escribimos de vez en cuando sobre lo nuevo en Metri. Confirma abajo y dejaremos de hacerlo; tu cuenta y tus datos quedan exactamente igual.",
+  "unsubscribe.newsDoneBody":
+    "Ya no recibirás las novedades de Metri. Puedes volver a activarlas cuando quieras desde Notificaciones en tu cuenta de metrifitness.com.",
 };

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { MonthlyReportPrompt } from "@/components/account/MonthlyReportPrompt";
+import { EmailOptInPrompt } from "@/components/account/EmailOptInPrompt";
 import { PremiumUpsell } from "@/components/account/PremiumUpsell";
 import { BodyActions } from "@/components/body/BodyActions";
 import { BodyMap } from "@/components/body/BodyMap";
@@ -126,7 +126,7 @@ export const BodyView = async ({
         label={t(can(plan, "sync") ? "sync.pausedActivity" : "sync.paused")}
         className="mt-4 text-sm print:hidden"
       />
-      {askMonthlyReport && <MonthlyReportPrompt className="mt-6" />}
+      {askMonthlyReport && <EmailOptInPrompt ask="monthly" className="mt-6" />}
     </PageHero>
   );
 

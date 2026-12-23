@@ -157,6 +157,22 @@ export const setMonthlyReportEmails = async (
     return { monthlyReportEmails: enabled };
   });
 
+/** Metri's news (`lib/messages`), opt-in: the Notifications switch and the
+ * one-time prompt. The same flag the email's unsubscribe link clears. */
+export const setNewsEmails = async (
+  enabled: boolean,
+): Promise<Result<{ newsEmails: boolean }>> =>
+  safeAsync(async () => {
+    const sessionUser = await requireSessionUser();
+    await db
+      .update(user)
+      .set({ newsEmails: enabled, updatedAt: new Date() })
+      .where(eq(user.id, sessionUser.id));
+    event.info("news.preference-changed", { userId: sessionUser.id, enabled });
+    revalidateAccount();
+    return { newsEmails: enabled };
+  });
+
 /**
  * Set a password for an OAuth-only account via `auth.api.setPassword`
  * (verified to exist in better-auth 1.6.18 — `dist/api/routes/update-user.mjs`,
