@@ -69,6 +69,8 @@ fórmulas y las guías: [docs/two-repos.md](./docs/two-repos.md) (en inglés) li
   calculadora que la pone en práctica. Los términos resaltados abren el glosario.
 - **Bibliotecas de ejercicios y alimentos**: cada ejercicio que conoce la app con sus músculos y
   claves de técnica, y miles de alimentos de USDA y Open Food Facts con su etiqueta.
+- **Programas y calentamientos**: los planes que trae la app para gimnasio y casa, completos, para
+  leer o guardar en PDF, hoja de cálculo, CSV o Markdown.
 - **Test de conocimientos**: preguntas de nutrición, entrenamiento, composición corporal y
   fundamentos, cada respuesta explicada, y al final un mapa de qué leer después.
 - **Ruta**: un diagnóstico breve te da tu fase (definición, mantenimiento, recomposición o volumen),
@@ -80,8 +82,8 @@ fórmulas y las guías: [docs/two-repos.md](./docs/two-repos.md) (en inglés) li
   función de Premium que sigue en desarrollo, **en pausa por ahora**; Premium es gratis y aún no
   acepta solicitudes.
 - **Correos, solo estos**: los de tu cuenta, uno por cada versión de la app (te das de baja con un
-  clic) y un correo mensual que activas tú: un reporte con PDF para Premium, consejos para los
-  demás.
+  clic) y dos que activas tú: uno mensual (un reporte con PDF para Premium, consejos para los demás)
+  y novedades de Metri de vez en cuando.
 - **En todas partes**: inglés y español con URLs localizadas, instalable como PWA, búsqueda con
   `⌘K` / `Ctrl K`.
 

@@ -19,12 +19,12 @@ is in the mobile repo, checked out beside this one at `../metri-mobile`.
 | the landing, the app tour, the app phones                               | [`components/marketing/AGENTS.md`](components/marketing/AGENTS.md) |
 | a calculator, its math, its prefill                                     | [`lib/calculators/AGENTS.md`](lib/calculators/AGENTS.md)           |
 | a guide, the glossary, citations, an MDX component                      | [`content/docs/AGENTS.md`](content/docs/AGENTS.md)                 |
-| the exercise library, the catalog                                       | [`lib/training/AGENTS.md`](lib/training/AGENTS.md)                 |
+| the exercise library, the catalog, the programs and warm-ups            | [`lib/training/AGENTS.md`](lib/training/AGENTS.md)                 |
 | the food library, `/api/foods/*`                                        | [`lib/foods/AGENTS.md`](lib/foods/AGENTS.md)                       |
 | the knowledge check                                                     | [`lib/quiz/AGENTS.md`](lib/quiz/AGENTS.md)                         |
 | the roadmap                                                             | [`lib/roadmap/AGENTS.md`](lib/roadmap/AGENTS.md)                   |
 | sign-up, sign-in, sessions, photos, any email to an account             | [`lib/auth/AGENTS.md`](lib/auth/AGENTS.md)                         |
-| `/admin`, its analytics, any `listkit` list                             | [`app/admin/AGENTS.md`](app/admin/AGENTS.md)                       |
+| `/admin`, its analytics, any `listkit` list, the admin's messages       | [`app/admin/AGENTS.md`](app/admin/AGENTS.md)                       |
 | app releases, the Download page, the release email                      | [`lib/releases/AGENTS.md`](lib/releases/AGENTS.md)                 |
 | the monthly email and its PDF                                           | [`lib/reports/AGENTS.md`](lib/reports/AGENTS.md)                   |
 | sync (`app/api/sync`, `lib/sync`), the purge cron                       | [`docs/sync.md`](docs/sync.md)                                     |
