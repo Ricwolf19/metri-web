@@ -93,6 +93,7 @@ type Body =
   | "heatmap"
   | "search"
   | "releases"
+  | "messages"
   | "social";
 
 /** The social desk's composer: its title, the page, language and channel
@@ -119,6 +120,23 @@ const ComposerFrame = () => (
   </div>
 );
 
+/** The messages desk: its line, the templates, then the messages. */
+const MessagesFrame = () => (
+  <div className="space-y-10">
+    <Skeleton className="h-10 w-full rounded-field" />
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {Array.from({ length: 5 }, (_, i) => (
+        <Skeleton key={i} className="h-[4.5rem] rounded-card" />
+      ))}
+    </div>
+    <div className="grid grid-cols-1 gap-3">
+      {Array.from({ length: 3 }, (_, i) => (
+        <Skeleton key={i} className="h-24 rounded-card" />
+      ))}
+    </div>
+  </div>
+);
+
 /**
  * An admin page, or the part of it under the header, while it loads. With
  * `page` (a loading.tsx) it prints that page's real header first, outside the
@@ -128,7 +146,7 @@ const ComposerFrame = () => (
  * numbers and cards, the Errors tab (both projects' numbers, the switchable
  * trend, the issues table, then breakdowns), the overview, a list's table
  * (the users list has its own, with avatars and cards), the heatmap tab, the
- * search tab, the release board or the social desk's composer.
+ * search tab, the release board, the messages or the social desk's composer.
  */
 export const AdminSkeleton = ({
   label,
@@ -150,6 +168,7 @@ export const AdminSkeleton = ({
         {body === "users" ? <UsersListSkeleton /> : null}
         {body === "releases" ? <ReleasesPageSkeleton /> : null}
         {body === "social" ? <ComposerFrame /> : null}
+        {body === "messages" ? <MessagesFrame /> : null}
         {body === "dashboard" ? (
           <>
             <StatFrames count={4} />

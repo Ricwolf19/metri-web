@@ -84,6 +84,12 @@ export const ADMIN_PAGES = {
     description:
       "Where each mobile app release stands, read live: APK or OTA, its files on GitHub, whether it's stored and served, and how far its email got. Resume email finishes a send the webhook didn't.",
   },
+  messages: {
+    kicker: "Outreach · Resend",
+    title: "Messages",
+    description:
+      "Email the accounts that want Metri's news: from a template or from scratch, in both languages, now, on a day, every year or some days after sign-up.",
+  },
   social: {
     kicker: "Outreach",
     title: "Social",
@@ -190,7 +196,10 @@ export const ADMIN_NAV_GROUPS: SideNavGroup[] = [
         href: "/admin/social",
         label: "Outreach",
         icon: ShareIcon,
-        items: [{ id: "social", href: "/admin/social", label: "Social" }],
+        items: [
+          { id: "social", href: "/admin/social", label: "Social" },
+          { id: "messages", href: "/admin/messages", label: "Messages" },
+        ],
       },
     ],
   },

@@ -3,6 +3,7 @@ import { createElement } from "react";
 
 import { createT } from "@/lib/i18n/config";
 
+import { MessageEmail, type MessageEmailProps } from "./templates/MessageEmail";
 import { MonthlyReportEmail } from "./templates/MonthlyReportEmail";
 import { MonthlyTipsEmail } from "./templates/MonthlyTipsEmail";
 import {
@@ -53,3 +54,7 @@ export const renderMonthlyReportEmail = (
 export const renderMonthlyTipsEmail = (
   props: React.ComponentProps<typeof MonthlyTipsEmail>,
 ): Promise<Rendered> => renderEmail(createElement(MonthlyTipsEmail, props));
+
+export const renderMessageEmail = (
+  props: MessageEmailProps,
+): Promise<Rendered> => renderEmail(createElement(MessageEmail, props));

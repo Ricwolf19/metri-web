@@ -1,7 +1,7 @@
 # Admin (`/admin`)
 
-The operator's console: `app/admin`, `components/admin`, `lib/analytics`, `lib/social` and the
-`listkit` lists (`lib/lists`), which the account history shares. EN-only. Repo-wide rules:
+The operator's console: `app/admin`, `components/admin`, `lib/analytics`, `lib/social`,
+`lib/messages` and the `listkit` lists (`lib/lists`), which the account history shares. EN-only. Repo-wide rules:
 [root](../../AGENTS.md); Releases: [its guide](../../lib/releases/AGENTS.md).
 
 ## Every page
@@ -62,3 +62,20 @@ whitelist's keys.
   and source they were checked against: re-check there.
 - **AI drafts say nothing outside the guide and its citations** (`lib/social/draft.ts`): change the
   prompt's grounding rules with their test. Nothing is stored.
+
+## Messages
+
+Emails the operator writes to accounts, sent through Resend. Built here rather than on Resend's
+Broadcasts, which would keep a copy of every account in its contact list and bill by contact.
+
+- **Opt-in, always** (`user.news_emails`): the published guide (`content/docs/en/metri-web.mdx`)
+  tells people the news comes only if they turn it on, so `messageAudience` holds every message to
+  accounts that did, chosen addresses included.
+- **Nobody gets one twice**: each person is claimed in `message_delivery` before the send, and the
+  batch id is Resend's idempotency key. `send.integration.test.ts` holds the cases (a spent quota, a
+  dead run, two runs at once, a stop): add one with any change to `send.ts`.
+- **Scheduled by day, never by hour**: Vercel's Hobby plan runs a cron once a day, somewhere in its
+  hour, and Resend's batch endpoint takes no schedule. `RUN_TIME` (`words.ts`) says when; change it
+  with `vercel.json`.
+- **A message that is on can't be edited**: stop it, which makes it a draft again.
+- **A template's `[[blank]]` blocks the send** until it is filled in.
