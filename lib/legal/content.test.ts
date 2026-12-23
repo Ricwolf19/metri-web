@@ -129,7 +129,7 @@ describe("the privacy policy and the online food search", () => {
   it.each([
     [
       "en",
-      /Open Food Facts directly from your phone/,
+      /its own food library: foods from USDA, and packaged products from Open Food Facts/,
       /USDA FoodData Central/,
       /only the words you search/,
       /with or without an account/,
@@ -137,7 +137,7 @@ describe("the privacy policy and the online food search", () => {
     ],
     [
       "es",
-      /Open Food Facts directamente desde tu teléfono/,
+      /su propia biblioteca de alimentos: alimentos del USDA y productos empacados de Open Food Facts/,
       /USDA FoodData Central/,
       /solo las palabras que buscas/,
       /con o sin cuenta/,
