@@ -69,14 +69,21 @@ export const fdcKey = (): string | null => {
   return process.env.NODE_ENV === "development" ? "DEMO_KEY" : null;
 };
 
-/** One GET on FDC; the key goes in a header (api.data.gov's `X-Api-Key`), never in a URL. */
-const call = async (path: string, params?: URLSearchParams) => {
+/** One request to FDC, a POST when it has a `body`; the key goes in a header (api.data.gov's
+ * `X-Api-Key`), never in a URL. */
+const call = async (path: string, body?: object) => {
   const key = fdcKey();
   if (!key) throw new FdcError(503);
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}${params ? `?${params}` : ""}`, {
-      headers: { "X-Api-Key": key, Accept: "application/json" },
+    res = await fetch(`${API_URL}${path}`, {
+      method: body ? "POST" : "GET",
+      headers: {
+        "X-Api-Key": key,
+        Accept: "application/json",
+        ...(body && { "Content-Type": "application/json" }),
+      },
+      body: body && JSON.stringify(body),
       cache: "no-store",
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
@@ -93,13 +100,14 @@ const fetchSearch = async (
   "use cache: remote";
   cacheLife(USDA_LIFE);
   cacheTag(tags.foods.usda, tags.foods.usdaSearch);
-  const params = new URLSearchParams({
+  // POST, never GET: FDC's gateway answers about half of the GET searches that
+  // filter by `dataType` with a bare 400, however they are encoded.
+  const res = await call("/foods/search", {
     query,
-    pageSize: String(FDC_PAGE_SIZE),
-    pageNumber: String(page + 1),
+    pageSize: FDC_PAGE_SIZE,
+    pageNumber: page + 1,
+    dataType: FDC_DATA_TYPES,
   });
-  for (const type of FDC_DATA_TYPES) params.append("dataType", type);
-  const res = await call("/foods/search", params);
   const body: unknown = res.ok ? await res.json().catch(() => null) : null;
   if (!res.ok || body == null) throw new FdcError(res.status);
   return normalizeSearch(body, page);
