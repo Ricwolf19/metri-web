@@ -11,7 +11,7 @@ import { routePath } from "@/lib/i18n/routes";
 import { absoluteUrl } from "@/lib/utils";
 
 /**
- * Stateless unsubscribe links for account emails (releases, monthly): `<b64url(userId)>.<sig>`,
+ * Stateless unsubscribe links for account emails (releases, monthly, news): `<b64url(userId)>.<sig>`,
  * where `sig = HMAC-SHA256(key, "v1:" + userId)`.
  *
  * The key is derived from `BETTER_AUTH_SECRET` (always set in production —
@@ -23,17 +23,18 @@ import { absoluteUrl } from "@/lib/utils";
  * `BETTER_AUTH_SECRET` does invalidate old links (and every session).
  */
 
-export type EmailList = "release" | "monthly";
+export type EmailList = "release" | "monthly" | "news";
 
 const PURPOSE: Record<EmailList, string> = {
   release: "metri:release-unsubscribe",
   monthly: "metri:monthly-unsubscribe",
+  news: "metri:news-unsubscribe",
 };
 const VERSION = "v1";
 
-/** Anything but the newer list reads as "release", which old links rely on. */
+/** Anything but a newer list reads as "release", which old links rely on. */
 export const parseEmailList = (value: unknown): EmailList =>
-  value === "monthly" ? "monthly" : "release";
+  value === "monthly" || value === "news" ? value : "release";
 
 const signingKey = (list: EmailList): Buffer | null => {
   const secret = process.env.BETTER_AUTH_SECRET;
@@ -77,6 +78,7 @@ export const verifyUnsubscribeToken = (
 const OPTED_OUT: Record<EmailList, Partial<typeof user.$inferInsert>> = {
   release: { releaseEmails: false },
   monthly: { monthlyReportEmails: false },
+  news: { newsEmails: false },
 };
 
 /** Opt a user out of one list. Idempotent; unknown ids are a no-op. */

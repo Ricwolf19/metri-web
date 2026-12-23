@@ -2364,6 +2364,22 @@ export const en = {
   "programs.otherPrograms": "Other programs",
   "programs.otherWarmups": "Other routines",
   "programs.pairWarmup": "Warm up first",
+  "notifications.newsTitle": "News from Metri",
+  "notifications.newsDesc":
+    "An email now and then about new features and changes on the site and in the app. Never from anyone else.",
+  "notifications.newsOnToast": "News emails on",
+  "notifications.newsOffToast": "News emails off",
+  "newsPrompt.title": "Want to hear what's new in Metri?",
+  "newsPrompt.body":
+    "An email now and then when something worth knowing ships: a feature, a program, a change. It stays off until you say yes.",
+  "newsEmail.footer":
+    "You're getting this because you turned on Metri's news in your account.",
+  "newsEmail.unsubscribe": "Unsubscribe from news",
+  "unsubscribe.newsTitle": "Stop Metri's news?",
+  "unsubscribe.newsBody":
+    "We email you now and then about what's new in Metri. Confirm below and we'll stop; your account and data stay exactly as they are.",
+  "unsubscribe.newsDoneBody":
+    "You won't get Metri's news anymore. You can turn it back on any time from Notifications in your account on metrifitness.com.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

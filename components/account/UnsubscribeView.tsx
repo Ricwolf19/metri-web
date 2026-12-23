@@ -7,7 +7,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { createT, type Locale } from "@/lib/i18n/config";
 import { routePath } from "@/lib/i18n/routes";
 import { confirmUnsubscribe } from "@/lib/emails/unsubscribe-action";
+import type { TranslationKey } from "@/lib/i18n/en";
 import {
+  type EmailList,
   parseEmailList,
   verifyUnsubscribeToken,
 } from "@/lib/emails/unsubscribe";
@@ -16,6 +18,27 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const first = (value: string | string[] | undefined): string | undefined =>
   Array.isArray(value) ? value[0] : value;
+
+const COPY: Record<
+  EmailList,
+  Record<"title" | "body" | "done", TranslationKey>
+> = {
+  release: {
+    title: "unsubscribe.title",
+    body: "unsubscribe.body",
+    done: "unsubscribe.doneBody",
+  },
+  monthly: {
+    title: "unsubscribe.monthlyTitle",
+    body: "unsubscribe.monthlyBody",
+    done: "unsubscribe.monthlyDoneBody",
+  },
+  news: {
+    title: "unsubscribe.newsTitle",
+    body: "unsubscribe.newsBody",
+    done: "unsubscribe.newsDoneBody",
+  },
+};
 
 /** Reads the query, so it renders at request time inside the Suspense
  * boundary; the shell around it stays static. The GET only verifies — the
@@ -32,18 +55,12 @@ const UnsubscribeState = async ({
   const token = first(params.token);
   const done = first(params.done) === "1";
   const list = parseEmailList(first(params.list));
-  const monthly = list === "monthly";
   const valid = !done && verifyUnsubscribeToken(token, list) !== null;
 
   const [title, body] = done
-    ? [
-        t("unsubscribe.doneTitle"),
-        monthly ? t("unsubscribe.monthlyDoneBody") : t("unsubscribe.doneBody"),
-      ]
+    ? [t("unsubscribe.doneTitle"), t(COPY[list].done)]
     : valid
-      ? monthly
-        ? [t("unsubscribe.monthlyTitle"), t("unsubscribe.monthlyBody")]
-        : [t("unsubscribe.title"), t("unsubscribe.body")]
+      ? [t(COPY[list].title), t(COPY[list].body)]
       : [t("unsubscribe.invalidTitle"), t("unsubscribe.invalidBody")];
 
   return (
