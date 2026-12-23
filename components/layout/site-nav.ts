@@ -12,6 +12,7 @@ import {
   DumbbellIcon,
   type IconProps,
   InfoIcon,
+  ListIcon,
   MailIcon,
   MedalIcon,
   SmartphoneIcon,
@@ -29,7 +30,7 @@ import { mobileAppReleases } from "@/lib/site";
  * and the roadmap as a direct link, the free entry point. Tools and Learn
  * share a shape: titled columns, then a closing row of a few quick links and
  * an "all of them" link. Learn's columns are its topics, each opened by its
- * library (food with nutrition, exercises with training) before the featured
+ * libraries (food with nutrition, exercises and programs with training) before the featured
  * guides; the glossary and the knowledge check are its quick links. No
  * column of "recommended" picks: the most used entries carry `popular`
  * instead, drawn as the same mark everywhere (`PopularMark`): the libraries,
@@ -78,22 +79,32 @@ export const buildSiteNav = (
   docTitles: DocTitles,
 ): MenuSection[] => {
   const docs = routePath("docs", locale);
-  // Each library opens the topic column it belongs to.
-  const libraries: Partial<Record<TranslationKey, MenuLink>> = {
-    "docs.category.nutrition": {
-      href: routePath("foods", locale),
-      label: t("nav.foods"),
-      description: t("nav.foods.desc"),
-      icon: AppleIcon,
-      popular: true,
-    },
-    "docs.category.training": {
-      href: routePath("exercises", locale),
-      label: t("nav.exercises"),
-      description: t("nav.exercises.desc"),
-      icon: DumbbellIcon,
-      popular: true,
-    },
+  // The libraries open the topic column they belong to.
+  const libraries: Partial<Record<TranslationKey, MenuLink[]>> = {
+    "docs.category.nutrition": [
+      {
+        href: routePath("foods", locale),
+        label: t("nav.foods"),
+        description: t("nav.foods.desc"),
+        icon: AppleIcon,
+        popular: true,
+      },
+    ],
+    "docs.category.training": [
+      {
+        href: routePath("exercises", locale),
+        label: t("nav.exercises"),
+        description: t("nav.exercises.desc"),
+        icon: DumbbellIcon,
+        popular: true,
+      },
+      {
+        href: routePath("programs", locale),
+        label: t("nav.programs"),
+        description: t("nav.programs.desc"),
+        icon: ListIcon,
+      },
+    ],
   };
   return [
     {
@@ -115,20 +126,17 @@ export const buildSiteNav = (
       id: "learn",
       label: t("nav.learn"),
       icon: BookIcon,
-      columns: FEATURED_DOCS.map((group) => {
-        const library = libraries[group.key];
-        return {
-          title: t(group.key),
-          links: [
-            ...(library ? [library] : []),
-            ...group.docs.map((doc) => ({
-              href: `${docs}/${doc.slug}`,
-              label: docTitles[locale][doc.slug],
-              icon: doc.icon,
-            })),
-          ],
-        };
-      }),
+      columns: FEATURED_DOCS.map((group) => ({
+        title: t(group.key),
+        links: [
+          ...(libraries[group.key] ?? []),
+          ...group.docs.map((doc) => ({
+            href: `${docs}/${doc.slug}`,
+            label: docTitles[locale][doc.slug],
+            icon: doc.icon,
+          })),
+        ],
+      })),
       quick: [
         {
           href: `${docs}/glossary`,

@@ -32,6 +32,7 @@ const nextConfig: NextConfig = {
   // the files so a change in tracing can't ship a route without them.
   outputFileTracingIncludes: {
     "/api/cron/monthly-report": PDF_FONTS,
+    "/api/programs/**": PDF_FONTS,
     "/og/*": OG_FONTS,
     "/**/opengraph-image*": [...OG_FONTS, "./content/docs/**/*.mdx"],
   },

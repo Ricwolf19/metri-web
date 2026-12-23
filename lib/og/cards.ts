@@ -24,6 +24,8 @@ import {
 } from "@/lib/foods/library";
 import { packagedPageProduct } from "@/lib/foods/packaged-view";
 import { LEGAL_CONTENT } from "@/lib/legal/content";
+import { getProgram, getPrograms, getWarmup } from "@/lib/programs/catalog";
+import { programPath } from "@/lib/programs/library";
 import { AREA_KEY, QUIZ_AREAS } from "@/lib/quiz/areas";
 import { STAGES } from "@/lib/roadmap/steps";
 import { sectionCopy } from "@/lib/seo/pages";
@@ -55,6 +57,7 @@ export type OgPage =
   | "tools"
   | "docs"
   | "exercises"
+  | "programs"
   | "foods"
   | "download"
   | "contact"
@@ -131,6 +134,17 @@ export const pageCard = (page: OgPage, locale: Locale): OgCard => {
               EXERCISE_CATALOG.filter((e) => e.category === category).length,
             ),
             label: t(EXERCISE_CATEGORY_KEY[category]),
+          })),
+        },
+      };
+    case "programs":
+      return {
+        ...base(page, locale),
+        ...sectionCopy("programs", locale),
+        panel: {
+          items: getPrograms(locale).map((p) => ({
+            value: `${p.weeks}`,
+            label: p.name,
           })),
         },
       };
@@ -259,6 +273,40 @@ export const exerciseCard = (id: string, locale: Locale): OgCard | null => {
       items: muscles.map((label) => ({ label })),
     },
   };
+};
+
+/** A program (its lead, its facts, its phases) or a warm-up (its steps).
+ * Null for an id the library doesn't have. */
+export const programCard = (id: string, locale: Locale): OgCard | null => {
+  const t = createT(locale);
+  const base = { url: ogUrl(programPath(id, locale)), note: t("og.note") };
+  const program = getProgram(id, locale);
+  if (program)
+    return {
+      ...base,
+      eyebrow: `${t("programs.eyebrow")} · ${t(program.home ? "programs.home" : "programs.gym")}`,
+      title: program.name,
+      description: program.description,
+      chips: program.facts,
+      panel: {
+        title: t("programs.plan"),
+        items: program.phases.slice(0, 4).map(({ name }) => ({ label: name })),
+      },
+    };
+  const warmup = getWarmup(id, locale);
+  return (
+    warmup && {
+      ...base,
+      eyebrow: t("programs.warmups"),
+      title: warmup.name,
+      description: warmup.description,
+      chips: [t("programs.stepCount", { n: warmup.steps.length })],
+      panel: {
+        title: t("programs.steps"),
+        items: warmup.steps.slice(0, 4).map(({ name }) => ({ label: name })),
+      },
+    }
+  );
 };
 
 /** A food: its name, its shelf, and what 100 g of it holds. Null for an id

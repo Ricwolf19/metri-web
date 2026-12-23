@@ -14,6 +14,7 @@ export type SectionId =
   | "tools"
   | "docs"
   | "exercises"
+  | "programs"
   | "foods"
   | "download"
   | "contact"
@@ -23,7 +24,10 @@ export type SectionId =
 type SectionCopy = { title: string; description: string; eyebrow: string };
 
 const COPY: Record<
-  Exclude<SectionId, "contact" | "quiz" | "roadmap" | "exercises" | "foods">,
+  Exclude<
+    SectionId,
+    "contact" | "quiz" | "roadmap" | "exercises" | "programs" | "foods"
+  >,
   Record<Locale, SectionCopy>
 > = {
   tools: {
@@ -95,6 +99,12 @@ export const sectionCopy = (id: SectionId, locale: Locale): SectionCopy => {
       eyebrow: translate(locale, "exercises.eyebrow"),
     };
   }
+  if (id === "programs")
+    return {
+      title: translate(locale, "programs.title"),
+      description: translate(locale, "programs.seoDescription"),
+      eyebrow: translate(locale, "programs.eyebrow"),
+    };
   if (id === "foods") {
     const vars = { n: FOOD_COUNT.toLocaleString(intlLocale(locale)) };
     return {

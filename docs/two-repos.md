@@ -5,9 +5,10 @@ The contracts between this repo and the app (`Ricwolf19/metri-mobile`, checked o
 
 ## Who leads
 
-- **The app leads its data**: the exercise catalog and the foods are copies here. Change the app,
-  then copy (`scripts/sync-foods.ts` for the foods). The copy's test compares it to
-  the app's checkout and skips where there is none, as in CI: run `bun run test` locally.
+- **The app leads its data**: the exercise catalog, the foods, the programs and the warm-ups are
+  copies here. Change the app, then copy (`scripts/sync-foods.ts`, `scripts/sync-programs.ts`; the
+  exercise catalog by hand). Each copy's test compares it to the app's checkout and skips where there
+  is none, as in CI: run `bun run test` locally.
 - **This repo leads the knowledge base**: the app generates its guides from `content/docs`
   ([what can break it](../content/docs/AGENTS.md#the-apps-generator)).
 - **A new synced table deploys here first**: one unknown table fails the app's whole push.
@@ -34,6 +35,7 @@ The contracts between this repo and the app (`Ricwolf19/metri-mobile`, checked o
 | Entitlements           | `lib/entitlements.ts` (`history` is web-only)                                                                                | `src/features/auth/entitlements.ts`                                                                                                                |
 | Muscle model, catalog  | `lib/training/muscles.ts`, `lib/training/muscle-load.ts`, `lib/training/catalog.ts`                                          | `src/features/training/muscles.ts`, `src/features/training/muscle-load.ts`, `src/features/training/exercises.seed.ts`                              |
 | Exercise library       | `lib/training/exercise-names.ts`, `lib/training/exercise-content.ts`, `lib/training/catalog-rest.ts`                         | `src/features/training/exercise-content.ts`, `src/features/training/catalog-rest.ts`                                                               |
+| Programs, warm-ups     | `lib/programs/data`                                                                                                          | `src/features/training/programs`, `src/features/training/warmup-content.ts`                                                                        |
 | Food catalogue         | `lib/foods/data`, `lib/foods/amounts.ts`, `lib/foods/packaged.ts`, `lib/foods/search.ts`                                     | `src/features/nutrition`                                                                                                                           |
 | Online food search     | `app/api/foods`, `lib/foods/normalize.ts`, `lib/foods/fixtures`                                                              | `src/features/nutrition/online/usda.ts` and its copied fixtures                                                                                    |
 | Online features policy | "Online features in the app" in `lib/legal/content.ts`                                                                       | `src/features/legal/content.ts`, `src/features/online/features.ts`                                                                                 |

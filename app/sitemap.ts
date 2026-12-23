@@ -17,6 +17,8 @@ import {
   packagedPath,
 } from "@/lib/foods/library";
 import { packagedEntries } from "@/lib/foods/packaged";
+import { PROGRAM_PAGE_IDS } from "@/lib/programs/catalog";
+import { programPath, PROGRAMS_UPDATED_ON } from "@/lib/programs/library";
 import { EXERCISE_CATALOG } from "@/lib/training/catalog";
 import { EXERCISES_UPDATED_ON, exercisePath } from "@/lib/training/library";
 import { absoluteUrl } from "@/lib/utils";
@@ -90,6 +92,17 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     ),
   );
 
+  const programsUpdated = new Date(PROGRAMS_UPDATED_ON);
+  const programEntries = PROGRAM_PAGE_IDS.flatMap((id) =>
+    entry(
+      programPath(id, "en"),
+      programPath(id, "es"),
+      0.7,
+      "monthly",
+      programsUpdated,
+    ),
+  );
+
   // The food library: every food (staples and FNDDS) and every category
   // page, dated by the day the catalogue was last copied from the app.
   const foodsUpdated = new Date(FOODS_UPDATED_ON);
@@ -133,6 +146,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     tools: calcReviewed,
     docs: docsUpdated,
     exercises: exercisesUpdated,
+    programs: programsUpdated,
     foods: foodsUpdated,
   };
   const sections: RouteId[] = [
@@ -140,6 +154,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     "tools",
     "docs",
     "exercises",
+    "programs",
     "foods",
     "download",
     "quiz",
@@ -171,6 +186,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     ...calcEntries,
     ...docEntries,
     ...exerciseEntries,
+    ...programEntries,
     ...foodCategoryEntries,
     ...foodEntries,
     ...packagedFoodEntries,

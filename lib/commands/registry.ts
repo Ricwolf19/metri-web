@@ -7,6 +7,7 @@ import {
   DumbbellIcon,
   GearIcon,
   type IconProps,
+  ListIcon,
   MailIcon,
   StarIcon,
 } from "@/components/icons";
@@ -66,10 +67,17 @@ const PAGES: {
   id: RouteId;
   key: TranslationKey;
   icon: React.ComponentType<IconProps>;
+  keywords?: string;
 }[] = [
   { id: "tools", key: "nav.tools", icon: CalculatorIcon },
   { id: "docs", key: "nav.docs", icon: BookIcon },
   { id: "exercises", key: "nav.exercises", icon: DumbbellIcon },
+  {
+    id: "programs",
+    key: "nav.programs",
+    icon: ListIcon,
+    keywords: "routine warm-up mobility rutina calentamiento movilidad plan",
+  },
   { id: "foods", key: "nav.foods", icon: AppleIcon },
   { id: "download", key: "nav.download", icon: DownloadIcon },
   { id: "contact", key: "nav.contact", icon: MailIcon },
@@ -92,6 +100,7 @@ export const buildCommands = (
     label: t(p.key),
     href: routePath(p.id, locale),
     icon: p.icon,
+    keywords: p.keywords,
   }));
 
   for (const id of CALC_IDS) {

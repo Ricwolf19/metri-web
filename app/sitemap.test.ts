@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CALC_IDS, ROUTES } from "@/lib/i18n/routes";
 import { LEGAL_UPDATED_ON } from "@/lib/legal/content";
+import { PROGRAM_PAGE_IDS } from "@/lib/programs/catalog";
+import { programPath } from "@/lib/programs/library";
 import { EXERCISE_CATALOG } from "@/lib/training/catalog";
 import { catalogFoods } from "@/lib/foods/catalog";
 import {
@@ -62,6 +64,12 @@ describe("sitemap", () => {
       ]),
     ])
       expect(urls.has(absoluteUrl(path)), path).toBe(true);
+  });
+
+  it("lists every program and warm-up in both languages", () => {
+    for (const id of PROGRAM_PAGE_IDS)
+      for (const locale of ["en", "es"] as const)
+        expect(urls.has(absoluteUrl(programPath(id, locale))), id).toBe(true);
   });
 
   it("lists the food library, every category page and every food in both languages", () => {
