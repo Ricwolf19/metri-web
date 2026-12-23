@@ -2362,6 +2362,70 @@ export const es: Record<TranslationKey, string> = {
     "Los {n} programas y {w} calentamientos que trae la app de Metri, completos: cada fase, serie, repetición y descanso. Imprime uno, llévalo a una hoja de cálculo o síguelo en la app.",
   "programs.seoDescription":
     "Programas de entrenamiento gratis para gimnasio y casa, de principiante a intermedio, con cada serie, repetición y descanso, y rutinas de calentamiento. Descárgalos en PDF, Excel, CSV o Markdown.",
+  "programs.fit.title": "Encuentra tu plan",
+  "programs.fit.lead":
+    "Seis preguntas sobre lo que ya has entrenado. Te decimos tu nivel, por qué, y qué programa te queda. Nada de lo que respondes se guarda ni se envía.",
+  "programs.fit.q.place": "¿Dónde entrenas?",
+  "programs.fit.a.place.gym": "En un gimnasio",
+  "programs.fit.a.place.home": "En casa",
+  "programs.fit.q.days": "Días a la semana que puedes entrenar",
+  "programs.fit.a.days.3": "3",
+  "programs.fit.a.days.4": "4",
+  "programs.fit.a.days.5": "5 o más",
+  "programs.fit.q.trained": "Entrenamiento constante que llevas",
+  "programs.fit.a.trained.never": "Nada",
+  "programs.fit.a.trained.months": "Menos de 6 meses",
+  "programs.fit.a.trained.year": "De 6 meses a 2 años",
+  "programs.fit.a.trained.years": "Más de 2 años",
+  "programs.fit.q.pause": "Desde tus últimas semanas constantes",
+  "programs.fit.a.pause.none": "Entreno ahora",
+  "programs.fit.a.pause.weeks": "Menos de 3 meses",
+  "programs.fit.a.pause.months": "3 meses o más",
+  "programs.fit.q.lifts": "Sentadilla, press de banca y peso muerto",
+  "programs.fit.a.lifts.new": "Son nuevos para mí",
+  "programs.fit.a.lifts.some": "Sé lo básico",
+  "programs.fit.a.lifts.solid": "Buena técnica",
+  "programs.fit.q.reserve": "¿Sabes cuántas repeticiones te quedaban?",
+  "programs.fit.a.reserve.no": "Todavía no",
+  "programs.fit.a.reserve.roughly": "Más o menos",
+  "programs.fit.a.reserve.yes": "Sí, casi exacto",
+  "programs.fit.yourLevel": "Tu nivel",
+  "programs.fit.level.beginner": "Principiante",
+  "programs.fit.level.intermediate": "Intermedio",
+  "programs.fit.level.advanced": "Avanzado",
+  "programs.fit.why.never":
+    "Estás empezando. Casi cualquier plan constante te hace más fuerte ahora, así que el más simple que puedas mantener es el mejor.",
+  "programs.fit.why.short":
+    "Estás en tus primeros meses. Todavía mejoras de una sesión a la siguiente y un plan simple lo aprovecha al máximo.",
+  "programs.fit.why.pause":
+    "Ya entrenaste antes y una pausa larga se lleva una parte. Regresa más rápido de lo que llegó, así que pronto vas a avanzar.",
+  "programs.fit.why.lifts":
+    "Llevas tiempo entrenando, pero los ejercicios grandes son nuevos para ti. Aprenderlos bien ahora vale más que un plan más difícil.",
+  "programs.fit.why.steady":
+    "Llevas meses de trabajo constante y conoces los ejercicios. El progreso ahora llega semana a semana, con un plan que sube y baja el esfuerzo.",
+  "programs.fit.why.advanced":
+    "Llevas años, tienes buena técnica y lees bien tu esfuerzo. Aquí el progreso es lento y lo deciden los detalles.",
+  "programs.fit.yourPlan": "El plan que te queda",
+  "programs.fit.plan.failure":
+    "No te pide adivinar. Cada serie efectiva va al fallo técnico, con cargas y ejercicios elegidos para eso, así que aprendes qué es una serie dura.",
+  "programs.fit.plan.reserve":
+    "Mide el esfuerzo en repeticiones en reserva, que ya sabes calcular, y sube por bloques de cuatro semanas.",
+  "programs.fit.plan.reserveFirst":
+    "Ya pasaste lo básico, pero los planes que siguen miden el esfuerzo en repeticiones en reserva. Este te lo enseña sin pedirte que lo calcules.",
+  "programs.fit.plan.noAdvanced":
+    "Ningún plan listo de aquí está escrito para nivel avanzado. Este es el más cercano y quizá te convenga más tu propio programa.",
+  "programs.fit.needsDays":
+    "Pide {n} días a la semana, más de los que tienes. También funciona en una semana más larga: haz sus sesiones en orden.",
+  "programs.fit.first": "Trabaja esto primero",
+  "programs.fit.tip.pause": "Regresa con menos peso",
+  "programs.fit.tipBody.pause":
+    "Empieza por debajo de los pesos que recuerdas y sube un poco cada semana. Tu fuerza regresa rápido, así que no hay prisa.",
+  "programs.fit.tip.lifts": "Aprende los ejercicios grandes",
+  "programs.fit.tipBody.lifts":
+    "Grábate de lado, usa poco peso y repite el mismo movimiento cada vez.",
+  "programs.fit.tip.reserve": "Aprende a leer tu esfuerzo",
+  "programs.fit.tipBody.reserve":
+    "Después de cada serie, di cuántas repeticiones limpias te quedaban. De vez en cuando, lleva un ejercicio seguro al fallo y mira qué tan cerca estabas.",
   "programs.gym": "Para el gimnasio",
   "programs.gymHint": "Con barra, máquinas y poleas.",
   "programs.home": "Entrena en casa",

@@ -22,6 +22,8 @@ public library (`/exercises`), and the programs and warm-ups (`/programs`). Repo
   `lib/programs/library.test.ts` fails on drift. Move `PROGRAMS_UPDATED_ON` with a copy.
 - **`catalog.ts` is the one reading** of a program: the page, the PDF, the spreadsheet and the text
   all print it, so a wording changes there once.
+- **"Find your plan" runs the app's own rules** in the browser (`data/program-fit.ts`, which imports
+  nothing, so no program's weeks come along). Its words are the app's `fit.*`: change both.
 - **A program that names an exercise the catalog lacks fails the test**: copy the exercises first.
 - **The PDF is for paper**: ink on white, a box per set. After changing its layout, look at every
   program in both languages; react-pdf throws on some page breaks that others survive.
