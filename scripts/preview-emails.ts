@@ -9,12 +9,14 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import {
+  renderMessageEmail,
   renderMonthlyReportEmail,
   renderMonthlyTipsEmail,
   renderReleaseEmail,
   renderResetPasswordEmail,
   renderVerifyEmail,
 } from "../lib/emails/render";
+import { MESSAGE_TEMPLATES } from "../lib/messages/templates";
 import { NOTES_1_26_0 } from "../lib/releases/fixtures";
 import { demoReportInput } from "../lib/reports/fixtures";
 import { buildMonthlyReport } from "../lib/reports/monthly";
@@ -59,6 +61,19 @@ const cases = [
           releaseUrl:
             "https://github.com/Ricwolf19/metri-mobile/releases/tag/metri-v1.26.0",
           unsubscribeUrl: "https://metrifitness.com/unsubscribe?token=DEMO",
+        }),
+    })),
+  ),
+  // Every template the admin's messages start from.
+  ...MESSAGE_TEMPLATES.flatMap(({ id, message }) =>
+    (["en", "es"] as const).map((locale) => ({
+      file: `message-${id}-${locale}`,
+      run: () =>
+        renderMessageEmail({
+          locale,
+          content: message.content[locale],
+          unsubscribeUrl:
+            "https://metrifitness.com/unsubscribe?token=DEMO&list=news",
         }),
     })),
   ),
