@@ -6,6 +6,7 @@ import {
   answerCurrent,
   currentQuestion,
   isQuizComplete,
+  missedQuestion,
   quizScores,
   startQuiz,
 } from "@/lib/quiz/engine";
@@ -58,6 +59,17 @@ describe("quiz bank", () => {
       ).toBeLessThanOrEqual(12);
     }
     expect(longest / QUIZ_QUESTIONS.length).toBeLessThanOrEqual(0.3);
+  });
+});
+
+describe("a saved miss", () => {
+  // A result stores a miss by its place in the cell, so a question added
+  // anywhere but last would swap the ones people already missed.
+  it("still names the question it was", () => {
+    const miss = { area: "training" as const, level: 3, variant: 3 };
+    expect(missedQuestion(miss, QUIZ_QUESTIONS)?.prompt.en).toBe(
+      "Autoregulating a session with RPE means…",
+    );
   });
 });
 
