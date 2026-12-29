@@ -220,6 +220,33 @@ export const GLOSSARY: GlossaryTerm[] = [
     related: ["volume-frequency"],
   },
   {
+    id: "warm-up",
+    term: { en: "Warm-up", es: "Calentamiento" },
+    def: {
+      en: "The general work before lifting: a few minutes of easy movement, then mobility for the joints you'll use. Ramp-up sets come after it.",
+      es: "El trabajo general antes de levantar: unos minutos de movimiento suave y movilidad para las articulaciones que vas a usar. Las series de aproximación van después.",
+    },
+    related: ["warm-up-sets", "how-swaps-warmups"],
+  },
+  {
+    id: "ramp-up-set",
+    term: { en: "Ramp-up sets", es: "Series de aproximación" },
+    def: {
+      en: "Short, easy sets of the same exercise with less weight, on the way to the working weight. Also called warm-up or approximation sets. They don't count as volume.",
+      es: "Series cortas y fáciles del mismo ejercicio con menos peso, camino al peso de trabajo. También les dicen series de calentamiento. No cuentan como volumen.",
+    },
+    related: ["warm-up-sets", "progressive-overload"],
+  },
+  {
+    id: "working-set",
+    term: { en: "Working sets", es: "Series efectivas" },
+    def: {
+      en: "The sets your plan asks for, at the day's real weight and effort. Also called effective or hard sets. They are the ones that count as volume.",
+      es: "Las series que pide tu plan, con el peso y el esfuerzo reales del día. También les dicen series de trabajo o series duras. Son las que cuentan como volumen.",
+    },
+    related: ["warm-up-sets", "volume-frequency"],
+  },
+  {
     id: "unilateral",
     term: { en: "Unilateral", es: "Unilateral" },
     def: {

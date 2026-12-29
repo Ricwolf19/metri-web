@@ -195,6 +195,20 @@ export const DOC_SOURCES: Record<string, Citation[]> = {
       text: "Refalo MC, Helms ER, Trexler ET, Hamilton DL, Fyfe JJ. Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis. Sports Med. 2023;53(3):649-665.",
     },
   ],
+  "warm-up-sets": [
+    {
+      text: "Ribeiro B, et al. The role of specific warm-up during bench press and squat exercises: a novel approach. Int J Environ Res Public Health. 2020;17(18):6882.",
+    },
+    {
+      text: "Enes A, et al. Warming up to improved performance? Effects of different specific warm-up protocols on neuromuscular performance in trained individuals. Sports Med Health Sci. 2026;8(6):691-697.",
+    },
+    {
+      text: "Ribeiro AS, Romanzini M, Schoenfeld BJ, Souza MF, Avelar A, Cyrino ES. Effect of different warm-up procedures on the performance of resistance training exercises. Percept Mot Skills. 2014;119(1):133-145.",
+    },
+    {
+      text: "Iversen VM, Norum M, Schoenfeld BJ, Fimland MS. No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review. Sports Med. 2021;51(10):2079-2095.",
+    },
+  ],
   "lifting-technique": [
     {
       text: "Haff GG, Triplett NT (eds). NSCA's Essentials of Strength Training and Conditioning. 4th ed. Human Kinetics; 2016.",
