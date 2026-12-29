@@ -21,7 +21,7 @@ import {
  */
 
 /** The day the library's content last changed: its sitemap `<lastmod>`. */
-export const EXERCISES_UPDATED_ON = "2026-12-21";
+export const EXERCISES_UPDATED_ON = "2026-12-28";
 
 /** The index's sections, top to bottom. */
 export const LIBRARY_CATEGORIES: readonly ExerciseCategory[] = [
