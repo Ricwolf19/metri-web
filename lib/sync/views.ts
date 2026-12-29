@@ -21,8 +21,8 @@ import {
  * `sync_row.data` is opaque JSON owned by the mobile client, so every field is
  * guarded here and anything malformed is dropped rather than rendered. Column
  * names follow the app's SQLite schema (snake_case, epoch-ms timestamps,
- * `YYYY-MM-DD` local dates). If the app's `tables.ts` changes shape, this file
- * is the only place the web has to follow.
+ * `YYYY-MM-DD` local dates). If the app's schema changes shape, this file,
+ * `body.ts`, `latest.ts` and `lib/reports/data.ts` are what has to follow.
  */
 
 export type WeighIn = { date: string; weightKg: number };

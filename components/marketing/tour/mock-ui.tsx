@@ -41,7 +41,7 @@ import { cn } from "@/lib/utils";
  * fragment (a unit, a date, a count) ink-400; ink-500 only for what is not
  * there yet (a future day, a pending set) and a chart's axis.
  *
- * Containers follow the app's (its `components/AGENTS.md`, Containers): a card
+ * Containers follow the app's (app docs/ui.md, Containers): a card
  * marks off one group on a page that holds several, one level only. Inside a
  * card a sub-group is set apart by a hairline (`MockDivider`, ink-700 on the
  * card's ink-800) or by space, never a second box; a heading's lone companion

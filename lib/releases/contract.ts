@@ -16,7 +16,8 @@ const SHA256_RE = /^[a-f0-9]{64}$/;
 
 /** `apk`: a new build, its APK attached to the release. `ota`: an
  * over-the-air update on the runtime of an earlier APK release (`apkTag`),
- * which installs and then takes the update on first launch. */
+ * which installs and then takes the update on first launch. The app's CI
+ * decides which from the runtime fingerprint, never a person. */
 export type ReleaseKind = "apk" | "ota";
 
 export const versionOfTag = (tag: string): string | null =>

@@ -82,7 +82,8 @@ export const PREFILL: Partial<Record<CalcId, Record<string, FactKey>>> = {
   wilks: { sex: "sex", bodyweight: "weightKg" },
 };
 
-/** Round to the field's step without float dust (85.3, not 85.30000000001). */
+/** Round to the field's step without float dust (85.3, not 85.30000000001).
+ * The slider lives on that grid; the app keeps the number as it is, on purpose. */
 const snap = (value: number, step: number) => {
   const decimals = (String(step).split(".")[1] ?? "").length;
   return Number((Math.round(value / step) * step).toFixed(decimals));

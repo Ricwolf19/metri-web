@@ -1,6 +1,8 @@
 import type { Manifest, ReleaseKind } from "./contract";
 
-/** `publishedAt` is an ISO string so it survives `use cache` serialization. */
+/** `/api/latest-version` serves this whole to the app's update check, so a key
+ * is added, never renamed or dropped. `publishedAt` is an ISO string so it
+ * survives `use cache` serialization. */
 export type AppRelease = {
   version: string;
   tag: string;

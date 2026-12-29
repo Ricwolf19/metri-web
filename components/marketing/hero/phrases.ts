@@ -7,7 +7,8 @@ import type { TranslationKey } from "@/lib/i18n/en";
  * (`10cqi`, `Hero.tsx`), which holds the line at about 10em, some 21
  * characters: every phrase within `PHRASE_LENGTH` takes two lines at any
  * width. The band is the cheap guard (its test); the measurement is the
- * proof, at every width in both locales.
+ * proof: after changing a phrase or the size, count each phrase's lines in
+ * Playwright from 320 to 1920 px, in both locales.
  */
 export const PHRASES = [
   "hero.phrase.1",

@@ -114,7 +114,7 @@ const summarize = (state: RoadmapState) => {
  * temporary), a signed-in one waits on this page for "Keep this plan". Only a
  * kept plan is written to the `roadmap` row, and it is never replaced until
  * the person keeps another result, so the test can be taken as often as they
- * like. A link with a goal (`?goal=lose_fat`, the landing's picker) skips
+ * like. A link with a goal (`?goal=lose_fat`, from shared and campaign links) skips
  * Start for someone with no plan: the diagnostic opens with that goal
  * answered. Someone with a plan sees their plan; the link changes nothing.
  * The page's Suspense (fallback: the intro) covers the search params.

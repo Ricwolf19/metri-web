@@ -1,7 +1,8 @@
 /**
  * The pure half of `scripts/sync-programs.ts`: which of the app's files the
  * programs library copies, and the one change a copy gets (where its imports
- * point). `library.test.ts` holds the copies to the app's checkout with it.
+ * point). `library.test.ts` holds the copies to the app's checkout with it, and
+ * fails on a program naming an exercise the catalog lacks: copy those first.
  */
 
 /** The app's files, from its `src/features/training/`, each copied into
