@@ -6,11 +6,16 @@ import "server-only";
  * repoint or replay, so everything is validated and normalized here before it
  * reaches the store.
  *
- * @see docs/sync.md → "Rules the server enforces"
+ * @see docs/sync.md → "Changing what syncs"
  */
 
 /** Mirrors `SYNC_TABLES` in the mobile app. Anything else is rejected outright
- * so a compromised client can't seed junk table names into the mirror. */
+ * so a compromised client can't seed junk table names into the mirror, and one
+ * unknown table fails the whole push: a new one deploys here before the app.
+ * Left out on purpose: `users` (it carries `plan`, so a modified client could
+ * grant itself Premium; the plan flows the other way, from `subscription`),
+ * `progress_photos` (local file paths; the images stay on the phone) and
+ * `reminders` (their notification ids belong to the device that made them). */
 export const SYNC_TABLES = [
   "exercises",
   "programs",
@@ -42,7 +47,8 @@ export const LIMITS = {
   pullPage: 1000,
   /** How far ahead of server time a client clock is allowed to be. Beyond this
    * the timestamp is clamped rather than rejected — phone clocks drift, and a
-   * hard failure would strand a user who can't sync until they fix it. */
+   * hard failure would strand a user who can't sync until they fix it. Left
+   * alone, a clock set in the future would win every conflict forever. */
   clockSkewMs: 5 * 60 * 1000,
 } as const;
 

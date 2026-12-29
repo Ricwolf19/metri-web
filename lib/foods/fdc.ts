@@ -16,7 +16,7 @@ import {
 /**
  * USDA FoodData Central (api.nal.usda.gov/fdc), server-side only: the key
  * never leaves this server, and browsers and the app reach FDC only through
- * `GET /api/foods/*` (`lib/foods/AGENTS.md`).
+ * `GET /api/foods/*` (`docs/foods.md`).
  *
  * Every read is `use cache: remote`, keyed by its arguments (the folded query
  * and page, or the id) and tagged: FDC's data is public domain (CC0) and

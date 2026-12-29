@@ -6,7 +6,8 @@ import type { Locale } from "./config";
  * Central route map — the single source of truth pairing each page's English
  * (root) and Spanish (/es, localized slugs) URLs. Drives nav links, the
  * language switcher, hreflang alternates and the sitemap. Never hardcode a
- * sibling-language URL anywhere else.
+ * sibling-language URL anywhere else. The app opens and generates links from
+ * some of these: change a path only with a redirect from the old one.
  */
 export type RouteId =
   | "home"

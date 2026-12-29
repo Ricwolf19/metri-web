@@ -6,9 +6,10 @@ import { setMotionPaused, useMotionPaused } from "@/lib/motion-prefs";
 import { cn } from "@/lib/utils";
 
 /**
- * Stops the landing's ambient motion (the marquee strips, the hero's dot
- * field, the rotating example) and starts it again. One name, the state in
- * `aria-pressed`; the choice is remembered (`lib/motion-prefs`).
+ * Stops the ambient motion (the marquee strips, the hero's map and headline,
+ * the app phones) and starts it again. Whatever moves on its own needs one
+ * beside it (WCAG 2.2.2). One name, the state in `aria-pressed`; the choice is
+ * remembered (`lib/motion-prefs`).
  */
 export const MotionPauseButton = ({ className }: { className?: string }) => {
   const t = useT();

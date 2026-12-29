@@ -1,3 +1,4 @@
+import type { FfmiBand } from "@/lib/calculations";
 import type { TranslationKey } from "@/lib/i18n/en";
 import type { CalcValues, SelectOption } from "./types";
 
@@ -39,13 +40,14 @@ export const BF_NOTE: Record<string, TranslationKey> = {
   high: "calc.bf.high",
 };
 
-export const FFMI_NOTE: Record<string, TranslationKey> = {
+export const FFMI_NOTE: Record<FfmiBand, TranslationKey> = {
   below: "calc.ffmi.below",
   average: "calc.ffmi.average",
   aboveAverage: "calc.ffmi.aboveAverage",
   excellent: "calc.ffmi.excellent",
   superior: "calc.ffmi.superior",
   suspicious: "calc.ffmi.suspicious",
+  rare: "calc.ffmi.rare",
 };
 
 export const WHTR_NOTE: Record<string, TranslationKey> = {

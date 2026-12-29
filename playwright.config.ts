@@ -5,7 +5,9 @@ const PORT = 3100;
 /**
  * Cross-browser smoke: `bun run test:browsers`. Runs against a production
  * build, because what ships to Firefox and Safari is the compiled CSS and JS.
- * Add `--project=webkit` (or any name below) to run just one.
+ * Add `--project=webkit` (or any name below) to run just one. Run
+ * `bunx playwright install` once first. It is not part of `verify`, and its
+ * WebKit is not Safari: check critical flows on a real iPhone before a release.
  *
  * The server's env wins over `.env`, so nothing here can touch the real
  * database, count as real analytics traffic or upload source maps. Every

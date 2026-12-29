@@ -146,7 +146,8 @@ const estimateMaintenance = (f: CalcFacts): number | null => {
  * whatever the user typed into a calculator last time. An active cut or bulk
  * seeds the deficit calculator with its planned end weight (start + rate ×
  * weeks) and its weekly rate; a phase without a rate leaves both to the last
- * saved deficit run.
+ * saved deficit run. The app reads weight and body fat from the profile first,
+ * on purpose: its profile is kept from those same logs.
  */
 export const buildCalcFacts = ({
   profile,

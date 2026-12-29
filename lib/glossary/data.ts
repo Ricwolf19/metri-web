@@ -220,6 +220,87 @@ export const GLOSSARY: GlossaryTerm[] = [
     related: ["volume-frequency"],
   },
   {
+    id: "warm-up",
+    term: { en: "Warm-up", es: "Calentamiento" },
+    def: {
+      en: "The general work before lifting: a few minutes of easy movement, then mobility for the joints you'll use. Ramp-up sets come after it.",
+      es: "El trabajo general antes de levantar: unos minutos de movimiento suave y movilidad para las articulaciones que vas a usar. Las series de aproximación van después.",
+    },
+    related: ["warm-up-sets", "how-swaps-warmups"],
+  },
+  {
+    id: "ramp-up-set",
+    term: { en: "Ramp-up sets", es: "Series de aproximación" },
+    def: {
+      en: "Short, easy sets of the same exercise with less weight, on the way to the working weight. Also called warm-up or approximation sets. They don't count as volume.",
+      es: "Series cortas y fáciles del mismo ejercicio con menos peso, camino al peso de trabajo. También les dicen series de calentamiento. No cuentan como volumen.",
+    },
+    related: ["warm-up-sets", "progressive-overload"],
+  },
+  {
+    id: "working-set",
+    term: { en: "Working sets", es: "Series efectivas" },
+    def: {
+      en: "The sets your plan asks for, at the day's real weight and effort. Also called effective or hard sets. They are the ones that count as volume.",
+      es: "Las series que pide tu plan, con el peso y el esfuerzo reales del día. También les dicen series de trabajo o series duras. Son las que cuentan como volumen.",
+    },
+    related: ["warm-up-sets", "volume-frequency"],
+  },
+  {
+    id: "top-set",
+    term: { en: "Top set", es: "Top set" },
+    def: {
+      en: "The heaviest set of an exercise that day, often taken to failure or close to it. Lighter back-off sets may follow.",
+      es: "La serie más pesada de un ejercicio ese día, muchas veces al fallo o cerca. Después pueden ir series back-off, más ligeras.",
+    },
+    related: ["set-types", "how-progression"],
+  },
+  {
+    id: "back-off-set",
+    term: { en: "Back-off sets", es: "Series back-off" },
+    def: {
+      en: "Lighter sets done after the top set, to add volume with less fatigue.",
+      es: "Series más ligeras que van después del top set, para sumar volumen con menos fatiga.",
+    },
+    related: ["set-types"],
+  },
+  {
+    id: "drop-set",
+    term: { en: "Drop set", es: "Drop set" },
+    def: {
+      en: "A set taken to failure or close, then continued right away with less weight, once or several times. It saves time on isolation work.",
+      es: "Una serie llevada al fallo o cerca, que sigue de inmediato con menos peso, una o varias veces. Ahorra tiempo en el trabajo de aislamiento.",
+    },
+    related: ["set-types"],
+  },
+  {
+    id: "superset",
+    term: { en: "Superset", es: "Superserie" },
+    def: {
+      en: "Two exercises back to back with little or no rest between them. Pairing opposite muscles keeps your reps up. Pairing the same muscle costs you some.",
+      es: "Dos ejercicios seguidos, con poco o ningún descanso entre ellos. Con músculos opuestos conservas tus reps. Con el mismo músculo pierdes algunas.",
+    },
+    related: ["set-types", "volume-frequency"],
+  },
+  {
+    id: "rest-pause",
+    term: { en: "Rest-pause", es: "Rest-pause" },
+    def: {
+      en: "A hard set, a pause of some 15 to 30 seconds, then a few more reps with the same weight.",
+      es: "Una serie dura, una pausa de unos 15 a 30 segundos y unas reps más con el mismo peso.",
+    },
+    related: ["set-types"],
+  },
+  {
+    id: "cluster-set",
+    term: { en: "Cluster sets", es: "Series cluster" },
+    def: {
+      en: "Heavy sets split into small groups of reps with short rests inside, so the reps slow down less.",
+      es: "Series pesadas divididas en grupos pequeños de reps, con descansos cortos adentro, para que las reps pierdan menos velocidad.",
+    },
+    related: ["set-types"],
+  },
+  {
     id: "unilateral",
     term: { en: "Unilateral", es: "Unilateral" },
     def: {

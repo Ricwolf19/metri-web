@@ -2,7 +2,7 @@ import type { QuizArea } from "@/lib/quiz/areas";
 
 /**
  * The knowledge quiz bank: four or more questions per (area, level) cell,
- * sixty-five in all. The first sixteen came from the app's former
+ * sixty-nine in all. The first sixteen came from the app's former
  * `src/features/quiz` bank (the web is the quiz's home now), the rest were
  * written for the web and lifted from the knowledge base, so a retake is not
  * a repeat. Bilingual copy sits beside the data (content-module convention;
@@ -18,6 +18,9 @@ import type { QuizArea } from "@/lib/quiz/areas";
  * Invariant the tests hold: every cell has at least three questions (two are
  * asked per attempt), every question has exactly four options and a `why` in
  * both languages.
+ *
+ * A new question goes at the END of the bank: a saved result names a missed
+ * question by its place in the cell (`QuizMiss.variant`).
  */
 
 type Localized = { en: string; es: string };
@@ -1204,8 +1207,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     area: "body",
     level: 3,
     prompt: {
-      en: "A natural ceiling for FFMI is around…",
-      es: "Un techo natural del FFMI ronda…",
+      en: "A natural ceiling for a man's FFMI is around…",
+      es: "Un techo natural del FFMI de un hombre ronda…",
     },
     options: [
       { en: "15", es: "15" },
@@ -1215,8 +1218,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     ],
     answer: 1,
     why: {
-      en: "Fat-free mass index normalizes lean mass to height; values near 25 mark the upper edge seen in drug-free lifters, which is why the calculator flags higher readings.",
-      es: "El índice de masa libre de grasa normaliza la masa magra a la estatura; valores cerca de 25 marcan el límite superior visto en atletas naturales, por eso la calculadora señala lecturas mayores.",
+      en: "Fat-free mass index normalizes lean mass to height; values near 25 mark the upper edge seen in drug-free men, which is why the calculator flags higher readings.",
+      es: "El índice de masa libre de grasa normaliza la masa magra a la estatura; valores cerca de 25 marcan el límite superior visto en hombres naturales, por eso la calculadora señala lecturas mayores.",
     },
   },
   {
@@ -1811,6 +1814,130 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     why: {
       en: "Every formula is a fit to a sample of lifters; the spread between them is the honest error bar. Use the range to set working loads and let heavy sets confirm it.",
       es: "Cada fórmula es un ajuste a una muestra de levantadores; la diferencia entre ellas es el margen de error honesto. Usa el rango para fijar cargas y deja que las series pesadas lo confirmen.",
+    },
+  },
+  {
+    area: "training",
+    level: 2,
+    prompt: {
+      en: "Which sets count toward your weekly volume?",
+      es: "¿Qué series cuentan para tu volumen semanal?",
+    },
+    options: [
+      {
+        en: "Every set, from the empty bar on",
+        es: "Todas, desde la barra vacía",
+      },
+      {
+        en: "Working sets, close to failure",
+        es: "Las efectivas, cerca del fallo",
+      },
+      {
+        en: "Ramp-up sets at 40% and 80%",
+        es: "Las de aproximación, a 40% y 80%",
+      },
+      {
+        en: "Only the last set of each exercise",
+        es: "Solo la última serie de cada ejercicio",
+      },
+    ],
+    answer: 1,
+    why: {
+      en: "Volume counts the hard sets your plan asks for. Ramp-up sets come before them, lighter and far from failure, so they prepare the lift and add nothing to the count.",
+      es: "El volumen cuenta las series duras que pide tu plan. Las de aproximación van antes, más ligeras y lejos del fallo: preparan el ejercicio y no suman a la cuenta.",
+    },
+  },
+  {
+    area: "training",
+    level: 2,
+    prompt: {
+      en: "On the same training program, women and men…",
+      es: "Con el mismo programa de entrenamiento, mujeres y hombres…",
+    },
+    options: [
+      {
+        en: "Need different exercises to grow at all",
+        es: "Necesitan ejercicios distintos para crecer",
+      },
+      {
+        en: "Need opposite rep ranges to gain strength",
+        es: "Necesitan rangos de reps opuestos para ganar fuerza",
+      },
+      {
+        en: "Gain muscle at a similar relative rate",
+        es: "Ganan músculo a un ritmo relativo parecido",
+      },
+      {
+        en: "Should train on different days of the week",
+        es: "Deberían entrenar en días distintos",
+      },
+    ],
+    answer: 2,
+    why: {
+      en: "Measured against where each one starts, muscle grows about the same in both. What changes is some of the numbers around training, such as calories, body fat and FFMI.",
+      es: "Medido contra el punto de partida de cada quien, el músculo crece casi igual en ambos. Lo que cambia son algunos números alrededor, como las calorías, la grasa corporal y el FFMI.",
+    },
+  },
+  {
+    area: "training",
+    level: 3,
+    prompt: {
+      en: "You're short on time and want one superset. Which pair costs you the fewest reps?",
+      es: "Tienes poco tiempo y quieres una superserie. ¿Con qué pareja pierdes menos reps?",
+    },
+    options: [
+      {
+        en: "Heavy squat and Romanian deadlift",
+        es: "Sentadilla pesada y peso muerto rumano",
+      },
+      {
+        en: "Chest fly and push-up",
+        es: "Aperturas de pecho y lagartijas",
+      },
+      {
+        en: "Lat pulldown and barbell row",
+        es: "Jalón al pecho y remo con barra",
+      },
+      {
+        en: "Biceps curl and triceps pushdown",
+        es: "Curl de bíceps y tríceps en polea",
+      },
+    ],
+    answer: 3,
+    why: {
+      en: "Opposite muscles take turns, so one rests while the other works. Pairing the same muscle costs reps, and heavy compound lifts need their full rest.",
+      es: "Los músculos opuestos se turnan, así que uno descansa mientras el otro trabaja. Juntar el mismo músculo cuesta reps, y los multiarticulares pesados necesitan su descanso completo.",
+    },
+  },
+  {
+    area: "training",
+    level: 3,
+    prompt: {
+      en: "Compared with traditional sets, drop sets…",
+      es: "Comparados con las series tradicionales, los drop sets…",
+    },
+    options: [
+      {
+        en: "Build similar muscle in less time",
+        es: "Dan un músculo parecido en menos tiempo",
+      },
+      {
+        en: "Build about twice as much muscle per set",
+        es: "Dan casi el doble de músculo por serie",
+      },
+      {
+        en: "Fit heavy squats and deadlifts best",
+        es: "Quedan mejor en sentadillas y pesos muertos pesados",
+      },
+      {
+        en: "Train endurance only, never muscle size",
+        es: "Solo entrenan resistencia, nunca el tamaño",
+      },
+    ],
+    answer: 0,
+    why: {
+      en: "Studies find about the same growth, in as little as a third of the time. That makes them useful at the end of an isolation exercise, not under a heavy bar.",
+      es: "Los estudios encuentran un crecimiento parecido, a veces en un tercio del tiempo. Por eso sirven al final de un ejercicio de aislamiento, no bajo una barra pesada.",
     },
   },
 ];

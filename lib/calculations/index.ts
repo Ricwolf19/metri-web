@@ -36,6 +36,8 @@ export {
 export type { MacroTargets } from "./energy";
 
 export {
+  FFMI_RANGES,
+  type FfmiBand,
   bmi,
   bmiCategory,
   bodyFatCategory,

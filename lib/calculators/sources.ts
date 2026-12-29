@@ -16,7 +16,7 @@ export const CALC_AUTHOR = {
 
 /** ISO date of the last content review. Bump it whenever you revise calculator
  * copy or formulas — it surfaces as "Last updated" and as `dateModified`. */
-export const CALC_LAST_REVIEWED = "2026-12-03";
+export const CALC_LAST_REVIEWED = "2026-12-28";
 
 /**
  * Calculators whose output touches health, nutrition or body composition (YMYL).
@@ -89,6 +89,12 @@ export const CALC_SOURCES: Record<CalcId, Citation[]> = {
   ffmi: [
     {
       text: "Kouri EM, Pope HG, Katz DL, Oliva P. Fat-free mass index in users and nonusers of anabolic-androgenic steroids. Clin J Sport Med. 1995;5(4):223-228.",
+    },
+    {
+      text: "Kudsk KA, Munoz-Del-Rio A, Busch RA, Kight CE, Schoeller DA. Stratification of fat-free mass index percentiles for body composition based on National Health and Nutrition Examination Survey III bioelectric impedance data. JPEN J Parenter Enteral Nutr. 2017;41(2):249-257.",
+    },
+    {
+      text: "Harty PS, Zabriskie HA, Stecker RA, et al. Upper and lower thresholds of fat-free mass index in a large cohort of female collegiate athletes. J Sports Sci. 2019;37(20):2381-2388.",
     },
   ],
   water: [
