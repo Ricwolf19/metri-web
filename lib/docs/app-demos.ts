@@ -11,7 +11,6 @@ import { isOneOf } from "@/lib/utils";
 export const APP_DEMO_IDS = [
   "set-row",
   "effort",
-  "suggestion",
   "plates",
   "effort-check",
   "rest",
@@ -57,16 +56,6 @@ export const APP_DEMO_COPY: Record<AppDemoId, Record<Locale, DemoCopy>> = {
     es: {
       title: "RIR y RPE",
       body: "En la guía de la app eliges qué tan exigente fue una serie y ves el mismo esfuerzo leído como repeticiones en reserva y como RPE.",
-    },
-  },
-  suggestion: {
-    en: {
-      title: "The suggested load",
-      body: "In the app's guide you change last session's set and watch the next suggestion go up, hold or drop.",
-    },
-    es: {
-      title: "La carga sugerida",
-      body: "En la guía de la app cambias la serie de la sesión anterior y ves cómo la siguiente sugerencia sube, se queda o baja.",
     },
   },
   plates: {

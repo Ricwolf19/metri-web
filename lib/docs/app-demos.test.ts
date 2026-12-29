@@ -22,7 +22,6 @@ describe("AppDemo ids", () => {
     expect(APP_DEMO_IDS).toEqual([
       "set-row",
       "effort",
-      "suggestion",
       "plates",
       "effort-check",
       "rest",
