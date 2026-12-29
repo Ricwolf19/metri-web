@@ -109,8 +109,8 @@ type PhoneChromeProps = {
  *   menu) and scrolls away with it, then the tab's jump row where it has one
  *   (pinned at the top while the screen is scrolled, never hiding), over the
  *   docked tab bar (full width, solid, a hairline on top that is also sync's
- *   line, bare while sync is paused; the active tab's icon pops into a lime
- *   pill), or
+ *   line, bare while the app's `SYNC_PAUSED` holds; the active tab's icon
+ *   pops into a lime pill), or
  * - a nested screen: its fixed top bar, content pinned under it and the
  *   scrolling content, with no tab bar.
  * Nothing floats and nothing hides on scroll. The app is dark only, so the

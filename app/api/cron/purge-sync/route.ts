@@ -20,7 +20,7 @@ import { purgeTombstones } from "@/lib/sync/store";
  * second device never saw, and resuming sync would let those rows come back to
  * life from it. Nothing is pushed during the pause either, so tombstones do not
  * pile up. The cron still answers 200 (it is scheduled, not broken) and purges
- * nothing. Do not "fix" this into running: see `docs/sync.md`, the pause note.
+ * nothing. Do not "fix" this into running: see `docs/sync.md`, "Before sync resumes".
  *
  * RESUMING: the purge must NOT come back the day sync does. Every tombstone written
  * before the pause has aged through it with no device pulling, so the first purge

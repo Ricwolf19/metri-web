@@ -14,8 +14,9 @@ import { sectionCopy } from "@/lib/seo/pages";
  * in numbers), then the client flow. The intro is static: it is what the
  * page's HTML carries and what the flow shows while it reads the session and
  * any saved plan (Start waits), then a returning reader's plan takes its
- * place under the same hero. The guide titles the steps link are resolved
- * here (the docs are read off disk on the server).
+ * place under the same hero. The entrance rises on a wrapper outside the
+ * Suspense, so that swap never replays it. The guide titles the steps link are
+ * resolved here (the docs are read off disk on the server).
  */
 export const RoadmapView = ({ locale }: { locale: Locale }) => {
   const t = createT(locale);

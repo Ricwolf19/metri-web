@@ -26,6 +26,9 @@ import type { CatalogFood, FoodCategory } from "./types";
  * Food Facts, ODbL) by name and brand, with the same folding, or by barcode
  * when the query is 8 to 14 digits: a separate group (`packaged`), never
  * mixed into the catalogue's list.
+ *
+ * The app asks it too, with `q` and `locale` only, so `CatalogSearch` is a
+ * contract: add fields, never rename one.
  */
 
 /** One hit, as the index lists it. */

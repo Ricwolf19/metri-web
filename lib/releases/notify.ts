@@ -193,7 +193,8 @@ const checkGuard = async (release: AppRelease): Promise<EmailHold | null> => {
  * while the guard allows (`emailHold`: the newest stable release, above
  * every version already emailed). A replay after a clean announcement
  * refreshes the row and emails nobody; a replay after a partial failure
- * resumes from the saved cursor, so nobody is mailed twice.
+ * resumes from the saved cursor, so nobody is mailed twice. No cron resumes
+ * one: the app's `release-finish.yml` or the admin's button does.
  */
 export const notifyRelease = async (tag: string): Promise<NotifyOutcome> => {
   const fetched = await fetchReleaseByTag(tag);

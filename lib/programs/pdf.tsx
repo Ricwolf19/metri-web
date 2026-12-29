@@ -33,7 +33,8 @@ import { programPath } from "./library";
  * A program or a warm-up on paper: ink on white, A4, to print and write on.
  * The app prints the same sheet for a program (app
  * `src/features/print/program-sheet.ts`): every split a table, every week a
- * column, an empty box per set for the weight.
+ * column, an empty box per set for the weight. After a layout change, look at
+ * every program in both languages: the tests only catch a page that throws.
  */
 
 registerPdfFonts();

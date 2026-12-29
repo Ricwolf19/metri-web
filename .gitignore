@@ -43,6 +43,9 @@ next-env.d.ts
 # local tooling scratch (email previews, screenshots, etc.)
 /tmp/
 
+# specs, tickets and grilling state (docs/agents/issue-tracker.md)
+/.scratch/
+
 # playwright
 /test-results/
 /playwright-report/

@@ -20,8 +20,8 @@ export type QuizAttemptRow = {
   createdAt: Date;
 };
 
-/** Persist one finished attempt for an account (Premium: the web's twin of the
- * app's local result, kept as history). */
+/** Persist one finished attempt for an account (any plan keeps its
+ * history). */
 export const saveAttempt = async (
   userId: string,
   scores: QuizScores,

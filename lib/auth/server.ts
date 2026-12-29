@@ -69,7 +69,7 @@ type SendAuthEmailArgs = {
 
 /**
  * Send a transactional email via Resend. **Never throws** — failures are
- * logged with a stable `[auth]` prefix so we can grep Vercel logs after a
+ * logged as `auth.email.*` so we can grep Vercel logs after a
  * "the user didn't get the email" report. Better Auth swallows the throw
  * anyway (the user row is already committed), so propagating only promises
  * silent drops; an explicit log line is the only way to find the missing
@@ -142,7 +142,7 @@ const deliverAuthEmail = async (
  * Verification email for a freshly-created account. Better Auth invokes this
  * from `databaseHooks.user.create.after` once the row exists with
  * `emailVerified: false`. `deliverAuthEmail` never throws — failures land in
- * Vercel logs under `[auth] send-failed` so we can debug "user didn't get
+ * Vercel logs as `auth.email.send-failed` so we can debug "user didn't get
  * the email" reports without having to ask the user to dig through their
  * inbox tab.
  */
@@ -173,7 +173,7 @@ const sendVerificationEmail = async ({
 /**
  * Password-reset email. `deliverAuthEmail` logs failures instead of throwing,
  * keeping this handler symmetric with the verification path so debug logs
- * live in the same `[auth]` namespace.
+ * live in the same `auth.email.*` namespace.
  */
 const sendResetPassword = async ({
   user: target,

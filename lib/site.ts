@@ -1,6 +1,6 @@
 /**
  * Single source of truth for external links and app-store availability.
- * Flip `appStatus` to "live" and fill the URLs when the mobile app ships.
+ * Flip `appDistribution.status` to "live" and fill the URLs when the mobile app ships.
  */
 
 const repos = {
@@ -16,7 +16,8 @@ export const mobileAppRepo = repos.app;
 
 export type AppStatus = "development" | "beta" | "live";
 
-/** @see lib/releases/AGENTS.md */
+/** `status` sets what the Download page offers: coming soon, the beta's APK or
+ * the stores. */
 export const appDistribution = {
   status: "beta" as AppStatus,
   ios: {
@@ -26,8 +27,9 @@ export const appDistribution = {
     testflight: null as string | null,
   },
   android: {
-    /** Play Store URL once published. The APK has no fixed URL —
-     * @see lib/releases/AGENTS.md */
+    /** Play Store URL once published. The APK has no fixed URL:
+     * link `/download/apk`, never GitHub's `releases/latest/…`, since a
+     * release exists well before its APK is attached. */
     url: null as string | null,
   },
 } as const;
