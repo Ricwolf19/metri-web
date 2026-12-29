@@ -39,6 +39,7 @@ export const POST = async (req: Request) => {
       await pullSince(access.userId, parsed.since, parsed.deviceId),
     );
   } catch (error) {
+    // Reported, then flattened, as in push: the client fails silently.
     event.error("sync.pull-failed", { userId: access.userId, error });
     Sentry.captureException(error);
     return NextResponse.json({ error: "sync_failed" }, { status: 500 });

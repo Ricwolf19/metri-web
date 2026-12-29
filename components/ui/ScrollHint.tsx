@@ -19,7 +19,8 @@ const TOLERANCE = 2;
  * The edges are attributes written straight onto this root, so scrolling
  * never re-renders. A scroller holding anything absolutely positioned (an
  * `sr-only` label) must be `relative` itself, or that piece escapes its clip
- * and widens the page.
+ * and widens the page. Inside a flex item or an `auto` grid track, give this
+ * root `grid grid-cols-1`, or the row's own width widens the page.
  */
 export const ScrollHint = ({
   children,

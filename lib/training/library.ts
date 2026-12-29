@@ -20,7 +20,8 @@ import {
  * labels and the links are the site's own.
  */
 
-/** The day the library's content last changed: its sitemap `<lastmod>`. */
+/** The day the library's content last changed: its sitemap `<lastmod>`. Move
+ * it when a copy from the app changes what the pages say. */
 export const EXERCISES_UPDATED_ON = "2026-12-28";
 
 /** The index's sections, top to bottom. */

@@ -85,7 +85,7 @@ const useOnScreen = (ref: React.RefObject<HTMLElement | null>) => {
  * tap docks the card under the figure. The two glass cards move by drag
  * (`DragCard`). The server renders Sunday, the full week, which is also what
  * reduced motion and the pause hold. A list carries the same numbers for
- * screen readers.
+ * screen readers. It is the hero's one script: no canvas, WebGL or library.
  *
  * Each loop alternates the app's two figures: after Sunday's hold the other
  * sex cross-fades in and Monday starts on it. The server renders the male one

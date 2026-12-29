@@ -28,7 +28,7 @@ export const generateStaticParams = () => foodStaticParams().slice(0, 1);
 
 /** A shared food at an amount: noindex, its card in the preview. The only
  * food page whose metadata reads the query, which is why it isn't the food
- * page itself (`app/AGENTS.md`). */
+ * page itself (`docs/routes.md`). */
 export const generateMetadata = async ({
   params,
   searchParams,

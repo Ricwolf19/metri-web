@@ -9,6 +9,9 @@ import * as schema from "./schema";
  * Drizzle client over Neon's serverless HTTP driver. Constructed lazily on first
  * use — no fallback connection string — so the static site builds and serves
  * without a database. Touching `db` without DATABASE_URL throws a clear error.
+ *
+ * `db.transaction()` always throws on this driver, though it typechecks: use
+ * `db.batch()` (docs/adr/0001-neon-http-driver.md).
  */
 type DB = ReturnType<typeof drizzle<typeof schema>>;
 

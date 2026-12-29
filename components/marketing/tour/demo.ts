@@ -12,8 +12,8 @@
  *
  * Today is Wednesday 18 November 2026, 18:42: Side B of Phase 2 is today's
  * training. Home offers to start it, Train shows it under way, and Metrics
- * reads the day once it is finished (no session runs on a tab). Dinner is
- * still to come.
+ * reads the day once it is finished (no session runs on a tab, or that tab
+ * would carry the app's session bar). Dinner is still to come.
  * Monday was trained, Friday 6 November was the last missed planned day.
  */
 
