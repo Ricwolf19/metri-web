@@ -31,7 +31,11 @@ export const FocusLinks = ({
   const versions = focusVersions(programId);
   if (!versions.length) return null;
   return (
-    <nav aria-label={t("programs.focus.label")} className={className}>
+    <div
+      role="group"
+      aria-label={t("programs.focus.label")}
+      className={className}
+    >
       <p aria-hidden className="text-sm text-ink-300">
         {t("programs.focus.label")}
       </p>
@@ -54,6 +58,6 @@ export const FocusLinks = ({
       {hint ? (
         <p className="mt-2 text-sm text-ink-300">{t("programs.focus.hint")}</p>
       ) : null}
-    </nav>
+    </div>
   );
 };

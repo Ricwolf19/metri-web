@@ -3054,7 +3054,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
         "**Levantar la cadera** del asiento para abrir más.",
       ],
       notes: [
-        "Trabaja sobre todo la parte alta y lateral del glúteo; acompaña a la sentadilla y al hip thrust, no los sustituye.",
+        "Trabaja sobre todo la parte alta y lateral del glúteo. Acompaña a la sentadilla y al hip thrust, pero no los sustituye.",
       ],
     },
     en: {
@@ -3074,7 +3074,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
         "**Lifting the hips** off the seat to open further.",
       ],
       notes: [
-        "It works mostly the upper, outer glutes; it goes with the squat and the hip thrust, it does not replace them.",
+        "It works mostly the upper, outer glutes. It goes with the squat and the hip thrust, but does not replace them.",
       ],
     },
   },
