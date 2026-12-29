@@ -216,6 +216,7 @@ describe("calorieDeficit", () => {
       dailyKcal: 550,
       weeks: 10,
       months: 2.3,
+      tooFast: false,
     });
   });
 
@@ -226,6 +227,7 @@ describe("calorieDeficit", () => {
       dailyKcal: 1100,
       weeks: 5,
       months: 1.2,
+      tooFast: false,
     });
   });
 

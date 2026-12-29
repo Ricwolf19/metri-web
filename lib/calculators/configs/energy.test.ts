@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { tdeeConfig } from "./energy";
+import { KG_PER_LB } from "@/lib/calculations";
+
+import { deficit, tdeeConfig } from "./energy";
 
 // The TDEE calculator's cut and bulk rows start 10 % under and over maintenance, the
 // TDEE guide's starting point: a fixed −500 kcal was a 20 % deficit on a light lifter's budget.
@@ -32,5 +34,31 @@ describe("the TDEE calculator's phase rows", () => {
       cut: "2,191 kcal",
       bulk: "2,677 kcal",
     });
+  });
+});
+
+describe("the calorie deficit calculator's note", () => {
+  const note = (current: number, goal: number, rate: number) =>
+    deficit.compute({ current, goal, rate })?.noteKey;
+
+  it("warns above 1 % of body weight a week, for a light person first", () => {
+    // 1 kg a week is 1.8 % of 55 kg and 0.9 % of 110 kg.
+    expect(note(55, 50, 1)).toBe("calc.deficit.fast");
+    expect(note(110, 90, 1)).toBe("calc.deficit.lose");
+  });
+
+  it("says nothing at 1 % exactly", () => {
+    for (const weight of [70, 90, 110])
+      expect(note(weight, 60, weight / 100), `${weight} kg`).toBe(
+        "calc.deficit.lose",
+      );
+    // 1.5 lb a week at 150 lb, as the page holds it in kg.
+    expect(note(150 * KG_PER_LB, 60, 1.5 * KG_PER_LB)).toBe(
+      "calc.deficit.lose",
+    );
+  });
+
+  it("never warns about a gain", () => {
+    expect(note(55, 60, 1)).toBe("calc.deficit.gain");
   });
 });

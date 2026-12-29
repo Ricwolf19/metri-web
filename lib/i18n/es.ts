@@ -1012,6 +1012,8 @@ export const es: Record<TranslationKey, string> = {
   "calc.hr.z5": "Z5 · Máximo",
   "calc.deficit.lose": "Pérdida de grasa",
   "calc.deficit.gain": "Ganancia de peso",
+  "calc.deficit.fast":
+    "Más del 1% de tu peso por semana. Un ritmo más lento conserva más músculo.",
   "calc.met.walking": "Caminar",
   "calc.met.running": "Correr",
   "calc.met.cycling": "Ciclismo",
