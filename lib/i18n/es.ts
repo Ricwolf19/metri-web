@@ -2429,6 +2429,12 @@ export const es: Record<TranslationKey, string> = {
   "programs.fit.tip.reserve": "Aprende a leer tu esfuerzo",
   "programs.fit.tipBody.reserve":
     "Después de cada serie, di cuántas repeticiones limpias te quedaban. De vez en cuando, lleva un ejercicio seguro al fallo y mira qué tan cerca estabas.",
+  "programs.focus.label": "Enfoque",
+  "programs.focus.balanced": "Equilibrado",
+  "programs.focus.lower": "Tren inferior",
+  "programs.focus.upper": "Tren superior",
+  "programs.focus.hint":
+    "Elige qué quieres entrenar más desde la semana 5. Si nunca has entrenado, empieza con Equilibrado.",
   "programs.gym": "Para el gimnasio",
   "programs.gymHint": "Con barra, máquinas y poleas.",
   "programs.home": "Entrena en casa",

@@ -59,6 +59,8 @@ export type CatalogExercise = {
  * - Rows and pulls: biceps, the rear delts or the mid back, and the grip
  *   (forearms) wherever a bar or handle holds the load, never a band.
  *   Bent-over rows hold the hinge on the erectors (their abs barely work).
+ * - Glute kickback: the hamstrings help extend the hip, with no load on the
+ *   trunk. The hip abduction is an isolation: one joint, one muscle.
  * - Curls: the forearms (brachioradialis). Pullovers: the triceps' long head.
  * - Isolation (raises, flies, crunches, leg curls, extensions, calf raises)
  *   keeps its one muscle: the app's `legacyRestFor` reads the secondary count,
@@ -1120,5 +1122,25 @@ export const EXERCISE_CATALOG: readonly CatalogExercise[] = [
     primaryMuscles: ["triceps"],
     secondaryMuscles: [],
     equipment: "band",
+  },
+
+  // ── Glutes on their own (seed v23) ───────────────────────────────────────
+  {
+    id: "hip-abduction-machine",
+    name: "Machine Hip Abduction",
+    category: "legs",
+    primaryMuscles: ["glutes"],
+    secondaryMuscles: [],
+    equipment: "machine",
+  },
+  {
+    // `cable-kickback` is the triceps one: this name always says "glute".
+    id: "cable-glute-kickback",
+    name: "Cable Glute Kickback",
+    category: "legs",
+    primaryMuscles: ["glutes"],
+    secondaryMuscles: ["hamstrings"],
+    equipment: "cable",
+    unilateral: true,
   },
 ];

@@ -109,6 +109,11 @@ _Avoid_: exercise database
 A built-in training plan of several weeks.
 _Avoid_: plan, preset, template
 
+**Focus**:
+The half of the body a program gives more sets to: balanced, lower body or upper body. Each focus is
+its own program, listed as one.
+_Avoid_: variant, goal
+
 **Program phase**:
 A stretch of weeks in a program with one purpose, made of one or more routines.
 _Avoid_: phase on its own, block

@@ -345,6 +345,15 @@ export const EXERCISE_NAMES: Record<string, Record<Locale, string>> = {
     es: "Extensiones de tríceps con banda",
     en: "Band Pushdown",
   },
+  // Glutes on their own (seed v23)
+  "hip-abduction-machine": {
+    es: "Abducción de cadera en máquina",
+    en: "Machine Hip Abduction",
+  },
+  "cable-glute-kickback": {
+    es: "Patada de glúteo en polea",
+    en: "Cable Glute Kickback",
+  },
 };
 
 const CATALOG_NAMES = new Map(EXERCISE_CATALOG.map((e) => [e.id, e.name]));

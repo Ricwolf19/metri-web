@@ -2375,6 +2375,12 @@ export const en = {
   "programs.fit.tip.reserve": "Learn to read your effort",
   "programs.fit.tipBody.reserve":
     "After each set, say how many clean reps you had left. Now and then, take a safe exercise to failure and see how close you were.",
+  "programs.focus.label": "Focus",
+  "programs.focus.balanced": "Balanced",
+  "programs.focus.lower": "Lower body",
+  "programs.focus.upper": "Upper body",
+  "programs.focus.hint":
+    "Choose what you want to train more from week 5. If you have never trained, start with Balanced.",
   "programs.gym": "For the gym",
   "programs.gymHint": "Built around a barbell, machines and cables.",
   "programs.home": "Train at home",
