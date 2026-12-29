@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
  * explanation opens, the next question has more choices), so controls placed
  * after it would land somewhere else on every step and the pointer would have
  * to chase them; up here they hold still, however tall the step below gets.
+ * Render them on every step, disabled rather than hidden, so none ever moves.
  * The page background at high opacity, blurred, lets the step scroll under it
  * cleanly.
  *

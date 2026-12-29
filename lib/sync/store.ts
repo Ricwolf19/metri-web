@@ -12,7 +12,7 @@ import { LIMITS, type PushDeletion, type PushRow } from "@/lib/sync/contract";
  * reads by `serverUpdatedAt`. `userId` is always the session's, never the
  * payload's; everything else goes through `lib/sync/contract` first.
  *
- * @see docs/sync.md for the protocol and its invariants.
+ * @see docs/sync.md for what spans both repos.
  */
 
 const CHUNK = 200;
@@ -73,7 +73,7 @@ export const applyPush = async (
           // LWW, strictly newer (`>`): an equal timestamp is an echo, and
           // accepting it would re-stamp `serverUpdatedAt` and force every
           // other device to re-download history. `contract.ts` clamps future
-          // timestamps. See docs/sync.md → "Rules the server enforces".
+          // timestamps.
           setWhere: sql`excluded.updated_at > ${syncRow.updatedAt}`,
         }),
     );
@@ -148,8 +148,7 @@ export const pullSince = async (
 };
 
 /** Correctness bound, not a tuning knob: a device offline longer than this
- * never hears the deletion and a later local edit pushes the row back to life.
- * See docs/sync.md → "Tombstone purge". */
+ * never hears the deletion and a later local edit pushes the row back to life. */
 const TOMBSTONE_RETENTION_DAYS = 90;
 
 /** Delete tombstones older than the retention window (live rows are never

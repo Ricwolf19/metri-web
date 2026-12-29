@@ -1,16 +1,17 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
 /**
- * The guides point at code and at each other instead of restating either, so a
+ * The docs point at code and at each other instead of restating either, so a
  * pointer that leads nowhere is the way they rot. This holds every link, every
- * heading it names, every repo path in backticks, and every guide to a row in
- * the root's table. A path after the word "app" is in the mobile repo and is
- * left alone.
+ * heading it names, every repo path in backticks, and the layout the root
+ * guide describes ("Where a fact lives"): one `AGENTS.md`, at the root, whose
+ * table leads to every doc in `docs/`.
+ * A path after the word "app" is in the mobile repo and is left alone.
  */
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
@@ -26,7 +27,11 @@ const tracked = execFileSync(
 const DOCS = tracked.filter(
   (file) => file.endsWith(".md") && !file.startsWith("lib/foods/data/"),
 );
-const GUIDES = DOCS.filter((file) => file.endsWith("AGENTS.md"));
+const RECORDS = DOCS.filter((file) => file.startsWith("docs/adr/"));
+/** Everything in `docs/` but the decision records, which the area docs cite. */
+const LISTED = DOCS.filter(
+  (file) => file.startsWith("docs/") && !RECORDS.includes(file),
+);
 const CODE = tracked.filter((file) => /\.(ts|tsx|mjs)$/.test(file));
 
 const read = (file: string) => readFileSync(join(ROOT, file), "utf8");
@@ -67,7 +72,7 @@ const missingPaths = (file: string) =>
     .map((m) => m[2])
     .filter((path) => !existsSync(join(ROOT, path)));
 
-describe("the agent guides", () => {
+describe("the agent docs", () => {
   it.each(DOCS)("%s points only at what exists", (file) => {
     expect({ links: brokenLinks(file), paths: missingPaths(file) }).toEqual({
       links: [],
@@ -75,16 +80,34 @@ describe("the agent guides", () => {
     });
   });
 
-  it.each(GUIDES)("%s loads in Claude Code", (file) => {
-    expect(read(join(dirname(file), "CLAUDE.md")).trim()).toBe("@AGENTS.md");
+  it("load in Claude Code from the root", () => {
+    expect(read("CLAUDE.md").trim()).toBe("@AGENTS.md");
   });
 
-  it("are all reachable from the root's table", () => {
+  it("hang off one AGENTS.md and one CLAUDE.md, at the root", () => {
+    const nested = DOCS.filter((file) => /\/(AGENTS|CLAUDE)\.md$/.test(file));
+    expect(nested).toEqual([]);
+  });
+
+  it("are all reachable from the root", () => {
     const root = read("AGENTS.md");
-    const unlisted = GUIDES.filter(
-      (file) => file !== "AGENTS.md" && !root.includes(`](${file})`),
+    const unlisted = [...LISTED, "GLOSSARY.md"].filter(
+      (file) => !root.includes(`](${file})`),
     );
     expect(unlisted).toEqual([]);
+  });
+
+  it("cite every decision record, each with its own number", () => {
+    const uncited = RECORDS.filter(
+      (record) =>
+        !["AGENTS.md", ...LISTED].some((file) =>
+          read(file).includes(`adr/${basename(record)})`),
+        ),
+    );
+    const numbers = RECORDS.map((file) => basename(file).slice(0, 4));
+    expect(uncited).toEqual([]);
+    expect(numbers.every((n) => /^\d{4}$/.test(n))).toBe(true);
+    expect(new Set(numbers).size).toBe(numbers.length);
   });
 
   it("are where the code's comments say", () => {

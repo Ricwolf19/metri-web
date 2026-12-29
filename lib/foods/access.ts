@@ -11,11 +11,11 @@ import { fdcStatus } from "./fdc";
 
 /**
  * Who may use `GET /api/foods/search` and `GET /api/foods/<fdcId>`: anyone,
- * no session (the data is public domain), within an hourly allowance per
- * address that protects the FDC key's 1,000 requests an hour. The CDN answers
- * a repeated URL without reaching this code, so only what reaches the
- * function is counted. The address is counted hashed, never stored as it
- * came, and never beside the words searched.
+ * no session (owner's call, 2026-12-21: the data is public domain), within an
+ * hourly allowance per address that protects the FDC key's 1,000 requests an
+ * hour. The CDN answers a repeated URL without reaching this code, so only what
+ * reaches the function is counted. The address is counted hashed, never stored
+ * as it came, and never beside the words searched.
  */
 
 /** Requests per address per hour that reach the function, searches and foods together.

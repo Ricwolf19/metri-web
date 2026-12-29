@@ -63,8 +63,9 @@
   --color-water: rgb(var(--water));
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  /* JetBrains Mono carries the "machine" voice: nav, kickers, labels,
-   * numbers, badges. Geist Sans carries everything meant to be read. */
+  /* JetBrains Mono carries the "machine" voice: nav, kickers, small tags,
+   * numbers, hashes. Geist Sans carries everything meant to be read, buttons,
+   * tabs and form labels included. */
   --font-mono:
     var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -711,7 +712,8 @@ summary {
 }
 
 /*
- * Open and close for site chrome, keyed off Radix's `data-state`. Radix keeps
+ * Open and close for site chrome, keyed off Radix's `data-state`. In CSS
+ * because the chrome sits outside any `MotionProvider`. Radix keeps
  * a closing node mounted until its `data-state=closed` animation ends, so each
  * pair is an entrance and a quicker exit. Reduced motion turns both into an
  * instant (the rule at the end of this file) and the node still unmounts.

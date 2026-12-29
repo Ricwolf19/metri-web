@@ -13,7 +13,7 @@ import { searchPage, searchQuery } from "@/lib/foods/query";
 /**
  * GET /api/foods/search?q=<words>&page=<0..9> — USDA FoodData Central's
  * search, public (no session): the site's online section and the app's, for
- * its account holders (`lib/foods/AGENTS.md`).
+ * its account holders (`docs/foods.md`).
  *
  * 200 `{ foods: FoodSummary[], page, hasMore }`, a day at the CDN · 400
  * `bad_request` (fewer than two characters, or a page out of range) · 429

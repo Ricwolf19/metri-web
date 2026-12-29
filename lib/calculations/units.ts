@@ -17,8 +17,7 @@ export const kgToLb = (kg: number): number =>
 /**
  * Kitchen and gym amounts: mass and volume, each unit by its exact legal
  * definition (the 1959 pound and ounce, the US customary fluid ounce, cup,
- * tablespoon and teaspoon). Web-only for now: the app has the lb ↔ kg
- * converter and not this one, so there is nothing on its side to mirror.
+ * tablespoon and teaspoon). The app's `AMOUNT_UNITS`, 1:1.
  */
 export const AMOUNT_UNITS = {
   kg: { dimension: "mass", base: 1000 },

@@ -17,7 +17,8 @@ import type { MuscleHead } from "@/lib/training/muscles";
  * mirrors, so the email, the PDF and `/account/body` cannot disagree.
  *
  * Rules, not a model: the numbers stay reproducible and no health data leaves
- * for a third party to interpret. Observations are worded as observations.
+ * for a third party to interpret. Observations are worded as observations,
+ * never as medical advice.
  */
 
 /** Below all three, a month has too little in it to report on. */

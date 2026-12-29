@@ -11,30 +11,28 @@ is in the mobile repo, checked out beside this one at `../metri-mobile`.
 
 ## Read before touching
 
-| Touching                                                                | Read                                                               |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| **anything the app has too** (math, ids, tokens, copy, an API it calls) | [`docs/two-repos.md`](docs/two-repos.md)                           |
-| a route, metadata, Open Graph, JSON-LD, `proxy.ts`                      | [`app/AGENTS.md`](app/AGENTS.md)                                   |
-| any component                                                           | [`components/AGENTS.md`](components/AGENTS.md)                     |
-| the landing, the app tour, the app phones                               | [`components/marketing/AGENTS.md`](components/marketing/AGENTS.md) |
-| a calculator, its math, its prefill                                     | [`lib/calculators/AGENTS.md`](lib/calculators/AGENTS.md)           |
-| a guide, the glossary, citations, an MDX component                      | [`content/docs/AGENTS.md`](content/docs/AGENTS.md)                 |
-| the exercise library, the catalog, the programs and warm-ups            | [`lib/training/AGENTS.md`](lib/training/AGENTS.md)                 |
-| the food library, `/api/foods/*`                                        | [`lib/foods/AGENTS.md`](lib/foods/AGENTS.md)                       |
-| the knowledge check                                                     | [`lib/quiz/AGENTS.md`](lib/quiz/AGENTS.md)                         |
-| the roadmap                                                             | [`lib/roadmap/AGENTS.md`](lib/roadmap/AGENTS.md)                   |
-| sign-up, sign-in, sessions, photos, any email to an account             | [`lib/auth/AGENTS.md`](lib/auth/AGENTS.md)                         |
-| `/admin`, its analytics, any `listkit` list, the admin's messages       | [`app/admin/AGENTS.md`](app/admin/AGENTS.md)                       |
-| app releases, the Download page, the release email                      | [`lib/releases/AGENTS.md`](lib/releases/AGENTS.md)                 |
-| the monthly email and its PDF                                           | [`lib/reports/AGENTS.md`](lib/reports/AGENTS.md)                   |
-| sync (`app/api/sync`, `lib/sync`), the purge cron                       | [`docs/sync.md`](docs/sync.md)                                     |
-| env vars, storage setup, crons, deploy, browser tests                   | [`docs/development.md`](docs/development.md)                       |
-| metri.info, or any change from 2027-05-30 on                            | [`docs/old-domain.md`](docs/old-domain.md)                         |
+| Touching                                                                              | Read                                                           |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| **anything the app has too** (math, ids, tokens, copy, an API it calls), app releases | [`docs/two-repos.md`](docs/two-repos.md)                       |
+| a route, metadata, Open Graph, JSON-LD, `proxy.ts`                                    | [`docs/routes.md`](docs/routes.md)                     |
+| `/admin`, its analytics, any `listkit` list, the operator's messages                  | [`docs/admin.md`](docs/admin.md)                       |
+| any component, a step flow (the knowledge check, the roadmap)                         | [`docs/components.md`](docs/components.md) |
+| the landing, the app tour, the app phones                                             | [`docs/marketing.md`](docs/marketing.md) |
+| a guide, the readers' glossary, citations, an MDX component                           | [`docs/guides.md`](docs/guides.md)             |
+| sign-up, sign-in, sessions, photos, any email to an account                           | [`docs/auth.md`](docs/auth.md)                         |
+| the food library, `/api/foods/*`                                                      | [`docs/foods.md`](docs/foods.md)                       |
+| sync (`app/api/sync`, `lib/sync`), the purge cron                                     | [`docs/sync.md`](docs/sync.md)                                 |
+| photo storage setup, the README's screenshots                                         | [`docs/development.md`](docs/development.md)                   |
+| metri.info, or any change from 2027-05-30 on                                          | [`docs/old-domain.md`](docs/old-domain.md)                     |
+| a name for a concept (an id, copy, an issue, a doc)                                   | [`GLOSSARY.md`](GLOSSARY.md)                                   |
+| a technical choice that looks odd, before changing it                                 | [`docs/adr`](docs/adr)                                         |
+
+Anything else has no doc: its rules are in the headers of its modules.
 
 ## Working here
 
 - **Bun** installs and runs scripts (`package.json` lists them); Vercel builds on Node.
-- **`bun run verify` is the gate**: CI runs the same.
+- **`bun run verify` is the gate**. CI adds `bun run knip` and a secret scan.
 - **Migrations are authored locally** with `bun run db:generate` and committed; the deploy applies
   them. CI only ever reads `drizzle/`.
 - **`cookies()`, `headers()` and route `params` are async**, and Cache Components is on.
@@ -45,14 +43,35 @@ is in the mobile repo, checked out beside this one at `../metri-mobile`.
 
 **The code is the source of truth.** What a module does and why goes in its doc comment, beside
 the thing that would make it wrong; numbers, layouts, file lists and prop names stay in the code.
-A guide holds only what reading the code can't tell you:
+The rest has one home each, and everywhere else points:
 
-- an **owner's call** (dated), a rule that spans files, a contract with the other repo;
-- a **gotcha** that cost an incident, and a pointer to the module or test that holds a rule.
+- **`docs/<area>.md`**, all in one flat folder as in the app's repo: an area's rules that reading its
+  code can't tell you. An owner's call (dated), a rule that spans files, a contract with the other
+  repo, a gotcha that cost an incident.
+- **`docs/adr`**: why we made a choice that is hard to reverse. The area's doc states the rule and
+  links the record.
+- **`GLOSSARY.md`**: what a word means.
 
-A guide is an `AGENTS.md` beside its code with a sibling `CLAUDE.md` (`@AGENTS.md`), and a row in
-the table above. Each fact has one home; everywhere else points. `lib/agent-docs.test.ts` fails on
-a pointer that leads nowhere. `README.md` and `README.es.md` are for people: change them together.
+This is the repo's one `AGENTS.md`, and nothing loads a doc for you: the table above is the only way
+in, so a new doc gets a row there. `lib/agent-docs.test.ts` fails on a pointer that leads nowhere.
+`README.md` and `README.es.md` are for people: change them together.
+
+## Agent skills
+
+### Issue tracker
+
+Local files in `.scratch/<feature>/` or public GitHub issues: ask the dev which, once per feature.
+**Before a grilling session, a spec or a ticket, and to resume one**, read
+[`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md): the feature's `state.md` carries it
+from one session to the next.
+
+### Triage labels
+
+The five default role names. See [`docs/agents/triage-labels.md`](docs/agents/triage-labels.md).
+
+### Domain docs
+
+Single-context. See [`docs/agents/domain.md`](docs/agents/domain.md).
 
 ## Invariants
 
@@ -68,8 +87,8 @@ a pointer that leads nowhere. `README.md` and `README.es.md` are for people: cha
 
 ### Data
 
-- **Never call `db.transaction()`**: the neon-http driver throws unconditionally, which took
-  production down. Use `db.batch()`.
+- **Atomic writes use `db.batch()`**, never `db.transaction()`: our driver throws on it
+  ([why](docs/adr/0001-neon-http-driver.md)).
 - **Page-load reads of account data are `GET /api/me/*`** built with `serveOwn`, read through
   `readOwn` (its header says why a server action breaks). Server actions are for a person's
   clicks; catch their rejection.

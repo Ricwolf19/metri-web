@@ -14,7 +14,7 @@ import { foodId } from "@/lib/foods/query";
 /**
  * GET /api/foods/<fdcId> — one USDA FoodData Central food per 100 g with its
  * weighed portions: what the app saves when a lifter picks an online result,
- * and the site's dialog (`lib/foods/AGENTS.md`). Public, no session.
+ * and the site's dialog (`docs/foods.md`). Public, no session.
  *
  * 200 `{ food: FoodDetail }`, a day at the CDN · 400 `bad_request` · 404
  * `not_found` (no such food, or no energy and macros to save) · 429
