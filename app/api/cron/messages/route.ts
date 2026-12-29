@@ -13,7 +13,8 @@ const BUDGET_MS = 270_000;
 /**
  * GET /api/cron/messages: sends the admin's messages that are due today and
  * goes on with any a quota or a failure cut short. Once a day (`vercel.json`),
- * the most a Hobby cron runs: a message is scheduled by day, never by hour.
+ * the most a Hobby cron runs, and Resend's batch endpoint takes no schedule: a
+ * message is scheduled by day, never by hour.
  */
 export const GET = async (req: Request) => {
   if (!isCronRequest(req))

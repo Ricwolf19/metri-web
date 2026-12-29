@@ -198,7 +198,8 @@ export const syncRow = pgTable(
     origin: text("origin"),
     /** Client content-modified time — the LWW comparison key. */
     updatedAt: timestamp("updated_at").notNull(),
-    /** Server write time — the delta-pull cursor. */
+    /** Server write time — the delta-pull cursor. Always written with
+     * `clock_timestamp()`, never this default (`lib/sync/store.ts` says why). */
     serverUpdatedAt: timestamp("server_updated_at").defaultNow().notNull(),
   },
   (t) => [

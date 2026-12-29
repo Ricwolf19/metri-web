@@ -4,6 +4,8 @@ import { isOneOf } from "@/lib/utils";
  * Every place `/admin/social` composes a post for: what the platform allows
  * and how a post gets out of here. The six set-up channels of `plan.ts` come
  * first; X, Threads and LinkedIn are share-only (no account to set up yet).
+ * Nothing posts by itself: a person reads the post, then copies it, shares it
+ * or uploads it by hand. Change a limit with its source and date below.
  *
  * Checked 2026-12-10:
  * - Instagram: 2,200-character captions; at most 5 hashtags on a post or Reel

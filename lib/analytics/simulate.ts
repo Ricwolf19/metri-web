@@ -17,8 +17,10 @@ import type { Inspection, SearchRow, Sitemap } from "./search";
 /**
  * Made-up analytics for a development server that has no keys for a source,
  * so every dashboard can be seen and worked on locally instead of reading
- * "connect". Never anywhere else: an invented number on a deployed screen
- * would be taken for a real one. Cards say "Simulated" when they show it.
+ * "connect"; a new reader gets its simulator here and asks `simulating`
+ * before its source. Never anywhere else: an invented number on a deployed
+ * screen would be taken for a real one. Cards say "Simulated" when they show
+ * it.
  *
  * Pure and seeded. A metric's value on a day depends only on the metric and
  * the day, so a 7-day and a 30-day range agree on the days they share and a

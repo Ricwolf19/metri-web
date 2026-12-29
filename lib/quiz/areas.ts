@@ -15,7 +15,7 @@ export const QUIZ_AREAS: QuizArea[] = [
   "fundamentals",
 ];
 
-/** basic (1) → pro (4). A wrong answer closes the area at its highest cleared level. */
+/** basic (1) → pro (4). */
 export const QUIZ_MAX_LEVEL = 4;
 
 /** Cleared level: 0 (not even basic) … QUIZ_MAX_LEVEL. */

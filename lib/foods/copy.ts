@@ -6,7 +6,8 @@ import { kilojoules, scale, scaleExtras } from "./amounts";
 
 /**
  * "Copy nutrition": a food at an amount as text to paste elsewhere, built
- * here, pure, and copied by `components/foods/CopyNutritionButton.tsx`.
+ * here, pure, and copied by `components/foods/CopyNutritionButton.tsx`. Build it
+ * inside the click, with nothing awaited first: iOS Safari needs the gesture.
  *
  * - `markdown` (the default, for an AI chat): a heading, a table
  *   Nutrient | Per {amount} | Per 100 g, the source and the page

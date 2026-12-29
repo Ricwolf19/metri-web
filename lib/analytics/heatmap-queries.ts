@@ -29,9 +29,10 @@ import {
 
 /**
  * Heatmap reads, straight from PostHog's `heatmaps` table in HogQL (the same
- * `query:read` key as every other card; no extra scope). The expressions
- * mirror PostHog's own heatmap API: x as a share of the viewport width, y back
- * in CSS px, viewport filters on the stored /16 units. Test accounts are not
+ * `query:read` key as every other card; no extra scope). Heatmaps must also be
+ * switched on in the PostHog project's settings, or nothing is stored. The
+ * expressions mirror PostHog's own heatmap API: x as a share of the viewport
+ * width, y back in CSS px, viewport filters on the stored /16 units. Test accounts are not
  * filtered out; the admin's own visits are, because tracking never starts
  * inside the preview frame (`readConsent`).
  */

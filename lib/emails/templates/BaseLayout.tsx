@@ -18,6 +18,8 @@ import { absoluteUrl } from "@/lib/utils";
  */
 export const emailTheme = {
   bg: "#0E0E10",
+  /** Baked into `/brand/email-mark.png`: change `EMAIL_CARD` in
+   * `scripts/gen-favicons.mjs` too and run `bun run gen:favicons`. */
   card: "#15151A",
   cardBorder: "#26262B",
   text: "#F4F4F5",

@@ -32,7 +32,8 @@ const useModKey = (): ModKey | null =>
  * Ctrl K elsewhere). Decorative: the control it labels says the shortcut in
  * `aria-keyshortcuts`. A shortcut with "mod" renders nothing until the
  * browser has said which platform it is, and every keycap hides on touch-only
- * devices (`touch:`), which have no keyboard to press it on.
+ * devices (`touch:`), which have no keyboard to press it on. Copy never spells
+ * a shortcut out, since the key depends on the device.
  */
 export const ShortcutKeys = ({
   keys,

@@ -48,7 +48,8 @@ export type QuizMiss = { area: QuizArea; level: number; variant: number };
 /** Questions per (area, level) cell in one attempt. */
 export const QUESTIONS_PER_CELL = 2;
 
-/** Questions in one attempt. */
+/** Questions in one attempt. Copy takes this and `QUIZ_MINUTES` as params,
+ * never a typed number. */
 export const QUIZ_LENGTH =
   QUIZ_AREAS.length * QUIZ_MAX_LEVEL * QUESTIONS_PER_CELL;
 

@@ -55,7 +55,7 @@ corporales. Una sola cuenta, opcional y gratis, sirve para las dos.
 | **[metri](https://github.com/Ricwolf19/metri-mobile)**                  | La app offline-first para Android (Expo, React Native): programas, registro, métricas, diario de comidas y registro corporal en SQLite en el teléfono, exportar e importar, y el pipeline de versiones               |
 
 La app inicia sesión aquí y comparte con este repo el protocolo de sync, el feed de versiones, las
-fórmulas y las guías: [docs/two-repos.md](./docs/two-repos.md) (en inglés) lista cada contrato.
+fórmulas y las guías: [docs/two-repos.md](./docs/two-repos.md) (en inglés) dice qué cambios tocan los dos.
 
 ## Funciones
 
@@ -162,9 +162,11 @@ Las calculadoras, las guías y las bibliotecas son contenido incluido en el buil
 funciona sin base de datos. Cada otra capa se activa con sus claves, documentadas en
 [`.env.example`](./.env.example). La documentación técnica está en inglés:
 
-- **[docs/development.md](./docs/development.md)**: almacenamiento, base de datos, tests en
-  navegadores y despliegue.
-- **[AGENTS.md](./AGENTS.md)**: las convenciones y el mapa a la guía de cada área.
+- **[docs/development.md](./docs/development.md)**: cómo configurar el almacenamiento de fotos y
+  las capturas del README.
+- **[AGENTS.md](./AGENTS.md)**: las convenciones y el mapa a cada documento de [`docs/`](./docs).
+- **[GLOSSARY.md](./GLOSSARY.md)** y **[docs/adr](./docs/adr)**: las palabras que usamos y el porqué
+  de las grandes decisiones técnicas.
 - **[docs/two-repos.md](./docs/two-repos.md)** y **[docs/sync.md](./docs/sync.md)**: lo que este repo
   comparte con la app.
 
@@ -179,8 +181,8 @@ asegúrate de que `bun run verify` pase.
 ## Privacidad
 
 Sin publicidad ni perfiles publicitarios: PostHog y Google Analytics solo arrancan después de que
-aceptas las cookies, y el servidor de sync guarda tus filas como datos que nunca lee. Detalles en
-la [página de privacidad](https://metrifitness.com/es/privacidad).
+aceptas las cookies. Metri solo abre lo que guarda el sync Premium para llenar tus propias páginas de
+cuenta, tus calculadoras y tu reporte mensual. Detalles en la [página de privacidad](https://metrifitness.com/es/privacidad).
 
 ## Contacto
 

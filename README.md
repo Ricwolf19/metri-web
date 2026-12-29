@@ -55,7 +55,7 @@ free account works on both.
 | **[metri](https://github.com/Ricwolf19/metri-mobile)**                      | The offline-first Android app (Expo, React Native): programs, logging, metrics, food diary and body log on on-device SQLite, export and import, and the release pipeline                       |
 
 The app signs in here and shares the sync protocol, the release feed, the calculator math and the
-guides with this repo: [docs/two-repos.md](./docs/two-repos.md) lists every contract.
+guides with this repo: [docs/two-repos.md](./docs/two-repos.md) says which changes need both.
 
 ## Features
 
@@ -155,8 +155,10 @@ bun run verify         # format, lint, typecheck, tests, circular deps, build
 The calculators, guides and libraries are bundled content, so the site runs with no database. Each
 other layer switches on with its keys, documented in [`.env.example`](./.env.example).
 
-- **[docs/development.md](./docs/development.md)**: storage, database, browser tests and deploy.
-- **[AGENTS.md](./AGENTS.md)**: the conventions, and the map to every area's guide.
+- **[docs/development.md](./docs/development.md)**: setting up photo storage and the README's screenshots.
+- **[AGENTS.md](./AGENTS.md)**: the conventions, and the map to every doc in [`docs/`](./docs).
+- **[GLOSSARY.md](./GLOSSARY.md)** and **[docs/adr](./docs/adr)**: the words we use, and why the big
+  technical choices were made.
 - **[docs/two-repos.md](./docs/two-repos.md)** and **[docs/sync.md](./docs/sync.md)**: what this repo
   shares with the app.
 
@@ -171,8 +173,8 @@ make sure `bun run verify` passes.
 ## Privacy
 
 No ads and no advertising profiles: PostHog and Google Analytics start only after you accept
-cookies, and the sync server stores your rows as data it never reads. Details on the
-[privacy page](https://metrifitness.com/privacy).
+cookies. Metri opens what Premium sync stores only to fill your own account pages, calculators and
+monthly report. Details on the [privacy page](https://metrifitness.com/privacy).
 
 ## Contact
 
