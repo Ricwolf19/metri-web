@@ -215,6 +215,9 @@ export const DOC_SOURCES: Record<string, Citation[]> = {
     {
       text: "Iversen VM, Norum M, Schoenfeld BJ, Fimland MS. No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review. Sports Med. 2021;51(10):2079-2095.",
     },
+    {
+      text: "Behm DG, Blazevich AJ, Kay AD, McHugh M. Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review. Appl Physiol Nutr Metab. 2016;41(1):1-11.",
+    },
   ],
   "set-types": [
     {
@@ -257,6 +260,9 @@ export const DOC_SOURCES: Record<string, Citation[]> = {
     },
     {
       text: "Kyle UG, Schutz Y, Dupertuis YM, Pichard C. Body composition interpretation: contributions of the fat-free mass index and the body fat mass index. Nutrition. 2003;19(7-8):597-604.",
+    },
+    {
+      text: "Watson SL, et al. High-intensity resistance and impact training improves bone mineral density and physical function in postmenopausal women with osteopenia and osteoporosis: the LIFTMOR randomized controlled trial. J Bone Miner Res. 2018;33(2):211-220.",
     },
   ],
   "lifting-technique": [
