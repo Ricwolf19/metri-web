@@ -90,6 +90,12 @@ export const CALC_SOURCES: Record<CalcId, Citation[]> = {
     {
       text: "Kouri EM, Pope HG, Katz DL, Oliva P. Fat-free mass index in users and nonusers of anabolic-androgenic steroids. Clin J Sport Med. 1995;5(4):223-228.",
     },
+    {
+      text: "Kudsk KA, Munoz-Del-Rio A, Busch RA, Kight CE, Schoeller DA. Stratification of fat-free mass index percentiles for body composition based on National Health and Nutrition Examination Survey III bioelectric impedance data. JPEN J Parenter Enteral Nutr. 2017;41(2):249-257.",
+    },
+    {
+      text: "Harty PS, Zabriskie HA, Stecker RA, et al. Upper and lower thresholds of fat-free mass index in a large cohort of female collegiate athletes. J Sports Sci. 2019;37(20):2381-2388.",
+    },
   ],
   water: [
     {

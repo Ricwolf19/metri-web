@@ -1,8 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { type CalcFacts, CALC_FACTS_PATH, loadPrefillFacts } from "./prefill";
+import {
+  applyFactsToValues,
+  type CalcFacts,
+  CALC_FACTS_PATH,
+  loadPrefillFacts,
+} from "./prefill";
 import { CALCULATORS } from "./registry";
-import { hasUrlState } from "./share";
+import { hasUrlState, readValues } from "./share";
 
 /**
  * The calculator's prefill as the page runs it on load (Sentry METRI-WEB-B:
@@ -79,6 +84,23 @@ describe("loadPrefillFacts", () => {
     await expect(
       loadPrefillFacts({ signedIn: true, urlHasState: false }),
     ).resolves.toBeNull();
+  });
+});
+
+describe("applyFactsToValues", () => {
+  it("opens FFMI on the account's own sex, so a woman reads women's ranges", () => {
+    const config = CALCULATORS.ffmi;
+    const { values } = applyFactsToValues(
+      config,
+      readValues(config, () => null),
+      FACTS,
+    );
+    expect(values).toEqual({
+      sex: "female",
+      weight: 70,
+      height: 165,
+      bodyFat: 26,
+    });
   });
 });
 
