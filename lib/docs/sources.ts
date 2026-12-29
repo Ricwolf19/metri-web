@@ -209,6 +209,29 @@ export const DOC_SOURCES: Record<string, Citation[]> = {
       text: "Iversen VM, Norum M, Schoenfeld BJ, Fimland MS. No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review. Sports Med. 2021;51(10):2079-2095.",
     },
   ],
+  "set-types": [
+    {
+      text: "Cowley N, Nicholson V, Timmins R, Munteanu G, Weakley J. The effects of advanced resistance training prescription methods on strength, power, hypertrophy, and performance adaptations in healthy adults: a systematic review and Bayesian network meta-analysis. Sports Med. 2026;56(8):1955-1977.",
+    },
+    {
+      text: "Zhang X, Weakley J, Li H, Li Z, García-Ramos A. Superset versus traditional resistance training prescriptions: a systematic review and meta-analysis exploring acute and chronic effects on mechanical, metabolic, and perceptual variables. Sports Med. 2025;55(4):953-975.",
+    },
+    {
+      text: "Sødal LK, Kristiansen E, Larsen S, van den Tillaar R. Effects of drop sets on skeletal muscle hypertrophy: a systematic review and meta-analysis. Sports Med Open. 2023;9:66.",
+    },
+    {
+      text: "Prestes J, et al. Strength and muscular adaptations after 6 weeks of rest-pause vs. traditional multiple-sets resistance training in trained subjects. J Strength Cond Res. 2019;33(7S):S113-S121.",
+    },
+    {
+      text: "Enes A, et al. Rest-pause and drop-set training elicit similar strength and hypertrophy adaptations compared with traditional sets in resistance-trained males. Appl Physiol Nutr Metab. 2021;46(11):1417-1424.",
+    },
+    {
+      text: "Davies TB, Tran DL, Hogan CM, Haff GG, Latella C. Chronic effects of altering resistance training set configurations using cluster sets: a systematic review and meta-analysis. Sports Med. 2021;51(4):707-736.",
+    },
+    {
+      text: "Iversen VM, Norum M, Schoenfeld BJ, Fimland MS. No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review. Sports Med. 2021;51(10):2079-2095.",
+    },
+  ],
   "lifting-technique": [
     {
       text: "Haff GG, Triplett NT (eds). NSCA's Essentials of Strength Training and Conditioning. 4th ed. Human Kinetics; 2016.",
