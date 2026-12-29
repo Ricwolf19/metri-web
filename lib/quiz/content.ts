@@ -1204,8 +1204,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     area: "body",
     level: 3,
     prompt: {
-      en: "A natural ceiling for FFMI is around…",
-      es: "Un techo natural del FFMI ronda…",
+      en: "A natural ceiling for a man's FFMI is around…",
+      es: "Un techo natural del FFMI de un hombre ronda…",
     },
     options: [
       { en: "15", es: "15" },
@@ -1215,8 +1215,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     ],
     answer: 1,
     why: {
-      en: "Fat-free mass index normalizes lean mass to height; values near 25 mark the upper edge seen in drug-free lifters, which is why the calculator flags higher readings.",
-      es: "El índice de masa libre de grasa normaliza la masa magra a la estatura; valores cerca de 25 marcan el límite superior visto en atletas naturales, por eso la calculadora señala lecturas mayores.",
+      en: "Fat-free mass index normalizes lean mass to height; values near 25 mark the upper edge seen in drug-free men, which is why the calculator flags higher readings.",
+      es: "El índice de masa libre de grasa normaliza la masa magra a la estatura; valores cerca de 25 marcan el límite superior visto en hombres naturales, por eso la calculadora señala lecturas mayores.",
     },
   },
   {

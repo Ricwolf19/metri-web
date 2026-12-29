@@ -68,7 +68,12 @@ export const PREFILL: Partial<Record<CalcId, Record<string, FactKey>>> = {
     hip: "hipsCm",
   },
   bmi: { height: "heightCm", weight: "weightKg" },
-  ffmi: { weight: "weightKg", height: "heightCm", bodyFat: "bodyFatPct" },
+  ffmi: {
+    sex: "sex",
+    weight: "weightKg",
+    height: "heightCm",
+    bodyFat: "bodyFatPct",
+  },
   idealweight: { sex: "sex", height: "heightCm" },
   leanmass: {
     sex: "sex",
