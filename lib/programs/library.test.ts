@@ -13,13 +13,20 @@ import { alternatePathname } from "@/lib/i18n/routes";
 import { getExercise } from "@/lib/training/library";
 
 import {
+  getPlans,
   getPrograms,
   getWarmups,
   PROGRAM_PAGE_IDS,
   programGuides,
   WARMUP_GUIDES,
 } from "./catalog";
-import { FIT_ORDER, FIT_QUESTIONS, programFit } from "./data/program-fit";
+import {
+  FIT_ORDER,
+  FIT_QUESTIONS,
+  focusVersions,
+  planOf,
+  programFit,
+} from "./data/program-fit";
 import { EXPORT_FORMATS, exportPath } from "./library";
 import {
   appTrainingDir,
@@ -125,6 +132,34 @@ describe("find your plan", () => {
           }
     },
   );
+});
+
+describe("a program with a version per focus", () => {
+  it("is listed once and has a page for every version", () => {
+    const listed = getPlans("en").map((p) => p.id);
+    expect(new Set(listed.map(planOf)).size).toBe(listed.length);
+    for (const { id } of getPrograms("en"))
+      expect(listed, id).toContain(planOf(id));
+    const versions = focusVersions("metri-foundations");
+    expect(versions.map((v) => v.focus)).toEqual([
+      "balanced",
+      "lower",
+      "upper",
+    ]);
+    for (const { focus, programId } of versions) {
+      expect(PROGRAM_PAGE_IDS, programId).toContain(programId);
+      for (const said of [en, es] as Record<string, string>[])
+        expect(said[`programs.focus.${focus}`], focus).toBeTruthy();
+    }
+  });
+
+  it("starts every version on the same first phase", () => {
+    const phases = getPrograms("en")
+      .filter((p) => planOf(p.id) === "metri-foundations")
+      .map((p) => p.phases[0]);
+    expect(phases).toHaveLength(3);
+    for (const phase of phases) expect(phase).toEqual(phases[0]);
+  });
 });
 
 describe("the library", () => {

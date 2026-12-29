@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Container } from "@/components/shared/Container";
 import { PageHero } from "@/components/shared/PageHero";
 import { createT, type Locale } from "@/lib/i18n/config";
-import { getPrograms, getWarmups } from "@/lib/programs/catalog";
+import { getPlans, getPrograms, getWarmups } from "@/lib/programs/catalog";
 import { fitGuides } from "@/lib/programs/fit";
 import { programPath } from "@/lib/programs/library";
 import { absoluteUrl } from "@/lib/utils";
@@ -14,17 +14,18 @@ import { absoluteUrl } from "@/lib/utils";
 export const ProgramsIndex = ({ locale }: { locale: Locale }) => {
   const t = createT(locale);
   const programs = getPrograms(locale);
+  const plans = getPlans(locale);
   const warmups = getWarmups(locale);
   const sections = [
     {
       id: "gym",
       hint: t("programs.gymHint"),
-      items: programs.filter((p) => !p.home),
+      items: plans.filter((p) => !p.home),
     },
     {
       id: "home",
       hint: t("programs.homeHint"),
-      items: programs.filter((p) => p.home),
+      items: plans.filter((p) => p.home),
     },
     { id: "warmups", hint: t("programs.warmupsHint"), items: warmups },
   ] as const;
@@ -50,7 +51,7 @@ export const ProgramsIndex = ({ locale }: { locale: Locale }) => {
         eyebrow={t("programs.eyebrow")}
         title={t("programs.title")}
         subtitle={t("programs.subtitle", {
-          n: programs.length,
+          n: plans.length,
           w: warmups.length,
         })}
         compact

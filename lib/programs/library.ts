@@ -9,7 +9,7 @@ import { routePath } from "@/lib/i18n/routes";
 
 /** The day the library's content last changed: its sitemap `<lastmod>`. Move
  * it when a copy from the app (`scripts/sync-programs.ts`) changes a page. */
-export const PROGRAMS_UPDATED_ON = "2026-12-22";
+export const PROGRAMS_UPDATED_ON = "2026-12-28";
 
 /** A program's or a warm-up's page: the app's id, the same in both languages. */
 export const programPath = (id: string, locale: Locale): string =>

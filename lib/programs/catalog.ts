@@ -14,6 +14,7 @@ import {
   type ProgramSeed,
 } from "./data";
 import { badgeDetail, badgeLabel } from "./data/badge-copy";
+import { planOf } from "./data/program-fit";
 import type { WeekSeed } from "./data/types";
 import { WARMUP_COPY, warmupSeeds } from "./data/warmup-content";
 import type { SetGroup, WarmupStep } from "./types";
@@ -182,6 +183,11 @@ const readProgram = (seed: ProgramSeed, locale: Locale): Program => {
 /** Every built-in program, in the app's order. */
 export const getPrograms = (locale: Locale): Program[] =>
   PROGRAM_SEEDS.map((seed) => readProgram(seed, locale));
+
+/** The programs as a list shows them: one that comes in a version per focus is
+ * listed once, by its balanced version (`FocusLinks` leads to the others). */
+export const getPlans = (locale: Locale): Program[] =>
+  getPrograms(locale).filter((program) => planOf(program.id) === program.id);
 
 export const getProgram = (id: string, locale: Locale): Program | null => {
   const seed = PROGRAM_SEEDS.find((p) => p.id === id);

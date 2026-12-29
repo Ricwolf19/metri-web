@@ -24,7 +24,7 @@ import {
 } from "@/lib/foods/library";
 import { packagedPageProduct } from "@/lib/foods/packaged-view";
 import { LEGAL_CONTENT } from "@/lib/legal/content";
-import { getProgram, getPrograms, getWarmup } from "@/lib/programs/catalog";
+import { getPlans, getProgram, getWarmup } from "@/lib/programs/catalog";
 import { programPath } from "@/lib/programs/library";
 import { AREA_KEY, QUIZ_AREAS } from "@/lib/quiz/areas";
 import { STAGES } from "@/lib/roadmap/steps";
@@ -142,7 +142,7 @@ export const pageCard = (page: OgPage, locale: Locale): OgCard => {
         ...base(page, locale),
         ...sectionCopy("programs", locale),
         panel: {
-          items: getPrograms(locale).map((p) => ({
+          items: getPlans(locale).map((p) => ({
             value: `${p.weeks}`,
             label: p.name,
           })),

@@ -1,16 +1,18 @@
 import { Facts } from "@/components/programs/Facts";
+import { FocusLinks } from "@/components/programs/FocusLinks";
 import { KeepIt } from "@/components/programs/KeepIt";
 import { PlanCards } from "@/components/programs/PlanCards";
 import { ProgramShell } from "@/components/programs/ProgramShell";
 import { SplitTable } from "@/components/programs/SplitTable";
 import { createT, type Locale } from "@/lib/i18n/config";
 import {
-  getPrograms,
+  getPlans,
   getWarmup,
   phaseMeta,
   type Program,
   programGuides,
 } from "@/lib/programs/catalog";
+import { planOf } from "@/lib/programs/data/program-fit";
 
 /**
  * One of the app's built-in programs, whole: what it is and who it is for,
@@ -42,7 +44,7 @@ export const ProgramArticle = ({
       item={program}
       others={{
         title: t("programs.otherPrograms"),
-        items: getPrograms(locale).filter((p) => p.id !== program.id),
+        items: getPlans(locale).filter((p) => p.id !== planOf(program.id)),
       }}
       section={{ title: t(`programs.${anchor}`), anchor }}
       schema={{
@@ -57,6 +59,14 @@ export const ProgramArticle = ({
       <div className="mt-4">
         <Facts items={program.facts} />
       </div>
+      <FocusLinks
+        programId={program.id}
+        current={program.id}
+        hint
+        t={t}
+        locale={locale}
+        className="mt-6"
+      />
       <KeepIt id={program.id} kind="program" locale={locale} className="mt-8" />
 
       <dl className="mt-12 max-w-measure space-y-6">

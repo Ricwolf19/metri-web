@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useId, useState } from "react";
 
 import { ArrowRightIcon } from "@/components/icons";
-import { useT } from "@/lib/i18n";
+import { FocusLinks } from "@/components/programs/FocusLinks";
+import { useI18n, useT } from "@/lib/i18n";
 import type { TranslationKey } from "@/lib/i18n/en";
 import {
   FIT_ORDER,
@@ -36,7 +37,7 @@ type Props = {
  * first. Nothing is stored or sent. The result is announced as it appears and as it changes.
  */
 export const ProgramFit = ({ plans, guides }: Props) => {
-  const t = useT();
+  const { t, locale } = useI18n();
   const [answers, setAnswers] = useState<Partial<FitAnswers>>({});
   const fit = isAnswered(answers) ? programFit(answers) : null;
   const plan = fit && plans[fit.programId];
@@ -90,6 +91,13 @@ export const ProgramFit = ({ plans, guides }: Props) => {
                 className="shrink-0 text-accent transition-transform group-hover:translate-x-0.5"
               />
             </Link>
+            <FocusLinks
+              programId={fit.programId}
+              hint
+              t={t}
+              locale={locale}
+              className="mt-4"
+            />
             <p className="mt-3 text-base text-ink-200">
               {t(`programs.fit.plan.${fit.planReason}`)}
             </p>
