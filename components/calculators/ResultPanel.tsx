@@ -55,7 +55,7 @@ const ResultHeader = ({
             align === "center" && "mx-auto",
           )}
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
           {t(noteKey)}
         </span>
       )}
@@ -175,7 +175,7 @@ const Readout = ({
           data-ghost
           className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-2.5 py-1 text-sm font-semibold text-brand"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
           {t(noteKey)}
         </span>
       )}

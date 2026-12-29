@@ -992,7 +992,7 @@ export const en = {
   "calc.hr.z5": "Z5 · Maximal",
   "calc.deficit.lose": "Fat loss",
   "calc.deficit.fast":
-    "Over 1% of your body weight a week. A slower rate keeps more muscle.",
+    "You'd lose over 1% of your body weight a week. A slower rate keeps more muscle.",
   "calc.deficit.gain": "Weight gain",
   "calc.met.walking": "Walking",
   "calc.met.running": "Running",
